@@ -388,24 +388,24 @@ export function ProgressSteps({ steps, currentIndex }: { steps: string[]; curren
         return (
           <React.Fragment key={step}>
             <div className="flex items-center gap-1.5 shrink-0">
-            <span
-              className={`w-6 h-6 rounded-full flex items-center justify-center text-[13px] font-bold ${
-                done
-                  ? "bg-emerald-600 text-white"
-                  : active
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
-              }`}
-            >
-              {done ? "✓" : i + 1}
-            </span>
-            <span
-              className={`text-[14px] font-medium whitespace-nowrap ${
-                active ? "text-foreground" : "text-muted-foreground"
-              }`}
-            >
-              {step}
-            </span>
+              <span
+                className={`w-6 h-6 rounded-full flex items-center justify-center text-[13px] font-bold ${
+                  done
+                    ? "bg-emerald-600 text-white"
+                    : active
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground"
+                }`}
+              >
+                {done ? "✓" : i + 1}
+              </span>
+              <span
+                className={`text-[14px] font-medium whitespace-nowrap ${
+                  active ? "text-foreground" : "text-muted-foreground"
+                }`}
+              >
+                {step}
+              </span>
             </div>
             {i < steps.length - 1 && (
               <span className={`h-px w-6 shrink-0 ${done ? "bg-emerald-400" : "bg-border"}`} />

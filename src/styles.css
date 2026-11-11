@@ -108,13 +108,13 @@
   --sidebar-ring: oklch(0.5 0.12 150);
 
   /* Professional typography scale — 16px body standard */
-  --text-page-heading: 1.875rem;   /* 30px main page headings */
+  --text-page-heading: 1.875rem; /* 30px main page headings */
   --text-section-heading: 1.375rem; /* 22px section headings */
-  --text-card-heading: 1.125rem;   /* 18px card headings */
-  --text-body: 1rem;               /* 16px standard body */
-  --text-table: 0.9375rem;         /* 15px table content */
-  --text-secondary: 0.875rem;      /* 14px secondary info */
-  --text-meta: 0.8125rem;          /* 13px small metadata */
+  --text-card-heading: 1.125rem; /* 18px card headings */
+  --text-body: 1rem; /* 16px standard body */
+  --text-table: 0.9375rem; /* 15px table content */
+  --text-secondary: 0.875rem; /* 14px secondary info */
+  --text-meta: 0.8125rem; /* 13px small metadata */
 }
 
 .dark {
@@ -183,9 +183,18 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
-  h1 { font-size: var(--text-page-heading); line-height: 1.2; }
-  h2 { font-size: var(--text-section-heading); line-height: 1.25; }
-  h3 { font-size: var(--text-card-heading); line-height: 1.3; }
+  h1 {
+    font-size: var(--text-page-heading);
+    line-height: 1.2;
+  }
+  h2 {
+    font-size: var(--text-section-heading);
+    line-height: 1.25;
+  }
+  h3 {
+    font-size: var(--text-card-heading);
+    line-height: 1.3;
+  }
 }
 
 /* Hide scrollbar for horizontal nav rails */

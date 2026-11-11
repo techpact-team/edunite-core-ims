@@ -195,6 +195,64 @@ export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) =
     );
   }
 
+  /* ---------- position-specific quick actions (augment role-based) ----------
+     Personalise the dashboard to the user's actual position without
+     granting any additional permissions. Only adds role-appropriate
+     shortcuts the user is already authorised to perform. */
+  const pos = (currentUser.position ?? currentUser.jobTitle ?? "").toLowerCase();
+  const positionExtra: { label: string; icon: any; go: string }[] = [];
+  if (pos.includes("personal assistant")) {
+    positionExtra.push({ label: "Executive Schedule", icon: Calendar, go: "self-service" });
+    positionExtra.push({ label: "Meeting Minutes", icon: FileText, go: "audit-logs" });
+  }
+  if (pos.includes("coo") || pos.includes("acting hr") || pos.includes("operations")) {
+    positionExtra.push({ label: "Operations Review", icon: Briefcase, go: "departments" });
+    positionExtra.push({ label: "HR Workforce", icon: Users, go: "hr-module" });
+  }
+  if (pos.includes("vlc") && pos.includes("coordinator")) {
+    positionExtra.push({ label: "VLC Team Overview", icon: Users, go: "departments" });
+    positionExtra.push({ label: "Learner Reports", icon: FileText, go: "audit-logs" });
+  }
+  if (pos.includes("technical")) {
+    positionExtra.push({ label: "IT Support Requests", icon: ShieldAlert, go: "audit-logs" });
+    positionExtra.push({ label: "Platform Status", icon: Briefcase, go: "grants-assets" });
+  }
+  if (pos.includes("marketing") || pos.includes("podcast")) {
+    positionExtra.push({ label: "Campaign Reports", icon: FileText, go: "audit-logs" });
+    positionExtra.push({ label: "Content Calendar", icon: Calendar, go: "self-service" });
+  }
+  if (pos.includes("graphic")) {
+    positionExtra.push({ label: "Design Assignments", icon: FileText, go: "self-service" });
+    positionExtra.push({ label: "My Deliverables", icon: Briefcase, go: "self-service" });
+  }
+  if (pos.includes("meal")) {
+    positionExtra.push({ label: "Monitoring Data", icon: FileText, go: "audit-logs" });
+    positionExtra.push({ label: "Indicator Tracking", icon: CheckCircle2, go: "audit-logs" });
+  }
+  if (pos.includes("country trainer") || pos.includes("planter")) {
+    positionExtra.push({ label: "Field Activity", icon: Calendar, go: "self-service" });
+    positionExtra.push({ label: "Regional Reports", icon: FileText, go: "audit-logs" });
+  }
+  if (pos.includes("enterprise")) {
+    positionExtra.push({ label: "Enterprise Ops", icon: Briefcase, go: "grants-assets" });
+    positionExtra.push({ label: "Business Records", icon: FileText, go: "audit-logs" });
+  }
+  if (pos.includes("school certification")) {
+    positionExtra.push({ label: "Certification Queue", icon: CheckCircle2, go: "audit-logs" });
+    positionExtra.push({ label: "School Records", icon: FileText, go: "audit-logs" });
+  }
+  if (pos.includes("tier 3") || pos.includes("onevoice")) {
+    positionExtra.push({ label: "Tier 3 Activities", icon: Briefcase, go: "self-service" });
+    positionExtra.push({ label: "Milestones", icon: CheckCircle2, go: "grants-assets" });
+  }
+  if (pos.includes("tier 5") || pos.includes("household")) {
+    positionExtra.push({ label: "Household Certification", icon: CheckCircle2, go: "audit-logs" });
+    positionExtra.push({ label: "Field Records", icon: FileText, go: "self-service" });
+  }
+  // De-duplicate against the role-based set by label
+  const roleLabels = new Set(quickActions.map((a) => a.label));
+  positionExtra.filter((a) => !roleLabels.has(a.label)).forEach((a) => quickActions.push(a));
+
   /* ---------- KPI cards by role ---------- */
   const kpiCards: React.ReactNode[] = [];
   if (isHR || isExec || isSupervisor) {
@@ -266,6 +324,18 @@ export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) =
     />,
   );
 
+  // Position-aware context for dashboard personalisation
+  const position = currentUser.position ?? currentUser.jobTitle;
+  const dept = state.departments.find((d) => d.id === currentUser.departmentId);
+  const reportsTo = currentUser.supervisorId
+    ? (state.users.find((u) => u.id === currentUser.supervisorId) ?? null)
+    : null;
+  const directReportCount = state.users.filter((u) => u.supervisorId === currentUser.id).length;
+  const deptBudgetPct =
+    dept && dept.budgetAllocated > 0
+      ? Math.round((dept.budgetSpent / dept.budgetAllocated) * 100)
+      : 0;
+
   const today = new Date().toLocaleDateString("en-GB", {
     weekday: "long",
     day: "numeric",
@@ -275,24 +345,62 @@ export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) =
 
   return (
     <div className="space-y-5">
-      {/* Welcome header */}
+      {/* Position-aware welcome header */}
       <div className="bg-card border border-border rounded-xl p-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="space-y-1">
-            <p className="text-[11px] text-muted-foreground uppercase tracking-wide">{today}</p>
-            <h1 className="text-xl font-bold text-foreground">
-              Welcome back, {currentUser.name.split(" ")[0]}
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div className="space-y-1.5">
+            <p className="text-[13px] text-muted-foreground uppercase tracking-wide">{today}</p>
+            <h1 className="text-[28px] font-bold text-foreground tracking-tight">
+              {isExec
+                ? `Executive overview, ${currentUser.name.split(" ")[0]}`
+                : `Welcome back, ${currentUser.name.split(" ")[0]}`}
             </h1>
-            <p className="text-xs text-muted-foreground">
-              {currentUser.jobTitle} ·{" "}
-              {state.departments.find((d) => d.id === currentUser.departmentId)?.name ?? "General"}{" "}
-              · <span className="font-mono text-primary">{currentUser.employeeId}</span>
+            <p className="text-[15px] text-muted-foreground">
+              {position}
+              {dept ? ` · ${dept.name}` : ""} ·{" "}
+              <span className="font-mono text-primary">{currentUser.employeeId}</span>
             </p>
+            {reportsTo && (
+              <p className="text-[13px] text-muted-foreground">
+                Reports to <span className="font-medium text-foreground">{reportsTo.name}</span> ·{" "}
+                {reportsTo.position ?? reportsTo.jobTitle}
+              </p>
+            )}
+            {isSupervisor && directReportCount > 0 && (
+              <p className="text-[13px] text-muted-foreground">
+                Direct reports:{" "}
+                <span className="font-medium text-foreground">{directReportCount}</span> team member
+                {directReportCount === 1 ? "" : "s"}
+                {dept ? ` across ${dept.name}` : ""}
+              </p>
+            )}
+            {isEmployee &&
+              dept &&
+              dept.headName &&
+              dept.headName !== currentUser.name &&
+              !isSupervisor && (
+                <p className="text-[13px] text-muted-foreground">
+                  Department head:{" "}
+                  <span className="font-medium text-foreground">{dept.headName}</span>
+                </p>
+              )}
           </div>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] px-2 py-1 rounded bg-primary/10 text-primary font-bold uppercase tracking-wide">
+          <div className="flex flex-col items-end gap-1.5">
+            <span className="text-[13px] px-2.5 py-1 rounded bg-primary/10 text-primary font-bold uppercase tracking-wide">
               {role.replace(/_/g, " ")}
             </span>
+            {dept && (isSupervisor || isExec) && (
+              <span className="text-[13px] text-muted-foreground">
+                Dept budget used:{" "}
+                <span
+                  className={`font-semibold ${
+                    deptBudgetPct > 85 ? "text-warning" : "text-foreground"
+                  }`}
+                >
+                  {deptBudgetPct}%
+                </span>
+              </span>
+            )}
           </div>
         </div>
       </div>

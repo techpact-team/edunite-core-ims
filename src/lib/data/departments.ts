@@ -169,7 +169,8 @@ export const INITIAL_DEPARTMENTS: Department[] = [
     budgetSpent: 14200,
     currency: "USD",
     employeeCount: 1,
-    description: "Internal verification, donor compliance checks, anti-fraud controls and audit evidence.",
+    description:
+      "Internal verification, donor compliance checks, anti-fraud controls and audit evidence.",
     active: true,
   },
 ];
