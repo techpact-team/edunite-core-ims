@@ -7,13 +7,7 @@ import {
   COIDeclaration,
   DelegationOfAuthority,
 } from "../../ims-types";
-import {
-  SectionCard,
-  StatusBadge,
-  RefChip,
-  InfoCallout,
-  EmptyState,
-} from "../ui-primitives";
+import { SectionCard, StatusBadge, RefChip, InfoCallout, EmptyState } from "../ui-primitives";
 
 export function SafeguardingAndCompliance() {
   const { state } = useIMS();
@@ -49,8 +43,7 @@ export function SafeguardingAndCompliance() {
               </div>
               <p className="text-foreground text-[11px] leading-snug">{s.summary}</p>
               <div className="text-[11px] text-muted-foreground">
-                Assigned to:{" "}
-                <span className="text-foreground font-medium">{s.assignedTo}</span>
+                Assigned to: <span className="text-foreground font-medium">{s.assignedTo}</span>
                 {s.isImplicatedInChain && (
                   <span className="ml-2 text-red-600 font-semibold">
                     ⚠ Conflict flagged — alternative route{" "}
@@ -122,9 +115,8 @@ export function SafeguardingAndCompliance() {
             </div>
             <p className="text-foreground text-[11px] leading-snug">{c.natureOfInterest}</p>
             <div className="text-[11px] text-muted-foreground border-t border-border pt-1.5">
-              Mitigating action:{" "}
-              <span className="text-foreground">{c.mitigatingAction}</span> · Declared:{" "}
-              {c.declaredAt}
+              Mitigating action: <span className="text-foreground">{c.mitigatingAction}</span> ·
+              Declared: {c.declaredAt}
             </div>
           </div>
         ))}

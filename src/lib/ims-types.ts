@@ -434,7 +434,12 @@ export interface SafeguardingReport {
   assignedTo: string;
   isImplicatedInChain: boolean;
   alternativeRouteUsed: boolean;
-  status: "Confidential - Logged" | "Under Investigation" | "Findings Submitted" | "Resolved" | "Escalated to Board";
+  status:
+    | "Confidential - Logged"
+    | "Under Investigation"
+    | "Findings Submitted"
+    | "Resolved"
+    | "Escalated to Board";
   resolutionNotes: string;
   createdAt: string;
 }

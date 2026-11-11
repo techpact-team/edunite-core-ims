@@ -64,7 +64,8 @@ export const INITIAL_DELEGATIONS: DelegationOfAuthority[] = [
     reference: "E2S-DOA-2025-001",
     delegateeName: "Caleb Kiprono",
     delegateeRole: "admin_finance",
-    authorityScope: "Operational payments within approved budget lines; no capital or procurement awards.",
+    authorityScope:
+      "Operational payments within approved budget lines; no capital or procurement awards.",
     approvalLimitCurrency: "USD",
     approvalLimitAmount: null,
     effectiveDate: "Pending Board Approval",
@@ -201,13 +202,15 @@ export const INITIAL_RISKS: RiskItem[] = [
     id: "risk-03",
     reference: "E2S-RSK-003",
     category: "Safeguarding & Reputational",
-    description: "Confidential safeguarding channel must prevent implicated staff from reviewing own case.",
+    description:
+      "Confidential safeguarding channel must prevent implicated staff from reviewing own case.",
     owner: "Sarah Achieng",
     likelihood: "Low",
     impact: "High",
     rating: "Medium",
     existingControls: "Alternative routing to Executive Director oversight on conflict flag.",
-    mitigationActions: "Quarterly review of confidential case logs; refresh conflict-check workflow.",
+    mitigationActions:
+      "Quarterly review of confidential case logs; refresh conflict-check workflow.",
     reviewDate: "2025-06-15",
     status: "Mitigated",
   },

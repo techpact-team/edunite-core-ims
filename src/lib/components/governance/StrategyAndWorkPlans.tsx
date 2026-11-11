@@ -1,15 +1,8 @@
 import React from "react";
 import { useIMS } from "../../ims-context";
 import { Target, GitBranch } from "lucide-react";
-import {
-  StrategicObjective,
-  WorkPlanActivity,
-} from "../../ims-types";
-import {
-  SectionCard,
-  StatusBadge,
-  RefChip,
-} from "../ui-primitives";
+import { StrategicObjective, WorkPlanActivity } from "../../ims-types";
+import { SectionCard, StatusBadge, RefChip } from "../ui-primitives";
 
 export function StrategyAndWorkPlans() {
   const { state } = useIMS();
@@ -71,11 +64,10 @@ export function StrategyAndWorkPlans() {
               </div>
               <div className="font-semibold text-foreground">{w.activity}</div>
               <div className="text-[11px] text-muted-foreground">
-                {w.startDate} → {w.dueDate} · Owner: {w.responsiblePerson} · Milestone: {w.milestone}
+                {w.startDate} → {w.dueDate} · Owner: {w.responsiblePerson} · Milestone:{" "}
+                {w.milestone}
               </div>
-              {w.notes && (
-                <div className="text-[11px] text-muted-foreground italic">{w.notes}</div>
-              )}
+              {w.notes && <div className="text-[11px] text-muted-foreground italic">{w.notes}</div>}
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <div className="w-24 h-1.5 rounded-full bg-muted overflow-hidden">

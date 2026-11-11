@@ -1,11 +1,6 @@
 import React from "react";
 import { useIMS } from "../../ims-context";
-import {
-  ClipboardList,
-  CalendarClock,
-  Wrench,
-  Megaphone,
-} from "lucide-react";
+import { ClipboardList, CalendarClock, Wrench, Megaphone } from "lucide-react";
 import {
   SupplierContract,
   ProjectMilestone,
@@ -71,9 +66,7 @@ export function OperationsGovernance({ canManage }: { canManage: boolean }) {
             className="p-3 rounded-lg border border-border bg-card space-y-1 text-xs"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[11px] text-muted-foreground">
-                Project: {m.projectGrantId}
-              </span>
+              <span className="text-[11px] text-muted-foreground">Project: {m.projectGrantId}</span>
               <StatusBadge status={m.status} />
             </div>
             <div className="font-semibold text-foreground">{m.milestone}</div>
@@ -93,10 +86,7 @@ export function OperationsGovernance({ canManage }: { canManage: boolean }) {
         bodyClassName="space-y-2"
       >
         {state.assetMaintenance.map((a: AssetMaintenance) => (
-          <div
-            key={a.id}
-            className="p-3 rounded-lg border border-border bg-card space-y-1 text-xs"
-          >
+          <div key={a.id} className="p-3 rounded-lg border border-border bg-card space-y-1 text-xs">
             <div className="flex items-center justify-between">
               <RefChip>{a.assetTag}</RefChip>
               <StatusBadge status={a.status} />

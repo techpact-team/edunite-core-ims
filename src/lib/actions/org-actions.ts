@@ -277,7 +277,9 @@ export function handleUpdateMilestoneStatus(
           status,
           notes: notes || x.notes,
           achievedDate:
-            status === "Achieved" ? new Date().toISOString().replace("T", " ").substring(0, 10) : x.achievedDate,
+            status === "Achieved"
+              ? new Date().toISOString().replace("T", " ").substring(0, 10)
+              : x.achievedDate,
         }
       : x,
   );

@@ -1,21 +1,8 @@
 import React from "react";
 import { useIMS } from "../../ims-context";
-import {
-  ClipboardList,
-  ShieldAlert,
-  AlertTriangle,
-} from "lucide-react";
-import {
-  ManagementDecision,
-  RiskItem,
-} from "../../ims-types";
-import {
-  SectionCard,
-  StatusBadge,
-  RefChip,
-  InfoCallout,
-  EmptyState,
-} from "../ui-primitives";
+import { ClipboardList, ShieldAlert, AlertTriangle } from "lucide-react";
+import { ManagementDecision, RiskItem } from "../../ims-types";
+import { SectionCard, StatusBadge, RefChip, InfoCallout, EmptyState } from "../ui-primitives";
 
 export function DecisionsAndRisk() {
   const { state } = useIMS();
@@ -56,8 +43,8 @@ export function DecisionsAndRisk() {
       </SectionCard>
 
       <InfoCallout tone="warning" icon={AlertTriangle}>
-        Risk ratings reflect existing controls and mitigation actions. Thresholds are configurable by
-        authorised administrators — no organisational risk limits are invented.
+        Risk ratings reflect existing controls and mitigation actions. Thresholds are configurable
+        by authorised administrators — no organisational risk limits are invented.
       </InfoCallout>
 
       <SectionCard
@@ -67,7 +54,10 @@ export function DecisionsAndRisk() {
         bodyClassName="space-y-2"
       >
         {state.risks.map((r: RiskItem) => (
-          <div key={r.id} className="p-4 rounded-lg border border-border bg-card space-y-1.5 text-xs">
+          <div
+            key={r.id}
+            className="p-4 rounded-lg border border-border bg-card space-y-1.5 text-xs"
+          >
             <div className="flex items-center justify-between">
               <RefChip>{r.reference}</RefChip>
               <div className="flex items-center gap-1.5">
@@ -81,8 +71,7 @@ export function DecisionsAndRisk() {
             <p className="text-foreground text-[11px] leading-snug">{r.description}</p>
             <div className="grid grid-cols-2 gap-2 text-[11px] text-muted-foreground border-t border-border pt-1.5">
               <div>
-                Likelihood:{" "}
-                <span className="text-foreground font-medium">{r.likelihood}</span>
+                Likelihood: <span className="text-foreground font-medium">{r.likelihood}</span>
               </div>
               <div>
                 Impact: <span className="text-foreground font-medium">{r.impact}</span>

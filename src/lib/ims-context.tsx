@@ -16,11 +16,13 @@ import { handleProfileChangeSubmit, createAuditLog } from "./actions/profile-act
 import { handleLeaveSubmit, handleLeaveReview } from "./actions/leave-actions";
 import { downloadAttachment as downloadAttachmentFile, downloadTextDocument } from "./file-utils";
 import { useIMSOrgActions, type IMSOrgActions } from "./use-ims-org-actions";
+// re-export the action shape so the context type surface stays internal to this module
+export type { IMSOrgActions };
 
 export const BRAND_LOGO_URL =
   "https://vibe.filesafe.space/1794402760003288526/attachments/e77fc155-ec50-48a8-9745-7e57155f01f8.jpg";
 
-interface IMSContextType {
+interface IMSContextType extends IMSOrgActions {
   state: IMSState;
   currentUser: UserAccount;
   switchUser: (userId: string) => void;
@@ -104,6 +106,9 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
 
   const currentUser: UserAccount =
     state.users.find((u) => u.id === state.currentUserId) ?? state.users[0]!;
+
+  // Governance / service-desk / supplier / milestone / maintenance actions
+  const orgActions = useIMSOrgActions(state, currentUser, setState);
 
   const switchUser = (userId: string) => {
     const target = state.users.find((u) => u.id === userId);
@@ -653,6 +658,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
   return (
     <IMSContext.Provider
       value={{
+        ...orgActions,
         state,
         currentUser,
         switchUser,

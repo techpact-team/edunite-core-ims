@@ -28,8 +28,6 @@ export function ServiceRequestSection({ canManage }: { canManage: boolean }) {
       category: srCategory,
       title: srTitle,
       description: srDescription,
-      requestedBy: currentUser.name,
-      requestedByEmployeeId: currentUser.employeeId,
       priority: srPriority,
     });
     setSrTitle("");
@@ -39,8 +37,7 @@ export function ServiceRequestSection({ canManage }: { canManage: boolean }) {
 
   const myRequests = state.serviceRequests.filter(
     (s: ServiceRequest) =>
-      s.requestedByEmployeeId === currentUser.employeeId ||
-      (canManage && s.status !== "Closed"),
+      s.requestedByEmployeeId === currentUser.employeeId || (canManage && s.status !== "Closed"),
   );
 
   return (

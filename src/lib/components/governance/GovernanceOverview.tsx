@@ -1,13 +1,6 @@
 import React from "react";
 import { useIMS } from "../../ims-context";
-import {
-  Target,
-  ClipboardList,
-  Landmark,
-  ShieldAlert,
-  ShieldCheck,
-  Scale,
-} from "lucide-react";
+import { Target, ClipboardList, Landmark, ShieldAlert, ShieldCheck, Scale } from "lucide-react";
 import {
   ManagementDecision,
   StrategicObjective,
@@ -101,7 +94,10 @@ export function GovernanceOverview() {
           bodyClassName="space-y-2"
         >
           {state.strategicObjectives.map((o: StrategicObjective) => (
-            <div key={o.id} className="p-3 rounded-lg border border-border bg-card space-y-1.5 text-xs">
+            <div
+              key={o.id}
+              className="p-3 rounded-lg border border-border bg-card space-y-1.5 text-xs"
+            >
               <div className="flex items-center justify-between">
                 <RefChip>{o.code}</RefChip>
                 <StatusBadge status={o.status} />
@@ -133,7 +129,10 @@ export function GovernanceOverview() {
           bodyClassName="space-y-2"
         >
           {state.decisions.map((d: ManagementDecision) => (
-            <div key={d.id} className="p-3 rounded-lg border border-border bg-card space-y-1 text-xs">
+            <div
+              key={d.id}
+              className="p-3 rounded-lg border border-border bg-card space-y-1 text-xs"
+            >
               <div className="flex items-center justify-between">
                 <RefChip>{d.reference}</RefChip>
                 <StatusBadge status={d.status} />
