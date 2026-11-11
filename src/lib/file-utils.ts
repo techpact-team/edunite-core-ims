@@ -16,8 +16,19 @@ export const ALLOWED_MIME_TYPES = [
 ];
 
 export const ALLOWED_EXTENSIONS = [
-  "pdf", "doc", "docx", "xls", "xlsx", "csv", "ppt", "pptx",
-  "jpg", "jpeg", "png", "webp", "zip",
+  "pdf",
+  "doc",
+  "docx",
+  "xls",
+  "xlsx",
+  "csv",
+  "ppt",
+  "pptx",
+  "jpg",
+  "jpeg",
+  "png",
+  "webp",
+  "zip",
 ];
 
 export const MAX_FILE_SIZE_BYTES = 8 * 1024 * 1024; // 8 MB cap for localStorage persistence
@@ -37,7 +48,10 @@ export function validateFile(file: File): FileValidationResult {
   }
   const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
   if (!ALLOWED_EXTENSIONS.includes(ext)) {
-    return { ok: false, error: `.${ext} files are not permitted. Allowed: ${ALLOWED_EXTENSIONS.join(", ")}.` };
+    return {
+      ok: false,
+      error: `.${ext} files are not permitted. Allowed: ${ALLOWED_EXTENSIONS.join(", ")}.`,
+    };
   }
   // Reject executable/script types that could masquerade as docs
   const blocked = ["exe", "bat", "cmd", "sh", "js", "ts", "html", "svg"];

@@ -1,10 +1,6 @@
 import React, { useState } from "react";
 import { useIMS } from "../ims-context";
-import {
-  ShoppingCart,
-  FolderKanban,
-  Server,
-} from "lucide-react";
+import { ShoppingCart, FolderKanban, Server } from "lucide-react";
 import { ProcurementRequisition, ProjectGrant, AssetRecord } from "../ims-types";
 import {
   PageHeader,
@@ -48,7 +44,7 @@ export function OperationsModule({ defaultSection }: { defaultSection: Section }
   };
 
   const openRequisitions = state.procurementRequisitions.filter(
-    (p: ProcurementRequisition) => !p.status.includes("Archived")
+    (p: ProcurementRequisition) => !p.status.includes("Archived"),
   ).length;
   const activeProjects = state.projects.length;
   const assets = state.assets.length;
@@ -73,15 +69,42 @@ export function OperationsModule({ defaultSection }: { defaultSection: Section }
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {section === "procurement" ? (
           <>
-            <StatCard label="Open Requisitions" value={openRequisitions} icon={ShoppingCart} tone="review" />
-            <StatCard label="Pending Quotes" value={state.procurementRequisitions.filter((p) => p.status === "Budget Check").length} icon={ShoppingCart} tone="pending" />
-            <StatCard label="Active Tenders" value={state.procurementRequisitions.length} icon={ShoppingCart} tone="neutral" />
+            <StatCard
+              label="Open Requisitions"
+              value={openRequisitions}
+              icon={ShoppingCart}
+              tone="review"
+            />
+            <StatCard
+              label="Pending Quotes"
+              value={
+                state.procurementRequisitions.filter((p) => p.status === "Budget Check").length
+              }
+              icon={ShoppingCart}
+              tone="pending"
+            />
+            <StatCard
+              label="Active Tenders"
+              value={state.procurementRequisitions.length}
+              icon={ShoppingCart}
+              tone="neutral"
+            />
           </>
         ) : (
           <>
-            <StatCard label="Active Projects" value={activeProjects} icon={FolderKanban} tone="neutral" />
+            <StatCard
+              label="Active Projects"
+              value={activeProjects}
+              icon={FolderKanban}
+              tone="neutral"
+            />
             <StatCard label="Registered Assets" value={assets} icon={Server} tone="neutral" />
-            <StatCard label="Total Grant Value" value={`$${state.projects.reduce((a, p) => a + p.totalGrant, 0).toLocaleString()}`} icon={FolderKanban} tone="positive" />
+            <StatCard
+              label="Total Grant Value"
+              value={`$${state.projects.reduce((a, p) => a + p.totalGrant, 0).toLocaleString()}`}
+              icon={FolderKanban}
+              tone="positive"
+            />
           </>
         )}
       </div>
@@ -139,7 +162,8 @@ export function OperationsModule({ defaultSection }: { defaultSection: Section }
                 />
               </Field>
               <InfoCallout tone="warning" icon={ShoppingCart}>
-                Procurements over the configured threshold require independent supplier quotations and a conflict-of-interest sign-off.
+                Procurements over the configured threshold require independent supplier quotations
+                and a conflict-of-interest sign-off.
               </InfoCallout>
               <PrimaryButton type="submit" className="w-full">
                 Create Procurement Requisition
@@ -252,13 +276,9 @@ export function OperationsModule({ defaultSection }: { defaultSection: Section }
                 </div>
                 <div className="text-muted-foreground">
                   Custodian:{" "}
-                  <span className="font-semibold text-foreground">
-                    {ast.assignedEmployeeName}
-                  </span>
+                  <span className="font-semibold text-foreground">{ast.assignedEmployeeName}</span>
                 </div>
-                <div className="text-[11px] text-muted-foreground">
-                  Location: {ast.location}
-                </div>
+                <div className="text-[11px] text-muted-foreground">Location: {ast.location}</div>
               </div>
             ))}
           </SectionCard>

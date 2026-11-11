@@ -32,11 +32,7 @@ import {
   PrimaryButton,
 } from "./ui-primitives";
 
-export function ExecutiveDashboard({
-  onNavigate,
-}: {
-  onNavigate: (tab: string) => void;
-}) {
+export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) => void }) {
   const { state, currentUser } = useIMS();
 
   const role = currentUser.role;
@@ -54,36 +50,26 @@ export function ExecutiveDashboard({
   /* ---------- derived metrics ---------- */
   const totalEmployees = state.users.length;
   const activeEmployees = state.users.filter(
-    (u) => u.employmentStatus === "Full-Time Active"
+    (u) => u.employmentStatus === "Full-Time Active",
   ).length;
 
   const pendingLeaves = state.leaveRequests.filter(
-    (l: LeaveRequest) =>
-      l.status !== "Approved" && !l.status.includes("Rejected")
+    (l: LeaveRequest) => l.status !== "Approved" && !l.status.includes("Rejected"),
   );
   const pendingFinance = state.financialRequests.filter(
-    (f: FinancialRequest) =>
-      !f.status.includes("Paid") && !f.status.includes("Rejected")
+    (f: FinancialRequest) => !f.status.includes("Paid") && !f.status.includes("Rejected"),
   );
   const pendingProcurement = state.procurementRequisitions.filter(
-    (p: ProcurementRequisition) => p.status !== "Invoice Matched & Sent to Finance"
+    (p: ProcurementRequisition) => p.status !== "Invoice Matched & Sent to Finance",
   );
 
-  const totalBudget = state.departments.reduce(
-    (acc, d) => acc + d.budgetAllocated,
-    0
-  );
-  const totalSpent = state.departments.reduce(
-    (acc, d) => acc + d.budgetSpent,
-    0
-  );
+  const totalBudget = state.departments.reduce((acc, d) => acc + d.budgetAllocated, 0);
+  const totalSpent = state.departments.reduce((acc, d) => acc + d.budgetSpent, 0);
   const budgetPct = totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0;
 
   const unreadNotifs = state.notifications.filter(
     (n: SystemNotification) =>
-      !n.read &&
-      (n.recipientRole === role ||
-        n.recipientEmployeeId === currentUser.employeeId)
+      !n.read && (n.recipientRole === role || n.recipientEmployeeId === currentUser.employeeId),
   ).length;
 
   /* ---------- role-based "My Tasks" ---------- */
@@ -107,7 +93,7 @@ export function ExecutiveDashboard({
           status: l.status,
           action: "Review leave",
           go: "hr-module",
-        })
+        }),
       );
   }
   if (isHR) {
@@ -120,7 +106,7 @@ export function ExecutiveDashboard({
           status: r.status,
           action: "Review profile change",
           go: "hr-module",
-        })
+        }),
       );
     state.leaveRequests
       .filter((l) => l.status === "Supervisor Approved")
@@ -131,7 +117,7 @@ export function ExecutiveDashboard({
           status: l.status,
           action: "Validate leave",
           go: "hr-module",
-        })
+        }),
       );
   }
   if (isFinance) {
@@ -140,7 +126,8 @@ export function ExecutiveDashboard({
         if (role === "staff_finance") return f.status === "Submitted to Staff Finance";
         if (role === "admin_finance") return f.status === "Admin Finance Review";
         if (role === "management_finance") return f.status === "Management Finance Review";
-        if (role === "executive_director") return f.status === "Awaiting Executive Director Approval";
+        if (role === "executive_director")
+          return f.status === "Awaiting Executive Director Approval";
         return false;
       })
       .forEach((f) =>
@@ -148,10 +135,9 @@ export function ExecutiveDashboard({
           ref: f.reference,
           title: `${f.formCode} — ${f.payee} (${f.currency} ${f.amount.toLocaleString()})`,
           status: f.status,
-          action:
-            role === "executive_director" ? "Final approval" : "Review voucher",
+          action: role === "executive_director" ? "Final approval" : "Review voucher",
           go: "finance-module",
-        })
+        }),
       );
   }
   if (isExec) {
@@ -164,7 +150,7 @@ export function ExecutiveDashboard({
           status: l.status,
           action: "Approve leave",
           go: "hr-module",
-        })
+        }),
       );
   }
 
@@ -177,35 +163,35 @@ export function ExecutiveDashboard({
     quickActions.push(
       { label: "Submit Leave", icon: Calendar, go: "self-service" },
       { label: "Submit Expense", icon: FileText, go: "self-service" },
-      { label: "Update Profile", icon: UserCog, go: "self-service" }
+      { label: "Update Profile", icon: UserCog, go: "self-service" },
     );
   }
   if (isHR) {
     quickActions.push(
       { label: "Review Requests", icon: CheckCircle2, go: "hr-module" },
       { label: "Upload Contract", icon: FileText, go: "hr-module" },
-      { label: "Policies", icon: ShieldAlert, go: "policies" }
+      { label: "Policies", icon: ShieldAlert, go: "policies" },
     );
   }
   if (isFinance) {
     quickActions.push(
       { label: "Approvals", icon: Landmark, go: "finance-module" },
       { label: "Reconcile", icon: CheckCircle2, go: "finance-module" },
-      { label: "Reports", icon: FileText, go: "audit-logs" }
+      { label: "Reports", icon: FileText, go: "audit-logs" },
     );
   }
   if (isExec) {
     quickActions.push(
       { label: "Approvals", icon: Landmark, go: "finance-module" },
       { label: "Departments", icon: Briefcase, go: "departments" },
-      { label: "Audit", icon: ShieldAlert, go: "audit-logs" }
+      { label: "Audit", icon: ShieldAlert, go: "audit-logs" },
     );
   }
   if (isAuditor) {
     quickActions.push(
       { label: "Audit Logs", icon: ShieldAlert, go: "audit-logs" },
       { label: "Compliance", icon: CheckCircle2, go: "audit-logs" },
-      { label: "Policies", icon: FileText, go: "policies" }
+      { label: "Policies", icon: FileText, go: "policies" },
     );
   }
 
@@ -220,7 +206,7 @@ export function ExecutiveDashboard({
         hint={`${totalEmployees} total`}
         icon={Users}
         tone="neutral"
-      />
+      />,
     );
   }
   if (isFinance || isExec) {
@@ -232,7 +218,7 @@ export function ExecutiveDashboard({
         hint="Finance queue"
         icon={Landmark}
         tone="pending"
-      />
+      />,
     );
     kpiCards.push(
       <StatCard
@@ -242,7 +228,7 @@ export function ExecutiveDashboard({
         hint={`$${totalSpent.toLocaleString()} of $${totalBudget.toLocaleString()}`}
         icon={FolderKanban}
         tone={budgetPct > 85 ? "warning" : "positive"}
-      />
+      />,
     );
   }
   if (isHR || isSupervisor || isExec) {
@@ -254,7 +240,7 @@ export function ExecutiveDashboard({
         hint="Awaiting review"
         icon={Clock}
         tone="pending"
-      />
+      />,
     );
   }
   if (isExec || isAuditor) {
@@ -266,7 +252,7 @@ export function ExecutiveDashboard({
         hint="Active requisitions"
         icon={ShoppingCart}
         tone="neutral"
-      />
+      />,
     );
   }
   kpiCards.push(
@@ -277,7 +263,7 @@ export function ExecutiveDashboard({
       hint="Unread"
       icon={Bell}
       tone={unreadNotifs > 0 ? "pending" : "muted"}
-    />
+    />,
   );
 
   const today = new Date().toLocaleDateString("en-GB", {
@@ -293,18 +279,14 @@ export function ExecutiveDashboard({
       <div className="bg-card border border-border rounded-xl p-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-[11px] text-muted-foreground uppercase tracking-wide">
-              {today}
-            </p>
+            <p className="text-[11px] text-muted-foreground uppercase tracking-wide">{today}</p>
             <h1 className="text-xl font-bold text-foreground">
               Welcome back, {currentUser.name.split(" ")[0]}
             </h1>
             <p className="text-xs text-muted-foreground">
               {currentUser.jobTitle} ·{" "}
-              {state.departments.find((d) => d.id === currentUser.departmentId)
-                ?.name ?? "General"}{" "}
-              ·{" "}
-              <span className="font-mono text-primary">{currentUser.employeeId}</span>
+              {state.departments.find((d) => d.id === currentUser.departmentId)?.name ?? "General"}{" "}
+              · <span className="font-mono text-primary">{currentUser.employeeId}</span>
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -316,9 +298,7 @@ export function ExecutiveDashboard({
       </div>
 
       {/* KPI grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-        {kpiCards}
-      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">{kpiCards}</div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* My Tasks */}
@@ -330,10 +310,7 @@ export function ExecutiveDashboard({
           bodyClassName="space-y-2"
         >
           {myTasks.length === 0 ? (
-            <EmptyState
-              message="No pending tasks for your role."
-              hint="All caught up."
-            />
+            <EmptyState message="No pending tasks for your role." hint="All caught up." />
           ) : (
             myTasks.slice(0, 6).map((t) => (
               <button
@@ -382,9 +359,7 @@ export function ExecutiveDashboard({
                   <div className="w-8 h-8 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
                     <Icon className="w-4 h-4 text-primary" />
                   </div>
-                  <span className="text-xs font-semibold text-foreground flex-1">
-                    {a.label}
-                  </span>
+                  <span className="text-xs font-semibold text-foreground flex-1">{a.label}</span>
                   <ArrowUpRight className="w-4 h-4 text-muted-foreground" />
                 </button>
               );
@@ -421,9 +396,7 @@ export function ExecutiveDashboard({
                   </span>
                   <RefChip>{log.recordRef}</RefChip>
                 </div>
-                <p className="text-foreground text-[11px] leading-snug">
-                  {log.details}
-                </p>
+                <p className="text-foreground text-[11px] leading-snug">{log.details}</p>
                 <p className="text-[10px] text-muted-foreground">
                   {log.actorName} · {log.actorRole.replace(/_/g, " ")}
                 </p>

@@ -5,7 +5,7 @@ import { createAuditLog } from "./profile-actions";
 export function handleLeaveSubmit(
   state: IMSState,
   actor: UserAccount,
-  data: Omit<LeaveRequest, "id" | "reference" | "status" | "approvalFlow" | "createdAt">
+  data: Omit<LeaveRequest, "id" | "reference" | "status" | "approvalFlow" | "createdAt">,
 ): Partial<IMSState> {
   const ref = `E2S-LVE-2025-${Math.floor(1000 + Math.random() * 9000)}`;
   const newLeave: LeaveRequest = {
@@ -39,7 +39,7 @@ export function handleLeaveSubmit(
     "SUBMIT_LEAVE_REQUEST",
     "LEAVE_MANAGEMENT",
     ref,
-    `Submitted ${data.daysRequested} days ${data.leaveType}`
+    `Submitted ${data.daysRequested} days ${data.leaveType}`,
   );
 
   return {
@@ -53,8 +53,9 @@ export function handleLeaveReview(
   state: IMSState,
   actor: UserAccount,
   requestId: string,
-  action: "Supervisor Approved" | "HR Validated" | "Approved" | "Rejected" | "Returned for Correction",
-  comments: string
+  action:
+    "Supervisor Approved" | "HR Validated" | "Approved" | "Rejected" | "Returned for Correction",
+  comments: string,
 ): Partial<IMSState> {
   const req = state.leaveRequests.find((l) => l.id === requestId);
   if (!req) return {};
@@ -86,8 +87,8 @@ export function handleLeaveReview(
         action === "Supervisor Approved"
           ? ("HR" as const)
           : action === "HR Validated"
-          ? ("Management" as const)
-          : ("Completed" as const),
+            ? ("Management" as const)
+            : ("Completed" as const),
       reviewedBy: actor.name,
       actionDate: new Date().toISOString().replace("T", " ").substring(0, 16),
       comments,
@@ -95,7 +96,7 @@ export function handleLeaveReview(
   ];
 
   const updatedLeaves = state.leaveRequests.map((l) =>
-    l.id === requestId ? { ...l, status: action, approvalFlow: updatedFlow } : l
+    l.id === requestId ? { ...l, status: action, approvalFlow: updatedFlow } : l,
   );
 
   const notifs: SystemNotification[] = [
@@ -131,7 +132,7 @@ export function handleLeaveReview(
     `LEAVE_${action.toUpperCase().replace(/\s+/g, "_")}`,
     "LEAVE_MANAGEMENT",
     req.reference,
-    `${action} by ${actor.name} (${actor.role}): ${comments}`
+    `${action} by ${actor.name} (${actor.role}): ${comments}`,
   );
 
   return {

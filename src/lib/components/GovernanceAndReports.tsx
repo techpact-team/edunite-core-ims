@@ -1,11 +1,37 @@
 import React, { useState } from "react";
 import { useIMS } from "../ims-context";
-import { BookOpen, ShieldCheck, Download, CheckCircle2, AlertCircle, Building, Plus, FileStack } from "lucide-react";
-import { PolicyDocument, Department, AuditTrailLog, SystemNotification, FormCatalogEntry } from "../ims-types";
+import {
+  BookOpen,
+  ShieldCheck,
+  Download,
+  CheckCircle2,
+  AlertCircle,
+  Building,
+  Plus,
+  FileStack,
+} from "lucide-react";
+import {
+  PolicyDocument,
+  Department,
+  AuditTrailLog,
+  SystemNotification,
+  FormCatalogEntry,
+} from "../ims-types";
 import { HR_FORM_CATALOG, FINANCE_FORM_CATALOG, formsForRole } from "../data/form-catalog";
 
-export function GovernanceAndReports({ view }: { view: "policies" | "departments" | "audit" | "notifications" | "forms" }) {
-  const { state, currentUser, acknowledgePolicy, markNotificationRead, addDepartment, downloadPolicy } = useIMS();
+export function GovernanceAndReports({
+  view,
+}: {
+  view: "policies" | "departments" | "audit" | "notifications" | "forms";
+}) {
+  const {
+    state,
+    currentUser,
+    acknowledgePolicy,
+    markNotificationRead,
+    addDepartment,
+    downloadPolicy,
+  } = useIMS();
 
   // Add Dept state
   const [newDeptName, setNewDeptName] = useState("");
@@ -42,7 +68,8 @@ export function GovernanceAndReports({ view }: { view: "policies" | "departments
               Central Policies & Procedures Library (Read-Only Official Repository)
             </h3>
             <p className="text-xs text-muted-foreground">
-              Employees can read, download and acknowledge policies. Version control prevents silent overwriting.
+              Employees can read, download and acknowledge policies. Version control prevents silent
+              overwriting.
             </p>
           </div>
 
@@ -50,7 +77,10 @@ export function GovernanceAndReports({ view }: { view: "policies" | "departments
             {state.policies.map((pol: PolicyDocument) => {
               const acknowledged = currentUser.acknowledgedPolicyIds.includes(pol.id);
               return (
-                <div key={pol.id} className="p-5 rounded-xl border border-border bg-card space-y-3 shadow-xs">
+                <div
+                  key={pol.id}
+                  className="p-5 rounded-xl border border-border bg-card space-y-3 shadow-xs"
+                >
                   <div className="flex items-center justify-between">
                     <span className="font-mono font-bold text-primary">{pol.reference}</span>
                     <span
@@ -68,10 +98,20 @@ export function GovernanceAndReports({ view }: { view: "policies" | "departments
                   <p className="text-muted-foreground text-[11px]">{pol.summary}</p>
 
                   <div className="grid grid-cols-2 gap-2 text-[11px] text-muted-foreground border-y border-border py-2">
-                    <div>Owner: <span className="text-foreground font-medium">{pol.documentOwner}</span></div>
-                    <div>Version: <span className="text-foreground font-mono font-bold">{pol.version}</span></div>
-                    <div>Effective: <span className="text-foreground">{pol.effectiveDate}</span></div>
-                    <div>Review Due: <span className="text-foreground">{pol.reviewDate}</span></div>
+                    <div>
+                      Owner:{" "}
+                      <span className="text-foreground font-medium">{pol.documentOwner}</span>
+                    </div>
+                    <div>
+                      Version:{" "}
+                      <span className="text-foreground font-mono font-bold">{pol.version}</span>
+                    </div>
+                    <div>
+                      Effective: <span className="text-foreground">{pol.effectiveDate}</span>
+                    </div>
+                    <div>
+                      Review Due: <span className="text-foreground">{pol.reviewDate}</span>
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
@@ -122,8 +162,16 @@ export function GovernanceAndReports({ view }: { view: "policies" | "departments
                     </span>
                   </div>
                   <h4 className="font-bold text-foreground">{d.name}</h4>
-                  <div className="text-muted-foreground">Department Head: <span className="font-semibold text-foreground">{d.headName}</span></div>
-                  <div className="text-muted-foreground">Budget Allocated: <span className="font-semibold text-foreground">${d.budgetAllocated.toLocaleString()}</span></div>
+                  <div className="text-muted-foreground">
+                    Department Head:{" "}
+                    <span className="font-semibold text-foreground">{d.headName}</span>
+                  </div>
+                  <div className="text-muted-foreground">
+                    Budget Allocated:{" "}
+                    <span className="font-semibold text-foreground">
+                      ${d.budgetAllocated.toLocaleString()}
+                    </span>
+                  </div>
                   <p className="text-[11px] text-muted-foreground">{d.description}</p>
                 </div>
               ))}
@@ -136,11 +184,38 @@ export function GovernanceAndReports({ view }: { view: "policies" | "departments
               <h4 className="font-bold text-sm text-foreground flex items-center gap-1.5">
                 <Plus className="w-4 h-4 text-primary" /> Configure New Department
               </h4>
-              <form onSubmit={handleAddDept} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <input type="text" value={newDeptName} onChange={(e) => setNewDeptName(e.target.value)} placeholder="Department Name" className="p-2 border border-border rounded bg-background" required />
-                <input type="text" value={newDeptCode} onChange={(e) => setNewDeptCode(e.target.value)} placeholder="Code (e.g. M&E)" className="p-2 border border-border rounded bg-background" required />
-                <input type="text" value={newDeptHead} onChange={(e) => setNewDeptHead(e.target.value)} placeholder="Head of Department" className="p-2 border border-border rounded bg-background" required />
-                <button type="submit" className="p-2 bg-primary text-primary-foreground font-semibold rounded hover:bg-primary/90">
+              <form
+                onSubmit={handleAddDept}
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+              >
+                <input
+                  type="text"
+                  value={newDeptName}
+                  onChange={(e) => setNewDeptName(e.target.value)}
+                  placeholder="Department Name"
+                  className="p-2 border border-border rounded bg-background"
+                  required
+                />
+                <input
+                  type="text"
+                  value={newDeptCode}
+                  onChange={(e) => setNewDeptCode(e.target.value)}
+                  placeholder="Code (e.g. M&E)"
+                  className="p-2 border border-border rounded bg-background"
+                  required
+                />
+                <input
+                  type="text"
+                  value={newDeptHead}
+                  onChange={(e) => setNewDeptHead(e.target.value)}
+                  placeholder="Head of Department"
+                  className="p-2 border border-border rounded bg-background"
+                  required
+                />
+                <button
+                  type="submit"
+                  className="p-2 bg-primary text-primary-foreground font-semibold rounded hover:bg-primary/90"
+                >
                   Save Department
                 </button>
               </form>
@@ -161,17 +236,25 @@ export function GovernanceAndReports({ view }: { view: "policies" | "departments
 
           <div className="space-y-2">
             {state.auditLogs.map((log: AuditTrailLog) => (
-              <div key={log.id} className="p-3 border border-border rounded-lg bg-card flex flex-col md:flex-row md:items-center justify-between gap-2">
+              <div
+                key={log.id}
+                className="p-3 border border-border rounded-lg bg-card flex flex-col md:flex-row md:items-center justify-between gap-2"
+              >
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
                     <span className="font-mono text-primary font-bold">{log.timestamp}</span>
-                    <span className="px-1.5 py-0.2 rounded font-bold text-[10px] bg-muted uppercase">{log.action}</span>
+                    <span className="px-1.5 py-0.2 rounded font-bold text-[10px] bg-muted uppercase">
+                      {log.action}
+                    </span>
                     <span className="font-mono text-muted-foreground">{log.recordRef}</span>
                   </div>
                   <div className="text-foreground font-medium">{log.details}</div>
                 </div>
                 <div className="text-right text-[11px] text-muted-foreground">
-                  <div>Actor: <span className="text-foreground font-semibold">{log.actorName}</span> ({log.actorRole})</div>
+                  <div>
+                    Actor: <span className="text-foreground font-semibold">{log.actorName}</span> (
+                    {log.actorRole})
+                  </div>
                   <div className="font-mono text-[10px]">{log.ipAddress}</div>
                 </div>
               </div>
@@ -182,13 +265,17 @@ export function GovernanceAndReports({ view }: { view: "policies" | "departments
 
       {view === "notifications" && (
         <div className="bg-card p-5 rounded-xl border border-border shadow-xs space-y-4 text-xs">
-          <h3 className="font-bold text-sm text-foreground">Role-Based System Notifications & Pending Reminders</h3>
+          <h3 className="font-bold text-sm text-foreground">
+            Role-Based System Notifications & Pending Reminders
+          </h3>
           <div className="space-y-2">
             {state.notifications.map((n: SystemNotification) => (
               <div
                 key={n.id}
                 className={`p-3.5 rounded-xl border transition-colors flex items-start justify-between gap-3 ${
-                  n.read ? "bg-muted/10 border-border opacity-70" : "bg-card border-primary/40 shadow-xs"
+                  n.read
+                    ? "bg-muted/10 border-border opacity-70"
+                    : "bg-card border-primary/40 shadow-xs"
                 }`}
               >
                 <div className="space-y-1">
@@ -223,29 +310,53 @@ export function GovernanceAndReports({ view }: { view: "policies" | "departments
               Digital Form Catalogue — 26 HR Forms & F01–F48 Finance Records
             </h3>
             <p className="text-xs text-muted-foreground">
-              Forms are filtered by your role and the approved authority matrix. Employee-accessible forms are shown to staff; administrator-only forms are restricted.
+              Forms are filtered by your role and the approved authority matrix. Employee-accessible
+              forms are shown to staff; administrator-only forms are restricted.
             </p>
           </div>
 
-          <FormCatalogueSection title="HR Forms (HR-01 to HR-26)" entries={HR_FORM_CATALOG} role={currentUser.role} />
-          <FormCatalogueSection title="Finance Forms (F01 to F48)" entries={FINANCE_FORM_CATALOG} role={currentUser.role} />
+          <FormCatalogueSection
+            title="HR Forms (HR-01 to HR-26)"
+            entries={HR_FORM_CATALOG}
+            role={currentUser.role}
+          />
+          <FormCatalogueSection
+            title="Finance Forms (F01 to F48)"
+            entries={FINANCE_FORM_CATALOG}
+            role={currentUser.role}
+          />
         </div>
       )}
     </div>
   );
 }
 
-function FormCatalogueSection({ title, entries, role }: { title: string; entries: FormCatalogEntry[]; role: string }) {
+function FormCatalogueSection({
+  title,
+  entries,
+  role,
+}: {
+  title: string;
+  entries: FormCatalogEntry[];
+  role: string;
+}) {
   const visible = formsForRole(role as any).filter((e) => entries.some((x) => x.code === e.code));
   return (
     <div className="bg-card border border-border rounded-xl p-5 shadow-xs space-y-3">
-      <h4 className="font-bold text-sm text-foreground">{title} <span className="text-[11px] font-normal text-muted-foreground">({visible.length} available to your role)</span></h4>
+      <h4 className="font-bold text-sm text-foreground">
+        {title}{" "}
+        <span className="text-[11px] font-normal text-muted-foreground">
+          ({visible.length} available to your role)
+        </span>
+      </h4>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
         {visible.map((f) => (
           <div key={f.code} className="p-3 rounded-lg border border-border bg-card space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="font-mono font-bold text-primary">{f.code}</span>
-              <span className="text-[9px] px-1.5 py-0.2 rounded font-semibold bg-muted text-muted-foreground uppercase">{f.employeeAccessible ? "Employee" : "Admin"}</span>
+              <span className="text-[9px] px-1.5 py-0.2 rounded font-semibold bg-muted text-muted-foreground uppercase">
+                {f.employeeAccessible ? "Employee" : "Admin"}
+              </span>
             </div>
             <div className="font-semibold text-foreground leading-tight">{f.title}</div>
             <div className="text-[11px] text-muted-foreground">{f.category}</div>

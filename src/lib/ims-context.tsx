@@ -23,14 +23,22 @@ interface IMSContextType {
   state: IMSState;
   currentUser: UserAccount;
   switchUser: (userId: string) => void;
-  submitProfileChange: (fieldName: string, oldValue: string, newValue: string, reason: string) => void;
+  submitProfileChange: (
+    fieldName: string,
+    oldValue: string,
+    newValue: string,
+    reason: string,
+  ) => void;
   reviewProfileChange: (requestId: string, status: "Approved" | "Rejected", notes: string) => void;
   acknowledgePolicy: (policyId: string) => void;
-  submitLeaveRequest: (data: Omit<LeaveRequest, "id" | "reference" | "status" | "approvalFlow" | "createdAt">) => void;
+  submitLeaveRequest: (
+    data: Omit<LeaveRequest, "id" | "reference" | "status" | "approvalFlow" | "createdAt">,
+  ) => void;
   reviewLeaveRequest: (
     requestId: string,
-    action: "Supervisor Approved" | "HR Validated" | "Approved" | "Rejected" | "Returned for Correction",
-    comments: string
+    action:
+      "Supervisor Approved" | "HR Validated" | "Approved" | "Rejected" | "Returned for Correction",
+    comments: string,
   ) => void;
   submitFinancialRequest: (data: {
     formCode: string;
@@ -44,14 +52,20 @@ interface IMSContextType {
   }) => void;
   advanceFinancialRequest: (
     requestId: string,
-    action: "Staff Recommended" | "Admin Recommended" | "Management Recommended" | "ED Approved" | "Rejected" | "Returned",
-    comments: string
+    action:
+      | "Staff Recommended"
+      | "Admin Recommended"
+      | "Management Recommended"
+      | "ED Approved"
+      | "Rejected"
+      | "Returned",
+    comments: string,
   ) => void;
   disbursePayment: (
     requestId: string,
     paymentMethod: "Bank Wire / EFT" | "Cheque" | "Mobile Money" | "Petty Cash",
     voucherNo: string,
-    evidenceRef: string
+    evidenceRef: string,
   ) => void;
   submitGrievance: (data: {
     category: GrievanceCase["category"];
@@ -101,9 +115,16 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     fieldName: string,
     oldValue: string,
     newValue: string,
-    reason: string
+    reason: string,
   ) => {
-    const patch = handleProfileChangeSubmit(state, currentUser, fieldName, oldValue, newValue, reason);
+    const patch = handleProfileChangeSubmit(
+      state,
+      currentUser,
+      fieldName,
+      oldValue,
+      newValue,
+      reason,
+    );
     setState((prev) => ({ ...prev, ...patch }));
     toast.success("Profile change request submitted to HR for validation.");
   };
@@ -111,7 +132,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
   const reviewProfileChange = (
     requestId: string,
     status: "Approved" | "Rejected",
-    notes: string
+    notes: string,
   ) => {
     const req = state.profileChangeRequests.find((r) => r.id === requestId);
     if (!req) return;
@@ -140,7 +161,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
             reviewedAt: new Date().toISOString().replace("T", " ").substring(0, 16),
             reviewNotes: notes,
           }
-        : r
+        : r,
     );
 
     const audit = createAuditLog(
@@ -148,7 +169,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       `PROFILE_CHANGE_${status.toUpperCase()}`,
       "EMPLOYEE_PROFILE",
       req.employeeId,
-      `HR ${status.toLowerCase()} update for ${req.fieldName}: ${notes}`
+      `HR ${status.toLowerCase()} update for ${req.fieldName}: ${notes}`,
     );
 
     setState((prev) => ({
@@ -174,7 +195,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       "POLICY_ACKNOWLEDGED",
       "ORGANIZATIONAL_POLICY",
       policyId,
-      `Acknowledged receipt and compliance with policy by ${currentUser.name}`
+      `Acknowledged receipt and compliance with policy by ${currentUser.name}`,
     );
 
     setState((prev) => ({
@@ -187,7 +208,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
   };
 
   const submitLeaveRequest = (
-    data: Omit<LeaveRequest, "id" | "reference" | "status" | "approvalFlow" | "createdAt">
+    data: Omit<LeaveRequest, "id" | "reference" | "status" | "approvalFlow" | "createdAt">,
   ) => {
     const patch = handleLeaveSubmit(state, currentUser, data);
     setState((prev) => ({ ...prev, ...patch }));
@@ -196,8 +217,9 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
 
   const reviewLeaveRequest = (
     requestId: string,
-    action: "Supervisor Approved" | "HR Validated" | "Approved" | "Rejected" | "Returned for Correction",
-    comments: string
+    action:
+      "Supervisor Approved" | "HR Validated" | "Approved" | "Rejected" | "Returned for Correction",
+    comments: string,
   ) => {
     const patch = handleLeaveReview(state, currentUser, requestId, action, comments);
     setState((prev) => ({ ...prev, ...patch }));
@@ -249,7 +271,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       "FINANCIAL_REQUISITION_SUBMITTED",
       "FINANCE_DISBURSEMENT",
       ref,
-      `Requested ${data.currency} ${data.amount} for ${data.payee} on budget line ${data.budgetLine}`
+      `Requested ${data.currency} ${data.amount} for ${data.payee} on budget line ${data.budgetLine}`,
     );
 
     setState((prev) => ({
@@ -263,23 +285,34 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
 
   const advanceFinancialRequest = (
     requestId: string,
-    action: "Staff Recommended" | "Admin Recommended" | "Management Recommended" | "ED Approved" | "Rejected" | "Returned",
-    comments: string
+    action:
+      | "Staff Recommended"
+      | "Admin Recommended"
+      | "Management Recommended"
+      | "ED Approved"
+      | "Rejected"
+      | "Returned",
+    comments: string,
   ) => {
     const req = state.financialRequests.find((f) => f.id === requestId);
     if (!req) return;
 
     if (req.requesterId === currentUser.employeeId) {
-      toast.error("Segregation of duties violation: You cannot approve or recommend your own transaction!");
+      toast.error(
+        "Segregation of duties violation: You cannot approve or recommend your own transaction!",
+      );
       return;
     }
 
     let newStatus = req.status;
     if (action === "Staff Recommended") newStatus = "Admin Finance Review";
-    else if (action === "Admin Recommended" || action === "Management Recommended") newStatus = "Awaiting Executive Director Approval";
+    else if (action === "Admin Recommended" || action === "Management Recommended")
+      newStatus = "Awaiting Executive Director Approval";
     else if (action === "ED Approved") {
       if (currentUser.role !== "executive_director") {
-        toast.error("Authority Matrix Violation: Final financial approval is restricted to the Executive Director!");
+        toast.error(
+          "Authority Matrix Violation: Final financial approval is restricted to the Executive Director!",
+        );
         return;
       }
       newStatus = "Approved by Executive Director";
@@ -302,7 +335,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
             status: newStatus,
             approvalHistory: [...f.approvalHistory, historyEntry],
           }
-        : f
+        : f,
     );
 
     const audit = createAuditLog(
@@ -310,7 +343,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       `FINANCE_${action.toUpperCase().replace(/\s+/g, "_")}`,
       "FINANCE_DISBURSEMENT",
       req.reference,
-      `Action ${action} by ${currentUser.name} (${currentUser.role}). Comments: ${comments}`
+      `Action ${action} by ${currentUser.name} (${currentUser.role}). Comments: ${comments}`,
     );
 
     setState((prev) => ({
@@ -326,13 +359,15 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     requestId: string,
     paymentMethod: "Bank Wire / EFT" | "Cheque" | "Mobile Money" | "Petty Cash",
     voucherNo: string,
-    evidenceRef: string
+    evidenceRef: string,
   ) => {
     const req = state.financialRequests.find((f) => f.id === requestId);
     if (!req) return;
 
     if (req.status !== "Approved by Executive Director") {
-      toast.error("Internal Control Error: Disbursement cannot occur before formal Executive Director approval!");
+      toast.error(
+        "Internal Control Error: Disbursement cannot occur before formal Executive Director approval!",
+      );
       return;
     }
 
@@ -361,7 +396,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
             paymentDetails,
             approvalHistory: [...f.approvalHistory, historyEntry],
           }
-        : f
+        : f,
     );
 
     const audit = createAuditLog(
@@ -369,7 +404,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       "PAYMENT_DISBURSED_RECONCILED",
       "FINANCE_DISBURSEMENT",
       req.reference,
-      `Disbursed ${req.currency} ${req.amount} via ${paymentMethod}. Voucher: ${voucherNo}, Evidence: ${evidenceRef}`
+      `Disbursed ${req.currency} ${req.amount} via ${paymentMethod}. Voucher: ${voucherNo}, Evidence: ${evidenceRef}`,
     );
 
     setState((prev) => ({
@@ -411,7 +446,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       "CONFIDENTIAL_GRIEVANCE_FILED",
       "HR_CASE_MANAGEMENT",
       ref,
-      `Confidential incident registered under category: ${data.category}. Conflict check flag: ${data.isConflictOfInterest}`
+      `Confidential incident registered under category: ${data.category}. Conflict check flag: ${data.isConflictOfInterest}`,
     );
 
     setState((prev) => ({
@@ -437,7 +472,8 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       title: data.title,
       requesterName: currentUser.name,
       department:
-        state.departments.find((d) => d.id === currentUser.departmentId)?.name || "General Department",
+        state.departments.find((d) => d.id === currentUser.departmentId)?.name ||
+        "General Department",
       estimatedCost: data.estimatedCost,
       currency: data.currency,
       ...(data.vendorSelected ? { vendorSelected: data.vendorSelected } : {}),
@@ -452,7 +488,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       "PROCUREMENT_REQUISITION_CREATED",
       "PROCUREMENT",
       ref,
-      `Requisition for ${data.title} (${data.currency} ${data.estimatedCost}) with ${data.quotationsReceived} quotations.`
+      `Requisition for ${data.title} (${data.currency} ${data.estimatedCost}) with ${data.quotationsReceived} quotations.`,
     );
 
     setState((prev) => ({
@@ -476,7 +512,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       "EMPLOYEE_DOCUMENT_UPLOADED",
       "CONTRACTS_DOCUMENTS",
       doc.employeeId,
-      `Uploaded ${doc.category}: ${doc.title} (${doc.version})`
+      `Uploaded ${doc.category}: ${doc.title} (${doc.version})`,
     );
 
     setState((prev) => ({
@@ -508,7 +544,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       "DEPARTMENT_CREATED",
       "ORGANIZATION_STRUCTURE",
       dept.code,
-      `Created department ${dept.name} with head ${dept.headName}`
+      `Created department ${dept.name} with head ${dept.headName}`,
     );
 
     setState((prev) => ({
@@ -526,7 +562,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       "FILE_ATTACHED",
       "DOCUMENT_MANAGEMENT",
       attachment.id,
-      `Uploaded "${attachment.name}" (${attachment.category}, ${attachment.size} bytes) to secure store.`
+      `Uploaded "${attachment.name}" (${attachment.category}, ${attachment.size} bytes) to secure store.`,
     );
     setState((prev) => ({
       ...prev,
@@ -542,7 +578,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       "FILE_REMOVED",
       "DOCUMENT_MANAGEMENT",
       id,
-      `Removed attachment "${att?.name ?? id}" from working set.`
+      `Removed attachment "${att?.name ?? id}" from working set.`,
     );
     setState((prev) => ({
       ...prev,
@@ -565,7 +601,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       "FILE_DOWNLOADED",
       "DOCUMENT_MANAGEMENT",
       id,
-      `Downloaded "${att.name}" (${att.category}).`
+      `Downloaded "${att.name}" (${att.category}).`,
     );
     setState((prev) => ({ ...prev, auditLogs: [audit, ...prev.auditLogs] }));
     downloadAttachmentFile(att);
@@ -578,7 +614,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       "POLICY_DOWNLOADED",
       "POLICIES_LIBRARY",
       reference,
-      `Downloaded verified copy of policy "${title}".`
+      `Downloaded verified copy of policy "${title}".`,
     );
     setState((prev) => ({ ...prev, auditLogs: [audit, ...prev.auditLogs] }));
     const content = `Edunite2Serve Official Policy\n\nReference: ${reference}\nTitle: ${title}\n\nThis is a verified read-only copy generated from the central Policies & Procedures Library. The authoritative version remains the approved document held in secure storage. Employees may read and acknowledge but must not edit, replace or overwrite official policy.\n\n— Edunite2Serve Integrated Management System`;
@@ -595,7 +631,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
         "ACCESS_DENIED_DOCUMENT",
         "CONTRACTS_DOCUMENTS",
         doc.id,
-        `Attempted to download document ${doc.title} belonging to ${employeeId}.`
+        `Attempted to download document ${doc.title} belonging to ${employeeId}.`,
       );
       setState((prev) => ({ ...prev, auditLogs: [audit, ...prev.auditLogs] }));
       return;
@@ -605,7 +641,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       "EMPLOYEE_DOCUMENT_DOWNLOADED",
       "CONTRACTS_DOCUMENTS",
       doc.id,
-      `Downloaded "${doc.title}" (${doc.category}) for employee ${employeeId}.`
+      `Downloaded "${doc.title}" (${doc.category}) for employee ${employeeId}.`,
     );
     setState((prev) => ({ ...prev, auditLogs: [audit, ...prev.auditLogs] }));
     const content = `Edunite2Serve Employee Document\n\nDocument: ${doc.title}\nCategory: ${doc.category}\nVersion: ${doc.version}\nEmployee ID: ${employeeId}\nUpload Date: ${doc.uploadDate}\nStatus: ${doc.status}\nConfidential: ${doc.confidential ? "Yes" : "No"}\n\nThis is a verified copy generated from the secure employee document repository. Signed contracts must not be altered.\n\n— Edunite2Serve Integrated Management System`;

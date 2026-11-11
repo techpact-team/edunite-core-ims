@@ -92,7 +92,8 @@ export const INITIAL_FINANCIAL_REQUESTS: FinancialRequest[] = [
     amount: 1450,
     currency: "USD",
     payee: "Amani Learning Supplies Ltd",
-    purpose: "Printing of 500 Community Wholeness Student Handbooks and Workbooks for April workshop",
+    purpose:
+      "Printing of 500 Community Wholeness Student Handbooks and Workbooks for April workshop",
     budgetLine: "EDU-402 Training & Learning Materials",
     status: "Awaiting Executive Director Approval",
     supportingDocsCount: 3,
@@ -135,7 +136,8 @@ export const INITIAL_FINANCIAL_REQUESTS: FinancialRequest[] = [
     amount: 320,
     currency: "USD",
     payee: "Emmanuel Baraka (Direct M-Pesa / EFT)",
-    purpose: "Field accommodation and local transport for 3-day school educator coaching in Machakos",
+    purpose:
+      "Field accommodation and local transport for 3-day school educator coaching in Machakos",
     budgetLine: "EDU-301 Travel & Field Per Diem",
     status: "Admin Finance Review",
     supportingDocsCount: 1,
@@ -257,7 +259,8 @@ export const INITIAL_PROJECTS: ProjectGrant[] = [
     endDate: "2025-12-31",
     reportingDeadline: "2025-04-30",
     status: "Active",
-    restrictedFundsNotes: "Funds restricted strictly to primary school mentorship & workbook distributions.",
+    restrictedFundsNotes:
+      "Funds restricted strictly to primary school mentorship & workbook distributions.",
   },
   {
     id: "proj-02",
@@ -341,7 +344,8 @@ export const INITIAL_GRIEVANCES: GrievanceCase[] = [
     isConflictOfInterestFlagged: false,
     alternativeRouteUsed: false,
     createdAt: "2025-03-14",
-    findingsSummary: "Physical inspection conducted with IT & facility lead. Certified electrician engaged.",
+    findingsSummary:
+      "Physical inspection conducted with IT & facility lead. Certified electrician engaged.",
   },
 ];
 
@@ -350,7 +354,8 @@ export const INITIAL_NOTIFICATIONS: SystemNotification[] = [
     id: "notif-01",
     recipientRole: "executive_director",
     title: "Financial Request Pending Final Approval",
-    description: "F01 Payment Voucher E2S-FIN-2025-0089 ($1,450.00 USD) requires your final sign-off.",
+    description:
+      "F01 Payment Voucher E2S-FIN-2025-0089 ($1,450.00 USD) requires your final sign-off.",
     relatedRecordRef: "E2S-FIN-2025-0089",
     module: "Finance",
     createdAt: "2025-04-02 14:02",
@@ -361,7 +366,8 @@ export const INITIAL_NOTIFICATIONS: SystemNotification[] = [
     id: "notif-02",
     recipientRole: "staff_finance",
     title: "Payment Processing Authorised",
-    description: "Voucher E2S-FIN-2025-0078 ($2,800.00 USD) has been approved by ED for payment disbursement.",
+    description:
+      "Voucher E2S-FIN-2025-0078 ($2,800.00 USD) has been approved by ED for payment disbursement.",
     relatedRecordRef: "E2S-FIN-2025-0078",
     module: "Finance",
     createdAt: "2025-03-25 15:46",
@@ -372,7 +378,8 @@ export const INITIAL_NOTIFICATIONS: SystemNotification[] = [
     id: "notif-03",
     recipientRole: "hr_admin",
     title: "Leave Request Awaiting Validation",
-    description: "Emmanuel Baraka leave request (E2S-LVE-2025-0012) has been approved by supervisor Grace Mutua.",
+    description:
+      "Emmanuel Baraka leave request (E2S-LVE-2025-0012) has been approved by supervisor Grace Mutua.",
     relatedRecordRef: "E2S-LVE-2025-0012",
     module: "HR",
     createdAt: "2025-03-28 11:00",
@@ -383,7 +390,8 @@ export const INITIAL_NOTIFICATIONS: SystemNotification[] = [
     id: "notif-04",
     recipientEmployeeId: "E2S-006",
     title: "Supervisor Approved Your Leave",
-    description: "Your annual leave request for April 14-18 has passed supervisor review and is with HR.",
+    description:
+      "Your annual leave request for April 14-18 has passed supervisor review and is with HR.",
     relatedRecordRef: "E2S-LVE-2025-0012",
     module: "HR",
     createdAt: "2025-03-28 11:01",
@@ -401,7 +409,8 @@ export const INITIAL_AUDIT_LOGS: AuditTrailLog[] = [
     action: "RECOMMEND_APPROVAL",
     recordType: "FINANCIAL_VOUCHER",
     recordRef: "E2S-FIN-2025-0089",
-    details: "Checked budget line EDU-402 against grant GNT-USAID-2024-02. Recommended to Executive Director.",
+    details:
+      "Checked budget line EDU-402 against grant GNT-USAID-2024-02. Recommended to Executive Director.",
     ipAddress: "192.168.1.45",
   },
   {
@@ -412,7 +421,8 @@ export const INITIAL_AUDIT_LOGS: AuditTrailLog[] = [
     action: "APPROVE_LEAVE_STAGE_1",
     recordType: "LEAVE_REQUEST",
     recordRef: "E2S-LVE-2025-0012",
-    details: "Supervisor approved 5-day annual leave for Emmanuel Baraka. Covering colleague confirmed.",
+    details:
+      "Supervisor approved 5-day annual leave for Emmanuel Baraka. Covering colleague confirmed.",
     ipAddress: "192.168.1.88",
   },
   {

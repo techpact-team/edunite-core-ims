@@ -1,11 +1,6 @@
 import React, { useRef, useState, useCallback } from "react";
 import { Upload, X, FileText, AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
-import {
-  validateFile,
-  readAsDataUrl,
-  humanFileSize,
-  makeAttachment,
-} from "../file-utils";
+import { validateFile, readAsDataUrl, humanFileSize, makeAttachment } from "../file-utils";
 import { FileAttachment } from "../ims-types";
 
 interface PendingFile {
@@ -61,9 +56,7 @@ export function FileUploader({
         if (!validation.ok) {
           const errMsg = validation.error ?? "Validation failed";
           setPending((prev) =>
-            prev.map((p, pi) =>
-              pi === idx ? { ...p, status: "error", error: errMsg } : p
-            )
+            prev.map((p, pi) => (pi === idx ? { ...p, status: "error", error: errMsg } : p)),
           );
           continue;
         }
@@ -72,21 +65,17 @@ export function FileUploader({
           const att = makeAttachment(file, dataUrl, category);
           onUploaded(att);
           setPending((prev) =>
-            prev.map((p, pi) =>
-              pi === idx ? { ...p, status: "ready", attachment: att } : p
-            )
+            prev.map((p, pi) => (pi === idx ? { ...p, status: "ready", attachment: att } : p)),
           );
         } catch (e: any) {
           const errMsg: string = e?.message ?? "Upload failed";
           setPending((prev) =>
-            prev.map((p, pi) =>
-              pi === idx ? { ...p, status: "error", error: errMsg } : p
-            )
+            prev.map((p, pi) => (pi === idx ? { ...p, status: "error", error: errMsg } : p)),
           );
         }
       }
     },
-    [category, onUploaded, multiple, pending.length]
+    [category, onUploaded, multiple, pending.length],
   );
 
   const onDrop = (e: React.DragEvent) => {
@@ -114,9 +103,7 @@ export function FileUploader({
         onDrop={onDrop}
         onClick={() => inputRef.current?.click()}
         className={`cursor-pointer border-2 border-dashed rounded-lg p-3 text-center transition-colors ${
-          dragOver
-            ? "border-primary bg-primary/10"
-            : "border-border bg-muted/20 hover:bg-muted/40"
+          dragOver ? "border-primary bg-primary/10" : "border-border bg-muted/20 hover:bg-muted/40"
         }`}
       >
         <Upload className="w-4 h-4 mx-auto text-muted-foreground mb-1" />

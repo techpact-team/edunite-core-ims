@@ -11,28 +11,17 @@ import { ChevronRight, Inbox } from "lucide-react";
 /* ------------------------------------------------------------------ */
 
 export type StatusTone =
-  | "neutral"
-  | "info"
-  | "review"
-  | "pending"
-  | "positive"
-  | "warning"
-  | "danger"
-  | "muted";
+  "neutral" | "info" | "review" | "pending" | "positive" | "warning" | "danger" | "muted";
 
 const TONE_CLASSES: Record<StatusTone, string> = {
   neutral: "bg-muted text-muted-foreground",
   info: "bg-[color-mix(in_oklab,var(--brand-cyan)_15%,white)] text-[color-mix(in_oklab,var(--brand-cyan)_55%,black)]",
   review:
     "bg-[color-mix(in_oklab,var(--primary)_12%,white)] text-[color-mix(in_oklab,var(--primary)_60%,black)]",
-  pending:
-    "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300",
-  positive:
-    "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300",
-  warning:
-    "bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300",
-  danger:
-    "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300",
+  pending: "bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300",
+  positive: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300",
+  warning: "bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300",
+  danger: "bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300",
   muted: "bg-muted/60 text-muted-foreground/80",
 };
 
@@ -41,14 +30,22 @@ export function statusTone(status: string): StatusTone {
   const s = status.toLowerCase();
   if (s.includes("reject")) return "danger";
   if (s.includes("return") || s.includes("correction")) return "warning";
-  if (s.includes("approved") && (s.includes("executive") || s.includes("ed ")))
+  if (s.includes("approved") && (s.includes("executive") || s.includes("ed "))) return "positive";
+  if (
+    s.includes("approved") ||
+    s.includes("completed") ||
+    s.includes("paid") ||
+    s.includes("reconciled")
+  )
     return "positive";
-  if (s.includes("approved") || s.includes("completed") || s.includes("paid") || s.includes("reconciled"))
-    return "positive";
-  if (s.includes("awaiting") || s.includes("pending") || s.includes("due") || s.includes("processing"))
+  if (
+    s.includes("awaiting") ||
+    s.includes("pending") ||
+    s.includes("due") ||
+    s.includes("processing")
+  )
     return "pending";
-  if (s.includes("review") || s.includes("validat") || s.includes("submitted"))
-    return "review";
+  if (s.includes("review") || s.includes("validat") || s.includes("submitted")) return "review";
   if (s.includes("draft") || s.includes("proposed")) return "info";
   if (s.includes("archived") || s.includes("cancelled") || s.includes("closed")) return "muted";
   if (s.includes("active") || s.includes("signed") || s.includes("verified")) return "positive";
@@ -61,13 +58,7 @@ export function statusTone(status: string): StatusTone {
 /* StatusBadge                                                         */
 /* ------------------------------------------------------------------ */
 
-export function StatusBadge({
-  status,
-  className = "",
-}: {
-  status: string;
-  className?: string;
-}) {
+export function StatusBadge({ status, className = "" }: { status: string; className?: string }) {
   const tone = statusTone(status);
   return (
     <span
@@ -113,9 +104,7 @@ export function StatCard({
         </span>
         {Icon && <Icon className={`w-4 h-4 ${toneText[tone]}`} />}
       </div>
-      <div className={`text-xl font-bold leading-tight ${toneText[tone]}`}>
-        {value}
-      </div>
+      <div className={`text-xl font-bold leading-tight ${toneText[tone]}`}>{value}</div>
       {hint && <div className="text-[11px] text-muted-foreground">{hint}</div>}
     </div>
   );
@@ -143,9 +132,7 @@ export function PageHeader({
           {Icon && <Icon className="w-5 h-5 text-primary" />}
           {title}
         </h1>
-        {description && (
-          <p className="text-xs text-muted-foreground max-w-2xl">{description}</p>
-        )}
+        {description && <p className="text-xs text-muted-foreground max-w-2xl">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
     </div>
@@ -174,9 +161,7 @@ export function SectionCard({
   bodyClassName?: string;
 }) {
   return (
-    <div
-      className={`bg-card border border-border rounded-xl ${className}`}
-    >
+    <div className={`bg-card border border-border rounded-xl ${className}`}>
       {(title || actions) && (
         <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-border">
           <div className="space-y-0.5 min-w-0">
@@ -342,9 +327,7 @@ export function SecondaryButton({
 /* ------------------------------------------------------------------ */
 
 export function RefChip({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="font-mono font-bold text-primary text-xs">{children}</span>
-  );
+  return <span className="font-mono font-bold text-primary text-xs">{children}</span>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -394,13 +377,7 @@ export function InfoCallout({
 /* ProgressSteps — simple horizontal stage indicator                   */
 /* ------------------------------------------------------------------ */
 
-export function ProgressSteps({
-  steps,
-  currentIndex,
-}: {
-  steps: string[];
-  currentIndex: number;
-}) {
+export function ProgressSteps({ steps, currentIndex }: { steps: string[]; currentIndex: number }) {
   return (
     <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-1">
       {steps.map((step, i) => {
@@ -414,8 +391,8 @@ export function ProgressSteps({
                   done
                     ? "bg-emerald-600 text-white"
                     : active
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground"
                 }`}
               >
                 {done ? "✓" : i + 1}
@@ -429,11 +406,7 @@ export function ProgressSteps({
               </span>
             </div>
             {i < steps.length - 1 && (
-              <span
-                className={`h-px w-6 shrink-0 ${
-                  done ? "bg-emerald-400" : "bg-border"
-                }`}
-              />
+              <span className={`h-px w-6 shrink-0 ${done ? "bg-emerald-400" : "bg-border"}`} />
             )}
           </React.Fragment>
         );

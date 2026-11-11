@@ -1,17 +1,12 @@
 import React, { useState } from "react";
 import { useIMS } from "../ims-context";
-import {
-  Users,
-  Clock,
-  ShieldAlert,
-  Upload,
-  ShieldCheck,
-} from "lucide-react";
+import { Users, Clock, ShieldAlert, Upload, ShieldCheck } from "lucide-react";
 import {
   LeaveRequest,
   GrievanceCase,
   ProfileChangeRequest,
   UserAccount,
+  EmployeeDocument,
 } from "../ims-types";
 import { FileUploader } from "./FileUploader";
 import {
@@ -45,13 +40,11 @@ export function HRModule() {
 
   const [docEmployeeId, setDocEmployeeId] = useState("E2S-006");
   const [docTitle, setDocTitle] = useState("");
-  const [docCategory, setDocCategory] = useState<string>(
-    "Employment Contract"
-  );
+  const [docCategory, setDocCategory] =
+    useState<EmployeeDocument["category"]>("Employment Contract");
   const [docVersion, setDocVersion] = useState("v1.0");
 
-  const isHRAdmin =
-    currentUser.role === "hr_admin" || currentUser.role === "system_admin";
+  const isHRAdmin = currentUser.role === "hr_admin" || currentUser.role === "system_admin";
   const isSupervisor = currentUser.role === "supervisor";
   const isExec = currentUser.role === "executive_director";
 
@@ -74,16 +67,20 @@ export function HRModule() {
   };
 
   const pendingLeaves = state.leaveRequests.filter(
-    (l: LeaveRequest) => l.status !== "Approved" && !l.status.includes("Rejected")
+    (l: LeaveRequest) => l.status !== "Approved" && !l.status.includes("Rejected"),
   ).length;
   const pendingProfile = state.profileChangeRequests.filter(
-    (p: ProfileChangeRequest) => p.status === "Pending HR Review"
+    (p: ProfileChangeRequest) => p.status === "Pending HR Review",
   ).length;
 
   const tabs = [
     { id: "leaves", label: "Leave Register", badge: isHRAdmin ? pendingLeaves : undefined },
     { id: "employees", label: "Employee Directory" },
-    { id: "profile-updates", label: "Profile Updates", badge: isHRAdmin ? pendingProfile : undefined },
+    {
+      id: "profile-updates",
+      label: "Profile Updates",
+      badge: isHRAdmin ? pendingProfile : undefined,
+    },
     { id: "grievances", label: "Grievances" },
     { id: "docs", label: "Documents" },
   ];
@@ -97,9 +94,27 @@ export function HRModule() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <StatCard label="Personnel" value={state.users.length} hint="All employees" icon={Users} tone="neutral" />
-        <StatCard label="Leave Pending" value={pendingLeaves} hint="Awaiting review" icon={Clock} tone="pending" />
-        <StatCard label="Profile Updates" value={pendingProfile} hint="Awaiting HR review" icon={ShieldCheck} tone="review" />
+        <StatCard
+          label="Personnel"
+          value={state.users.length}
+          hint="All employees"
+          icon={Users}
+          tone="neutral"
+        />
+        <StatCard
+          label="Leave Pending"
+          value={pendingLeaves}
+          hint="Awaiting review"
+          icon={Clock}
+          tone="pending"
+        />
+        <StatCard
+          label="Profile Updates"
+          value={pendingProfile}
+          hint="Awaiting HR review"
+          icon={ShieldCheck}
+          tone="review"
+        />
       </div>
 
       <SubTabs
@@ -141,14 +156,10 @@ export function HRModule() {
                   </div>
                   <div className="text-muted-foreground">
                     {req.startDate} → {req.endDate} · Covering:{" "}
-                    <span className="text-foreground font-medium">
-                      {req.coveringColleague}
-                    </span>
+                    <span className="text-foreground font-medium">{req.coveringColleague}</span>
                   </div>
                   {req.reason && (
-                    <div className="text-[11px] text-muted-foreground italic">
-                      {req.reason}
-                    </div>
+                    <div className="text-[11px] text-muted-foreground italic">{req.reason}</div>
                   )}
                   <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
                     {canSupervisorAct && (
@@ -157,7 +168,7 @@ export function HRModule() {
                           reviewLeaveRequest(
                             req.id,
                             "Supervisor Approved",
-                            "Supervisor endorsed coverage."
+                            "Supervisor endorsed coverage.",
                           )
                         }
                       >
@@ -170,7 +181,7 @@ export function HRModule() {
                           reviewLeaveRequest(
                             req.id,
                             "HR Validated",
-                            "HR verified leave balance and policy."
+                            "HR verified leave balance and policy.",
                           )
                         }
                       >
@@ -183,7 +194,7 @@ export function HRModule() {
                           reviewLeaveRequest(
                             req.id,
                             "Approved",
-                            "Executive Director sign-off granted."
+                            "Executive Director sign-off granted.",
                           )
                         }
                       >
@@ -192,9 +203,7 @@ export function HRModule() {
                     )}
                     {(canSupervisorAct || canHRAct || canExecAct) && (
                       <SecondaryButton
-                        onClick={() =>
-                          reviewLeaveRequest(req.id, "Rejected", "Declined.")
-                        }
+                        onClick={() => reviewLeaveRequest(req.id, "Rejected", "Declined.")}
                         className="text-destructive hover:bg-destructive/10"
                       >
                         Reject
@@ -265,33 +274,21 @@ export function HRModule() {
                 </div>
                 <div className="text-muted-foreground">
                   <span className="line-through">{req.oldValue}</span> →{" "}
-                  <span className="font-semibold text-foreground">
-                    {req.newValue}
-                  </span>
+                  <span className="font-semibold text-foreground">{req.newValue}</span>
                 </div>
-                <div className="text-muted-foreground text-[11px]">
-                  Reason: {req.reason}
-                </div>
+                <div className="text-muted-foreground text-[11px]">Reason: {req.reason}</div>
                 {isHRAdmin && req.status === "Pending HR Review" && (
                   <div className="flex gap-2 pt-2 border-t border-border">
                     <PrimaryButton
                       onClick={() =>
-                        reviewProfileChange(
-                          req.id,
-                          "Approved",
-                          "Verified supporting documents."
-                        )
+                        reviewProfileChange(req.id, "Approved", "Verified supporting documents.")
                       }
                     >
                       Approve & Update Record
                     </PrimaryButton>
                     <SecondaryButton
                       onClick={() =>
-                        reviewProfileChange(
-                          req.id,
-                          "Rejected",
-                          "Incomplete verification."
-                        )
+                        reviewProfileChange(req.id, "Rejected", "Incomplete verification.")
                       }
                       className="text-destructive hover:bg-destructive/10"
                     >
@@ -313,7 +310,9 @@ export function HRModule() {
           bodyClassName="space-y-3"
         >
           <InfoCallout tone="danger" icon={ShieldAlert}>
-            Case files are confidential. Investigator, decision-maker and appeal reviewer roles are kept separate. Conflict-of-interest flags route directly to Executive Director oversight.
+            Case files are confidential. Investigator, decision-maker and appeal reviewer roles are
+            kept separate. Conflict-of-interest flags route directly to Executive Director
+            oversight.
           </InfoCallout>
           {state.grievances.length === 0 ? (
             <EmptyState message="No confidential cases on record." />
@@ -328,7 +327,8 @@ export function HRModule() {
                   <StatusBadge status={c.status} />
                 </div>
                 <div className="text-muted-foreground">
-                  Category: <span className="font-semibold text-foreground">{c.category}</span> · Investigator:{" "}
+                  Category: <span className="font-semibold text-foreground">{c.category}</span> ·
+                  Investigator:{" "}
                   <span className="font-semibold text-foreground">{c.assignedInvestigator}</span>
                 </div>
                 <p className="text-muted-foreground">{c.summary}</p>
@@ -350,7 +350,10 @@ export function HRModule() {
           icon={Upload}
           bodyClassName="space-y-4"
         >
-          <form onSubmit={handleUpload} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <form
+            onSubmit={handleUpload}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+          >
             <Field label="Employee" required>
               <select
                 value={docEmployeeId}
@@ -377,15 +380,15 @@ export function HRModule() {
             <Field label="Category" required>
               <select
                 value={docCategory}
-                onChange={(e) => setDocCategory(e.target.value)}
+                onChange={(e) => setDocCategory(e.target.value as EmployeeDocument["category"])}
                 className={inputCls}
               >
                 <option value="Employment Contract">Employment Contract</option>
                 <option value="Contract Renewal">Contract Renewal</option>
                 <option value="Appointment Letter">Appointment Letter</option>
                 <option value="Job Description">Job Description</option>
-                <option value="Probation Review">Probation Review</option>
-                <option value="Performance Review">Performance Review</option>
+                <option value="Appraisal">Performance / Probation Review</option>
+                <option value="Clearance">Clearance</option>
               </select>
             </Field>
             <Field label="Version">

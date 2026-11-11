@@ -6,7 +6,7 @@ export function createAuditLog(
   action: string,
   recordType: string,
   recordRef: string,
-  details: string
+  details: string,
 ): AuditTrailLog {
   return {
     id: `aud-${Date.now()}`,
@@ -27,7 +27,7 @@ export function handleProfileChangeSubmit(
   fieldName: string,
   oldValue: string,
   newValue: string,
-  reason: string
+  reason: string,
 ): Partial<IMSState> {
   const newReq: ProfileChangeRequest = {
     id: `pcr-${Date.now()}`,
@@ -58,7 +58,7 @@ export function handleProfileChangeSubmit(
     "PROFILE_CHANGE_SUBMITTED",
     "EMPLOYEE_PROFILE",
     actor.employeeId,
-    `Requested change for ${fieldName} with reason: ${reason}`
+    `Requested change for ${fieldName} with reason: ${reason}`,
   );
 
   return {

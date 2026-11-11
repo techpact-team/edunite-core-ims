@@ -1,11 +1,6 @@
 import React, { useState } from "react";
 import { useIMS } from "../ims-context";
-import {
-  Landmark,
-  CheckCircle2,
-  Ban,
-  Paperclip,
-} from "lucide-react";
+import { Landmark, CheckCircle2, Ban, Paperclip } from "lucide-react";
 import { FinancialRequest } from "../ims-types";
 import { FileUploader } from "./FileUploader";
 import {
@@ -23,14 +18,7 @@ import {
   Field,
 } from "./ui-primitives";
 
-type FinStageKey =
-  | "staff"
-  | "admin"
-  | "mgmt"
-  | "ed"
-  | "paid"
-  | "rejected"
-  | "all";
+type FinStageKey = "staff" | "admin" | "mgmt" | "ed" | "paid" | "rejected" | "all";
 
 export function FinanceModule() {
   const {
@@ -44,9 +32,7 @@ export function FinanceModule() {
   } = useIMS();
   const [filter, setFilter] = useState<FinStageKey>("all");
   const [disburseVoucherNo, setDisburseVoucherNo] = useState("PV-2025-081");
-  const [disburseMethod, setDisburseMethod] = useState<string>(
-    "Bank Wire / EFT"
-  );
+  const [disburseMethod, setDisburseMethod] = useState<string>("Bank Wire / EFT");
   const [disburseEvidence, setDisburseEvidence] = useState("EFT-REF-889104");
 
   const isStaffFinance = currentUser.role === "staff_finance";
@@ -55,35 +41,29 @@ export function FinanceModule() {
   const isExec = currentUser.role === "executive_director";
   const isAuditor = currentUser.role === "auditor";
 
-  const isFinance =
-    isStaffFinance || isAdminFinance || isMgmtFinance || isExec || isAuditor;
+  const isFinance = isStaffFinance || isAdminFinance || isMgmtFinance || isExec || isAuditor;
 
   const filterFn = (r: FinancialRequest): boolean => {
     if (filter === "all") return true;
     if (filter === "paid") return r.status.includes("Paid");
     if (filter === "rejected") return r.status.includes("Rejected");
-    if (filter === "staff")
-      return r.status === "Submitted to Staff Finance";
+    if (filter === "staff") return r.status === "Submitted to Staff Finance";
     if (filter === "admin") return r.status === "Admin Finance Review";
-    if (filter === "mgmt")
-      return r.status === "Management Finance Review";
-    if (filter === "ed")
-      return r.status === "Awaiting Executive Director Approval";
+    if (filter === "mgmt") return r.status === "Management Finance Review";
+    if (filter === "ed") return r.status === "Awaiting Executive Director Approval";
     return true;
   };
 
   const requests = state.financialRequests.filter(filterFn);
 
   const pending = state.financialRequests.filter(
-    (f: FinancialRequest) =>
-      !f.status.includes("Paid") && !f.status.includes("Rejected")
+    (f: FinancialRequest) => !f.status.includes("Paid") && !f.status.includes("Rejected"),
   ).length;
   const paid = state.financialRequests.filter((f: FinancialRequest) =>
-    f.status.includes("Paid")
+    f.status.includes("Paid"),
   ).length;
   const awaitingED = state.financialRequests.filter(
-    (f: FinancialRequest) =>
-      f.status === "Awaiting Executive Director Approval"
+    (f: FinancialRequest) => f.status === "Awaiting Executive Director Approval",
   ).length;
 
   const tabs: SubTab[] = [
@@ -108,12 +88,32 @@ export function FinanceModule() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <StatCard label="Pending Approvals" value={pending} hint="In workflow" icon={Landmark} tone="pending" />
-        <StatCard label="Awaiting ED" value={awaitingED} hint="Final sign-off" icon={CheckCircle2} tone="review" />
-        <StatCard label="Paid & Reconciled" value={paid} hint="Completed" icon={CheckCircle2} tone="positive" />
+        <StatCard
+          label="Pending Approvals"
+          value={pending}
+          hint="In workflow"
+          icon={Landmark}
+          tone="pending"
+        />
+        <StatCard
+          label="Awaiting ED"
+          value={awaitingED}
+          hint="Final sign-off"
+          icon={CheckCircle2}
+          tone="review"
+        />
+        <StatCard
+          label="Paid & Reconciled"
+          value={paid}
+          hint="Completed"
+          icon={CheckCircle2}
+          tone="positive"
+        />
       </div>
 
-      {isFinance && <SubTabs tabs={tabs} active={filter} onChange={(t) => setFilter(t as FinStageKey)} />}
+      {isFinance && (
+        <SubTabs tabs={tabs} active={filter} onChange={(t) => setFilter(t as FinStageKey)} />
+      )}
 
       <div className="space-y-4">
         {requests.length === 0 ? (
@@ -122,23 +122,14 @@ export function FinanceModule() {
           requests.map((req: FinancialRequest) => {
             const isOwnRequest = req.requesterId === currentUser.employeeId;
             const canStaffCheck =
-              isStaffFinance &&
-              req.status === "Submitted to Staff Finance" &&
-              !isOwnRequest;
+              isStaffFinance && req.status === "Submitted to Staff Finance" && !isOwnRequest;
             const canAdminReview =
-              isAdminFinance &&
-              req.status === "Admin Finance Review" &&
-              !isOwnRequest;
+              isAdminFinance && req.status === "Admin Finance Review" && !isOwnRequest;
             const canMgmtReview =
-              isMgmtFinance &&
-              req.status === "Management Finance Review" &&
-              !isOwnRequest;
+              isMgmtFinance && req.status === "Management Finance Review" && !isOwnRequest;
             const canEDApprove =
-              isExec &&
-              req.status === "Awaiting Executive Director Approval" &&
-              !isOwnRequest;
-            const canDisburse =
-              isStaffFinance && req.status === "Approved by Executive Director";
+              isExec && req.status === "Awaiting Executive Director Approval" && !isOwnRequest;
+            const canDisburse = isStaffFinance && req.status === "Approved by Executive Director";
 
             return (
               <div
@@ -151,9 +142,7 @@ export function FinanceModule() {
                       {req.formCode}
                     </span>
                     <RefChip>{req.reference}</RefChip>
-                    <span className="font-semibold text-foreground">
-                      {req.formName}
-                    </span>
+                    <span className="font-semibold text-foreground">{req.formName}</span>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-extrabold text-foreground">
@@ -183,8 +172,7 @@ export function FinanceModule() {
                 </div>
 
                 <div className="p-3 bg-muted/30 rounded-lg text-muted-foreground">
-                  <span className="font-semibold text-foreground">Purpose:</span>{" "}
-                  {req.purpose}
+                  <span className="font-semibold text-foreground">Purpose:</span> {req.purpose}
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
@@ -195,7 +183,7 @@ export function FinanceModule() {
                           advanceFinancialRequest(
                             req.id,
                             "Staff Recommended",
-                            "Voucher verified against support documents."
+                            "Voucher verified against support documents.",
                           )
                         }
                       >
@@ -208,7 +196,7 @@ export function FinanceModule() {
                           advanceFinancialRequest(
                             req.id,
                             "Admin Recommended",
-                            "Budget available, quotes verified."
+                            "Budget available, quotes verified.",
                           )
                         }
                       >
@@ -221,7 +209,7 @@ export function FinanceModule() {
                           advanceFinancialRequest(
                             req.id,
                             "Management Recommended",
-                            "Recommendation to ED submitted."
+                            "Recommendation to ED submitted.",
                           )
                         }
                       >
@@ -234,7 +222,7 @@ export function FinanceModule() {
                           advanceFinancialRequest(
                             req.id,
                             "ED Approved",
-                            "Approved under authority matrix."
+                            "Approved under authority matrix.",
                           )
                         }
                         className="bg-emerald-600 hover:bg-emerald-700"
@@ -275,9 +263,10 @@ export function FinanceModule() {
                           onClick={() =>
                             disbursePayment(
                               req.id,
-                              disburseMethod as "Bank Wire / EFT" | "Cheque" | "Mobile Money" | "Petty Cash",
+                              disburseMethod as
+                                "Bank Wire / EFT" | "Cheque" | "Mobile Money" | "Petty Cash",
                               disburseVoucherNo,
-                              disburseEvidence
+                              disburseEvidence,
                             )
                           }
                         >
@@ -288,9 +277,7 @@ export function FinanceModule() {
 
                     {(canStaffCheck || canAdminReview || canMgmtReview || canEDApprove) && (
                       <SecondaryButton
-                        onClick={() =>
-                          advanceFinancialRequest(req.id, "Rejected", "Declined.")
-                        }
+                        onClick={() => advanceFinancialRequest(req.id, "Rejected", "Declined.")}
                         className="text-destructive hover:bg-destructive/10"
                       >
                         <Ban className="w-3.5 h-3.5" /> Reject
@@ -336,9 +323,7 @@ export function FinanceModule() {
                   </span>
                   {req.approvalHistory.map((step, idx) => (
                     <div key={idx} className="flex items-center gap-2 text-muted-foreground">
-                      <span className="font-mono text-primary font-semibold">
-                        {step.date}
-                      </span>
+                      <span className="font-mono text-primary font-semibold">{step.date}</span>
                       <span>•</span>
                       <span className="font-semibold text-foreground">
                         {step.actorName} ({step.role}):
@@ -354,7 +339,9 @@ export function FinanceModule() {
       </div>
 
       <InfoCallout tone="info" icon={Landmark}>
-        Final approval is linked to the exact transaction reference, payee, amount, currency and purpose. Any material change after approval requires re-review and re-approval. Finance may not process unauthorised transactions or approve their own prepared vouchers.
+        Final approval is linked to the exact transaction reference, payee, amount, currency and
+        purpose. Any material change after approval requires re-review and re-approval. Finance may
+        not process unauthorised transactions or approve their own prepared vouchers.
       </InfoCallout>
     </div>
   );

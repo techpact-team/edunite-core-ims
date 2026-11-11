@@ -78,7 +78,13 @@ export interface EmployeeDocument {
   id: string;
   employeeId: string;
   title: string;
-  category: "Employment Contract" | "Contract Renewal" | "Appointment Letter" | "Job Description" | "Appraisal" | "Clearance";
+  category:
+    | "Employment Contract"
+    | "Contract Renewal"
+    | "Appointment Letter"
+    | "Job Description"
+    | "Appraisal"
+    | "Clearance";
   version: string;
   uploadDate: string;
   expiryDate?: string;
@@ -108,7 +114,8 @@ export interface LeaveRequest {
   employeeId: string;
   employeeName: string;
   departmentId: string;
-  leaveType: "Annual Leave" | "Sick Leave" | "Compassionate" | "Maternity/Paternity" | "Study Leave";
+  leaveType:
+    "Annual Leave" | "Sick Leave" | "Compassionate" | "Maternity/Paternity" | "Study Leave";
   startDate: string;
   endDate: string;
   resumptionDate: string;
@@ -117,7 +124,13 @@ export interface LeaveRequest {
   handoverNotes: string;
   reason: string;
   medicalDocAttached?: boolean;
-  status: "Submitted" | "Supervisor Approved" | "HR Validated" | "Approved" | "Rejected" | "Returned for Correction";
+  status:
+    | "Submitted"
+    | "Supervisor Approved"
+    | "HR Validated"
+    | "Approved"
+    | "Rejected"
+    | "Returned for Correction";
   approvalFlow: {
     stage: "Supervisor" | "HR" | "Management" | "Completed";
     reviewedBy?: string;
@@ -138,7 +151,13 @@ export interface GrievanceCase {
   assignedInvestigator?: string | undefined;
   summary: string;
   evidenceFilesCount: number;
-  status: "Confidential - Logged" | "Investigation Active" | "Findings Submitted" | "Decision & Disciplinary" | "Closed" | "Under Appeal";
+  status:
+    | "Confidential - Logged"
+    | "Investigation Active"
+    | "Findings Submitted"
+    | "Decision & Disciplinary"
+    | "Closed"
+    | "Under Appeal";
   isConflictOfInterestFlagged: boolean;
   alternativeRouteUsed: boolean;
   createdAt: string;
@@ -177,7 +196,8 @@ export interface FinancialRequest {
     stepName: string;
     actorName: string;
     role: UserRole;
-    action: "Submitted" | "Recommended" | "Approved" | "Rejected" | "Returned" | "Payment Disbursed";
+    action:
+      "Submitted" | "Recommended" | "Approved" | "Rejected" | "Returned" | "Payment Disbursed";
     date: string;
     comments: string;
   }[];
@@ -233,7 +253,8 @@ export interface AssetRecord {
   id: string;
   assetTag: string;
   description: string;
-  category: "IT Hardware" | "Office Furniture" | "Vehicles" | "Machinery & Power" | "Medical & Educational";
+  category:
+    "IT Hardware" | "Office Furniture" | "Vehicles" | "Machinery & Power" | "Medical & Educational";
   purchaseDate: string;
   purchaseValue: number;
   currency: string;
@@ -241,7 +262,8 @@ export interface AssetRecord {
   location: string;
   assignedEmployeeName: string;
   department: string;
-  condition: "Brand New" | "Good Working" | "Fair" | "Needs Maintenance" | "Decommissioned / Disposed";
+  condition:
+    "Brand New" | "Good Working" | "Fair" | "Needs Maintenance" | "Decommissioned / Disposed";
   custodianNotes: string;
 }
 
