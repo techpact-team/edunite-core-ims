@@ -31,7 +31,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-ring-offset-background: var(--background);
+  --color-ring-offset-background: var(--ring-offset-background);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -56,104 +56,105 @@
 
 :root {
   --radius: 0.5rem;
-  /* Crisp clean white background with deep graphite brand tone */
-  --background: oklch(0.99 0.005 130);
-  --foreground: oklch(0.22 0.015 260);
+  /* Clean neutral surfaces */
+  --background: oklch(0.985 0.003 250);
+  --foreground: oklch(0.22 0.02 255);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.015 260);
+  --card-foreground: oklch(0.22 0.02 255);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.015 260);
-  
-  /* Primary is Edunite2Serve Forest Green from the logo: Enterprise for Wholeness */
-  --primary: oklch(0.48 0.16 142);
-  --primary-foreground: oklch(0.99 0 0);
+  --popover-foreground: oklch(0.22 0.02 255);
 
-  --secondary: oklch(0.96 0.015 142);
-  --secondary-foreground: oklch(0.32 0.12 142);
+  /* Primary is professional deep navy for navigation & headings */
+  --primary: oklch(0.34 0.06 255);
+  --primary-foreground: oklch(0.99 0.003 250);
 
-  --muted: oklch(0.96 0.005 240);
-  --muted-foreground: oklch(0.50 0.02 240);
+  --secondary: oklch(0.96 0.008 250);
+  --secondary-foreground: oklch(0.30 0.03 255);
 
-  --accent: oklch(0.95 0.02 142);
-  --accent-foreground: oklch(0.25 0.12 142);
+  --muted: oklch(0.965 0.004 250);
+  --muted-foreground: oklch(0.48 0.02 255);
 
-  --destructive: oklch(0.58 0.22 25);
+  --accent: oklch(0.95 0.012 255);
+  --accent-foreground: oklch(0.28 0.04 255);
+
+  --destructive: oklch(0.55 0.20 25);
   --destructive-foreground: oklch(0.99 0 0);
 
-  --border: oklch(0.91 0.01 142);
-  --input: oklch(0.90 0.01 142);
-  --ring: oklch(0.52 0.16 142);
+  --border: oklch(0.91 0.005 250);
+  --input: oklch(0.90 0.005 250);
+  --ring: oklch(0.40 0.06 255);
 
-  --chart-1: oklch(0.48 0.16 142); /* Green */
-  --chart-2: oklch(0.65 0.18 230); /* Cyan / Sky Blue */
-  --chart-3: oklch(0.68 0.19 50);  /* Orange */
-  --chart-4: oklch(0.58 0.24 340); /* Magenta / Pink */
-  --chart-5: oklch(0.78 0.18 85);  /* Gold / Yellow */
+  /* Positive / organisational green accent (Edunite2Serve Forest Green) */
+  --brand-green: oklch(0.50 0.12 150);
+  --brand-cyan: oklch(0.62 0.10 220);
+  --brand-orange: oklch(0.68 0.16 55);
+  --brand-magenta: oklch(0.58 0.20 340);
+  --brand-gold: oklch(0.78 0.15 85);
 
-  --sidebar: oklch(0.18 0.025 260);
-  --sidebar-foreground: oklch(0.96 0.005 240);
-  --sidebar-primary: oklch(0.55 0.18 142);
+  --chart-1: oklch(0.34 0.06 255); /* Navy */
+  --chart-2: oklch(0.50 0.12 150); /* Green */
+  --chart-3: oklch(0.62 0.10 220); /* Cyan */
+  --chart-4: oklch(0.68 0.16 55);  /* Orange */
+  --chart-5: oklch(0.58 0.20 340); /* Magenta */
+
+  /* Sidebar: deep navy */
+  --sidebar: oklch(0.26 0.05 258);
+  --sidebar-foreground: oklch(0.92 0.01 250);
+  --sidebar-primary: oklch(0.50 0.12 150);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.24 0.02 260);
-  --sidebar-accent-foreground: oklch(0.98 0 0);
-  --sidebar-border: oklch(0.28 0.015 260);
-  --sidebar-ring: oklch(0.55 0.18 142);
-
-  /* Specific Brand Tokens */
-  --brand-green: oklch(0.48 0.16 142);
-  --brand-cyan: oklch(0.65 0.18 230);
-  --brand-orange: oklch(0.68 0.19 50);
-  --brand-magenta: oklch(0.58 0.24 340);
-  --brand-gold: oklch(0.78 0.18 85);
+  --sidebar-accent: oklch(0.32 0.05 258);
+  --sidebar-accent-foreground: oklch(0.98 0.003 250);
+  --sidebar-border: oklch(0.34 0.04 258);
+  --sidebar-ring: oklch(0.50 0.12 150);
 }
 
 .dark {
-  --background: oklch(0.14 0.015 260);
-  --foreground: oklch(0.97 0.005 240);
-  --card: oklch(0.18 0.015 260);
-  --card-foreground: oklch(0.97 0.005 240);
-  --popover: oklch(0.18 0.015 260);
-  --popover-foreground: oklch(0.97 0.005 240);
+  --background: oklch(0.16 0.015 258);
+  --foreground: oklch(0.96 0.004 250);
+  --card: oklch(0.20 0.015 258);
+  --card-foreground: oklch(0.96 0.004 250);
+  --popover: oklch(0.20 0.015 258);
+  --popover-foreground: oklch(0.96 0.004 250);
 
-  --primary: oklch(0.58 0.18 142);
-  --primary-foreground: oklch(0.12 0.01 260);
+  --primary: oklch(0.55 0.08 255);
+  --primary-foreground: oklch(0.12 0.01 258);
 
-  --secondary: oklch(0.24 0.02 260);
-  --secondary-foreground: oklch(0.97 0.005 240);
+  --secondary: oklch(0.26 0.02 258);
+  --secondary-foreground: oklch(0.96 0.004 250);
 
-  --muted: oklch(0.24 0.02 260);
-  --muted-foreground: oklch(0.70 0.01 240);
+  --muted: oklch(0.26 0.02 258);
+  --muted-foreground: oklch(0.70 0.01 250);
 
-  --accent: oklch(0.26 0.03 142);
-  --accent-foreground: oklch(0.97 0.005 240);
+  --accent: oklch(0.30 0.03 258);
+  --accent-foreground: oklch(0.96 0.004 250);
 
-  --destructive: oklch(0.65 0.22 25);
+  --destructive: oklch(0.62 0.20 25);
   --destructive-foreground: oklch(0.99 0 0);
 
-  --border: oklch(0.28 0.015 260);
-  --input: oklch(0.28 0.015 260);
-  --ring: oklch(0.58 0.18 142);
+  --border: oklch(0.30 0.015 258);
+  --input: oklch(0.30 0.015 258);
+  --ring: oklch(0.55 0.08 255);
 
-  --chart-1: oklch(0.58 0.18 142);
-  --chart-2: oklch(0.68 0.18 230);
-  --chart-3: oklch(0.72 0.19 50);
-  --chart-4: oklch(0.65 0.24 340);
-  --chart-5: oklch(0.82 0.18 85);
+  --brand-green: oklch(0.60 0.13 150);
+  --brand-cyan: oklch(0.68 0.10 220);
+  --brand-orange: oklch(0.72 0.16 55);
+  --brand-magenta: oklch(0.65 0.20 340);
+  --brand-gold: oklch(0.82 0.15 85);
 
-  --sidebar: oklch(0.12 0.015 260);
-  --sidebar-foreground: oklch(0.96 0.005 240);
-  --sidebar-primary: oklch(0.58 0.18 142);
-  --sidebar-primary-foreground: oklch(0.12 0.01 260);
-  --sidebar-accent: oklch(0.20 0.02 260);
-  --sidebar-accent-foreground: oklch(0.98 0 0);
-  --sidebar-border: oklch(0.24 0.015 260);
-  --sidebar-ring: oklch(0.58 0.18 142);
+  --chart-1: oklch(0.55 0.08 255);
+  --chart-2: oklch(0.60 0.13 150);
+  --chart-3: oklch(0.68 0.10 220);
+  --chart-4: oklch(0.72 0.16 55);
+  --chart-5: oklch(0.65 0.20 340);
 
-  --brand-green: oklch(0.58 0.18 142);
-  --brand-cyan: oklch(0.68 0.18 230);
-  --brand-orange: oklch(0.72 0.19 50);
-  --brand-magenta: oklch(0.65 0.24 340);
-  --brand-gold: oklch(0.82 0.18 85);
+  --sidebar: oklch(0.14 0.015 258);
+  --sidebar-foreground: oklch(0.92 0.01 250);
+  --sidebar-primary: oklch(0.60 0.13 150);
+  --sidebar-primary-foreground: oklch(0.12 0.01 258);
+  --sidebar-accent: oklch(0.22 0.02 258);
+  --sidebar-accent-foreground: oklch(0.98 0.003 250);
+  --sidebar-border: oklch(0.24 0.015 258);
+  --sidebar-ring: oklch(0.60 0.13 150);
 }
 
 @layer base {
@@ -165,5 +166,14 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+}
+
+/* Hide scrollbar for horizontal nav rails */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
   }
 }

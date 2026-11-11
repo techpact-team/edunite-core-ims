@@ -1,22 +1,62 @@
 import React, { useState } from "react";
 import { useIMS } from "../ims-context";
-import { Users, FileSpreadsheet, ShieldAlert, CheckCircle, Clock, AlertTriangle, UserPlus, Briefcase, Upload } from "lucide-react";
-import { LeaveRequest, GrievanceCase, ProfileChangeRequest, UserAccount, FileAttachment } from "../ims-types";
+import {
+  Users,
+  Clock,
+  ShieldAlert,
+  Upload,
+  ShieldCheck,
+} from "lucide-react";
+import {
+  LeaveRequest,
+  GrievanceCase,
+  ProfileChangeRequest,
+  UserAccount,
+} from "../ims-types";
 import { FileUploader } from "./FileUploader";
-import { humanFileSize } from "../file-utils";
+import {
+  PageHeader,
+  SectionCard,
+  SubTabs,
+  StatCard,
+  StatusBadge,
+  Field,
+  PrimaryButton,
+  SecondaryButton,
+  EmptyState,
+  InfoCallout,
+  RefChip,
+} from "./ui-primitives";
 
 export function HRModule() {
-  const { currentUser, state, reviewLeaveRequest, reviewProfileChange, uploadEmployeeDoc, attachFile, removeAttachment, attachmentsForCategory, downloadAttachment } = useIMS();
-  const [activeHRTab, setActiveHRTab] = useState<"leaves" | "employees" | "profile-updates" | "grievances" | "docs">("leaves");
+  const {
+    currentUser,
+    state,
+    reviewLeaveRequest,
+    reviewProfileChange,
+    uploadEmployeeDoc,
+    attachFile,
+    removeAttachment,
+    attachmentsForCategory,
+  } = useIMS();
+  const [activeHRTab, setActiveHRTab] = useState<
+    "leaves" | "employees" | "profile-updates" | "grievances" | "docs"
+  >("leaves");
 
   const [docEmployeeId, setDocEmployeeId] = useState("E2S-006");
   const [docTitle, setDocTitle] = useState("");
-  const [docCategory, setDocCategory] = useState<any>("Employment Contract");
+  const [docCategory, setDocCategory] = useState<string>(
+    "Employment Contract"
+  );
   const [docVersion, setDocVersion] = useState("v1.0");
 
-  const isHRAdmin = currentUser.role === "hr_admin" || currentUser.role === "system_admin";
+  const isHRAdmin =
+    currentUser.role === "hr_admin" || currentUser.role === "system_admin";
   const isSupervisor = currentUser.role === "supervisor";
   const isExec = currentUser.role === "executive_director";
+
+  const inputCls =
+    "w-full text-xs p-2 rounded border border-input bg-background focus:ring-1 focus:ring-ring focus:outline-none";
 
   const handleUpload = (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,217 +73,336 @@ export function HRModule() {
     setDocTitle("");
   };
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-card p-4 rounded-xl border border-border">
-        <div>
-          <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-            <Users className="w-5 h-5 text-primary" />
-            Human Resources & Talent Management
-          </h2>
-          <p className="text-xs text-muted-foreground">
-            Personnel administration, 26 standard HR forms, contract lifecycle, leaves and confidential cases.
-          </p>
-        </div>
+  const pendingLeaves = state.leaveRequests.filter(
+    (l: LeaveRequest) => l.status !== "Approved" && !l.status.includes("Rejected")
+  ).length;
+  const pendingProfile = state.profileChangeRequests.filter(
+    (p: ProfileChangeRequest) => p.status === "Pending HR Review"
+  ).length;
 
-        <div className="flex items-center gap-2">
-          {(["leaves", "employees", "profile-updates", "grievances", "docs"] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveHRTab(tab)}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors ${
-                activeHRTab === tab ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {tab.replace("-", " ")}
-            </button>
-          ))}
-        </div>
+  const tabs = [
+    { id: "leaves", label: "Leave Register", badge: isHRAdmin ? pendingLeaves : undefined },
+    { id: "employees", label: "Employee Directory" },
+    { id: "profile-updates", label: "Profile Updates", badge: isHRAdmin ? pendingProfile : undefined },
+    { id: "grievances", label: "Grievances" },
+    { id: "docs", label: "Documents" },
+  ];
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="HR & People Management"
+        description="Personnel administration, contract lifecycle, leave, attendance and confidential cases — 26 standard HR forms."
+        icon={Users}
+      />
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <StatCard label="Personnel" value={state.users.length} hint="All employees" icon={Users} tone="neutral" />
+        <StatCard label="Leave Pending" value={pendingLeaves} hint="Awaiting review" icon={Clock} tone="pending" />
+        <StatCard label="Profile Updates" value={pendingProfile} hint="Awaiting HR review" icon={ShieldCheck} tone="review" />
       </div>
 
-      {activeHRTab === "leaves" && (
-        <div className="bg-card border border-border rounded-xl p-5 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
-              <Clock className="w-4 h-4 text-primary" />
-              Employee Leave Requests & Multi-Tier Approval Register
-            </h3>
-            <span className="text-xs text-muted-foreground">Workflow: Employee ➔ Supervisor ➔ HR ➔ Executive Director</span>
-          </div>
+      <SubTabs
+        tabs={tabs}
+        active={activeHRTab}
+        onChange={(t) => setActiveHRTab(t as typeof activeHRTab)}
+      />
 
-          <div className="space-y-3">
-            {state.leaveRequests.map((req: LeaveRequest) => {
+      {activeHRTab === "leaves" && (
+        <SectionCard
+          title="Leave Requests & Approval Register"
+          description="Employee → Supervisor → HR → Executive Director"
+          icon={Clock}
+          bodyClassName="space-y-3"
+        >
+          {state.leaveRequests.length === 0 ? (
+            <EmptyState message="No leave requests." />
+          ) : (
+            state.leaveRequests.map((req: LeaveRequest) => {
               const canSupervisorAct = isSupervisor && req.status === "Submitted";
               const canHRAct = isHRAdmin && req.status === "Supervisor Approved";
               const canExecAct = isExec && req.status === "HR Validated";
-
               return (
-                <div key={req.id} className="p-4 rounded-xl border border-border bg-card space-y-3 text-xs">
+                <div
+                  key={req.id}
+                  className="p-4 rounded-lg border border-border bg-card space-y-3 text-xs"
+                >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <span className="font-mono font-bold text-primary">{req.reference}</span>
-                      <span className="mx-2 text-muted-foreground">•</span>
-                      <span className="font-bold text-foreground">{req.employeeName} ({req.employeeId})</span>
-                      <span className="mx-2 text-muted-foreground">•</span>
-                      <span className="text-muted-foreground">{req.leaveType} ({req.daysRequested} Days)</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <RefChip>{req.reference}</RefChip>
+                      <span className="font-semibold text-foreground">
+                        {req.employeeName} ({req.employeeId})
+                      </span>
+                      <span className="text-muted-foreground">
+                        {req.leaveType} · {req.daysRequested} days
+                      </span>
                     </div>
-                    <span className="text-[10px] px-2 py-0.5 rounded font-bold uppercase bg-amber-100 text-amber-800">
-                      {req.status}
+                    <StatusBadge status={req.status} />
+                  </div>
+                  <div className="text-muted-foreground">
+                    {req.startDate} → {req.endDate} · Covering:{" "}
+                    <span className="text-foreground font-medium">
+                      {req.coveringColleague}
                     </span>
                   </div>
-
-                  <div className="text-muted-foreground">
-                    Dates: <span className="text-foreground font-medium">{req.startDate} to {req.endDate}</span> • Handover: <span className="text-foreground font-medium">{req.coveringColleague}</span>
-                  </div>
-                  <div className="text-muted-foreground italic">Reason: {req.reason} • Handover Notes: {req.handoverNotes}</div>
-
-                  <div className="flex items-center gap-2 pt-2 border-t border-border">
+                  {req.reason && (
+                    <div className="text-[11px] text-muted-foreground italic">
+                      {req.reason}
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
                     {canSupervisorAct && (
-                      <button
-                        onClick={() => reviewLeaveRequest(req.id, "Supervisor Approved", "Supervisor endorsed coverage.")}
-                        className="px-3 py-1 rounded bg-emerald-600 text-white font-semibold hover:bg-emerald-700"
+                      <PrimaryButton
+                        onClick={() =>
+                          reviewLeaveRequest(
+                            req.id,
+                            "Supervisor Approved",
+                            "Supervisor endorsed coverage."
+                          )
+                        }
                       >
-                        Supervisor Endorse ➔ Route to HR
-                      </button>
+                        Supervisor Endorse → HR
+                      </PrimaryButton>
                     )}
                     {canHRAct && (
-                      <button
-                        onClick={() => reviewLeaveRequest(req.id, "HR Validated", "HR verified leave balance and policy compliance.")}
-                        className="px-3 py-1 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700"
+                      <PrimaryButton
+                        onClick={() =>
+                          reviewLeaveRequest(
+                            req.id,
+                            "HR Validated",
+                            "HR verified leave balance and policy."
+                          )
+                        }
                       >
-                        HR Validate ➔ Route to Management
-                      </button>
+                        HR Validate → Management
+                      </PrimaryButton>
                     )}
                     {canExecAct && (
-                      <button
-                        onClick={() => reviewLeaveRequest(req.id, "Approved", "Executive Director formal sign-off granted.")}
-                        className="px-3 py-1 rounded bg-primary text-primary-foreground font-semibold hover:bg-primary/90"
+                      <PrimaryButton
+                        onClick={() =>
+                          reviewLeaveRequest(
+                            req.id,
+                            "Approved",
+                            "Executive Director sign-off granted."
+                          )
+                        }
                       >
-                        Executive Director Final Approval
-                      </button>
+                        Executive Director Approval
+                      </PrimaryButton>
                     )}
                     {(canSupervisorAct || canHRAct || canExecAct) && (
-                      <button
-                        onClick={() => reviewLeaveRequest(req.id, "Rejected", "Declined due to operational coverage requirements.")}
-                        className="px-3 py-1 rounded bg-destructive text-destructive-foreground font-semibold hover:bg-destructive/90"
+                      <SecondaryButton
+                        onClick={() =>
+                          reviewLeaveRequest(req.id, "Rejected", "Declined.")
+                        }
+                        className="text-destructive hover:bg-destructive/10"
                       >
                         Reject
-                      </button>
+                      </SecondaryButton>
                     )}
                     {!canSupervisorAct && !canHRAct && !canExecAct && (
                       <span className="text-[11px] text-muted-foreground italic">
-                        Current stage is waiting for assigned role action ({req.status}).
+                        Awaiting assigned role action ({req.status}).
                       </span>
                     )}
                   </div>
                 </div>
               );
-            })}
-          </div>
-        </div>
+            })
+          )}
+        </SectionCard>
       )}
 
       {activeHRTab === "employees" && (
-        <div className="bg-card border border-border rounded-xl p-5 shadow-xs space-y-4">
-          <h3 className="font-bold text-sm text-foreground">Edunite2Serve Personnel Master Directory</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-            {state.users.map((u: UserAccount) => (
-              <div key={u.id} className="p-4 rounded-xl border border-border bg-card space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold text-primary">{u.employeeId}</span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded font-semibold bg-emerald-100 text-emerald-800">{u.employmentStatus}</span>
-                </div>
-                <div className="font-bold text-sm text-foreground">{u.name}</div>
-                <div className="text-muted-foreground">{u.jobTitle}</div>
-                <div className="text-[11px] text-muted-foreground">Contract: {u.contractStartDate} to {u.contractEndDate}</div>
-                <div className="text-[11px] text-muted-foreground">Leave Bal: {u.leaveBalance.annual} days annual • {u.leaveBalance.sick} days sick</div>
+        <SectionCard
+          title="Employee Directory"
+          description="Master personnel records — restricted fields visible to HR only"
+          icon={Users}
+          bodyClassName="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"
+        >
+          {state.users.map((u: UserAccount) => (
+            <div
+              key={u.id}
+              className="p-4 rounded-lg border border-border bg-card space-y-2 text-xs"
+            >
+              <div className="flex items-center justify-between">
+                <RefChip>{u.employeeId}</RefChip>
+                <StatusBadge status={u.employmentStatus} />
               </div>
-            ))}
-          </div>
-        </div>
+              <div className="font-bold text-sm text-foreground">{u.name}</div>
+              <div className="text-muted-foreground">{u.jobTitle}</div>
+              <div className="text-[11px] text-muted-foreground">
+                Contract: {u.contractStartDate} → {u.contractEndDate}
+              </div>
+              <div className="text-[11px] text-muted-foreground">
+                Leave balance: {u.leaveBalance.annual} annual · {u.leaveBalance.sick} sick
+              </div>
+            </div>
+          ))}
+        </SectionCard>
       )}
 
       {activeHRTab === "profile-updates" && (
-        <div className="bg-card border border-border rounded-xl p-5 shadow-xs space-y-4">
-          <h3 className="font-bold text-sm text-foreground">Employee Profile Change Review (HR Queue)</h3>
-          <div className="space-y-3">
-            {state.profileChangeRequests.map((req: ProfileChangeRequest) => (
-              <div key={req.id} className="p-4 border border-border rounded-xl bg-card space-y-2 text-xs">
-                <div className="flex justify-between items-center font-bold">
-                  <span>{req.employeeName} ({req.employeeId}) — {req.fieldName}</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded uppercase bg-amber-100 text-amber-800">{req.status}</span>
+        <SectionCard
+          title="Profile Change Review Queue"
+          description="Employee-initiated updates requiring HR validation"
+          icon={ShieldCheck}
+          bodyClassName="space-y-3"
+        >
+          {state.profileChangeRequests.length === 0 ? (
+            <EmptyState message="No pending profile changes." />
+          ) : (
+            state.profileChangeRequests.map((req: ProfileChangeRequest) => (
+              <div
+                key={req.id}
+                className="p-4 rounded-lg border border-border bg-card space-y-2 text-xs"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+                  <span className="text-foreground">
+                    {req.employeeName} ({req.employeeId}) — {req.fieldName}
+                  </span>
+                  <StatusBadge status={req.status} />
                 </div>
-                <div className="text-muted-foreground">Old: <span className="line-through">{req.oldValue}</span> ➔ New: <span className="font-semibold text-foreground">{req.newValue}</span></div>
-                <div className="text-muted-foreground">Reason: {req.reason}</div>
+                <div className="text-muted-foreground">
+                  <span className="line-through">{req.oldValue}</span> →{" "}
+                  <span className="font-semibold text-foreground">
+                    {req.newValue}
+                  </span>
+                </div>
+                <div className="text-muted-foreground text-[11px]">
+                  Reason: {req.reason}
+                </div>
                 {isHRAdmin && req.status === "Pending HR Review" && (
                   <div className="flex gap-2 pt-2 border-t border-border">
-                    <button
-                      onClick={() => reviewProfileChange(req.id, "Approved", "Verified supporting documents.")}
-                      className="px-3 py-1 rounded bg-emerald-600 text-white font-semibold"
+                    <PrimaryButton
+                      onClick={() =>
+                        reviewProfileChange(
+                          req.id,
+                          "Approved",
+                          "Verified supporting documents."
+                        )
+                      }
                     >
-                      Approve & Update Official Record
-                    </button>
-                    <button
-                      onClick={() => reviewProfileChange(req.id, "Rejected", "Incomplete verification details.")}
-                      className="px-3 py-1 rounded bg-destructive text-destructive-foreground font-semibold"
+                      Approve & Update Record
+                    </PrimaryButton>
+                    <SecondaryButton
+                      onClick={() =>
+                        reviewProfileChange(
+                          req.id,
+                          "Rejected",
+                          "Incomplete verification."
+                        )
+                      }
+                      className="text-destructive hover:bg-destructive/10"
                     >
                       Reject Change
-                    </button>
+                    </SecondaryButton>
                   </div>
                 )}
               </div>
-            ))}
-          </div>
-        </div>
+            ))
+          )}
+        </SectionCard>
       )}
 
       {activeHRTab === "grievances" && (
-        <div className="bg-card border border-border rounded-xl p-5 shadow-xs space-y-4">
-          <div className="flex items-center gap-2 text-destructive font-bold text-sm">
-            <ShieldAlert className="w-5 h-5" />
-            Confidential Grievance & Misconduct Investigation Register
-          </div>
-          <p className="text-xs text-muted-foreground">Restricted to HR Administrator and Executive Director.</p>
-          <div className="space-y-3 text-xs">
-            {state.grievances.map((c: GrievanceCase) => (
-              <div key={c.id} className="p-4 rounded-xl border border-destructive/20 bg-destructive/5 space-y-2">
-                <div className="flex justify-between items-center font-bold">
-                  <span className="font-mono text-destructive">{c.reference}</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded uppercase bg-destructive/20 text-destructive">{c.status}</span>
+        <SectionCard
+          title="Confidential Grievance & Investigation Register"
+          description="Restricted to HR Administrators and Executive Director"
+          icon={ShieldAlert}
+          bodyClassName="space-y-3"
+        >
+          <InfoCallout tone="danger" icon={ShieldAlert}>
+            Case files are confidential. Investigator, decision-maker and appeal reviewer roles are kept separate. Conflict-of-interest flags route directly to Executive Director oversight.
+          </InfoCallout>
+          {state.grievances.length === 0 ? (
+            <EmptyState message="No confidential cases on record." />
+          ) : (
+            state.grievances.map((c: GrievanceCase) => (
+              <div
+                key={c.id}
+                className="p-4 rounded-lg border border-destructive/20 bg-destructive/5 space-y-2 text-xs"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
+                  <RefChip>{c.reference}</RefChip>
+                  <StatusBadge status={c.status} />
                 </div>
-                <div>Category: <span className="font-semibold">{c.category}</span> • Investigator: <span className="font-semibold">{c.assignedInvestigator}</span></div>
+                <div className="text-muted-foreground">
+                  Category: <span className="font-semibold text-foreground">{c.category}</span> · Investigator:{" "}
+                  <span className="font-semibold text-foreground">{c.assignedInvestigator}</span>
+                </div>
                 <p className="text-muted-foreground">{c.summary}</p>
-                {c.findingsSummary && <div className="text-[11px] text-foreground font-medium">Findings: {c.findingsSummary}</div>}
+                {c.findingsSummary && (
+                  <div className="text-[11px] text-foreground font-medium">
+                    Findings: {c.findingsSummary}
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
-        </div>
+            ))
+          )}
+        </SectionCard>
       )}
 
       {activeHRTab === "docs" && (
-        <div className="bg-card border border-border rounded-xl p-5 shadow-xs space-y-4">
-          <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
-            <Upload className="w-4 h-4 text-primary" />
-            Upload & Manage Official Employee Document (HR-02)
-          </h3>
-          <form onSubmit={handleUpload} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <select value={docEmployeeId} onChange={(e) => setDocEmployeeId(e.target.value)} className="p-2 border border-border rounded bg-background">
-              {state.users.map((u: UserAccount) => (
-                <option key={u.id} value={u.employeeId}>{u.name} ({u.employeeId})</option>
-              ))}
-            </select>
-            <input type="text" value={docTitle} onChange={(e) => setDocTitle(e.target.value)} placeholder="Document Title (e.g. Appointment Letter)" className="p-2 border border-border rounded bg-background" required />
-            <select value={docCategory} onChange={(e) => setDocCategory(e.target.value as any)} className="p-2 border border-border rounded bg-background">
-              <option value="Employment Contract">Employment Contract</option>
-              <option value="Contract Renewal">Contract Renewal</option>
-              <option value="Appointment Letter">Appointment Letter</option>
-              <option value="Job Description">Job Description</option>
-            </select>
-            <button type="submit" className="p-2 bg-primary text-primary-foreground font-semibold rounded hover:bg-primary/90">
-              Register to Confidential File
-            </button>
+        <SectionCard
+          title="Upload & Manage Employee Documents"
+          description="HR-02 · signed contracts, appointment letters and HR records"
+          icon={Upload}
+          bodyClassName="space-y-4"
+        >
+          <form onSubmit={handleUpload} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <Field label="Employee" required>
+              <select
+                value={docEmployeeId}
+                onChange={(e) => setDocEmployeeId(e.target.value)}
+                className={inputCls}
+              >
+                {state.users.map((u: UserAccount) => (
+                  <option key={u.id} value={u.employeeId}>
+                    {u.name} ({u.employeeId})
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Document Title" required>
+              <input
+                type="text"
+                value={docTitle}
+                onChange={(e) => setDocTitle(e.target.value)}
+                placeholder="e.g. Appointment Letter"
+                className={inputCls}
+                required
+              />
+            </Field>
+            <Field label="Category" required>
+              <select
+                value={docCategory}
+                onChange={(e) => setDocCategory(e.target.value)}
+                className={inputCls}
+              >
+                <option value="Employment Contract">Employment Contract</option>
+                <option value="Contract Renewal">Contract Renewal</option>
+                <option value="Appointment Letter">Appointment Letter</option>
+                <option value="Job Description">Job Description</option>
+                <option value="Probation Review">Probation Review</option>
+                <option value="Performance Review">Performance Review</option>
+              </select>
+            </Field>
+            <Field label="Version">
+              <input
+                type="text"
+                value={docVersion}
+                onChange={(e) => setDocVersion(e.target.value)}
+                className={inputCls}
+              />
+            </Field>
+            <div className="sm:col-span-2 lg:col-span-4">
+              <PrimaryButton type="submit" className="w-full sm:w-auto">
+                <Upload className="w-3.5 h-3.5" /> Register to Confidential File
+              </PrimaryButton>
+            </div>
           </form>
-          <div className="pt-2 border-t border-border">
+          <div className="pt-3 border-t border-border">
             <FileUploader
               category={`hr-doc:${docEmployeeId}`}
               attachments={attachmentsForCategory(`hr-doc:${docEmployeeId}`)}
@@ -252,7 +411,7 @@ export function HRModule() {
               label="Attach signed contract / HR document to secure storage"
             />
           </div>
-        </div>
+        </SectionCard>
       )}
     </div>
   );
