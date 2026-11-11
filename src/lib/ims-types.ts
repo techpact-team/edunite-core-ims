@@ -322,3 +322,197 @@ export interface FormCatalogEntry {
   fields: CatalogField[];
   description: string;
 }
+
+/* ------------------------------------------------------------------ */
+/* Organisational governance, strategy, risk & compliance additions    */
+/* ------------------------------------------------------------------ */
+
+export interface ManagementDecision {
+  id: string;
+  reference: string;
+  title: string;
+  meeting: string; // e.g. "Board Meeting Mar-2025"
+  category: "Board Resolution" | "Management Decision" | "Action Point" | "Policy Approval";
+  description: string;
+  responsiblePerson: string;
+  dueDate: string;
+  status: "Open" | "In Progress" | "Implemented" | "Overdue" | "Closed";
+  createdAt: string;
+}
+
+export interface DelegationOfAuthority {
+  id: string;
+  reference: string;
+  delegateeName: string;
+  delegateeRole: UserRole;
+  authorityScope: string;
+  approvalLimitCurrency: string;
+  approvalLimitAmount: number | null; // null = pending Board configuration
+  effectiveDate: string;
+  reviewDate: string;
+  approvedBy: string;
+  status: "Active" | "Pending Board Approval" | "Revoked" | "Expired";
+}
+
+export interface COIDeclaration {
+  id: string;
+  reference: string;
+  declarantName: string;
+  declarantRole: UserRole;
+  relatedActivity: string;
+  natureOfInterest: string;
+  declaredAt: string;
+  mitigatingAction: string;
+  status: "Declared" | "Reviewed" | "Escalated" | "Resolved";
+}
+
+export interface StrategicObjective {
+  id: string;
+  code: string;
+  title: string;
+  pillar: string;
+  owner: string;
+  kpi: string;
+  kpiTarget: string;
+  kpiActual: string;
+  period: string; // e.g. "FY2025"
+  progressPct: number;
+  status: "On Track" | "Behind" | "At Risk" | "Achieved" | "Not Started";
+  lastReviewedAt: string;
+}
+
+export interface WorkPlanActivity {
+  id: string;
+  reference: string;
+  departmentId: string;
+  activity: string;
+  responsiblePerson: string;
+  startDate: string;
+  dueDate: string;
+  milestone: string;
+  progressPct: number;
+  status: "Planned" | "In Progress" | "Delayed" | "Completed" | "Overdue";
+  notes: string;
+}
+
+export interface RiskItem {
+  id: string;
+  reference: string;
+  category:
+    | "Strategic"
+    | "Financial"
+    | "Operational"
+    | "Human Resource"
+    | "Compliance & Legal"
+    | "Information Security"
+    | "Project & Grant"
+    | "Safeguarding & Reputational";
+  description: string;
+  owner: string;
+  likelihood: "Low" | "Medium" | "High";
+  impact: "Low" | "Medium" | "High";
+  rating: "Low" | "Medium" | "High" | "Critical";
+  existingControls: string;
+  mitigationActions: string;
+  reviewDate: string;
+  status: "Identified" | "Mitigated" | "Monitoring" | "Escalated" | "Closed";
+}
+
+export interface SafeguardingReport {
+  id: string;
+  reference: string;
+  category:
+    | "Safeguarding Concern"
+    | "Whistleblowing"
+    | "Financial Misconduct"
+    | "Harassment"
+    | "Ethics Breach"
+    | "Conflict of Interest";
+  channel: "Confidential Form" | "Anonymous Channel" | "Management Referral";
+  incidentDate: string;
+  summary: string;
+  assignedTo: string;
+  isImplicatedInChain: boolean;
+  alternativeRouteUsed: boolean;
+  status: "Confidential - Logged" | "Under Investigation" | "Findings Submitted" | "Resolved" | "Escalated to Board";
+  resolutionNotes: string;
+  createdAt: string;
+}
+
+export interface ComplianceObligation {
+  id: string;
+  reference: string;
+  obligation: string;
+  authority: string; // e.g. "Kenya Revenue Authority", "Donor Agreement"
+  category: "Statutory" | "Donor" | "Employment" | "Contractual" | "Regulatory";
+  dueDate: string;
+  evidenceRef: string;
+  responsiblePerson: string;
+  status: "Compliant" | "Action Required" | "Overdue" | "Upcoming" | "Pending Verification";
+}
+
+export interface Announcement {
+  id: string;
+  reference: string;
+  scope: "Organisation-wide" | "Departmental" | "Management";
+  title: string;
+  body: string;
+  postedBy: string;
+  postedAt: string;
+  audienceDepartmentId?: string;
+  pinned: boolean;
+}
+
+export interface ServiceRequest {
+  id: string;
+  reference: string;
+  category: "IT Support" | "Facilities" | "Maintenance" | "General Request";
+  title: string;
+  description: string;
+  requestedBy: string;
+  requestedByEmployeeId: string;
+  assignedTo: string;
+  priority: "Low" | "Normal" | "High" | "Urgent";
+  status: "Submitted" | "Assigned" | "In Progress" | "Resolved" | "Closed";
+  createdAt: string;
+  resolutionNotes: string;
+}
+
+export interface SupplierContract {
+  id: string;
+  reference: string;
+  supplierName: string;
+  contractTitle: string;
+  category: string;
+  startDate: string;
+  endDate: string;
+  value: number;
+  currency: string;
+  performanceRating: "Not Assessed" | "Good" | "Satisfactory" | "Needs Improvement" | "Suspended";
+  complianceStatus: "Verified" | "Pending Verification" | "Expired Documentation";
+  status: "Active" | "Expiring Soon" | "Renewal Due" | "Suspended" | "Closed";
+}
+
+export interface ProjectMilestone {
+  id: string;
+  projectGrantId: string;
+  milestone: string;
+  targetDate: string;
+  achievedDate: string | null;
+  status: "Planned" | "In Progress" | "Achieved" | "Overdue";
+  notes: string;
+}
+
+export interface AssetMaintenance {
+  id: string;
+  assetId: string;
+  assetTag: string;
+  type: "Scheduled" | "Repair" | "Inspection" | "Servicing";
+  scheduledDate: string;
+  completedDate: string | null;
+  cost: number;
+  currency: string;
+  performedBy: string;
+  notes: string;
+  status: "Scheduled" | "Completed" | "Overdue";
+}

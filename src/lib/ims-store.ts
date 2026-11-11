@@ -13,6 +13,19 @@ import {
   SystemNotification,
   AuditTrailLog,
   FileAttachment,
+  ManagementDecision,
+  DelegationOfAuthority,
+  COIDeclaration,
+  StrategicObjective,
+  WorkPlanActivity,
+  RiskItem,
+  SafeguardingReport,
+  ComplianceObligation,
+  Announcement,
+  ServiceRequest,
+  SupplierContract,
+  ProjectMilestone,
+  AssetMaintenance,
 } from "./ims-types";
 
 import { INITIAL_USERS, INITIAL_DEPARTMENTS, INITIAL_POLICIES } from "./data/users-policies";
@@ -27,8 +40,23 @@ import {
   INITIAL_NOTIFICATIONS,
   INITIAL_AUDIT_LOGS,
 } from "./data/records-operations";
+import {
+  INITIAL_DECISIONS,
+  INITIAL_DELEGATIONS,
+  INITIAL_COI_DECLARATIONS,
+  INITIAL_STRATEGIC_OBJECTIVES,
+  INITIAL_WORK_PLANS,
+  INITIAL_RISKS,
+  INITIAL_SAFEGUARDING,
+  INITIAL_COMPLIANCE,
+  INITIAL_ANNOUNCEMENTS,
+  INITIAL_SERVICE_REQUESTS,
+  INITIAL_SUPPLIER_CONTRACTS,
+  INITIAL_PROJECT_MILESTONES,
+  INITIAL_ASSET_MAINTENANCE,
+} from "./data/org-governance";
 
-const STORAGE_KEY = "edunite2serve_ims_state_v2";
+const STORAGE_KEY = "edunite2serve_ims_state_v3";
 
 export interface IMSState {
   currentUserId: string;
@@ -46,6 +74,38 @@ export interface IMSState {
   notifications: SystemNotification[];
   auditLogs: AuditTrailLog[];
   attachments: FileAttachment[];
+  // Organisational governance, strategy, risk & compliance
+  decisions: ManagementDecision[];
+  delegations: DelegationOfAuthority[];
+  coiDeclarations: COIDeclaration[];
+  strategicObjectives: StrategicObjective[];
+  workPlans: WorkPlanActivity[];
+  risks: RiskItem[];
+  safeguarding: SafeguardingReport[];
+  compliance: ComplianceObligation[];
+  announcements: Announcement[];
+  serviceRequests: ServiceRequest[];
+  supplierContracts: SupplierContract[];
+  projectMilestones: ProjectMilestone[];
+  assetMaintenance: AssetMaintenance[];
+}
+
+function governanceDefaults() {
+  return {
+    decisions: INITIAL_DECISIONS,
+    delegations: INITIAL_DELEGATIONS,
+    coiDeclarations: INITIAL_COI_DECLARATIONS,
+    strategicObjectives: INITIAL_STRATEGIC_OBJECTIVES,
+    workPlans: INITIAL_WORK_PLANS,
+    risks: INITIAL_RISKS,
+    safeguarding: INITIAL_SAFEGUARDING,
+    compliance: INITIAL_COMPLIANCE,
+    announcements: INITIAL_ANNOUNCEMENTS,
+    serviceRequests: INITIAL_SERVICE_REQUESTS,
+    supplierContracts: INITIAL_SUPPLIER_CONTRACTS,
+    projectMilestones: INITIAL_PROJECT_MILESTONES,
+    assetMaintenance: INITIAL_ASSET_MAINTENANCE,
+  };
 }
 
 export function getInitialState(): IMSState {
@@ -81,6 +141,7 @@ export function getInitialState(): IMSState {
       notifications: INITIAL_NOTIFICATIONS,
       auditLogs: INITIAL_AUDIT_LOGS,
       attachments: [],
+      ...governanceDefaults(),
     };
   }
 
@@ -89,7 +150,12 @@ export function getInitialState(): IMSState {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed.attachments)) parsed.attachments = [];
-      return parsed;
+      // Backfill new governance slices for older persisted states
+      const defaults = governanceDefaults();
+      for (const key of Object.keys(defaults) as (keyof typeof defaults)[]) {
+        if (!Array.isArray(parsed[key])) parsed[key] = defaults[key];
+      }
+      return parsed as IMSState;
     }
   } catch (e) {
     console.error("Failed to read IMS storage", e);
@@ -126,6 +192,7 @@ export function getInitialState(): IMSState {
     notifications: INITIAL_NOTIFICATIONS,
     auditLogs: INITIAL_AUDIT_LOGS,
     attachments: [],
+    ...governanceDefaults(),
   };
 
   try {
