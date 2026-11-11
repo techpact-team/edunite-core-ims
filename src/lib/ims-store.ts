@@ -28,7 +28,9 @@ import {
   AssetMaintenance,
 } from "./ims-types";
 
-import { INITIAL_USERS, INITIAL_DEPARTMENTS, INITIAL_POLICIES } from "./data/users-policies";
+import { INITIAL_USERS } from "./data/users";
+import { INITIAL_DEPARTMENTS } from "./data/departments";
+import { INITIAL_POLICIES } from "./data/policies";
 import {
   INITIAL_EMPLOYEE_DOCS,
   INITIAL_LEAVE_REQUESTS,
@@ -111,7 +113,7 @@ function governanceDefaults() {
 export function getInitialState(): IMSState {
   if (typeof window === "undefined") {
     return {
-      currentUserId: "usr-06", // Default to Employee Emmanuel Baraka for self-service preview
+      currentUserId: "usr-30", // Default to FARM STEW Coordinator Emmanuel Baraka for self-service preview
       users: INITIAL_USERS,
       departments: INITIAL_DEPARTMENTS,
       policies: INITIAL_POLICIES,
@@ -119,7 +121,7 @@ export function getInitialState(): IMSState {
       profileChangeRequests: [
         {
           id: "pcr-01",
-          employeeId: "E2S-006",
+          employeeId: "E2S-030",
           employeeName: "Emmanuel Baraka",
           fieldName: "Phone Number",
           oldValue: "+254 700 123 456",
@@ -162,7 +164,7 @@ export function getInitialState(): IMSState {
   }
 
   const fresh: IMSState = {
-    currentUserId: "usr-06",
+    currentUserId: "usr-30",
     users: INITIAL_USERS,
     departments: INITIAL_DEPARTMENTS,
     policies: INITIAL_POLICIES,
@@ -170,7 +172,7 @@ export function getInitialState(): IMSState {
     profileChangeRequests: [
       {
         id: "pcr-01",
-        employeeId: "E2S-006",
+        employeeId: "E2S-030",
         employeeName: "Emmanuel Baraka",
         fieldName: "Phone Number",
         oldValue: "+254 700 123 456",

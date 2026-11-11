@@ -19,6 +19,18 @@ export interface UserAccount {
   role: UserRole;
   departmentId: string;
   jobTitle: string;
+  // Position label within the Edunite2Serve hierarchy (e.g. "Executive Lead",
+  // "COO / Acting HR", "FARM STEW VLC Lead Coordinator"). Drives dashboard
+  // personalisation without granting additional permissions.
+  position?: string;
+  // Optional secondary department assignments (same person, multiple teams)
+  // e.g. the Graphic Designer is shared between FARM STEW VLC and ICT & Marketing.
+  secondaryDepartments?: {
+    departmentId: string;
+    role: UserRole;
+    jobTitle: string;
+    supervisorId?: string;
+  }[];
   avatarUrl?: string;
   supervisorId?: string;
   phone?: string;
@@ -39,6 +51,21 @@ export interface UserAccount {
   };
   acknowledgedPolicyIds: string[];
 }
+
+/** All department ids Edunite2Serve uses, including the new programme areas. */
+export type DepartmentId =
+  | "dept-exec"
+  | "dept-fin"
+  | "dept-hr"
+  | "dept-ict-mkt"
+  | "dept-meal"
+  | "dept-vlc"
+  | "dept-farmstew"
+  | "dept-enterprise"
+  | "dept-school-cert"
+  | "dept-tier3"
+  | "dept-tier5"
+  | "dept-audit";
 
 export interface Department {
   id: string;

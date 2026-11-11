@@ -62,7 +62,7 @@ export function StatusBadge({ status, className = "" }: { status: string; classN
   const tone = statusTone(status);
   return (
     <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide whitespace-nowrap ${TONE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[13px] font-semibold tracking-wide whitespace-nowrap ${TONE_CLASSES[tone]} ${className}`}
     >
       {status}
     </span>
@@ -97,15 +97,15 @@ export function StatCard({
     muted: "text-muted-foreground",
   };
   return (
-    <div className="bg-card border border-border rounded-lg p-4 space-y-1.5">
+    <div className="bg-card border border-border rounded-lg p-5 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+        <span className="text-[14px] font-medium text-muted-foreground uppercase tracking-wide">
           {label}
         </span>
-        {Icon && <Icon className={`w-4 h-4 ${toneText[tone]}`} />}
+        {Icon && <Icon className={`w-5 h-5 ${toneText[tone]}`} />}
       </div>
-      <div className={`text-xl font-bold leading-tight ${toneText[tone]}`}>{value}</div>
-      {hint && <div className="text-[11px] text-muted-foreground">{hint}</div>}
+      <div className={`text-[26px] font-bold leading-tight ${toneText[tone]}`}>{value}</div>
+      {hint && <div className="text-[13px] text-muted-foreground">{hint}</div>}
     </div>
   );
 }
@@ -127,12 +127,14 @@ export function PageHeader({
 }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
-      <div className="space-y-1">
-        <h1 className="text-lg font-bold text-foreground flex items-center gap-2">
-          {Icon && <Icon className="w-5 h-5 text-primary" />}
+      <div className="space-y-1.5">
+        <h1 className="text-[28px] font-bold text-foreground flex items-center gap-2.5 tracking-tight">
+          {Icon && <Icon className="w-6 h-6 text-primary" />}
           {title}
         </h1>
-        {description && <p className="text-xs text-muted-foreground max-w-2xl">{description}</p>}
+        {description && (
+          <p className="text-[15px] text-muted-foreground max-w-2xl">{description}</p>
+        )}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
     </div>
@@ -163,16 +165,16 @@ export function SectionCard({
   return (
     <div className={`bg-card border border-border rounded-xl ${className}`}>
       {(title || actions) && (
-        <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-border">
-          <div className="space-y-0.5 min-w-0">
+        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-border">
+          <div className="space-y-1 min-w-0">
             {title && (
-              <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
-                {Icon && <Icon className="w-4 h-4 text-primary shrink-0" />}
+              <h3 className="font-bold text-[18px] text-foreground flex items-center gap-2">
+                {Icon && <Icon className="w-5 h-5 text-primary shrink-0" />}
                 <span className="truncate">{title}</span>
               </h3>
             )}
             {description && (
-              <p className="text-[11px] text-muted-foreground truncate">{description}</p>
+              <p className="text-[14px] text-muted-foreground truncate">{description}</p>
             )}
           </div>
           {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
@@ -211,7 +213,7 @@ export function SubTabs({
             <button
               key={t.id}
               onClick={() => onChange(t.id)}
-              className={`px-3.5 py-2.5 text-xs font-semibold whitespace-nowrap border-b-2 -mb-px transition-colors flex items-center gap-1.5 ${
+              className={`px-4 py-3 text-[15px] font-semibold whitespace-nowrap border-b-2 -mb-px transition-colors flex items-center gap-1.5 ${
                 isActive
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground"
@@ -220,7 +222,7 @@ export function SubTabs({
               {t.label}
               {t.badge !== undefined && t.badge > 0 && (
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                  className={`text-[12px] px-1.5 py-0.5 rounded-full font-bold ${
                     isActive
                       ? "bg-primary text-primary-foreground"
                       : "bg-destructive text-destructive-foreground"
@@ -250,11 +252,11 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-10 text-center">
-      <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center mb-3">
-        <Inbox className="w-5 h-5 text-muted-foreground" />
+      <div className="w-12 h-12 rounded-full bg-muted flex items-center justify-center mb-3">
+        <Inbox className="w-6 h-6 text-muted-foreground" />
       </div>
-      <p className="text-sm font-medium text-foreground">{message}</p>
-      {hint && <p className="text-xs text-muted-foreground mt-1">{hint}</p>}
+      <p className="text-[16px] font-medium text-foreground">{message}</p>
+      {hint && <p className="text-[14px] text-muted-foreground mt-1">{hint}</p>}
     </div>
   );
 }
@@ -277,13 +279,13 @@ export function Field({
   className?: string;
 }) {
   return (
-    <div className={`space-y-1 ${className}`}>
-      <label className="text-xs font-medium text-foreground flex items-center gap-1">
+    <div className={`space-y-1.5 ${className}`}>
+      <label className="text-[15px] font-medium text-foreground flex items-center gap-1">
         {label}
         {required && <span className="text-destructive">*</span>}
       </label>
       {children}
-      {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
+      {hint && <p className="text-[13px] text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -299,7 +301,7 @@ export function PrimaryButton({
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
-      className={`px-4 py-2 rounded-md bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 ${className}`}
+      className={`px-4 py-2.5 rounded-md bg-primary text-primary-foreground text-[15px] font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 ${className}`}
       {...props}
     >
       {children}
@@ -314,7 +316,7 @@ export function SecondaryButton({
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
-      className={`px-3 py-1.5 rounded-md bg-secondary text-secondary-foreground text-xs font-semibold hover:bg-secondary/80 transition-colors flex items-center justify-center gap-1.5 ${className}`}
+      className={`px-3.5 py-2 rounded-md bg-secondary text-secondary-foreground text-[15px] font-semibold hover:bg-secondary/80 transition-colors flex items-center justify-center gap-1.5 ${className}`}
       {...props}
     >
       {children}
@@ -327,7 +329,7 @@ export function SecondaryButton({
 /* ------------------------------------------------------------------ */
 
 export function RefChip({ children }: { children: React.ReactNode }) {
-  return <span className="font-mono font-bold text-primary text-xs">{children}</span>;
+  return <span className="font-mono font-bold text-primary text-[14px]">{children}</span>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -365,9 +367,9 @@ export function InfoCallout({
   };
   return (
     <div
-      className={`flex items-start gap-2 p-3 rounded-lg border text-xs ${bg[tone]} ${text[tone]}`}
+      className={`flex items-start gap-2.5 p-3.5 rounded-lg border text-[15px] ${bg[tone]} ${text[tone]}`}
     >
-      {Icon && <Icon className="w-4 h-4 shrink-0 mt-0.5" />}
+      {Icon && <Icon className="w-5 h-5 shrink-0 mt-0.5" />}
       <div className="leading-relaxed">{children}</div>
     </div>
   );
@@ -386,24 +388,24 @@ export function ProgressSteps({ steps, currentIndex }: { steps: string[]; curren
         return (
           <React.Fragment key={step}>
             <div className="flex items-center gap-1.5 shrink-0">
-              <span
-                className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${
-                  done
-                    ? "bg-emerald-600 text-white"
-                    : active
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground"
-                }`}
-              >
-                {done ? "✓" : i + 1}
-              </span>
-              <span
-                className={`text-[11px] font-medium whitespace-nowrap ${
-                  active ? "text-foreground" : "text-muted-foreground"
-                }`}
-              >
-                {step}
-              </span>
+            <span
+              className={`w-6 h-6 rounded-full flex items-center justify-center text-[13px] font-bold ${
+                done
+                  ? "bg-emerald-600 text-white"
+                  : active
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-muted text-muted-foreground"
+              }`}
+            >
+              {done ? "✓" : i + 1}
+            </span>
+            <span
+              className={`text-[14px] font-medium whitespace-nowrap ${
+                active ? "text-foreground" : "text-muted-foreground"
+              }`}
+            >
+              {step}
+            </span>
             </div>
             {i < steps.length - 1 && (
               <span className={`h-px w-6 shrink-0 ${done ? "bg-emerald-400" : "bg-border"}`} />

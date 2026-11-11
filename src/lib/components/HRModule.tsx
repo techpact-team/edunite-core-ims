@@ -38,7 +38,7 @@ export function HRModule() {
     "leaves" | "employees" | "profile-updates" | "grievances" | "docs"
   >("leaves");
 
-  const [docEmployeeId, setDocEmployeeId] = useState("E2S-006");
+  const [docEmployeeId, setDocEmployeeId] = useState("E2S-030");
   const [docTitle, setDocTitle] = useState("");
   const [docCategory, setDocCategory] =
     useState<EmployeeDocument["category"]>("Employment Contract");

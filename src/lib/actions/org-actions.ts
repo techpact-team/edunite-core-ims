@@ -35,7 +35,7 @@ export function handleSubmitServiceRequest(
     description: data.description,
     requestedBy: actor.name,
     requestedByEmployeeId: actor.employeeId,
-    assignedTo: data.category === "IT Support" ? "Victor Kiptoo" : "Caleb Kiprono",
+    assignedTo: data.category === "IT Support" ? "Yohanes Chepe" : "Caleb Kiprono",
     priority: data.priority,
     status: "Submitted",
     createdAt: new Date().toISOString().replace("T", " ").substring(0, 10),
