@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { useIMS } from "../ims-context";
-import { Users, FileSpreadsheet, ShieldAlert, CheckCircle, Clock, AlertTriangle, UserPlus, Briefcase } from "lucide-react";
-import { LeaveRequest, GrievanceCase, ProfileChangeRequest, UserAccount } from "../ims-types";
+import { Users, FileSpreadsheet, ShieldAlert, CheckCircle, Clock, AlertTriangle, UserPlus, Briefcase, Upload } from "lucide-react";
+import { LeaveRequest, GrievanceCase, ProfileChangeRequest, UserAccount, FileAttachment } from "../ims-types";
+import { FileUploader } from "./FileUploader";
+import { humanFileSize } from "../file-utils";
 
 export function HRModule() {
-  const { currentUser, state, reviewLeaveRequest, reviewProfileChange, uploadEmployeeDoc } = useIMS();
+  const { currentUser, state, reviewLeaveRequest, reviewProfileChange, uploadEmployeeDoc, attachFile, removeAttachment, attachmentsForCategory, downloadAttachment } = useIMS();
   const [activeHRTab, setActiveHRTab] = useState<"leaves" | "employees" | "profile-updates" | "grievances" | "docs">("leaves");
 
   const [docEmployeeId, setDocEmployeeId] = useState("E2S-006");
@@ -220,7 +222,10 @@ export function HRModule() {
 
       {activeHRTab === "docs" && (
         <div className="bg-card border border-border rounded-xl p-5 shadow-xs space-y-4">
-          <h3 className="font-bold text-sm text-foreground">Upload & Manage Official Employee Document (HR-02)</h3>
+          <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
+            <Upload className="w-4 h-4 text-primary" />
+            Upload & Manage Official Employee Document (HR-02)
+          </h3>
           <form onSubmit={handleUpload} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             <select value={docEmployeeId} onChange={(e) => setDocEmployeeId(e.target.value)} className="p-2 border border-border rounded bg-background">
               {state.users.map((u: UserAccount) => (
@@ -235,9 +240,18 @@ export function HRModule() {
               <option value="Job Description">Job Description</option>
             </select>
             <button type="submit" className="p-2 bg-primary text-primary-foreground font-semibold rounded hover:bg-primary/90">
-              Upload to Confidential File
+              Register to Confidential File
             </button>
           </form>
+          <div className="pt-2 border-t border-border">
+            <FileUploader
+              category={`hr-doc:${docEmployeeId}`}
+              attachments={attachmentsForCategory(`hr-doc:${docEmployeeId}`)}
+              onUploaded={attachFile}
+              onRemoved={removeAttachment}
+              label="Attach signed contract / HR document to secure storage"
+            />
+          </div>
         </div>
       )}
     </div>

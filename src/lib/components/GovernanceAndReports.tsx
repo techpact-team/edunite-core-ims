@@ -1,10 +1,11 @@
 import React, { useState } from "react";
 import { useIMS } from "../ims-context";
-import { BookOpen, ShieldCheck, Download, CheckCircle2, AlertCircle, Building, Plus } from "lucide-react";
-import { PolicyDocument, Department, AuditTrailLog, SystemNotification } from "../ims-types";
+import { BookOpen, ShieldCheck, Download, CheckCircle2, AlertCircle, Building, Plus, FileStack } from "lucide-react";
+import { PolicyDocument, Department, AuditTrailLog, SystemNotification, FormCatalogEntry } from "../ims-types";
+import { HR_FORM_CATALOG, FINANCE_FORM_CATALOG, formsForRole } from "../data/form-catalog";
 
-export function GovernanceAndReports({ view }: { view: "policies" | "departments" | "audit" | "notifications" }) {
-  const { state, currentUser, acknowledgePolicy, markNotificationRead, addDepartment } = useIMS();
+export function GovernanceAndReports({ view }: { view: "policies" | "departments" | "audit" | "notifications" | "forms" }) {
+  const { state, currentUser, acknowledgePolicy, markNotificationRead, addDepartment, downloadPolicy } = useIMS();
 
   // Add Dept state
   const [newDeptName, setNewDeptName] = useState("");
@@ -91,7 +92,7 @@ export function GovernanceAndReports({ view }: { view: "policies" | "departments
                       </div>
                     )}
                     <button
-                      onClick={() => alert(`Downloading verified PDF copy of: ${pol.title}`)}
+                      onClick={() => downloadPolicy(pol.reference, pol.title)}
                       className="px-2.5 py-1 rounded bg-secondary text-secondary-foreground font-semibold hover:bg-secondary/80 flex items-center gap-1 text-[11px]"
                     >
                       <Download className="w-3 h-3" /> PDF
@@ -213,6 +214,48 @@ export function GovernanceAndReports({ view }: { view: "policies" | "departments
           </div>
         </div>
       )}
+
+      {view === "forms" && (
+        <div className="space-y-6">
+          <div className="bg-card p-5 rounded-xl border border-border space-y-1">
+            <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
+              <FileStack className="w-4 h-4 text-primary" />
+              Digital Form Catalogue — 26 HR Forms & F01–F48 Finance Records
+            </h3>
+            <p className="text-xs text-muted-foreground">
+              Forms are filtered by your role and the approved authority matrix. Employee-accessible forms are shown to staff; administrator-only forms are restricted.
+            </p>
+          </div>
+
+          <FormCatalogueSection title="HR Forms (HR-01 to HR-26)" entries={HR_FORM_CATALOG} role={currentUser.role} />
+          <FormCatalogueSection title="Finance Forms (F01 to F48)" entries={FINANCE_FORM_CATALOG} role={currentUser.role} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FormCatalogueSection({ title, entries, role }: { title: string; entries: FormCatalogEntry[]; role: string }) {
+  const visible = formsForRole(role as any).filter((e) => entries.some((x) => x.code === e.code));
+  return (
+    <div className="bg-card border border-border rounded-xl p-5 shadow-xs space-y-3">
+      <h4 className="font-bold text-sm text-foreground">{title} <span className="text-[11px] font-normal text-muted-foreground">({visible.length} available to your role)</span></h4>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+        {visible.map((f) => (
+          <div key={f.code} className="p-3 rounded-lg border border-border bg-card space-y-1.5">
+            <div className="flex items-center justify-between">
+              <span className="font-mono font-bold text-primary">{f.code}</span>
+              <span className="text-[9px] px-1.5 py-0.2 rounded font-semibold bg-muted text-muted-foreground uppercase">{f.employeeAccessible ? "Employee" : "Admin"}</span>
+            </div>
+            <div className="font-semibold text-foreground leading-tight">{f.title}</div>
+            <div className="text-[11px] text-muted-foreground">{f.category}</div>
+            <div className="text-[10px] text-muted-foreground italic">{f.description}</div>
+            <div className="text-[10px] text-muted-foreground pt-1 border-t border-border">
+              Route: {f.approvalRoute.join(" ➔ ")}
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

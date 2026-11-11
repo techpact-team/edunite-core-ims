@@ -95,6 +95,7 @@ export function IMSNavbar({
     { id: "procurement", label: "Procurement" },
     { id: "grants-assets", label: "Grants & Assets" },
     { id: "departments", label: "Departments" },
+    { id: "forms", label: "Form Catalogue" },
     { id: "audit-logs", label: "Audit & Compliance" },
     { id: "notifications", label: "Notifications", badge: unreadNotifs > 0 ? unreadNotifs : undefined },
   ];

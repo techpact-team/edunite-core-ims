@@ -12,6 +12,7 @@ import {
   AssetRecord,
   SystemNotification,
   AuditTrailLog,
+  FileAttachment,
 } from "./ims-types";
 
 import { INITIAL_USERS, INITIAL_DEPARTMENTS, INITIAL_POLICIES } from "./data/users-policies";
@@ -27,7 +28,7 @@ import {
   INITIAL_AUDIT_LOGS,
 } from "./data/records-operations";
 
-const STORAGE_KEY = "edunite2serve_ims_state_v1";
+const STORAGE_KEY = "edunite2serve_ims_state_v2";
 
 export interface IMSState {
   currentUserId: string;
@@ -44,6 +45,7 @@ export interface IMSState {
   grievances: GrievanceCase[];
   notifications: SystemNotification[];
   auditLogs: AuditTrailLog[];
+  attachments: FileAttachment[];
 }
 
 export function getInitialState(): IMSState {
@@ -78,13 +80,16 @@ export function getInitialState(): IMSState {
       grievances: INITIAL_GRIEVANCES,
       notifications: INITIAL_NOTIFICATIONS,
       auditLogs: INITIAL_AUDIT_LOGS,
+      attachments: [],
     };
   }
 
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      return JSON.parse(raw);
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed.attachments)) parsed.attachments = [];
+      return parsed;
     }
   } catch (e) {
     console.error("Failed to read IMS storage", e);
@@ -120,6 +125,7 @@ export function getInitialState(): IMSState {
     grievances: INITIAL_GRIEVANCES,
     notifications: INITIAL_NOTIFICATIONS,
     auditLogs: INITIAL_AUDIT_LOGS,
+    attachments: [],
   };
 
   try {

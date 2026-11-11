@@ -9,10 +9,12 @@ import {
   GrievanceCase,
   EmployeeDocument,
   Department,
+  FileAttachment,
 } from "./ims-types";
 import { toast } from "sonner";
 import { handleProfileChangeSubmit, createAuditLog } from "./actions/profile-actions";
 import { handleLeaveSubmit, handleLeaveReview } from "./actions/leave-actions";
+import { downloadAttachment as downloadAttachmentFile, downloadTextDocument } from "./file-utils";
 
 export const BRAND_LOGO_URL =
   "https://vibe.filesafe.space/1794402760003288526/attachments/e77fc155-ec50-48a8-9745-7e57155f01f8.jpg";
@@ -68,6 +70,12 @@ interface IMSContextType {
   uploadEmployeeDoc: (doc: Omit<EmployeeDocument, "id" | "uploadDate">) => void;
   markNotificationRead: (id: string) => void;
   addDepartment: (dept: Omit<Department, "id" | "budgetSpent" | "employeeCount">) => void;
+  attachFile: (attachment: FileAttachment) => void;
+  removeAttachment: (id: string) => void;
+  attachmentsForCategory: (category: string) => FileAttachment[];
+  downloadAttachment: (id: string) => void;
+  downloadPolicy: (reference: string, title: string) => void;
+  downloadEmployeeDocument: (doc: EmployeeDocument, employeeId: string) => void;
 }
 
 const IMSContext = createContext<IMSContextType | undefined>(undefined);
@@ -512,6 +520,99 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     toast.success(`Department ${dept.name} added to organization.`);
   };
 
+  const attachFile = (attachment: FileAttachment) => {
+    const audit = createAuditLog(
+      currentUser,
+      "FILE_ATTACHED",
+      "DOCUMENT_MANAGEMENT",
+      attachment.id,
+      `Uploaded "${attachment.name}" (${attachment.category}, ${attachment.size} bytes) to secure store.`
+    );
+    setState((prev) => ({
+      ...prev,
+      attachments: [attachment, ...prev.attachments],
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+  };
+
+  const removeAttachment = (id: string) => {
+    const att = state.attachments.find((a) => a.id === id);
+    const audit = createAuditLog(
+      currentUser,
+      "FILE_REMOVED",
+      "DOCUMENT_MANAGEMENT",
+      id,
+      `Removed attachment "${att?.name ?? id}" from working set.`
+    );
+    setState((prev) => ({
+      ...prev,
+      attachments: prev.attachments.filter((a) => a.id !== id),
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+  };
+
+  const attachmentsForCategory = (category: string) =>
+    state.attachments.filter((a) => a.category === category);
+
+  const downloadAttachment = (id: string) => {
+    const att = state.attachments.find((a) => a.id === id);
+    if (!att) {
+      toast.error("Attachment not found in secure store.");
+      return;
+    }
+    const audit = createAuditLog(
+      currentUser,
+      "FILE_DOWNLOADED",
+      "DOCUMENT_MANAGEMENT",
+      id,
+      `Downloaded "${att.name}" (${att.category}).`
+    );
+    setState((prev) => ({ ...prev, auditLogs: [audit, ...prev.auditLogs] }));
+    downloadAttachmentFile(att);
+    toast.success(`Downloading "${att.name}"…`);
+  };
+
+  const downloadPolicy = (reference: string, title: string) => {
+    const audit = createAuditLog(
+      currentUser,
+      "POLICY_DOWNLOADED",
+      "POLICIES_LIBRARY",
+      reference,
+      `Downloaded verified copy of policy "${title}".`
+    );
+    setState((prev) => ({ ...prev, auditLogs: [audit, ...prev.auditLogs] }));
+    const content = `Edunite2Serve Official Policy\n\nReference: ${reference}\nTitle: ${title}\n\nThis is a verified read-only copy generated from the central Policies & Procedures Library. The authoritative version remains the approved document held in secure storage. Employees may read and acknowledge but must not edit, replace or overwrite official policy.\n\n— Edunite2Serve Integrated Management System`;
+    downloadTextDocument(`${reference}-${title}.pdf`, content);
+    toast.success(`Downloading verified copy of "${title}".`);
+  };
+
+  const downloadEmployeeDocument = (doc: EmployeeDocument, employeeId: string) => {
+    // Enforce access: employees may only download their own documents
+    if (currentUser.role === "employee" && doc.employeeId !== currentUser.employeeId) {
+      toast.error("Access denied: you may only download your own employment documents.");
+      const audit = createAuditLog(
+        currentUser,
+        "ACCESS_DENIED_DOCUMENT",
+        "CONTRACTS_DOCUMENTS",
+        doc.id,
+        `Attempted to download document ${doc.title} belonging to ${employeeId}.`
+      );
+      setState((prev) => ({ ...prev, auditLogs: [audit, ...prev.auditLogs] }));
+      return;
+    }
+    const audit = createAuditLog(
+      currentUser,
+      "EMPLOYEE_DOCUMENT_DOWNLOADED",
+      "CONTRACTS_DOCUMENTS",
+      doc.id,
+      `Downloaded "${doc.title}" (${doc.category}) for employee ${employeeId}.`
+    );
+    setState((prev) => ({ ...prev, auditLogs: [audit, ...prev.auditLogs] }));
+    const content = `Edunite2Serve Employee Document\n\nDocument: ${doc.title}\nCategory: ${doc.category}\nVersion: ${doc.version}\nEmployee ID: ${employeeId}\nUpload Date: ${doc.uploadDate}\nStatus: ${doc.status}\nConfidential: ${doc.confidential ? "Yes" : "No"}\n\nThis is a verified copy generated from the secure employee document repository. Signed contracts must not be altered.\n\n— Edunite2Serve Integrated Management System`;
+    downloadTextDocument(`${doc.title}.pdf`, content);
+    toast.success(`Downloading verified copy of "${doc.title}".`);
+  };
+
   return (
     <IMSContext.Provider
       value={{
@@ -531,6 +632,12 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
         uploadEmployeeDoc,
         markNotificationRead,
         addDepartment,
+        attachFile,
+        removeAttachment,
+        attachmentsForCategory,
+        downloadAttachment,
+        downloadPolicy,
+        downloadEmployeeDocument,
       }}
     >
       {children}

@@ -47,6 +47,7 @@ function IMSAppShell() {
         {activeTab === "procurement" && <OperationsModule defaultSection="procurement" />}
         {activeTab === "grants-assets" && <OperationsModule defaultSection="grants-assets" />}
         {activeTab === "departments" && <GovernanceAndReports view="departments" />}
+        {activeTab === "forms" && <GovernanceAndReports view="forms" />}
         {activeTab === "audit-logs" && <GovernanceAndReports view="audit" />}
         {activeTab === "notifications" && <GovernanceAndReports view="notifications" />}
       </main>

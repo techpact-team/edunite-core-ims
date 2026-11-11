@@ -269,3 +269,34 @@ export interface AuditTrailLog {
   details: string;
   ipAddress?: string;
 }
+
+// ---- File attachment support (real uploads, persisted to localStorage) ----
+
+export interface FileAttachment {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number; // bytes
+  dataUrl: string; // base64 data URL — persists in localStorage and powers real downloads
+  category: string;
+  uploadedAt: string;
+}
+
+// ---- Digital form catalogue (26 HR forms + F01-F48 Finance forms) ----
+
+export interface CatalogField {
+  label: string;
+  required?: boolean;
+  type?: "text" | "date" | "number" | "currency" | "textarea" | "file" | "select";
+}
+
+export interface FormCatalogEntry {
+  code: string;
+  title: string;
+  category: string;
+  ownerRole: UserRole;
+  employeeAccessible: boolean;
+  approvalRoute: string[];
+  fields: CatalogField[];
+  description: string;
+}

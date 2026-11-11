@@ -1,10 +1,12 @@
 import React, { useState } from "react";
 import { useIMS } from "../ims-context";
-import { Landmark, ArrowRight, ShieldCheck, CheckCircle2, Clock, Ban, Receipt, FileText } from "lucide-react";
-import { FinancialRequest } from "../ims-types";
+import { Landmark, ArrowRight, ShieldCheck, CheckCircle2, Clock, Ban, Receipt, FileText, Paperclip } from "lucide-react";
+import { FinancialRequest, FileAttachment } from "../ims-types";
+import { FileUploader } from "./FileUploader";
+import { humanFileSize } from "../file-utils";
 
 export function FinanceModule() {
-  const { currentUser, state, advanceFinancialRequest, disbursePayment, submitFinancialRequest } = useIMS();
+  const { currentUser, state, advanceFinancialRequest, disbursePayment, submitFinancialRequest, attachFile, removeAttachment, attachmentsForCategory, downloadAttachment } = useIMS();
   const [filterStatus, setFilterStatus] = useState<string>("ALL");
   const [disburseVoucherNo, setDisburseVoucherNo] = useState("PV-2025-081");
   const [disburseMethod, setDisburseMethod] = useState<any>("Bank Wire / EFT");
@@ -170,6 +172,18 @@ export function FinanceModule() {
                 <div className="text-[11px] text-muted-foreground">
                   History steps: {req.approvalHistory.length} recorded
                 </div>
+              </div>
+
+              {/* Supporting documents (real uploads, persisted) */}
+              <div className="pt-1">
+                <FileUploader
+                  category={`fin-req:${req.id}`}
+                  attachments={attachmentsForCategory(`fin-req:${req.id}`)}
+                  onUploaded={attachFile}
+                  onRemoved={removeAttachment}
+                  label="Voucher / invoice / receipt / payment evidence"
+                  compact
+                />
               </div>
 
               {/* Approval History Accordion / List */}
