@@ -37,7 +37,6 @@ export function AdminSettingsModule() {
     <div className="space-y-5">
       <PageHeader
         title="Settings & Administration"
-        description="Superadmin control centre — organisation profile, staff IDs, user accounts, departments, roles, permissions and email notifications."
         icon={ShieldCheck}
       />
       <SubTabs tabs={SETTINGS_TABS} active={tab} onChange={setTab} />
