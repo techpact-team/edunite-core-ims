@@ -26,9 +26,12 @@ import { DisbursementsAndPartnerPortalTab } from "./workflow/grants/Disbursement
 import { MonitoringAndTimesheetsTab } from "./workflow/grants/MonitoringAndTimesheetsTab";
 import { ReconciliationsAndCloseoutTab } from "./workflow/grants/ReconciliationsAndCloseoutTab";
 
+import { AssetsFlowView } from "./workflow/assets/AssetsFlowView";
+
 type Section = "procurement" | "grants-assets";
 type ProcSubTab = "f08" | "f09" | "sourcing" | "f11-invoice" | "legacy";
 type GrantsSubTab =
+  | "assets-flow"
   | "donations"
   | "setup"
   | "disbursements"
@@ -46,7 +49,7 @@ export function OperationsModule({
   const { state, submitProcurement } = useIMS();
   const [section, setSection] = useState<Section>(defaultSection);
   const [procSubTab, setProcSubTab] = useState<ProcSubTab>("f08");
-  const [grantsSubTab, setGrantsSubTab] = useState<GrantsSubTab>("donations");
+  const [grantsSubTab, setGrantsSubTab] = useState<GrantsSubTab>("assets-flow");
 
   const [prcTitle, setPrcTitle] = useState("");
   const [prcCost, setPrcCost] = useState(500);
@@ -276,6 +279,7 @@ export function OperationsModule({
           <div className="flex flex-wrap gap-1.5 border-b border-border pb-2 text-xs font-semibold">
             {(
               [
+                { id: "assets-flow", label: "Assets (F27, F28, F29, F40)", icon: Server },
                 { id: "donations", label: "Donations (F20, F26)", icon: Heart },
                 { id: "setup", label: "Grant Setup (F21)", icon: FileCheck2 },
                 { id: "disbursements", label: "Disbursements & Partner (F22, F23)", icon: Send },
@@ -289,7 +293,7 @@ export function OperationsModule({
                   label: "Reconciliations & Closeout (F37, F48, F25)",
                   icon: Scale,
                 },
-                { id: "projects-assets", label: "Projects & Assets", icon: Server },
+                { id: "projects-assets", label: "Projects & Legacy Register", icon: FolderKanban },
               ] as { id: GrantsSubTab; label: string; icon: typeof Heart }[]
             ).map((t) => (
               <button
@@ -306,6 +310,7 @@ export function OperationsModule({
             ))}
           </div>
 
+          {grantsSubTab === "assets-flow" && <AssetsFlowView selectedEntity={selectedEntity} />}
           {grantsSubTab === "donations" && <DonationsF20F26Tab selectedEntity={selectedEntity} />}
           {grantsSubTab === "setup" && <GrantSetupF21Tab selectedEntity={selectedEntity} />}
           {grantsSubTab === "disbursements" && (
