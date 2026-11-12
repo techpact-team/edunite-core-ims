@@ -189,7 +189,10 @@
     line-height: 1.6;
   }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     font-family: "Mulish", sans-serif;
     font-weight: 800;
     letter-spacing: -0.01em;

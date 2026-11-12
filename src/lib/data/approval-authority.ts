@@ -187,21 +187,4 @@ export const INITIAL_EVIDENCE_CHECKLISTS: RequiredEvidenceChecklist[] = [
   },
 ];
 
-export const INITIAL_DELEGATIONS: DelegationRecord[] = [
-  {
-    id: "del-01",
-    delegatorUserId: "usr-01", // Executive Lead
-    delegatorName: "Dr. Yohane Chepe",
-    delegatorRole: "Executive Director",
-    delegateeUserId: "usr-02", // COO
-    delegateeName: "Grace Phiri",
-    delegateeRole: "Chief Operating Officer",
-    scope: "Financial Vouchers & Purchase Requisitions",
-    maxAmount: 2000000,
-    currency: "MWK",
-    startDate: "2025-04-01",
-    endDate: "2025-04-30",
-    status: "Active",
-    reason: "ED on official regional field inspection tour",
-  },
-];
+export const INITIAL_DELEGATIONS: DelegationRecord[] = [];

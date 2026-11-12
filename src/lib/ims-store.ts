@@ -72,7 +72,7 @@ import {
   INITIAL_EMAIL_LOGS,
 } from "./data/admin-settings";
 
-const STORAGE_KEY = "edunite2serve_ims_state_v3";
+const STORAGE_KEY = "edunite2serve_ims_state_v4";
 
 export interface IMSState {
   currentUserId: string;
@@ -143,42 +143,27 @@ function adminDefaults() {
 }
 
 export function getInitialState(): IMSState {
-  if (typeof window === "undefined") {
-    return {
-      currentUserId: "usr-30", // Default to FARM STEW Coordinator Emmanuel Baraka for self-service preview
-      users: INITIAL_USERS,
-      departments: INITIAL_DEPARTMENTS,
-      policies: INITIAL_POLICIES,
-      employeeDocs: INITIAL_EMPLOYEE_DOCS,
-      profileChangeRequests: [
-        {
-          id: "pcr-01",
-          employeeId: "E2S-030",
-          employeeName: "Emmanuel Baraka",
-          fieldName: "Phone Number",
-          oldValue: "+254 700 123 456",
-          newValue: "+254 766 006 006",
-          reason: "Updated to current official Safaricom field line",
-          submittedAt: "2025-03-20 14:10",
-          status: "Approved" as const,
-          reviewedBy: "Sarah Achieng (HR Lead)",
-          reviewedAt: "2025-03-21 09:15",
-          reviewNotes: "Verified with department supervisor.",
-        },
-      ],
-      leaveRequests: INITIAL_LEAVE_REQUESTS,
-      financialRequests: INITIAL_FINANCIAL_REQUESTS,
-      procurementRequisitions: INITIAL_PROCUREMENT,
-      projects: INITIAL_PROJECTS,
-      assets: INITIAL_ASSETS,
-      grievances: INITIAL_GRIEVANCES,
-      notifications: INITIAL_NOTIFICATIONS,
-      auditLogs: INITIAL_AUDIT_LOGS,
-      attachments: [],
-      ...governanceDefaults(),
-      ...adminDefaults(),
-    };
-  }
+  const fresh: IMSState = {
+    currentUserId: "usr-09", // Superadmin (Yohanes Chepe)
+    users: INITIAL_USERS,
+    departments: INITIAL_DEPARTMENTS,
+    policies: INITIAL_POLICIES,
+    employeeDocs: INITIAL_EMPLOYEE_DOCS,
+    profileChangeRequests: [],
+    leaveRequests: INITIAL_LEAVE_REQUESTS,
+    financialRequests: INITIAL_FINANCIAL_REQUESTS,
+    procurementRequisitions: INITIAL_PROCUREMENT,
+    projects: INITIAL_PROJECTS,
+    assets: INITIAL_ASSETS,
+    grievances: INITIAL_GRIEVANCES,
+    notifications: INITIAL_NOTIFICATIONS,
+    auditLogs: INITIAL_AUDIT_LOGS,
+    attachments: [],
+    ...governanceDefaults(),
+    ...adminDefaults(),
+  };
+
+  if (typeof window === "undefined") return fresh;
 
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -203,41 +188,6 @@ export function getInitialState(): IMSState {
   } catch (e) {
     console.error("Failed to read IMS storage", e);
   }
-
-  const fresh: IMSState = {
-    currentUserId: "usr-30",
-    users: INITIAL_USERS,
-    departments: INITIAL_DEPARTMENTS,
-    policies: INITIAL_POLICIES,
-    employeeDocs: INITIAL_EMPLOYEE_DOCS,
-    profileChangeRequests: [
-      {
-        id: "pcr-01",
-        employeeId: "E2S-030",
-        employeeName: "Emmanuel Baraka",
-        fieldName: "Phone Number",
-        oldValue: "+254 700 123 456",
-        newValue: "+254 766 006 006",
-        reason: "Updated to current official Safaricom field line",
-        submittedAt: "2025-03-20 14:10",
-        status: "Approved" as const,
-        reviewedBy: "Sarah Achieng (HR Lead)",
-        reviewedAt: "2025-03-21 09:15",
-        reviewNotes: "Verified with department supervisor.",
-      },
-    ],
-    leaveRequests: INITIAL_LEAVE_REQUESTS,
-    financialRequests: INITIAL_FINANCIAL_REQUESTS,
-    procurementRequisitions: INITIAL_PROCUREMENT,
-    projects: INITIAL_PROJECTS,
-    assets: INITIAL_ASSETS,
-    grievances: INITIAL_GRIEVANCES,
-    notifications: INITIAL_NOTIFICATIONS,
-    auditLogs: INITIAL_AUDIT_LOGS,
-    attachments: [],
-    ...governanceDefaults(),
-    ...adminDefaults(),
-  };
 
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));

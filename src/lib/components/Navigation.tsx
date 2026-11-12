@@ -1,44 +1,13 @@
 import React, { useState } from "react";
 import { useIMS, BRAND_LOGO_URL } from "../ims-context";
-import { UserAccount, SystemNotification, LeaveRequest, FinancialRequest } from "../ims-types";
-import { KeyRound, Menu, X, Bell, ChevronDown } from "lucide-react";
+import { SystemNotification, LeaveRequest, FinancialRequest } from "../ims-types";
+import { Menu, X, Bell } from "lucide-react";
 
 export interface NavItem {
   id: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
   badge?: number | undefined;
-}
-
-export function RoleSwitcherBar() {
-  const { state, currentUser, switchUser } = useIMS();
-
-  return (
-    <div className="bg-sidebar text-sidebar-foreground border-b border-sidebar-border px-4 py-2 text-[13px]">
-      <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <span className="font-semibold text-white">
-            {currentUser.name} · {currentUser.jobTitle}
-          </span>
-        </div>
-
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-sidebar-foreground/50 hidden md:inline">Switch user:</span>
-          <select
-            value={currentUser.id}
-            onChange={(e) => switchUser(e.target.value)}
-            className="bg-sidebar-accent border border-sidebar-border text-sidebar-foreground rounded px-2.5 py-1 text-[13px] focus:ring-1 focus:ring-sidebar-ring focus:outline-none cursor-pointer"
-          >
-            {state.users.map((u: UserAccount) => (
-              <option key={u.id} value={u.id} className="text-foreground">
-                {u.name} — {u.jobTitle}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 const ALL_NAV: { id: string; label: string; icon: React.ComponentType<{ className?: string }> }[] =

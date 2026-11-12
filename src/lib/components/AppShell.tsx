@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { IMSProvider, useIMS } from "../ims-context";
-import { RoleSwitcherBar, IMSNavbar } from "./Navigation";
+import { IMSNavbar } from "./Navigation";
 import { EmployeeSelfService } from "./EmployeeSelfService";
 import { HRModule } from "./HRModule";
 import { FinanceModule } from "./FinanceModule";
@@ -56,7 +56,6 @@ function Shell() {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      <RoleSwitcherBar />
       <IMSNavbar activeTab={activeTab} setActiveTab={setActiveTab} />
 
       <main className="flex-1 w-full lg:pl-60">
