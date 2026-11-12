@@ -99,7 +99,27 @@ export function EmailTemplatesPanel() {
         </select>
         <PrimaryButton
           disabled={!testTpl || !testRecipient.trim()}
-          onClick={() => testTpl && sendTestEmail(testTpl, testRecipient.trim())}
+          onClick={async () => {
+            if (!testTpl || !testRecipient.trim()) return;
+            sendTestEmail(testTpl, testRecipient.trim());
+            try {
+              const tpl = state.emailTemplates.find((t) => t.id === testTpl);
+              if (tpl) {
+                const { sendMailFn } = await import("@/lib/send-mail.functions");
+                await sendMailFn({
+                  data: {
+                    to: testRecipient.trim(),
+                    subject: tpl.subject,
+                    html: `<div style="font-family: Arial, sans-serif; padding: 20px;"><h3>${tpl.subject}</h3><p>${tpl.body}</p><hr/><p style="font-size: 12px; color: #666;">Edunite2Serve IMS Notification</p></div>`,
+                    category: tpl.category,
+                    relatedRef: "TEST",
+                  },
+                });
+              }
+            } catch (err) {
+              console.error("[TestEmail SMTP error]", err);
+            }
+          }}
         >
           <Send className="w-4 h-4" /> Send Test
         </PrimaryButton>

@@ -52,12 +52,10 @@ function AuthPage() {
       } else if (mode === "forgot") {
         const redirectTo =
           typeof window !== "undefined" ? `${window.location.origin}/auth` : undefined;
-        const { error: err } = await supabase.auth.resetPasswordForEmail(
-          email,
-          redirectTo ? { redirectTo } : undefined,
-        );
-        if (err) {
-          setError(err.message);
+        const { requestPasswordResetFn } = await import("@/lib/password-reset.functions");
+        const res = await requestPasswordResetFn({ data: { email, redirectTo } });
+        if (!res.success) {
+          setError(res.error || "Failed to send reset email. Please try again.");
           return;
         }
         setMode("reset-sent");
