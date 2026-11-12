@@ -1,6 +1,16 @@
 import React, { useState } from "react";
 import { useIMS } from "../ims-context";
-import { Landmark, CheckCircle2, Ban, Paperclip, CreditCard } from "lucide-react";
+import {
+  Landmark,
+  CheckCircle2,
+  Ban,
+  Paperclip,
+  CreditCard,
+  Banknote,
+  Building2,
+  BookOpen,
+  PieChart,
+} from "lucide-react";
 import { FinancialRequest } from "../ims-types";
 import { FileUploader } from "./FileUploader";
 import {
@@ -18,9 +28,14 @@ import {
   Field,
 } from "./ui-primitives";
 import { SpendingFlowView } from "./workflow/SpendingFlowView";
+import { PettyCashView } from "./workflow/finance/PettyCashView";
+import { BankAndReconciliationView } from "./workflow/finance/BankAndReconciliationView";
+import { JournalsAndSchedulesView } from "./workflow/finance/JournalsAndSchedulesView";
+import { CloseAndReportingView } from "./workflow/finance/CloseAndReportingView";
 import type { LegalEntityId } from "../types/master-workflow";
 
-type TopTab = "legacy" | "spending";
+type TopTab =
+  "spending" | "petty-cash" | "bank-recon" | "journals-schedules" | "close-reporting" | "legacy";
 type FinStageKey = "staff" | "admin" | "mgmt" | "ed" | "paid" | "rejected" | "all";
 
 export function FinanceModule({
@@ -107,6 +122,46 @@ export function FinanceModule({
           <CreditCard className="w-4 h-4" /> Spending Flow (F01–F07)
         </button>
         <button
+          onClick={() => setTopTab("petty-cash")}
+          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+            topTab === "petty-cash"
+              ? "bg-primary text-primary-foreground"
+              : "bg-card text-muted-foreground hover:bg-muted"
+          }`}
+        >
+          <Banknote className="w-4 h-4" /> Petty Cash (F14–F15)
+        </button>
+        <button
+          onClick={() => setTopTab("bank-recon")}
+          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+            topTab === "bank-recon"
+              ? "bg-primary text-primary-foreground"
+              : "bg-card text-muted-foreground hover:bg-muted"
+          }`}
+        >
+          <Building2 className="w-4 h-4" /> Bank, Wallets & Recon (F16, F17, F38)
+        </button>
+        <button
+          onClick={() => setTopTab("journals-schedules")}
+          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+            topTab === "journals-schedules"
+              ? "bg-primary text-primary-foreground"
+              : "bg-card text-muted-foreground hover:bg-muted"
+          }`}
+        >
+          <BookOpen className="w-4 h-4" /> FX, Journals & Schedules (F18, F19, F39)
+        </button>
+        <button
+          onClick={() => setTopTab("close-reporting")}
+          className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+            topTab === "close-reporting"
+              ? "bg-primary text-primary-foreground"
+              : "bg-card text-muted-foreground hover:bg-muted"
+          }`}
+        >
+          <PieChart className="w-4 h-4" /> Close & BvA (F31, F32, F36)
+        </button>
+        <button
           onClick={() => setTopTab("legacy")}
           className={`px-3 py-1.5 rounded-lg transition-colors ${
             topTab === "legacy"
@@ -114,13 +169,18 @@ export function FinanceModule({
               : "bg-card text-muted-foreground hover:bg-muted"
           }`}
         >
-          Legacy Requests & Vouchers
+          Legacy Queue
         </button>
       </div>
 
-      {topTab === "spending" ? (
-        <SpendingFlowView selectedEntity={selectedEntity} />
-      ) : (
+      {topTab === "spending" && <SpendingFlowView selectedEntity={selectedEntity} />}
+      {topTab === "petty-cash" && <PettyCashView selectedEntity={selectedEntity} />}
+      {topTab === "bank-recon" && <BankAndReconciliationView selectedEntity={selectedEntity} />}
+      {topTab === "journals-schedules" && (
+        <JournalsAndSchedulesView selectedEntity={selectedEntity} />
+      )}
+      {topTab === "close-reporting" && <CloseAndReportingView selectedEntity={selectedEntity} />}
+      {topTab === "legacy" && (
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <StatCard
