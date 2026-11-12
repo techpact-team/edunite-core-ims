@@ -280,18 +280,18 @@ export function IMSNavbar({
       <div className="px-3 sm:px-5">
         <div className="flex items-center justify-between h-14 gap-3">
           {/* LEFT — logo */}
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             <img
               src={BRAND_LOGO_URL}
               alt="Edunite2Serve logo"
-              className="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0"
+              className="h-9 sm:h-10 w-auto max-w-[140px] object-contain shrink-0"
               style={{ imageRendering: "-webkit-optimize-contrast" }}
             />
             <div className="hidden sm:block min-w-0 leading-tight">
-              <div className="text-sm font-bold tracking-tight text-foreground truncate">
+              <div className="text-base font-bold tracking-tight text-foreground truncate">
                 Edunite2Serve
               </div>
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-primary truncate">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-primary truncate">
                 Integrated Management System
               </div>
             </div>

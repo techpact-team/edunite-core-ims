@@ -11,8 +11,7 @@ import { AdminSettingsModule } from "./AdminSettingsModule";
 import { MyTasksView } from "./workflow/MyTasksView";
 import { ComplianceAuditView } from "./workflow/compliance/ComplianceAuditView";
 import { AuthSync, defaultTabForRole } from "./AuthSync";
-import { LEGAL_ENTITIES, type LegalEntityId } from "../types/master-workflow";
-import { Building2 } from "lucide-react";
+import type { LegalEntityId } from "../types/master-workflow";
 
 function Shell() {
   const { currentUser } = useIMS();
@@ -38,31 +37,6 @@ function Shell() {
 
       <main className="flex-1 w-full">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 space-y-5">
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Legal entity selector — multi-entity support (Malawi + US) */}
-            <div className="flex items-center gap-2">
-              <Building2 className="w-4 h-4 text-muted-foreground" />
-              <label
-                htmlFor="entity-select"
-                className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide"
-              >
-                Legal Entity
-              </label>
-              <select
-                id="entity-select"
-                value={selectedEntity}
-                onChange={(e) => setSelectedEntity(e.target.value as LegalEntityId | "ALL")}
-                className="text-xs border border-border rounded-md bg-card px-2.5 py-1.5 text-foreground focus:ring-1 focus:ring-ring focus:outline-none cursor-pointer"
-              >
-                <option value="ALL">All Entities</option>
-                {LEGAL_ENTITIES.map((e) => (
-                  <option key={e.id} value={e.id}>
-                    {e.name} ({e.defaultCurrency})
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
           {activeTab === "dashboard" && <ExecutiveDashboard onNavigate={(t) => setActiveTab(t)} />}
           {activeTab === "my-tasks" && (
             <MyTasksView selectedEntity={selectedEntity} onNavigate={(t) => setActiveTab(t)} />

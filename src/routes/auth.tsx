@@ -70,19 +70,19 @@ function AuthPage() {
   return (
     <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-md bg-card border border-border rounded-xl shadow-xs p-6 sm:p-8 space-y-6">
-        {/* Centered Logo & Brand Header without background boxes */}
+        {/* Centered Logo & Brand Header */}
         <div className="flex flex-col items-center text-center space-y-2 pb-2 border-b border-border">
           <img
             src={BRAND_LOGO_URL}
             alt="Edunite2Serve logo"
-            className="h-16 w-16 sm:h-20 sm:w-20 object-contain drop-shadow-xs"
+            className="h-20 w-auto max-w-[220px] object-contain"
             style={{ imageRendering: "-webkit-optimize-contrast" }}
           />
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground leading-tight">
+            <h2 className="text-2xl font-bold tracking-tight text-foreground leading-tight">
               Edunite2Serve
             </h2>
-            <p className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-primary mt-0.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary mt-0.5">
               Integrated Management System
             </p>
           </div>
