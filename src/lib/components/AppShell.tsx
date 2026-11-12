@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -13,6 +13,7 @@ import { ExecutiveDashboard } from "./ExecutiveDashboard";
 import { AdminSettingsModule } from "./AdminSettingsModule";
 import { MyTasksView } from "./workflow/MyTasksView";
 import { ComplianceAuditView } from "./workflow/compliance/ComplianceAuditView";
+import { AuthSync, defaultTabForRole } from "./AuthSync";
 import { LEGAL_ENTITIES, type LegalEntityId } from "../types/master-workflow";
 import { LogOut, Building2 } from "lucide-react";
 
@@ -36,8 +37,22 @@ function SignOutButton() {
 }
 
 function Shell() {
-  const [activeTab, setActiveTab] = useState<string>("dashboard");
+  const { currentUser } = useIMS();
+  const [activeTab, setActiveTab] = useState<string>(() => defaultTabForRole(currentUser.role));
   const [selectedEntity, setSelectedEntity] = useState<LegalEntityId | "ALL">("ALL");
+
+  // Role-based dashboard redirection: when the authenticated persona resolves
+  // (via AuthSync) or the persona is switched, land on the correct dashboard.
+  useEffect(() => {
+    setActiveTab((prev) => {
+      // Only auto-redirect on the very first resolution; once the user has
+      // navigated manually we respect their choice.
+      if (prev === "dashboard" && currentUser.role !== "executive_director") {
+        return defaultTabForRole(currentUser.role);
+      }
+      return prev;
+    });
+  }, [currentUser.id, currentUser.role]);
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -115,6 +130,7 @@ function Shell() {
 export function IMSAppShell() {
   return (
     <IMSProvider>
+      <AuthSync />
       <Shell />
     </IMSProvider>
   );
