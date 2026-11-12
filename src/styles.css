@@ -64,8 +64,8 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.22 0.02 255);
 
-  /* Primary is professional deep navy for navigation & headings */
-  --primary: oklch(0.34 0.06 255);
+  /* Edunite2Serve brand primary — deep navy used for navigation & headings */
+  --primary: oklch(0.32 0.07 258);
   --primary-foreground: oklch(0.99 0.003 250);
 
   --secondary: oklch(0.96 0.008 250);
@@ -82,29 +82,29 @@
 
   --border: oklch(0.91 0.005 250);
   --input: oklch(0.9 0.005 250);
-  --ring: oklch(0.4 0.06 255);
+  --ring: oklch(0.38 0.07 258);
 
-  /* Positive / organisational green accent (Edunite2Serve Forest Green) */
+  /* Edunite2Serve accent green — for positive / approved statuses */
   --brand-green: oklch(0.5 0.12 150);
   --brand-cyan: oklch(0.62 0.1 220);
   --brand-orange: oklch(0.68 0.16 55);
   --brand-magenta: oklch(0.58 0.2 340);
   --brand-gold: oklch(0.78 0.15 85);
 
-  --chart-1: oklch(0.34 0.06 255); /* Navy */
+  --chart-1: oklch(0.32 0.07 258); /* Navy */
   --chart-2: oklch(0.5 0.12 150); /* Green */
   --chart-3: oklch(0.62 0.1 220); /* Cyan */
   --chart-4: oklch(0.68 0.16 55); /* Orange */
   --chart-5: oklch(0.58 0.2 340); /* Magenta */
 
-  /* Sidebar: deep navy */
-  --sidebar: oklch(0.26 0.05 258);
+  /* Sidebar: deep navy brand */
+  --sidebar: oklch(0.24 0.06 258);
   --sidebar-foreground: oklch(0.92 0.01 250);
   --sidebar-primary: oklch(0.5 0.12 150);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.32 0.05 258);
+  --sidebar-accent: oklch(0.3 0.05 258);
   --sidebar-accent-foreground: oklch(0.98 0.003 250);
-  --sidebar-border: oklch(0.34 0.04 258);
+  --sidebar-border: oklch(0.32 0.04 258);
   --sidebar-ring: oklch(0.5 0.12 150);
 
   /* Professional typography scale — 16px body standard */

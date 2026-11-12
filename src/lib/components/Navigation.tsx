@@ -14,34 +14,27 @@ export function RoleSwitcherBar() {
   const { state, currentUser, switchUser } = useIMS();
 
   return (
-    <div className="bg-sidebar text-sidebar-foreground border-b border-sidebar-border px-4 py-2 text-[11px]">
+    <div className="bg-sidebar text-sidebar-foreground border-b border-sidebar-border px-4 py-2 text-[13px]">
       <div className="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded font-medium bg-sidebar-accent text-sidebar-accent-foreground border border-sidebar-border">
-            <KeyRound className="w-3 h-3 text-brand-green" />
-            RBAC Persona
-          </span>
           <span className="font-semibold text-white">
             {currentUser.name} · {currentUser.jobTitle}
           </span>
           <span className="text-sidebar-foreground/60 hidden sm:inline">
-            · Role:{" "}
-            <span className="font-mono text-brand-green font-bold uppercase">
-              {currentUser.role.replace(/_/g, " ")}
-            </span>
+            · <span className="text-brand-green font-semibold">{currentUser.role.replace(/_/g, " ")}</span>
           </span>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-sidebar-foreground/50 hidden md:inline">Switch role:</span>
+          <span className="text-sidebar-foreground/50 hidden md:inline">View as:</span>
           <select
             value={currentUser.id}
             onChange={(e) => switchUser(e.target.value)}
-            className="bg-sidebar-accent border border-sidebar-border text-sidebar-foreground rounded px-2.5 py-1 text-[11px] focus:ring-1 focus:ring-sidebar-ring focus:outline-none cursor-pointer"
+            className="bg-sidebar-accent border border-sidebar-border text-sidebar-foreground rounded px-2.5 py-1 text-[13px] focus:ring-1 focus:ring-sidebar-ring focus:outline-none cursor-pointer"
           >
             {state.users.map((u: UserAccount) => (
               <option key={u.id} value={u.id} className="text-foreground">
-                {u.name} — {u.jobTitle} [{u.role.toUpperCase()}]
+                {u.name} — {u.jobTitle}
               </option>
             ))}
           </select>
@@ -55,17 +48,17 @@ const ALL_NAV: { id: string; label: string; icon: React.ComponentType<{ classNam
   [
     { id: "dashboard", label: "Dashboard", icon: DashboardIcon },
     { id: "my-tasks", label: "My Tasks", icon: TasksIcon },
-    { id: "self-service", label: "My Profile & Self-Service", icon: ProfileIcon },
-    { id: "policies", label: "Policies Library", icon: PolicyIcon },
-    { id: "hr-module", label: "HR & People", icon: HRIcon },
-    { id: "finance-module", label: "Finance & Approvals", icon: FinanceIcon },
+    { id: "self-service", label: "My Profile", icon: ProfileIcon },
+    { id: "policies", label: "Policies", icon: PolicyIcon },
+    { id: "hr-module", label: "HR", icon: HRIcon },
+    { id: "finance-module", label: "Finance", icon: FinanceIcon },
     { id: "procurement", label: "Procurement", icon: ProcurementIcon },
     { id: "grants-assets", label: "Grants & Assets", icon: GrantsIcon },
     { id: "departments", label: "Departments", icon: DeptIcon },
-    { id: "forms", label: "Form Catalogue", icon: FormIcon },
+    { id: "forms", label: "Forms", icon: FormIcon },
     { id: "audit-logs", label: "Audit & Compliance", icon: AuditIcon },
     { id: "notifications", label: "Notifications", icon: BellIcon },
-    { id: "admin-settings", label: "Settings & Admin", icon: SettingsIcon },
+    { id: "admin-settings", label: "Settings", icon: SettingsIcon },
   ];
 
 export function IMSNavbar({
@@ -184,8 +177,8 @@ export function IMSNavbar({
                     IMS
                   </span>
                 </div>
-                <p className="text-[10px] text-muted-foreground font-medium">
-                  Integrated Management System · Enterprise for Wholeness
+                <p className="text-[11px] text-muted-foreground font-medium">
+                  Enterprise for Wholeness
                 </p>
               </div>
             </div>
