@@ -26,6 +26,12 @@ import {
   SupplierContract,
   ProjectMilestone,
   AssetMaintenance,
+  OrgSettings,
+  EmployeeIdConfig,
+  ManagedUser,
+  RoleDefinition,
+  EmailTemplate,
+  EmailLog,
 } from "./ims-types";
 
 import { INITIAL_USERS } from "./data/users";
@@ -57,6 +63,14 @@ import {
   INITIAL_PROJECT_MILESTONES,
   INITIAL_ASSET_MAINTENANCE,
 } from "./data/org-governance";
+import {
+  INITIAL_ORG_SETTINGS,
+  INITIAL_EMPLOYEE_ID_CONFIG,
+  buildInitialManagedUsers,
+  INITIAL_ROLE_DEFINITIONS,
+  INITIAL_EMAIL_TEMPLATES,
+  INITIAL_EMAIL_LOGS,
+} from "./data/admin-settings";
 
 const STORAGE_KEY = "edunite2serve_ims_state_v3";
 
@@ -90,6 +104,13 @@ export interface IMSState {
   supplierContracts: SupplierContract[];
   projectMilestones: ProjectMilestone[];
   assetMaintenance: AssetMaintenance[];
+  // Superadmin Control Centre — org settings, user mgmt, roles, email
+  orgSettings: OrgSettings;
+  employeeIdConfig: EmployeeIdConfig;
+  managedUsers: ManagedUser[];
+  roleDefinitions: RoleDefinition[];
+  emailTemplates: EmailTemplate[];
+  emailLogs: EmailLog[];
 }
 
 function governanceDefaults() {
@@ -107,6 +128,17 @@ function governanceDefaults() {
     supplierContracts: INITIAL_SUPPLIER_CONTRACTS,
     projectMilestones: INITIAL_PROJECT_MILESTONES,
     assetMaintenance: INITIAL_ASSET_MAINTENANCE,
+  };
+}
+
+function adminDefaults() {
+  return {
+    orgSettings: INITIAL_ORG_SETTINGS,
+    employeeIdConfig: INITIAL_EMPLOYEE_ID_CONFIG,
+    managedUsers: buildInitialManagedUsers(),
+    roleDefinitions: INITIAL_ROLE_DEFINITIONS,
+    emailTemplates: INITIAL_EMAIL_TEMPLATES,
+    emailLogs: INITIAL_EMAIL_LOGS,
   };
 }
 
@@ -144,6 +176,7 @@ export function getInitialState(): IMSState {
       auditLogs: INITIAL_AUDIT_LOGS,
       attachments: [],
       ...governanceDefaults(),
+      ...adminDefaults(),
     };
   }
 
@@ -157,6 +190,14 @@ export function getInitialState(): IMSState {
       for (const key of Object.keys(defaults) as (keyof typeof defaults)[]) {
         if (!Array.isArray(parsed[key])) parsed[key] = defaults[key];
       }
+      // Backfill admin slices (non-array scalars handled individually)
+      const admin = adminDefaults();
+      if (!parsed.orgSettings) parsed.orgSettings = admin.orgSettings;
+      if (!parsed.employeeIdConfig) parsed.employeeIdConfig = admin.employeeIdConfig;
+      if (!Array.isArray(parsed.managedUsers)) parsed.managedUsers = admin.managedUsers;
+      if (!Array.isArray(parsed.roleDefinitions)) parsed.roleDefinitions = admin.roleDefinitions;
+      if (!Array.isArray(parsed.emailTemplates)) parsed.emailTemplates = admin.emailTemplates;
+      if (!Array.isArray(parsed.emailLogs)) parsed.emailLogs = admin.emailLogs;
       return parsed as IMSState;
     }
   } catch (e) {
@@ -195,6 +236,7 @@ export function getInitialState(): IMSState {
     auditLogs: INITIAL_AUDIT_LOGS,
     attachments: [],
     ...governanceDefaults(),
+    ...adminDefaults(),
   };
 
   try {

@@ -548,3 +548,84 @@ export interface AssetMaintenance {
   notes: string;
   status: "Scheduled" | "Completed" | "Overdue";
 }
+
+/* ------------------------------------------------------------------ */
+/* Superadmin Control Centre — organisation settings, user management, */
+/* roles/permissions, employee-ID generation, email notifications       */
+/* ------------------------------------------------------------------ */
+
+export interface OrgSettings {
+  name: string;
+  tagline: string;
+  logoUrl: string;
+  address: string;
+  officialEmail: string;
+  phone: string;
+  website: string;
+  registrationNo: string;
+  country: string;
+  timezone: string;
+  dateFormat: string;
+  currency: string;
+  emailSignature: string;
+}
+
+export interface EmployeeIdConfig {
+  prefix: string; // e.g. "E2S"
+  useDeptPrefix: boolean; // department-specific prefix segment
+  digits: number; // number of zero-padded digits
+  nextSequence: number; // next number to assign
+  reuseAfterDeparture: boolean; // false by policy — IDs are permanent
+}
+
+export type AccountStatus =
+  | "Invitation Pending"
+  | "Active"
+  | "Suspended"
+  | "Deactivated"
+  | "Password Reset Required";
+
+export interface ManagedUser {
+  id: string;
+  staffId: string;
+  name: string;
+  email: string;
+  departmentId: string;
+  position: string;
+  role: UserRole;
+  accountStatus: AccountStatus;
+  lastLogin: string | null;
+  createdAt: string;
+}
+
+export interface RoleDefinition {
+  id: string;
+  name: string;
+  description: string;
+  active: boolean;
+  moduleAccess: string[]; // e.g. ["hr:view","finance:approve"]
+  workflowAccess: string[]; // e.g. ["submit","review","approve"]
+  dataAccess: string[]; // e.g. ["own","department"]
+  userCount: number;
+}
+
+export interface EmailTemplate {
+  id: string;
+  category: string;
+  subject: string;
+  body: string;
+  enabled: boolean;
+}
+
+export type EmailStatus = "Queued" | "Sent" | "Delivered" | "Failed" | "Bounced" | "Retrying";
+
+export interface EmailLog {
+  id: string;
+  recipient: string;
+  category: string;
+  subject: string;
+  sentAt: string;
+  relatedRef: string;
+  status: EmailStatus;
+  failureReason: string | null;
+}

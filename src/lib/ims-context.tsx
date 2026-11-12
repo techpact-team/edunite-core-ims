@@ -16,13 +16,14 @@ import { handleProfileChangeSubmit, createAuditLog } from "./actions/profile-act
 import { handleLeaveSubmit, handleLeaveReview } from "./actions/leave-actions";
 import { downloadAttachment as downloadAttachmentFile, downloadTextDocument } from "./file-utils";
 import { useIMSOrgActions, type IMSOrgActions } from "./use-ims-org-actions";
-// re-export the action shape so the context type surface stays internal to this module
-export type { IMSOrgActions };
+import { useIMSAdminActions, type IMSAdminActions } from "./use-ims-admin-actions";
+// re-export the action shapes so the context type surface stays internal to this module
+export type { IMSOrgActions, IMSAdminActions };
 
 export const BRAND_LOGO_URL =
   "https://vibe.filesafe.space/1794402760003288526/attachments/e77fc155-ec50-48a8-9745-7e57155f01f8.jpg";
 
-interface IMSContextType extends IMSOrgActions {
+interface IMSContextType extends IMSOrgActions, IMSAdminActions {
   state: IMSState;
   currentUser: UserAccount;
   switchUser: (userId: string) => void;
@@ -109,6 +110,8 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
 
   // Governance / service-desk / supplier / milestone / maintenance actions
   const orgActions = useIMSOrgActions(state, currentUser, setState);
+  // Superadmin Control Centre actions
+  const adminActions = useIMSAdminActions(state, currentUser, setState);
 
   const switchUser = (userId: string) => {
     const target = state.users.find((u) => u.id === userId);
@@ -659,6 +662,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     <IMSContext.Provider
       value={{
         ...orgActions,
+        ...adminActions,
         state,
         currentUser,
         switchUser,
