@@ -78,8 +78,10 @@ function Shell() {
           {activeTab === "self-service" && <EmployeeSelfService />}
           {activeTab === "policies" && <GovernanceAndReports view="policies" />}
           {activeTab === "hr-module" && <HRModule />}
-          {activeTab === "finance-module" && <FinanceModule />}
-          {activeTab === "procurement" && <OperationsModule defaultSection="procurement" />}
+          {activeTab === "finance-module" && <FinanceModule selectedEntity={selectedEntity} />}
+          {activeTab === "procurement" && (
+            <OperationsModule defaultSection="procurement" selectedEntity={selectedEntity} />
+          )}
           {activeTab === "grants-assets" && <OperationsModule defaultSection="grants-assets" />}
           {activeTab === "departments" && <GovernanceAndReports view="departments" />}
           {activeTab === "forms" && <GovernanceAndReports view="forms" />}

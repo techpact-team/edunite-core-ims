@@ -22,7 +22,7 @@ export function SuppliersF09Tab({ selectedEntity }: { selectedEntity: LegalEntit
   const [accountName, setAccountName] = useState("");
 
   const filtered = suppliers.filter(
-    (s) => selectedEntity === "ALL" || !s.entityId || s.entityId === selectedEntity
+    (s) => selectedEntity === "ALL" || !s.entityId || s.entityId === selectedEntity,
   );
 
   const handleRegister = (e: React.FormEvent) => {
@@ -45,7 +45,10 @@ export function SuppliersF09Tab({ selectedEntity }: { selectedEntity: LegalEntit
       branchSwift: "NBMAMWMW",
       registeredBy: currentUser.name,
       ...(isMatched
-        ? { bankMatchWarning: "WARNING: Bank account matches an existing registered supplier or staff account!" }
+        ? {
+            bankMatchWarning:
+              "WARNING: Bank account matches an existing registered supplier or staff account!",
+          }
         : {}),
       status: "Pending Verification",
       createdAt: new Date().toISOString().substring(0, 10),
@@ -53,7 +56,7 @@ export function SuppliersF09Tab({ selectedEntity }: { selectedEntity: LegalEntit
     setSuppliers([created, ...suppliers]);
     setShowModal(false);
     toast.success(
-      `Supplier ${created.supplierName} registered. Status: Pending Verification. A second independent user must verify bank details.`
+      `Supplier ${created.supplierName} registered. Status: Pending Verification. A second independent user must verify bank details.`,
     );
   };
 
@@ -67,17 +70,20 @@ export function SuppliersF09Tab({ selectedEntity }: { selectedEntity: LegalEntit
               verifiedBy: currentUser.name,
               verificationDate: new Date().toISOString().substring(0, 10),
             }
-          : s
-      )
+          : s,
+      ),
     );
-    toast.success(`Bank details independently verified by ${currentUser.name}. Supplier is now Active.`);
+    toast.success(
+      `Bank details independently verified by ${currentUser.name}. Supplier is now Active.`,
+    );
   };
 
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center">
         <p className="text-xs text-muted-foreground">
-          Suppliers cannot receive payment vouchers until an independent 2nd user verifies bank details.
+          Suppliers cannot receive payment vouchers until an independent 2nd user verifies bank
+          details.
         </p>
         <button
           onClick={() => setShowModal(true)}
@@ -89,7 +95,10 @@ export function SuppliersF09Tab({ selectedEntity }: { selectedEntity: LegalEntit
 
       <div className="grid sm:grid-cols-2 gap-4">
         {filtered.map((s) => (
-          <div key={s.id} className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-2">
+          <div
+            key={s.id}
+            className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-2"
+          >
             <div className="flex items-center justify-between border-b border-border pb-2">
               <span className="font-bold text-foreground text-sm">{s.supplierName}</span>
               <span
@@ -119,7 +128,8 @@ export function SuppliersF09Tab({ selectedEntity }: { selectedEntity: LegalEntit
               )}
               {s.status === "Active" && (
                 <div className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5" /> Verified by {s.verifiedBy} on {s.verificationDate}
+                  <ShieldCheck className="w-3.5 h-3.5" /> Verified by {s.verifiedBy} on{" "}
+                  {s.verificationDate}
                 </div>
               )}
               {s.status === "Pending Verification" && (
@@ -195,7 +205,9 @@ export function SuppliersF09Tab({ selectedEntity }: { selectedEntity: LegalEntit
                 </div>
               </div>
               <div>
-                <label className="font-semibold block mb-0.5">Account Name (Must match certificate)</label>
+                <label className="font-semibold block mb-0.5">
+                  Account Name (Must match certificate)
+                </label>
                 <input
                   type="text"
                   required

@@ -1,13 +1,19 @@
 import React, { useState } from "react";
 import { useIMS } from "../../../ims-context";
-import { LegalEntityId, PurchaseRequisitionF08, ProcurementMethod } from "../../../types/master-workflow";
+import {
+  LegalEntityId,
+  PurchaseRequisitionF08,
+  ProcurementMethod,
+} from "../../../types/master-workflow";
 import { INITIAL_PURCHASE_REQUISITIONS_F08 } from "../../../data/procurement-records";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 
 export function RequisitionsF08Tab({ selectedEntity }: { selectedEntity: LegalEntityId | "ALL" }) {
   const { currentUser } = useIMS();
-  const [requisitions, setRequisitions] = useState<PurchaseRequisitionF08[]>(INITIAL_PURCHASE_REQUISITIONS_F08);
+  const [requisitions, setRequisitions] = useState<PurchaseRequisitionF08[]>(
+    INITIAL_PURCHASE_REQUISITIONS_F08,
+  );
   const [showModal, setShowModal] = useState(false);
   const [justification, setJustification] = useState("");
   const [specifications, setSpecifications] = useState("");
@@ -16,7 +22,7 @@ export function RequisitionsF08Tab({ selectedEntity }: { selectedEntity: LegalEn
   const [currency, setCurrency] = useState<"MWK" | "USD">("MWK");
 
   const filtered = requisitions.filter(
-    (r) => selectedEntity === "ALL" || !r.entityId || r.entityId === selectedEntity
+    (r) => selectedEntity === "ALL" || !r.entityId || r.entityId === selectedEntity,
   );
 
   const determineMethod = (amount: number): ProcurementMethod => {
@@ -89,7 +95,9 @@ export function RequisitionsF08Tab({ selectedEntity }: { selectedEntity: LegalEn
               <tr key={r.id} className="hover:bg-muted/30">
                 <td className="p-3 font-mono font-bold text-primary">{r.reference}</td>
                 <td className="p-3 font-medium text-foreground">{r.requesterName}</td>
-                <td className="p-3 max-w-[280px] truncate text-muted-foreground">{r.specifications}</td>
+                <td className="p-3 max-w-[280px] truncate text-muted-foreground">
+                  {r.specifications}
+                </td>
                 <td className="p-3 font-mono font-bold text-foreground">
                   {r.currency} {r.estimatedTotal.toLocaleString()}
                 </td>

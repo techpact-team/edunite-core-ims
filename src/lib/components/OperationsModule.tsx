@@ -14,12 +14,25 @@ import {
   InfoCallout,
   RefChip,
 } from "./ui-primitives";
+import type { LegalEntityId } from "../types/master-workflow";
+import { RequisitionsF08Tab } from "./workflow/procurement/RequisitionsF08Tab";
+import { SuppliersF09Tab } from "./workflow/procurement/SuppliersF09Tab";
+import { SourcingAndCOITab } from "./workflow/procurement/SourcingAndCOITab";
+import { InspectionAndInvoiceTab } from "./workflow/procurement/InspectionAndInvoiceTab";
 
 type Section = "procurement" | "grants-assets";
+type ProcSubTab = "f08" | "f09" | "sourcing" | "f11-invoice" | "legacy";
 
-export function OperationsModule({ defaultSection }: { defaultSection: Section }) {
+export function OperationsModule({
+  defaultSection,
+  selectedEntity = "ALL",
+}: {
+  defaultSection: Section;
+  selectedEntity?: LegalEntityId | "ALL";
+}) {
   const { state, submitProcurement } = useIMS();
   const [section, setSection] = useState<Section>(defaultSection);
+  const [procSubTab, setProcSubTab] = useState<ProcSubTab>("f08");
 
   const [prcTitle, setPrcTitle] = useState("");
   const [prcCost, setPrcCost] = useState(500);
@@ -112,100 +125,137 @@ export function OperationsModule({ defaultSection }: { defaultSection: Section }
       <SubTabs tabs={tabs} active={section} onChange={(t) => setSection(t as Section)} />
 
       {section === "procurement" ? (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <SectionCard
-            title="New Purchase Requisition"
-            description="F08 / PRC-01 · procurement workflow entry"
-            icon={ShoppingCart}
-            bodyClassName="space-y-3"
-          >
-            <form onSubmit={handlePrcSubmit} className="space-y-3">
-              <Field label="Item / Service Description" required>
-                <input
-                  type="text"
-                  value={prcTitle}
-                  onChange={(e) => setPrcTitle(e.target.value)}
-                  placeholder="e.g. 500 Student Curriculum Workbooks"
-                  className={inputCls}
-                  required
-                />
-              </Field>
-              <div className="grid grid-cols-2 gap-2">
-                <Field label="Estimated Cost (USD)" required>
-                  <input
-                    type="number"
-                    min={1}
-                    value={prcCost}
-                    onChange={(e) => setPrcCost(Number(e.target.value))}
-                    className={inputCls}
-                    required
-                  />
-                </Field>
-                <Field label="Quotes Collected" required>
-                  <input
-                    type="number"
-                    min={1}
-                    value={prcQuotes}
-                    onChange={(e) => setPrcQuotes(Number(e.target.value))}
-                    className={inputCls}
-                    required
-                  />
-                </Field>
-              </div>
-              <Field label="Recommended Vendor">
-                <input
-                  type="text"
-                  value={prcVendor}
-                  onChange={(e) => setPrcVendor(e.target.value)}
-                  placeholder="e.g. Amani Learning Supplies Ltd"
-                  className={inputCls}
-                />
-              </Field>
-              <InfoCallout tone="warning" icon={ShoppingCart}>
-                Procurements over the configured threshold require independent supplier quotations
-                and a conflict-of-interest sign-off.
-              </InfoCallout>
-              <PrimaryButton type="submit" className="w-full">
-                Create Procurement Requisition
-              </PrimaryButton>
-            </form>
-          </SectionCard>
-
-          <div className="lg:col-span-2">
-            <SectionCard
-              title="Active Tenders & Sourcing Register"
-              description="All submitted requisitions and their stage"
-              bodyClassName="space-y-3"
-            >
-              {state.procurementRequisitions.length === 0 ? (
-                <EmptyState message="No procurement requisitions." />
-              ) : (
-                state.procurementRequisitions.map((p: ProcurementRequisition) => (
-                  <div
-                    key={p.id}
-                    className="p-4 rounded-lg border border-border bg-card space-y-2 text-xs"
-                  >
-                    <div className="flex items-center justify-between">
-                      <RefChip>{p.reference}</RefChip>
-                      <StatusBadge status={p.status} />
-                    </div>
-                    <h4 className="font-bold text-foreground text-sm">{p.title}</h4>
-                    <div className="text-muted-foreground">
-                      Estimated cost:{" "}
-                      <span className="font-semibold text-foreground">
-                        {p.currency} {p.estimatedCost.toLocaleString()}
-                      </span>{" "}
-                      · Department: {p.department}
-                    </div>
-                    <div className="text-muted-foreground text-[11px]">
-                      Quotes: {p.quotationsReceived} registered · Vendor:{" "}
-                      {p.vendorSelected ?? "Under comparison"} · COI declared: Yes
-                    </div>
-                  </div>
-                ))
-              )}
-            </SectionCard>
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-1.5 border-b border-border pb-2 text-xs font-semibold">
+            {(
+              [
+                { id: "f08", label: "F08 Requisitions" },
+                { id: "f09", label: "F09 Suppliers" },
+                { id: "sourcing", label: "F10/F12/F13 Sourcing & COI" },
+                { id: "f11-invoice", label: "F11 & Invoice Match" },
+                { id: "legacy", label: "Legacy Register" },
+              ] as { id: ProcSubTab; label: string }[]
+            ).map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setProcSubTab(t.id)}
+                className={`px-3 py-1.5 rounded-lg transition-colors ${
+                  procSubTab === t.id
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-card text-muted-foreground hover:bg-muted"
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
+
+          {procSubTab === "f08" && <RequisitionsF08Tab selectedEntity={selectedEntity} />}
+          {procSubTab === "f09" && <SuppliersF09Tab selectedEntity={selectedEntity} />}
+          {procSubTab === "sourcing" && (
+            <SourcingAndCOITab selectedEntity={selectedEntity} activeSubSection="f10" />
+          )}
+          {procSubTab === "f11-invoice" && (
+            <InspectionAndInvoiceTab selectedEntity={selectedEntity} activeSubSection="f11" />
+          )}
+
+          {procSubTab === "legacy" && (
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+              <SectionCard
+                title="New Purchase Requisition"
+                description="F08 / PRC-01 · procurement workflow entry"
+                icon={ShoppingCart}
+                bodyClassName="space-y-3"
+              >
+                <form onSubmit={handlePrcSubmit} className="space-y-3">
+                  <Field label="Item / Service Description" required>
+                    <input
+                      type="text"
+                      value={prcTitle}
+                      onChange={(e) => setPrcTitle(e.target.value)}
+                      placeholder="e.g. 500 Student Curriculum Workbooks"
+                      className={inputCls}
+                      required
+                    />
+                  </Field>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Field label="Estimated Cost (USD)" required>
+                      <input
+                        type="number"
+                        min={1}
+                        value={prcCost}
+                        onChange={(e) => setPrcCost(Number(e.target.value))}
+                        className={inputCls}
+                        required
+                      />
+                    </Field>
+                    <Field label="Quotes Collected" required>
+                      <input
+                        type="number"
+                        min={1}
+                        value={prcQuotes}
+                        onChange={(e) => setPrcQuotes(Number(e.target.value))}
+                        className={inputCls}
+                        required
+                      />
+                    </Field>
+                  </div>
+                  <Field label="Recommended Vendor">
+                    <input
+                      type="text"
+                      value={prcVendor}
+                      onChange={(e) => setPrcVendor(e.target.value)}
+                      placeholder="e.g. Amani Learning Supplies Ltd"
+                      className={inputCls}
+                    />
+                  </Field>
+                  <InfoCallout tone="warning" icon={ShoppingCart}>
+                    Procurements over the configured threshold require independent supplier
+                    quotations and a conflict-of-interest sign-off.
+                  </InfoCallout>
+                  <PrimaryButton type="submit" className="w-full">
+                    Create Procurement Requisition
+                  </PrimaryButton>
+                </form>
+              </SectionCard>
+
+              <div className="lg:col-span-2">
+                <SectionCard
+                  title="Active Tenders & Sourcing Register"
+                  description="All submitted requisitions and their stage"
+                  bodyClassName="space-y-3"
+                >
+                  {state.procurementRequisitions.length === 0 ? (
+                    <EmptyState message="No procurement requisitions." />
+                  ) : (
+                    state.procurementRequisitions.map((p: ProcurementRequisition) => (
+                      <div
+                        key={p.id}
+                        className="p-4 rounded-lg border border-border bg-card space-y-2 text-xs"
+                      >
+                        <div className="flex items-center justify-between">
+                          <RefChip>{p.reference}</RefChip>
+                          <StatusBadge status={p.status} />
+                        </div>
+                        <h4 className="font-bold text-foreground text-sm">{p.title}</h4>
+                        <div className="text-muted-foreground">
+                          Estimated cost:{" "}
+                          <span className="font-semibold text-foreground">
+                            {p.currency} {p.estimatedCost.toLocaleString()}
+                          </span>{" "}
+                          · Department: {p.department}
+                        </div>
+                        <div className="text-muted-foreground text-[11px]">
+                          Quotes: {p.quotationsReceived} registered · Vendor:{" "}
+                          {p.vendorSelected ?? "Under comparison"} · COI declared: Yes
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </SectionCard>
+              </div>
+            </div>
+          )}
         </div>
       ) : (
         <div className="space-y-5">

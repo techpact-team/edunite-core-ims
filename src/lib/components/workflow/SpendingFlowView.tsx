@@ -18,19 +18,36 @@ import {
   EmergencyExpenditureF07,
   PaymentVoucherF02,
 } from "../../types/master-workflow";
-import { CreditCard, Plus, AlertTriangle, FileCheck2, Clock, CheckCircle2, Zap } from "lucide-react";
+import {
+  CreditCard,
+  Plus,
+  AlertTriangle,
+  FileCheck2,
+  Clock,
+  CheckCircle2,
+  Zap,
+} from "lucide-react";
 import { toast } from "sonner";
 
 export function SpendingFlowView({ selectedEntity }: { selectedEntity: LegalEntityId | "ALL" }) {
   const { currentUser } = useIMS();
-  const [subTab, setSubTab] = useState<"f01" | "f02" | "f04" | "f05" | "f06" | "f07" | "budgets">("f01");
+  const [subTab, setSubTab] = useState<"f01" | "f02" | "f04" | "f05" | "f06" | "f07" | "budgets">(
+    "f01",
+  );
 
   const [budgetLines, setBudgetLines] = useState(INITIAL_BUDGET_LINES);
-  const [f01Requests, setF01Requests] = useState<DetailedFinancialRequestF01[]>(INITIAL_DETAILED_F01);
-  const [f04Reallocations, setF04Reallocations] = useState<BudgetReallocationF04[]>(INITIAL_BUDGET_REALLOCATIONS_F04);
-  const [f05Claims, setF05Claims] = useState<ExpenseReimbursementF05[]>(INITIAL_EXPENSE_REIMBURSEMENTS_F05);
+  const [f01Requests, setF01Requests] =
+    useState<DetailedFinancialRequestF01[]>(INITIAL_DETAILED_F01);
+  const [f04Reallocations, setF04Reallocations] = useState<BudgetReallocationF04[]>(
+    INITIAL_BUDGET_REALLOCATIONS_F04,
+  );
+  const [f05Claims, setF05Claims] = useState<ExpenseReimbursementF05[]>(
+    INITIAL_EXPENSE_REIMBURSEMENTS_F05,
+  );
   const [f06Advances, setF06Advances] = useState<CashAdvanceF06[]>(INITIAL_CASH_ADVANCES_F06);
-  const [f07Emergencies, setF07Emergencies] = useState<EmergencyExpenditureF07[]>(INITIAL_EMERGENCY_EXPENDITURES_F07);
+  const [f07Emergencies, setF07Emergencies] = useState<EmergencyExpenditureF07[]>(
+    INITIAL_EMERGENCY_EXPENDITURES_F07,
+  );
   const [f02Vouchers, setF02Vouchers] = useState<PaymentVoucherF02[]>(INITIAL_PAYMENT_VOUCHERS_F02);
 
   const [showF01Modal, setShowF01Modal] = useState(false);
@@ -64,7 +81,10 @@ export function SpendingFlowView({ selectedEntity }: { selectedEntity: LegalEnti
   };
 
   const hasOverdueAdvance = f06Advances.some(
-    (a) => a.employeeName === currentUser.name && a.outstandingBalance > 0 && new Date(a.retirementDeadline) < new Date(),
+    (a) =>
+      a.employeeName === currentUser.name &&
+      a.outstandingBalance > 0 &&
+      new Date(a.retirementDeadline) < new Date(),
   );
 
   const handleF01Submit = (e: React.FormEvent) => {
@@ -72,11 +92,15 @@ export function SpendingFlowView({ selectedEntity }: { selectedEntity: LegalEnti
     const cost = f01Form.itemQty * f01Form.itemCost;
     const avail = getAvailableBalance(f01Form.budgetLineCode);
     if (cost > avail) {
-      toast.error(`Budget line ${f01Form.budgetLineCode} available balance is ${f01Form.currency} ${avail.toLocaleString()}. Insufficient balance! Attach an F04 reallocation or reduce amount.`);
+      toast.error(
+        `Budget line ${f01Form.budgetLineCode} available balance is ${f01Form.currency} ${avail.toLocaleString()}. Insufficient balance! Attach an F04 reallocation or reduce amount.`,
+      );
       return;
     }
     if (!f01Form.hasAttachment && !f01Form.missingReason) {
-      toast.error("Evidence required: please attach quote/budget or enter written reason for exception.");
+      toast.error(
+        "Evidence required: please attach quote/budget or enter written reason for exception.",
+      );
       return;
     }
     const created: DetailedFinancialRequestF01 = {
@@ -91,21 +115,44 @@ export function SpendingFlowView({ selectedEntity }: { selectedEntity: LegalEnti
       beneficiaries: f01Form.beneficiaries || "Community partners",
       requiredDate: f01Form.requiredDate,
       currency: f01Form.currency,
-      items: [{ id: "it-1", description: f01Form.itemDesc, quantity: f01Form.itemQty, unitCost: f01Form.itemCost, total: cost }],
+      items: [
+        {
+          id: "it-1",
+          description: f01Form.itemDesc,
+          quantity: f01Form.itemQty,
+          unitCost: f01Form.itemCost,
+          total: cost,
+        },
+      ],
       totalAmount: cost,
       budgetLineCode: f01Form.budgetLineCode,
       fundingRestrictionOrGrantCode: f01Form.grantCode,
-      attachments: f01Form.hasAttachment ? [{ id: "att-1", name: "Vendor Invoice / Budget.pdf" }] : [],
+      attachments: f01Form.hasAttachment
+        ? [{ id: "att-1", name: "Vendor Invoice / Budget.pdf" }]
+        : [],
       missingEvidenceReason: f01Form.missingReason,
       status: "Submitted",
-      signOff: { preparedBy: { name: currentUser.name, role: currentUser.role, userId: currentUser.id, signedAt: new Date().toISOString().replace("T", " ").substring(0, 16) } },
+      signOff: {
+        preparedBy: {
+          name: currentUser.name,
+          role: currentUser.role,
+          userId: currentUser.id,
+          signedAt: new Date().toISOString().replace("T", " ").substring(0, 16),
+        },
+      },
       createdAt: new Date().toISOString().substring(0, 10),
       updatedAt: new Date().toISOString().substring(0, 10),
     };
-    setBudgetLines((prev) => prev.map((b) => (b.code === f01Form.budgetLineCode ? { ...b, committed: b.committed + cost } : b)));
+    setBudgetLines((prev) =>
+      prev.map((b) =>
+        b.code === f01Form.budgetLineCode ? { ...b, committed: b.committed + cost } : b,
+      ),
+    );
     setF01Requests([created, ...f01Requests]);
     setShowF01Modal(false);
-    toast.success(`F01 Request ${created.reference} submitted. Committed ${f01Form.currency} ${cost.toLocaleString()} to budget line.`);
+    toast.success(
+      `F01 Request ${created.reference} submitted. Committed ${f01Form.currency} ${cost.toLocaleString()} to budget line.`,
+    );
   };
 
   return (
@@ -117,7 +164,8 @@ export function SpendingFlowView({ selectedEntity }: { selectedEntity: LegalEnti
             Spending Flow (F01 - F07)
           </h3>
           <p className="text-xs text-muted-foreground">
-            Strict separation of duties, automatic budget line commitment, receipt checklists, and voucher releases.
+            Strict separation of duties, automatic budget line commitment, receipt checklists, and
+            voucher releases.
           </p>
         </div>
         {hasOverdueAdvance && (
@@ -134,15 +182,24 @@ export function SpendingFlowView({ selectedEntity }: { selectedEntity: LegalEnti
             key={tab}
             onClick={() => setSubTab(tab)}
             className={`px-3 py-1.5 rounded-lg transition-colors uppercase ${
-              subTab === tab ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"
+              subTab === tab
+                ? "bg-primary text-primary-foreground"
+                : "bg-card text-muted-foreground hover:bg-muted"
             }`}
           >
-            {tab === "f01" ? `F01 Requests (${filterByEntity(f01Requests).length})` :
-             tab === "f02" ? `F02 Vouchers (${filterByEntity(f02Vouchers).length})` :
-             tab === "f04" ? `F04 Realloc (${filterByEntity(f04Reallocations).length})` :
-             tab === "f05" ? `F05 Claims (${filterByEntity(f05Claims).length})` :
-             tab === "f06" ? `F06 Advances (${filterByEntity(f06Advances).length})` :
-             tab === "f07" ? `F07 Emergency (${filterByEntity(f07Emergencies).length})` : "Live Budgets"}
+            {tab === "f01"
+              ? `F01 Requests (${filterByEntity(f01Requests).length})`
+              : tab === "f02"
+                ? `F02 Vouchers (${filterByEntity(f02Vouchers).length})`
+                : tab === "f04"
+                  ? `F04 Realloc (${filterByEntity(f04Reallocations).length})`
+                  : tab === "f05"
+                    ? `F05 Claims (${filterByEntity(f05Claims).length})`
+                    : tab === "f06"
+                      ? `F06 Advances (${filterByEntity(f06Advances).length})`
+                      : tab === "f07"
+                        ? `F07 Emergency (${filterByEntity(f07Emergencies).length})`
+                        : "Live Budgets"}
           </button>
         ))}
       </div>
@@ -150,7 +207,9 @@ export function SpendingFlowView({ selectedEntity }: { selectedEntity: LegalEnti
       {subTab === "f01" && (
         <div className="space-y-4">
           <div className="flex justify-between items-center">
-            <span className="text-xs text-muted-foreground">Requires Finance Management review and ED approval.</span>
+            <span className="text-xs text-muted-foreground">
+              Requires Finance Management review and ED approval.
+            </span>
             <button
               onClick={() => setShowF01Modal(true)}
               className="flex items-center gap-1.5 px-3 py-1.5 bg-primary text-primary-foreground text-xs font-semibold rounded-lg shadow-xs hover:bg-primary/90"
@@ -176,14 +235,17 @@ export function SpendingFlowView({ selectedEntity }: { selectedEntity: LegalEnti
                     <td className="p-3 font-mono font-bold text-primary">{r.reference}</td>
                     <td className="p-3 font-medium">{r.requesterName}</td>
                     <td className="p-3 font-mono text-[11px]">{r.budgetLineCode}</td>
-                    <td className="p-3 font-mono font-bold">{r.currency} {r.totalAmount.toLocaleString()}</td>
+                    <td className="p-3 font-mono font-bold">
+                      {r.currency} {r.totalAmount.toLocaleString()}
+                    </td>
                     <td className="p-3">
                       <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                         {r.status}
                       </span>
                     </td>
                     <td className="p-3 text-[11px] text-muted-foreground">
-                      Prep: {r.signOff.preparedBy?.name || "—"} · Appr: {r.signOff.decidedBy?.name || "Pending"}
+                      Prep: {r.signOff.preparedBy?.name || "—"} · Appr:{" "}
+                      {r.signOff.decidedBy?.name || "Pending"}
                     </td>
                   </tr>
                 ))}
@@ -213,8 +275,12 @@ export function SpendingFlowView({ selectedEntity }: { selectedEntity: LegalEnti
                     <td className="p-3 font-mono font-bold text-primary">{v.reference}</td>
                     <td className="p-3 font-semibold">{v.payee}</td>
                     <td className="p-3 font-mono">
-                      <div className="font-bold">{v.currency} {v.netPayable.toLocaleString()}</div>
-                      <div className="text-[10px] text-muted-foreground">Gross: {v.amount.toLocaleString()}</div>
+                      <div className="font-bold">
+                        {v.currency} {v.netPayable.toLocaleString()}
+                      </div>
+                      <div className="text-[10px] text-muted-foreground">
+                        Gross: {v.amount.toLocaleString()}
+                      </div>
                     </td>
                     <td className="p-3 text-[11px]">{v.taxTreatment}</td>
                     <td className="p-3">
@@ -240,7 +306,12 @@ export function SpendingFlowView({ selectedEntity }: { selectedEntity: LegalEnti
                                       paymentProofUrl: `EFT-TXN-${v.reference}.pdf`,
                                       signOff: {
                                         ...item.signOff,
-                                        executedBy: { name: currentUser.name, role: currentUser.role, userId: currentUser.id, signedAt: new Date().toISOString() },
+                                        executedBy: {
+                                          name: currentUser.name,
+                                          role: currentUser.role,
+                                          userId: currentUser.id,
+                                          signedAt: new Date().toISOString(),
+                                        },
                                       },
                                     }
                                   : item,
@@ -280,9 +351,15 @@ export function SpendingFlowView({ selectedEntity }: { selectedEntity: LegalEnti
                 <tr key={b.code}>
                   <td className="p-3 font-mono font-bold text-primary">{b.code}</td>
                   <td className="p-3 font-medium">{b.name}</td>
-                  <td className="p-3 font-mono">{b.currency} {b.allocated.toLocaleString()}</td>
-                  <td className="p-3 font-mono text-amber-600">{b.currency} {b.committed.toLocaleString()}</td>
-                  <td className="p-3 font-mono">{b.currency} {b.spent.toLocaleString()}</td>
+                  <td className="p-3 font-mono">
+                    {b.currency} {b.allocated.toLocaleString()}
+                  </td>
+                  <td className="p-3 font-mono text-amber-600">
+                    {b.currency} {b.committed.toLocaleString()}
+                  </td>
+                  <td className="p-3 font-mono">
+                    {b.currency} {b.spent.toLocaleString()}
+                  </td>
                   <td className="p-3 font-mono font-bold text-emerald-600">
                     {b.currency} {(b.allocated - b.committed - b.spent).toLocaleString()}
                   </td>
@@ -326,7 +403,9 @@ export function SpendingFlowView({ selectedEntity }: { selectedEntity: LegalEnti
                   </select>
                 </div>
                 <div>
-                  <label className="font-semibold block mb-1">Estimated Cost ({f01Form.currency})</label>
+                  <label className="font-semibold block mb-1">
+                    Estimated Cost ({f01Form.currency})
+                  </label>
                   <input
                     type="number"
                     min={1}
@@ -337,10 +416,17 @@ export function SpendingFlowView({ selectedEntity }: { selectedEntity: LegalEnti
                 </div>
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-border">
-                <button type="button" onClick={() => setShowF01Modal(false)} className="px-3 py-1.5 border border-border rounded">
+                <button
+                  type="button"
+                  onClick={() => setShowF01Modal(false)}
+                  className="px-3 py-1.5 border border-border rounded"
+                >
                   Cancel
                 </button>
-                <button type="submit" className="px-3 py-1.5 bg-primary text-primary-foreground font-semibold rounded">
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 bg-primary text-primary-foreground font-semibold rounded"
+                >
                   Submit F01
                 </button>
               </div>

@@ -1,7 +1,16 @@
 import React, { useState } from "react";
 import { useIMS } from "../../../ims-context";
-import { LegalEntityId, ConflictOfInterestF12, QuotationsComparisonF10, SingleSourceJustificationF13 } from "../../../types/master-workflow";
-import { INITIAL_COI_F12, INITIAL_QUOTATIONS_F10, INITIAL_SINGLE_SOURCE_F13 } from "../../../data/procurement-records";
+import {
+  LegalEntityId,
+  ConflictOfInterestF12,
+  QuotationsComparisonF10,
+  SingleSourceJustificationF13,
+} from "../../../types/master-workflow";
+import {
+  INITIAL_COI_F12,
+  INITIAL_QUOTATIONS_F10,
+  INITIAL_SINGLE_SOURCE_F13,
+} from "../../../data/procurement-records";
 import { Plus, CheckCircle2, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 
@@ -23,9 +32,15 @@ export function SourcingAndCOITab({
   const [conflictDetails, setConflictDetails] = useState("");
   const [mitigation, setMitigation] = useState("");
 
-  const filteredCOI = coiList.filter((c) => selectedEntity === "ALL" || !c.entityId || c.entityId === selectedEntity);
-  const filteredQuotes = quotations.filter((q) => selectedEntity === "ALL" || !q.entityId || q.entityId === selectedEntity);
-  const filteredSS = singleSources.filter((s) => selectedEntity === "ALL" || !s.entityId || s.entityId === selectedEntity);
+  const filteredCOI = coiList.filter(
+    (c) => selectedEntity === "ALL" || !c.entityId || c.entityId === selectedEntity,
+  );
+  const filteredQuotes = quotations.filter(
+    (q) => selectedEntity === "ALL" || !q.entityId || q.entityId === selectedEntity,
+  );
+  const filteredSS = singleSources.filter(
+    (s) => selectedEntity === "ALL" || !s.entityId || s.entityId === selectedEntity,
+  );
 
   const handleSignCOI = (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,13 +54,15 @@ export function SourcingAndCOITab({
       declarantRole: currentUser.role,
       hasConflict,
       ...(hasConflict ? { conflictDetails } : {}),
-      mitigationApplied: hasConflict ? mitigation : "No conflict declared; approved on procurement panel",
+      mitigationApplied: hasConflict
+        ? mitigation
+        : "No conflict declared; approved on procurement panel",
       signedAt: new Date().toISOString().replace("T", " ").substring(0, 16),
     };
     setCoiList([created, ...coiList]);
     setShowF12Modal(false);
     toast.success(
-      `F12 Signed: ${created.reference}. ${hasConflict ? "Declarant recused from approval chain." : "Clean declaration logged."}`
+      `F12 Signed: ${created.reference}. ${hasConflict ? "Declarant recused from approval chain." : "Clean declaration logged."}`,
     );
   };
 
@@ -55,7 +72,8 @@ export function SourcingAndCOITab({
         <div className="space-y-4">
           <div className="flex justify-between items-center">
             <p className="text-xs text-muted-foreground">
-              Every person involved in evaluation must sign. Declared conflict recuses that user automatically.
+              Every person involved in evaluation must sign. Declared conflict recuses that user
+              automatically.
             </p>
             <button
               onClick={() => setShowF12Modal(true)}
@@ -66,7 +84,10 @@ export function SourcingAndCOITab({
           </div>
           <div className="space-y-3">
             {filteredCOI.map((c) => (
-              <div key={c.id} className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-1.5 text-xs">
+              <div
+                key={c.id}
+                className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-1.5 text-xs"
+              >
                 <div className="flex items-center justify-between border-b border-border pb-1.5">
                   <div className="flex items-center gap-2">
                     <span className="font-mono font-bold text-primary">{c.reference}</span>
@@ -85,7 +106,8 @@ export function SourcingAndCOITab({
                   </span>
                 </div>
                 <div className="text-muted-foreground">
-                  Procurement Tender: <strong className="text-foreground font-mono">{c.procurementReference}</strong>
+                  Procurement Tender:{" "}
+                  <strong className="text-foreground font-mono">{c.procurementReference}</strong>
                 </div>
                 {c.hasConflict && (
                   <p className="p-2 rounded bg-rose-50/20 text-rose-800 dark:text-rose-300 border border-rose-200/40">
@@ -104,14 +126,20 @@ export function SourcingAndCOITab({
       {activeSubSection === "f10" && (
         <div className="space-y-4">
           <p className="text-xs text-muted-foreground">
-            Formal quotes evaluated against technical score and price. Non-lowest selection requires written justification.
+            Formal quotes evaluated against technical score and price. Non-lowest selection requires
+            written justification.
           </p>
           {filteredQuotes.map((q) => (
-            <div key={q.id} className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-3 text-xs">
+            <div
+              key={q.id}
+              className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-3 text-xs"
+            >
               <div className="flex justify-between items-center border-b border-border pb-2">
                 <div>
                   <span className="font-mono font-bold text-primary text-sm">{q.reference}</span>
-                  <span className="ml-2 text-muted-foreground">Requisition: {q.procurementRef}</span>
+                  <span className="ml-2 text-muted-foreground">
+                    Requisition: {q.procurementRef}
+                  </span>
                 </div>
                 <span className="font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 text-[10px]">
                   {q.status}
@@ -137,7 +165,9 @@ export function SourcingAndCOITab({
                         Score: {quote.technicalScore}% · Delivery: {quote.deliveryTimelineDays} days
                       </div>
                       {quote.supplierName === q.selectedSupplier && (
-                        <div className="text-[10px] text-emerald-600 font-bold mt-1">✓ Selected Supplier</div>
+                        <div className="text-[10px] text-emerald-600 font-bold mt-1">
+                          ✓ Selected Supplier
+                        </div>
                       )}
                     </div>
                   ))}
@@ -156,10 +186,14 @@ export function SourcingAndCOITab({
       {activeSubSection === "f13" && (
         <div className="space-y-4">
           <p className="text-xs text-muted-foreground">
-            Single-source procurement is permitted only as an approved exception and is tracked for audit compliance.
+            Single-source procurement is permitted only as an approved exception and is tracked for
+            audit compliance.
           </p>
           {filteredSS.map((ss) => (
-            <div key={ss.id} className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-2 text-xs">
+            <div
+              key={ss.id}
+              className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-2 text-xs"
+            >
               <div className="flex justify-between items-center border-b border-border pb-2">
                 <span className="font-mono font-bold text-primary">{ss.reference}</span>
                 <span className="font-mono font-bold text-foreground">
@@ -172,7 +206,9 @@ export function SourcingAndCOITab({
               <div className="text-amber-700 dark:text-amber-400 font-semibold">
                 Reason: {ss.soleSourceReason}
               </div>
-              <p className="p-2 rounded bg-muted/30 text-muted-foreground text-[11px]">&ldquo;{ss.details}&rdquo;</p>
+              <p className="p-2 rounded bg-muted/30 text-muted-foreground text-[11px]">
+                &ldquo;{ss.details}&rdquo;
+              </p>
               <div className="text-[11px] text-muted-foreground">
                 Decided by: {ss.signOff.decidedBy?.name || "Pending Board / ED Review"}
               </div>
@@ -184,7 +220,9 @@ export function SourcingAndCOITab({
       {showF12Modal && (
         <div className="fixed inset-0 bg-background/80 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-card border border-border rounded-xl p-5 max-w-md w-full shadow-lg space-y-3 text-xs">
-            <h4 className="text-sm font-bold text-foreground">Conflict of Interest Declaration (F12)</h4>
+            <h4 className="text-sm font-bold text-foreground">
+              Conflict of Interest Declaration (F12)
+            </h4>
             <form onSubmit={handleSignCOI} className="space-y-3">
               <div>
                 <label className="font-semibold block mb-1">Procurement Reference</label>

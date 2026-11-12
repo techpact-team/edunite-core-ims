@@ -266,11 +266,7 @@ export interface EmergencyExpenditureF07 {
 }
 
 export type PaymentVoucherStatus =
-  | StandardWorkflowStatus
-  | "Released"
-  | "Confirmed"
-  | "Failed"
-  | "Reversed";
+  StandardWorkflowStatus | "Released" | "Confirmed" | "Failed" | "Reversed";
 
 export interface PaymentVoucherF02 {
   id: string;
