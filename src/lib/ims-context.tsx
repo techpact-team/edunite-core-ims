@@ -22,7 +22,7 @@ import { useIMSAdminActions, type IMSAdminActions } from "./use-ims-admin-action
 export type { IMSOrgActions, IMSAdminActions };
 
 export const BRAND_LOGO_URL =
-  "https://vibe.filesafe.space/1794402760003288526/attachments/4034a443-53a2-4361-97ea-494fd9700c0b.png";
+  "https://vibe.filesafe.space/1794402760003288526/attachments/a1f900fe-a8bb-42ac-aafa-acc12aeb5213.png";
 
 interface IMSContextType extends IMSOrgActions, IMSAdminActions {
   state: IMSState;
