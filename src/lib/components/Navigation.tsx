@@ -7,7 +7,7 @@ import { SystemNotification, LeaveRequest, FinancialRequest, UserRole } from "..
 import { isHRAdmin, isComplianceAdmin, isFinanceRole, isSupervisorRole } from "../data/roles";
 import {
   Bell,
-  Grid3x3,
+  Boxes,
   LogOut,
   LayoutDashboard,
   ListTodo,
@@ -393,15 +393,18 @@ export function IMSNavbar({
             <div className="relative" ref={launcherRef}>
               <button
                 onClick={() => setLauncherOpen((o) => !o)}
-                className={`p-2 rounded-md transition-colors ${
+                title="All Modules"
+                className={`group relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg border transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background ${
                   launcherOpen
-                    ? "bg-primary/10 text-primary"
-                    : "hover:bg-muted text-muted-foreground hover:text-foreground"
+                    ? "bg-brand/15 text-brand border-brand/40 shadow-sm"
+                    : "bg-brand/8 text-brand border-brand/20 hover:bg-brand/15 hover:border-brand/40 hover:shadow-sm active:scale-95"
                 }`}
-                aria-label="Application launcher"
+                aria-label="All Modules"
                 aria-expanded={launcherOpen}
+                aria-haspopup="dialog"
               >
-                <Grid3x3 className="w-5 h-5" />
+                <Boxes className="w-5 h-5 sm:w-[22px] sm:h-[22px] transition-transform group-hover:scale-105" />
+                <span className="sr-only">All Modules</span>
               </button>
 
               {launcherOpen && (
