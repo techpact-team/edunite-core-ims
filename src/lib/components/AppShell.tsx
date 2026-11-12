@@ -10,6 +10,7 @@ import { FinanceModule } from "./FinanceModule";
 import { OperationsModule } from "./OperationsModule";
 import { GovernanceAndReports } from "./GovernanceAndReports";
 import { ExecutiveDashboard } from "./ExecutiveDashboard";
+import { AdminSettingsModule } from "./AdminSettingsModule";
 import { LogOut } from "lucide-react";
 
 function SignOutButton() {
@@ -55,6 +56,7 @@ function Shell() {
           {activeTab === "forms" && <GovernanceAndReports view="forms" />}
           {activeTab === "audit-logs" && <GovernanceAndReports view="audit" />}
           {activeTab === "notifications" && <GovernanceAndReports view="notifications" />}
+          {activeTab === "admin-settings" && <AdminSettingsModule />}
         </div>
       </main>
 

@@ -79,7 +79,8 @@ export const INITIAL_ROLE_DEFINITIONS: RoleDefinition[] = [
   {
     id: "role-hr",
     name: "hr_admin",
-    description: "HR Administrator — employee records, contracts, leave, cases & profile approvals.",
+    description:
+      "HR Administrator — employee records, contracts, leave, cases & profile approvals.",
     active: true,
     moduleAccess: ["hr:manage", "contracts:manage", "policies:manage"],
     workflowAccess: ["review", "validate", "approve"],
@@ -89,7 +90,8 @@ export const INITIAL_ROLE_DEFINITIONS: RoleDefinition[] = [
   {
     id: "role-admin-fin",
     name: "admin_finance",
-    description: "Finance Manager — budget, compliance & financial review before management approval.",
+    description:
+      "Finance Manager — budget, compliance & financial review before management approval.",
     active: true,
     moduleAccess: ["finance:review", "budget:manage", "suppliers:manage"],
     workflowAccess: ["review", "recommend"],
@@ -110,7 +112,8 @@ export const INITIAL_ROLE_DEFINITIONS: RoleDefinition[] = [
   {
     id: "role-mgmt-fin",
     name: "management_finance",
-    description: "Financial Reviewer — review financial reports & recommend to the Executive Director.",
+    description:
+      "Financial Reviewer — review financial reports & recommend to the Executive Director.",
     active: true,
     moduleAccess: ["finance:review", "reports:view"],
     workflowAccess: ["review", "recommend"],
@@ -120,7 +123,8 @@ export const INITIAL_ROLE_DEFINITIONS: RoleDefinition[] = [
   {
     id: "role-supervisor",
     name: "supervisor",
-    description: "Department Head / Supervisor — oversee assigned employees & review their requests.",
+    description:
+      "Department Head / Supervisor — oversee assigned employees & review their requests.",
     active: true,
     moduleAccess: ["hr:view", "requests:review"],
     workflowAccess: ["review", "approve", "return"],

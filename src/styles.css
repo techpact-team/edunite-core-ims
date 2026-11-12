@@ -197,6 +197,30 @@
   }
 }
 
+/* Shared IMS form input — consistent across admin forms */
+.ims-input {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-input);
+  border-radius: var(--radius-md);
+  background-color: var(--color-card);
+  color: var(--color-foreground);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.ims-input:focus {
+  outline: none;
+  border-color: var(--color-ring);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-ring) 22%, transparent);
+}
+.ims-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Hide scrollbar for horizontal nav rails */
 @utility no-scrollbar {
   -ms-overflow-style: none;

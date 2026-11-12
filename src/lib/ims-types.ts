@@ -579,11 +579,7 @@ export interface EmployeeIdConfig {
 }
 
 export type AccountStatus =
-  | "Invitation Pending"
-  | "Active"
-  | "Suspended"
-  | "Deactivated"
-  | "Password Reset Required";
+  "Invitation Pending" | "Active" | "Suspended" | "Deactivated" | "Password Reset Required";
 
 export interface ManagedUser {
   id: string;

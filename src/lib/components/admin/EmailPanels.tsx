@@ -1,0 +1,213 @@
+import { useState } from "react";
+import { CheckCircle2, Mail, Send, ScrollText, RotateCw } from "lucide-react";
+import { useIMS } from "../../ims-context";
+import {
+  SectionCard,
+  Field,
+  PrimaryButton,
+  SecondaryButton,
+  StatusBadge,
+  EmptyState,
+  RefChip,
+} from "../ui-primitives";
+import { IconAction } from "./shared";
+import type { EmailTemplate } from "../../ims-types";
+
+export function EmailTemplatesPanel() {
+  const { state, saveEmailTemplate, sendTestEmail } = useIMS();
+  const [editing, setEditing] = useState<string | null>(null);
+  const [testRecipient, setTestRecipient] = useState("");
+  const [testTpl, setTestTpl] = useState<string>("");
+
+  return (
+    <div className="space-y-5">
+      <SectionCard
+        title="Email Templates"
+        description="Branded notification templates. Enable/disable categories and send test emails."
+        icon={Mail}
+        bodyClassName="space-y-3"
+      >
+        <div className="overflow-x-auto -mx-5 px-5">
+          <table className="w-full text-[15px]">
+            <thead>
+              <tr className="text-left text-[13px] text-muted-foreground uppercase tracking-wide border-b border-border">
+                <th className="py-2.5 pr-4 font-semibold">Category</th>
+                <th className="py-2.5 pr-4 font-semibold">Subject</th>
+                <th className="py-2.5 pr-4 font-semibold">Enabled</th>
+                <th className="py-2.5 pr-4 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {state.emailTemplates.map((t) => (
+                <tr key={t.id} className="border-b border-border/60">
+                  <td className="py-2.5 pr-4 font-medium text-foreground">{t.category}</td>
+                  <td className="py-2.5 pr-4 text-muted-foreground max-w-md truncate">
+                    {t.subject}
+                  </td>
+                  <td className="py-2.5 pr-4">
+                    <StatusBadge status={t.enabled ? "Active" : "Deactivated"} />
+                  </td>
+                  <td className="py-2.5 pr-4 text-right">
+                    <SecondaryButton onClick={() => setEditing(editing === t.id ? null : t.id)}>
+                      {editing === t.id ? "Close" : "Edit"}
+                    </SecondaryButton>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {editing && (
+          <EditTemplateForm
+            templateId={editing}
+            onSave={(t) => {
+              saveEmailTemplate(t);
+              setEditing(null);
+            }}
+            onCancel={() => setEditing(null)}
+          />
+        )}
+      </SectionCard>
+
+      <SectionCard
+        title="Send Test Email"
+        description="Queue a test message to verify delivery configuration."
+        icon={Send}
+        bodyClassName="flex flex-col sm:flex-row items-end gap-3"
+      >
+        <Field label="Recipient email" className="flex-1 w-full">
+          <input
+            className="ims-input"
+            type="email"
+            placeholder="recipient@example.org"
+            value={testRecipient}
+            onChange={(e) => setTestRecipient(e.target.value)}
+          />
+        </Field>
+        <select
+          className="ims-input sm:w-64"
+          value={testTpl}
+          onChange={(e) => setTestTpl(e.target.value)}
+        >
+          <option value="">Select template…</option>
+          {state.emailTemplates.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.category}
+            </option>
+          ))}
+        </select>
+        <PrimaryButton
+          disabled={!testTpl || !testRecipient.trim()}
+          onClick={() => testTpl && sendTestEmail(testTpl, testRecipient.trim())}
+        >
+          <Send className="w-4 h-4" /> Send Test
+        </PrimaryButton>
+      </SectionCard>
+    </div>
+  );
+}
+
+function EditTemplateForm({
+  templateId,
+  onSave,
+  onCancel,
+}: {
+  templateId: string;
+  onSave: (t: EmailTemplate) => void;
+  onCancel: () => void;
+}) {
+  const { state } = useIMS();
+  const tpl = state.emailTemplates.find((t) => t.id === templateId)!;
+  const [subject, setSubject] = useState(tpl.subject);
+  const [body, setBody] = useState(tpl.body);
+  const [enabled, setEnabled] = useState(tpl.enabled);
+
+  return (
+    <div className="rounded-lg border border-primary/30 bg-primary/5 p-4 space-y-4">
+      <h4 className="font-bold text-[16px] text-foreground">Edit template — {tpl.category}</h4>
+      <Field label="Subject" required>
+        <input className="ims-input" value={subject} onChange={(e) => setSubject(e.target.value)} />
+      </Field>
+      <Field
+        label="Body"
+        hint="Use {{name}}, {{ref}}, {{link}}, {{decision}}, {{title}}, {{body}} placeholders"
+      >
+        <textarea
+          className="ims-input min-h-[140px]"
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+        />
+      </Field>
+      <label className="flex items-center gap-2.5">
+        <input
+          type="checkbox"
+          checked={enabled}
+          onChange={(e) => setEnabled(e.target.checked)}
+          className="w-4 h-4"
+        />
+        <span className="text-[15px] text-foreground">Template enabled</span>
+      </label>
+      <div className="flex items-center gap-2">
+        <PrimaryButton onClick={() => onSave({ ...tpl, subject, body, enabled })}>
+          <CheckCircle2 className="w-4 h-4" /> Save Template
+        </PrimaryButton>
+        <SecondaryButton onClick={onCancel}>Cancel</SecondaryButton>
+      </div>
+    </div>
+  );
+}
+
+export function EmailLogPanel() {
+  const { state, retryEmail } = useIMS();
+
+  return (
+    <SectionCard
+      title="Email Delivery Log"
+      description="Delivery status for system-generated notifications. 'Sent' is not the same as 'Delivered'."
+      icon={ScrollText}
+      bodyClassName="space-y-3"
+    >
+      <div className="overflow-x-auto -mx-5 px-5">
+        <table className="w-full text-[15px]">
+          <thead>
+            <tr className="text-left text-[13px] text-muted-foreground uppercase tracking-wide border-b border-border">
+              <th className="py-2.5 pr-4 font-semibold">Recipient</th>
+              <th className="py-2.5 pr-4 font-semibold">Category</th>
+              <th className="py-2.5 pr-4 font-semibold">Subject</th>
+              <th className="py-2.5 pr-4 font-semibold">Sent</th>
+              <th className="py-2.5 pr-4 font-semibold">Ref</th>
+              <th className="py-2.5 pr-4 font-semibold">Status</th>
+              <th className="py-2.5 pr-4 font-semibold text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {state.emailLogs.map((e) => (
+              <tr key={e.id} className="border-b border-border/60">
+                <td className="py-2.5 pr-4 text-foreground">{e.recipient}</td>
+                <td className="py-2.5 pr-4 text-muted-foreground">{e.category}</td>
+                <td className="py-2.5 pr-4 text-muted-foreground max-w-xs truncate">{e.subject}</td>
+                <td className="py-2.5 pr-4 text-[13px] text-muted-foreground">{e.sentAt}</td>
+                <td className="py-2.5 pr-4">
+                  <RefChip>{e.relatedRef}</RefChip>
+                </td>
+                <td className="py-2.5 pr-4">
+                  <StatusBadge status={e.status} />
+                  {e.failureReason && (
+                    <div className="text-[12px] text-destructive mt-0.5">{e.failureReason}</div>
+                  )}
+                </td>
+                <td className="py-2.5 pr-4 text-right">
+                  {(e.status === "Failed" || e.status === "Bounced") && (
+                    <IconAction title="Retry" icon={RotateCw} onClick={() => retryEmail(e.id)} />
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {state.emailLogs.length === 0 && <EmptyState message="No email activity recorded yet." />}
+    </SectionCard>
+  );
+}

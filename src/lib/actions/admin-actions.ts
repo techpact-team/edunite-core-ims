@@ -165,7 +165,9 @@ export function handleUpdateUserStatus(
 ): Partial<IMSState> {
   const user = state.managedUsers.find((u) => u.id === userId);
   if (!user) return {};
-  const updated = state.managedUsers.map((u) => (u.id === userId ? { ...u, accountStatus: status } : u));
+  const updated = state.managedUsers.map((u) =>
+    u.id === userId ? { ...u, accountStatus: status } : u,
+  );
   const audit = createAuditLog(
     actor,
     `USER_STATUS_${status.toUpperCase().replace(/\s+/g, "_")}`,
@@ -301,7 +303,14 @@ export function handleUpdateDepartment(
   const head = state.users.find((u) => u.id === patch.headEmployeeId);
   const updated = state.departments.map((d) =>
     d.id === deptId
-      ? { ...d, name: patch.name, description: patch.description, headEmployeeId: patch.headEmployeeId, headName: head?.name ?? d.headName, active: patch.active }
+      ? {
+          ...d,
+          name: patch.name,
+          description: patch.description,
+          headEmployeeId: patch.headEmployeeId,
+          headName: head?.name ?? d.headName,
+          active: patch.active,
+        }
       : d,
   );
   const audit = createAuditLog(
