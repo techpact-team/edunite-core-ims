@@ -68,9 +68,16 @@ export function AnnualVerificationF40Tab({
         (i: PhysicalVerificationItem) =>
           `[${i.found ? "FOUND" : "MISSING"}] ${i.assetTag} - ${i.description} | Location: ${i.expectedLocation}${i.notes ? ` | Note: ${i.notes}` : ""}`,
       )
-      .join("\n")}\n\nUNREGISTERED ASSETS DETECTED ON PREMISES:\n${activeVerification.unregisteredAssetsFound
-      .map((u: UnregisteredAssetFound) => `* ${u.description} (${u.temporaryTag}) - Found in ${u.locationFound} by ${u.identifiedBy}`)
-      .join("\n")}\n\nDEPRECIATION ROLLFORWARD SCHEDULE:\nOpening Gross Cost:            ${activeVerification.currency} ${activeVerification.openingGrossCost.toLocaleString()}\n+ Additions:                   ${activeVerification.currency} ${activeVerification.additionsCost.toLocaleString()}\n- Disposals:                   ${activeVerification.currency} ${activeVerification.disposalsCost.toLocaleString()}\n= Closing Gross Cost:          ${activeVerification.currency} ${activeVerification.closingGrossCost.toLocaleString()}\n\nOpening Accum. Depreciation:   ${activeVerification.currency} ${activeVerification.openingAccumulatedDepreciation.toLocaleString()}\n+ Period Depreciation Charge:  ${activeVerification.currency} ${activeVerification.depreciationChargePeriod.toLocaleString()}\n- Disposals Accum Depr Rev:    ${activeVerification.currency} ${activeVerification.disposalsAccumulatedDepreciation.toLocaleString()}\n= Closing Accum. Depreciation: ${activeVerification.currency} ${activeVerification.closingAccumulatedDepreciation.toLocaleString()}\n\nCLOSING NET BOOK VALUE (NBV):  ${activeVerification.currency} ${activeVerification.netBookValue.toLocaleString()}\n=======================================================`;
+      .join(
+        "\n",
+      )}\n\nUNREGISTERED ASSETS DETECTED ON PREMISES:\n${activeVerification.unregisteredAssetsFound
+      .map(
+        (u: UnregisteredAssetFound) =>
+          `* ${u.description} (${u.temporaryTag}) - Found in ${u.locationFound} by ${u.identifiedBy}`,
+      )
+      .join(
+        "\n",
+      )}\n\nDEPRECIATION ROLLFORWARD SCHEDULE:\nOpening Gross Cost:            ${activeVerification.currency} ${activeVerification.openingGrossCost.toLocaleString()}\n+ Additions:                   ${activeVerification.currency} ${activeVerification.additionsCost.toLocaleString()}\n- Disposals:                   ${activeVerification.currency} ${activeVerification.disposalsCost.toLocaleString()}\n= Closing Gross Cost:          ${activeVerification.currency} ${activeVerification.closingGrossCost.toLocaleString()}\n\nOpening Accum. Depreciation:   ${activeVerification.currency} ${activeVerification.openingAccumulatedDepreciation.toLocaleString()}\n+ Period Depreciation Charge:  ${activeVerification.currency} ${activeVerification.depreciationChargePeriod.toLocaleString()}\n- Disposals Accum Depr Rev:    ${activeVerification.currency} ${activeVerification.disposalsAccumulatedDepreciation.toLocaleString()}\n= Closing Accum. Depreciation: ${activeVerification.currency} ${activeVerification.closingAccumulatedDepreciation.toLocaleString()}\n\nCLOSING NET BOOK VALUE (NBV):  ${activeVerification.currency} ${activeVerification.netBookValue.toLocaleString()}\n=======================================================`;
     downloadTextDocument(`${activeVerification.reference}-Verification.txt`, text);
     toast.success(`Downloaded F40 Verification Report`);
   };
@@ -158,50 +165,52 @@ export function AnnualVerificationF40Tab({
               Asset Scanning & Tick-off Roster:
             </span>
             <div className="divide-y divide-border border border-border rounded-lg overflow-hidden bg-card">
-              {activeVerification.itemsVerified.map((item: PhysicalVerificationItem, idx: number) => (
-                <div
-                  key={item.assetId}
-                  className="p-3 flex flex-wrap justify-between items-center gap-2 hover:bg-muted/20"
-                >
-                  <div className="flex items-center gap-3">
-                    <button
-                      onClick={() => handleToggleScanned(idx)}
-                      className={`w-6 h-6 rounded flex items-center justify-center transition-colors ${
-                        item.found
-                          ? "bg-emerald-600 text-white"
-                          : "border border-border bg-background hover:bg-muted text-transparent"
-                      }`}
-                    >
-                      <Check className="w-4 h-4" />
-                    </button>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-primary">{item.assetTag}</span>
-                        <span className="font-medium text-foreground">{item.description}</span>
-                      </div>
-                      <div className="text-[11px] text-muted-foreground">
-                        Location: <span className="text-foreground">{item.expectedLocation}</span>
-                        {item.scannedAt && ` · Verified at ${item.scannedAt}`}
-                        {item.notes && (
-                          <span className="text-destructive font-semibold ml-2">
-                            ({item.notes})
-                          </span>
-                        )}
+              {activeVerification.itemsVerified.map(
+                (item: PhysicalVerificationItem, idx: number) => (
+                  <div
+                    key={item.assetId}
+                    className="p-3 flex flex-wrap justify-between items-center gap-2 hover:bg-muted/20"
+                  >
+                    <div className="flex items-center gap-3">
+                      <button
+                        onClick={() => handleToggleScanned(idx)}
+                        className={`w-6 h-6 rounded flex items-center justify-center transition-colors ${
+                          item.found
+                            ? "bg-emerald-600 text-white"
+                            : "border border-border bg-background hover:bg-muted text-transparent"
+                        }`}
+                      >
+                        <Check className="w-4 h-4" />
+                      </button>
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-bold text-primary">{item.assetTag}</span>
+                          <span className="font-medium text-foreground">{item.description}</span>
+                        </div>
+                        <div className="text-[11px] text-muted-foreground">
+                          Location: <span className="text-foreground">{item.expectedLocation}</span>
+                          {item.scannedAt && ` · Verified at ${item.scannedAt}`}
+                          {item.notes && (
+                            <span className="text-destructive font-semibold ml-2">
+                              ({item.notes})
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <span
-                    className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
-                      item.found
-                        ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                        : "bg-destructive/10 text-destructive"
-                    }`}
-                  >
-                    {item.found ? "Found on Site" : "Missing / Unverified"}
-                  </span>
-                </div>
-              ))}
+                    <span
+                      className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+                        item.found
+                          ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                          : "bg-destructive/10 text-destructive"
+                      }`}
+                    >
+                      {item.found ? "Found on Site" : "Missing / Unverified"}
+                    </span>
+                  </div>
+                ),
+              )}
             </div>
           </div>
 
@@ -213,12 +222,15 @@ export function AnnualVerificationF40Tab({
                 Not Yet in Register
               </span>
               <div className="text-[11px] space-y-1">
-                {activeVerification.unregisteredAssetsFound.map((u: UnregisteredAssetFound, i: number) => (
-                  <div key={i} className="text-muted-foreground">
-                    • <span className="font-semibold text-foreground">{u.description}</span> (Temp Tag:{" "}
-                    {u.temporaryTag}) — found in {u.locationFound} by {u.identifiedBy}. Estimated condition: {u.estimatedCondition}
-                  </div>
-                ))}
+                {activeVerification.unregisteredAssetsFound.map(
+                  (u: UnregisteredAssetFound, i: number) => (
+                    <div key={i} className="text-muted-foreground">
+                      • <span className="font-semibold text-foreground">{u.description}</span> (Temp
+                      Tag: {u.temporaryTag}) — found in {u.locationFound} by {u.identifiedBy}.
+                      Estimated condition: {u.estimatedCondition}
+                    </div>
+                  ),
+                )}
               </div>
             </div>
           )}
@@ -233,18 +245,25 @@ export function AnnualVerificationF40Tab({
                 </span>
               </div>
               <span className="text-[11px] text-muted-foreground font-mono">
-                Method: {activeVerification.depreciationMethod} | Useful Life: {activeVerification.usefulLifeYears}y
+                Method: {activeVerification.depreciationMethod} | Useful Life:{" "}
+                {activeVerification.usefulLifeYears}y
               </span>
             </div>
 
             <div className="p-4 bg-muted/20 border border-border/60 rounded-xl space-y-3">
               <div className="flex justify-between items-center border-b border-border/60 pb-2">
                 <div>
-                  <span className="font-bold text-foreground text-sm">Combined Asset Ledger Reconciliation</span>
-                  <div className="text-[11px] text-muted-foreground">{activeVerification.reconciliationNotes}</div>
+                  <span className="font-bold text-foreground text-sm">
+                    Combined Asset Ledger Reconciliation
+                  </span>
+                  <div className="text-[11px] text-muted-foreground">
+                    {activeVerification.reconciliationNotes}
+                  </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs text-muted-foreground block">Closing Net Book Value (NBV)</span>
+                  <span className="text-xs text-muted-foreground block">
+                    Closing Net Book Value (NBV)
+                  </span>
                   <span className="font-mono font-extrabold text-base text-emerald-600">
                     {activeVerification.currency} {activeVerification.netBookValue.toLocaleString()}
                   </span>
@@ -261,25 +280,29 @@ export function AnnualVerificationF40Tab({
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Opening Gross Cost:</span>
                     <span className="font-mono font-medium">
-                      {activeVerification.currency} {activeVerification.openingGrossCost.toLocaleString()}
+                      {activeVerification.currency}{" "}
+                      {activeVerification.openingGrossCost.toLocaleString()}
                     </span>
                   </div>
                   <div className="flex justify-between text-emerald-600">
                     <span>+ Additions (F27 Capitalized):</span>
                     <span className="font-mono font-medium">
-                      +{activeVerification.currency} {activeVerification.additionsCost.toLocaleString()}
+                      +{activeVerification.currency}{" "}
+                      {activeVerification.additionsCost.toLocaleString()}
                     </span>
                   </div>
                   <div className="flex justify-between text-destructive">
                     <span>- Disposals (F29):</span>
                     <span className="font-mono font-medium">
-                      -{activeVerification.currency} {activeVerification.disposalsCost.toLocaleString()}
+                      -{activeVerification.currency}{" "}
+                      {activeVerification.disposalsCost.toLocaleString()}
                     </span>
                   </div>
                   <div className="flex justify-between font-bold text-foreground border-t border-border/40 pt-1">
                     <span>= Closing Gross Cost:</span>
                     <span className="font-mono">
-                      {activeVerification.currency} {activeVerification.closingGrossCost.toLocaleString()}
+                      {activeVerification.currency}{" "}
+                      {activeVerification.closingGrossCost.toLocaleString()}
                     </span>
                   </div>
                 </div>
@@ -292,25 +315,29 @@ export function AnnualVerificationF40Tab({
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Opening Accumulated Depr:</span>
                     <span className="font-mono font-medium">
-                      {activeVerification.currency} {activeVerification.openingAccumulatedDepreciation.toLocaleString()}
+                      {activeVerification.currency}{" "}
+                      {activeVerification.openingAccumulatedDepreciation.toLocaleString()}
                     </span>
                   </div>
                   <div className="flex justify-between text-amber-600">
                     <span>+ Current Year Depreciation Charge:</span>
                     <span className="font-mono font-medium">
-                      +{activeVerification.currency} {activeVerification.depreciationChargePeriod.toLocaleString()}
+                      +{activeVerification.currency}{" "}
+                      {activeVerification.depreciationChargePeriod.toLocaleString()}
                     </span>
                   </div>
                   <div className="flex justify-between text-emerald-600">
                     <span>- Disposals Depreciation Reversal:</span>
                     <span className="font-mono font-medium">
-                      -{activeVerification.currency} {activeVerification.disposalsAccumulatedDepreciation.toLocaleString()}
+                      -{activeVerification.currency}{" "}
+                      {activeVerification.disposalsAccumulatedDepreciation.toLocaleString()}
                     </span>
                   </div>
                   <div className="flex justify-between font-bold text-foreground border-t border-border/40 pt-1">
                     <span>= Closing Accum Depr:</span>
                     <span className="font-mono">
-                      {activeVerification.currency} {activeVerification.closingAccumulatedDepreciation.toLocaleString()}
+                      {activeVerification.currency}{" "}
+                      {activeVerification.closingAccumulatedDepreciation.toLocaleString()}
                     </span>
                   </div>
                 </div>

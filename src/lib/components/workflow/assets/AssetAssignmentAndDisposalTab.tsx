@@ -8,7 +8,15 @@ import {
   AssetCondition,
   AssetSettingsConfig,
 } from "../../../types/assets-extended";
-import { UserCheck, Trash2, Plus, CheckCircle2, AlertTriangle, FileText, AlertOctagon } from "lucide-react";
+import {
+  UserCheck,
+  Trash2,
+  Plus,
+  CheckCircle2,
+  AlertTriangle,
+  FileText,
+  AlertOctagon,
+} from "lucide-react";
 import { toast } from "sonner";
 
 interface Props {
@@ -52,7 +60,12 @@ export function AssetAssignmentAndDisposalTab({
   const [f29Form, setF29Form] = useState<{
     entityId: LegalEntityId;
     assetId: string;
-    disposalType: "Scrap / Obsolete" | "Sold / Auctioned" | "Donated to Community" | "Lost / Stolen" | "Destroyed";
+    disposalType:
+      | "Scrap / Obsolete"
+      | "Sold / Auctioned"
+      | "Donated to Community"
+      | "Lost / Stolen"
+      | "Destroyed";
     originalCost: number;
     netBookValue: number;
     saleOrScrapProceeds: number;
@@ -287,7 +300,9 @@ export function AssetAssignmentAndDisposalTab({
                     {asg.conditionAtAssignment}
                   </div>
                   <div>
-                    <span className="text-foreground font-semibold block">Employee Acceptance:</span>{" "}
+                    <span className="text-foreground font-semibold block">
+                      Employee Acceptance:
+                    </span>{" "}
                     {asg.acceptedByEmployee ? (
                       <span className="text-emerald-600 font-semibold flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" /> Signed ({asg.acceptedAt})
@@ -535,7 +550,9 @@ export function AssetAssignmentAndDisposalTab({
       {showF29Modal && (
         <div className="fixed inset-0 bg-background/80 backdrop-blur-xs flex items-center justify-center p-4 z-50">
           <div className="bg-card border border-border rounded-xl max-w-md w-full p-4 space-y-3">
-            <h4 className="font-bold text-sm text-foreground">Report Asset Disposal or Loss (F29)</h4>
+            <h4 className="font-bold text-sm text-foreground">
+              Report Asset Disposal or Loss (F29)
+            </h4>
             <form onSubmit={handleCreateF29} className="space-y-2.5">
               <div>
                 <label className="text-muted-foreground block mb-0.5">Select Asset *</label>
@@ -570,7 +587,9 @@ export function AssetAssignmentAndDisposalTab({
                   </select>
                 </div>
                 <div>
-                  <label className="text-muted-foreground block mb-0.5">Net Book Value (MWK) *</label>
+                  <label className="text-muted-foreground block mb-0.5">
+                    Net Book Value (MWK) *
+                  </label>
                   <input
                     type="number"
                     required

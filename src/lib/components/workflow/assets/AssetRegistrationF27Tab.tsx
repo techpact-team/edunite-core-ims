@@ -184,16 +184,13 @@ export function AssetRegistrationF27Tab({
                 <div className="font-mono font-extrabold text-sm text-foreground">
                   {a.currency} {a.purchaseCost.toLocaleString()}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
-                  Purchased: {a.purchaseDate}
-                </div>
+                <div className="text-[11px] text-muted-foreground">Purchased: {a.purchaseDate}</div>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 text-muted-foreground text-[11px]">
               <div>
-                <span className="text-foreground font-semibold block">Location:</span>{" "}
-                {a.location}
+                <span className="text-foreground font-semibold block">Location:</span> {a.location}
               </div>
               <div>
                 <span className="text-foreground font-semibold block">Custodian:</span>{" "}

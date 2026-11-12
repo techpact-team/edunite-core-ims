@@ -1,11 +1,7 @@
 import { LegalEntityId, StandardWorkflowStatus, SignOffBlock } from "./master-workflow";
 
 export type AssetCondition =
-  | "Brand New"
-  | "Good Working"
-  | "Fair"
-  | "Needs Maintenance"
-  | "Decommissioned / Disposed";
+  "Brand New" | "Good Working" | "Fair" | "Needs Maintenance" | "Decommissioned / Disposed";
 
 export type AssetCategory =
   | "IT Hardware"
@@ -36,7 +32,8 @@ export interface AssetRegistrationF27 {
   custodianName: string;
   condition: AssetCondition;
   grantCode?: string; // Donor grant code if funded by grant
-  donorOwnershipTerms: "Edunite2Serve" | "Donor Retained" | "Partner Transferred" | "Community Reversion";
+  donorOwnershipTerms:
+    "Edunite2Serve" | "Donor Retained" | "Partner Transferred" | "Community Reversion";
   qrCodeLabel: string;
   status: StandardWorkflowStatus;
   signOff: SignOffBlock;
@@ -63,7 +60,11 @@ export interface AssetAssignmentF28 {
   conditionAtReturn?: AssetCondition;
   returned: boolean;
   notes: string;
-  status: "Assigned - Active" | "Pending Employee Acceptance" | "Returned & Verified" | "Unreturned - Exit Flag";
+  status:
+    | "Assigned - Active"
+    | "Pending Employee Acceptance"
+    | "Returned & Verified"
+    | "Unreturned - Exit Flag";
   signOff: SignOffBlock;
 }
 
@@ -75,7 +76,12 @@ export interface AssetDisposalF29 {
   assetId: string;
   assetTag: string;
   description: string;
-  disposalType: "Scrap / Obsolete" | "Sold / Auctioned" | "Donated to Community" | "Lost / Stolen" | "Destroyed";
+  disposalType:
+    | "Scrap / Obsolete"
+    | "Sold / Auctioned"
+    | "Donated to Community"
+    | "Lost / Stolen"
+    | "Destroyed";
   originalCost: number;
   netBookValue: number;
   saleOrScrapProceeds?: number;

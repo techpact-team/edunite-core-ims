@@ -373,7 +373,8 @@ export const INITIAL_ASSET_DISPOSALS_F29: AssetDisposalF29[] = [
     netBookValue: 225000,
     saleOrScrapProceeds: 350000,
     currency: "MWK",
-    reason: "Engine seized after 8 years of intensive rural field travel. Repair quote exceeds replacement value.",
+    reason:
+      "Engine seized after 8 years of intensive rural field travel. Repair quote exceeds replacement value.",
     evidenceFileName: "Mechanic_Inspection_Report_Scrap_2025.pdf",
     requiresBoardApproval: false,
     requiresDonorConsent: true,
@@ -416,7 +417,8 @@ export const INITIAL_ASSET_DISPOSALS_F29: AssetDisposalF29[] = [
     originalCost: 1950000,
     netBookValue: 850000,
     currency: "MWK",
-    reason: "Stolen during field training workshop in Mchinji. Police report and incident investigation attached.",
+    reason:
+      "Stolen during field training workshop in Mchinji. Police report and incident investigation attached.",
     evidenceFileName: "Mchinji_Police_Crime_Report_CR229_2025.pdf",
     requiresBoardApproval: false,
     requiresDonorConsent: false,
@@ -533,7 +535,8 @@ export const INITIAL_ASSET_VERIFICATIONS_F40: AssetVerificationF40[] = [
     usefulLifeYears: 5,
     capitalizationThreshold: 500000,
     currency: "MWK",
-    reconciliationNotes: "Full annual physical asset audit executed. 1 item missing (under police investigation); 1 unrecorded UPS unit identified for retroactive F27 registration. Gross asset roll-forward matches balance sheet ledger line 1400.",
+    reconciliationNotes:
+      "Full annual physical asset audit executed. 1 item missing (under police investigation); 1 unrecorded UPS unit identified for retroactive F27 registration. Gross asset roll-forward matches balance sheet ledger line 1400.",
     status: "Approved",
     signOff: {
       preparedBy: {
