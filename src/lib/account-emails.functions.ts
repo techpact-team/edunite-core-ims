@@ -6,7 +6,7 @@ import { invitationEmail, passwordResetEmail, notificationEmail } from "./mail-t
 const loginUrl = () =>
   typeof process !== "undefined" && process.env["PUBLIC_SITE_URL"]
     ? `${process.env["PUBLIC_SITE_URL"]}/auth`
-    : "https://edunite-core-ims.vibepreview.app/auth";
+    : "https://emis.edunite2serve.org/auth";
 
 /* ---------- Account invitation ---------- */
 

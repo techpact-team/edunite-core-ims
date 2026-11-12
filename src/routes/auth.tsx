@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -34,6 +34,27 @@ function AuthPage() {
   function clearError() {
     if (error) setError(null);
   }
+
+  // Detect a password-recovery token in the URL hash (Cloud appends
+  // #access_token=...&type=recovery when the user clicks the reset link).
+  // Completing the session here lets the user set a new password and land
+  // in the app instead of seeing a blank/proxy error page.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const hash = window.location.hash;
+    if (!hash || !hash.includes("type=recovery")) return;
+    supabase.auth
+      .getSession()
+      .then(({ data }) => {
+        if (data.session) {
+          toast.success("Password reset verified. Please set your new password.");
+          navigate({ to: "/app" });
+        }
+      })
+      .catch(() => {
+        /* ignore — fall through to normal sign-in */
+      });
+  }, [navigate]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

@@ -19,7 +19,7 @@ export const requestPasswordResetFn = createServerFn({ method: "POST" })
       return { success: false, error: "Email service is not configured." };
     }
 
-    let resetUrl = data.redirectTo || "https://edunite-core-ims.vibepreview.app/auth";
+    let resetUrl = data.redirectTo || "https://emis.edunite2serve.org/auth";
 
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
