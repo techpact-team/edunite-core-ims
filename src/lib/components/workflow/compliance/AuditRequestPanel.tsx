@@ -39,7 +39,10 @@ export function AuditRequestPanel({
   isAuditor: boolean;
 }) {
   const { currentUser } = useIMS();
-  const [items, setItems] = usePersistedState<AuditRequestF35[]>("auditRequests", INITIAL_AUDIT_REQUESTS);
+  const [items, setItems] = usePersistedState<AuditRequestF35[]>(
+    "auditRequests",
+    INITIAL_AUDIT_REQUESTS,
+  );
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
     title: "",
@@ -262,7 +265,10 @@ export function AuditRequestPanel({
 }
 
 export function AuditorAccessPanel() {
-  const [accounts] = usePersistedState<AuditorAccount[]>("auditorAccounts", INITIAL_AUDITOR_ACCOUNTS);
+  const [accounts] = usePersistedState<AuditorAccount[]>(
+    "auditorAccounts",
+    INITIAL_AUDITOR_ACCOUNTS,
+  );
   const [qa, setQa] = usePersistedState<AuditorQandA[]>("auditorQA", INITIAL_AUDITOR_QA);
   const [answer, setAnswer] = useState("");
 

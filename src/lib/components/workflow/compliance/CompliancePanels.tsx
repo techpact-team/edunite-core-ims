@@ -58,7 +58,10 @@ export function StatutoryPanel({
   filter: EntityFilter;
   isAuditor: boolean;
 }) {
-  const [items, setItems] = usePersistedState<StatutoryComplianceEntryF45[]>("statutory", INITIAL_STATUTORY);
+  const [items, setItems] = usePersistedState<StatutoryComplianceEntryF45[]>(
+    "statutory",
+    INITIAL_STATUTORY,
+  );
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
     obligation: "",
@@ -383,7 +386,10 @@ export function ProcToPayPanel({ filter }: { filter: EntityFilter }) {
 }
 
 export function InternalReviewPanel({ filter }: { filter: EntityFilter }) {
-  const [items] = usePersistedState<InternalComplianceReviewF33[]>("internalReviews", INITIAL_INTERNAL_REVIEWS);
+  const [items] = usePersistedState<InternalComplianceReviewF33[]>(
+    "internalReviews",
+    INITIAL_INTERNAL_REVIEWS,
+  );
   const list = filter(items);
 
   return (
@@ -421,7 +427,10 @@ export function InternalReviewPanel({ filter }: { filter: EntityFilter }) {
 }
 
 export function SoDPanel({ filter }: { filter: EntityFilter }) {
-  const [items, setItems] = usePersistedState<SoDAccessReviewF47[]>("sodReviews", INITIAL_SOD_REVIEWS);
+  const [items, setItems] = usePersistedState<SoDAccessReviewF47[]>(
+    "sodReviews",
+    INITIAL_SOD_REVIEWS,
+  );
 
   const sign = (id: string, field: "financeManagementSigned" | "independentReviewerSigned") => {
     setItems((prev) => prev.map((r) => (r.id === id ? { ...r, [field]: true } : r)));
@@ -602,7 +611,10 @@ export function ReadinessPanel({ filter }: { filter: EntityFilter }) {
 }
 
 export function SettingsPanel() {
-  const [settings] = usePersistedState<ComplianceAuditSettings>("complianceSettings", INITIAL_COMPLIANCE_SETTINGS);
+  const [settings] = usePersistedState<ComplianceAuditSettings>(
+    "complianceSettings",
+    INITIAL_COMPLIANCE_SETTINGS,
+  );
 
   return (
     <>

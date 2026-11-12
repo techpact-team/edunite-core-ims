@@ -33,8 +33,7 @@ export function usePersistedState<T>(
   const set: Dispatch<SetStateAction<T>> = useCallback(
     (next: SetStateAction<T>) => {
       setValue((prev) => {
-        const resolved =
-          typeof next === "function" ? (next as (p: T) => T)(prev) : next;
+        const resolved = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
         if (typeof window !== "undefined") {
           try {
             window.localStorage.setItem(fullKey, JSON.stringify(resolved));

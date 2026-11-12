@@ -28,7 +28,10 @@ const inputCls =
 type EntityFilter = <T extends { entityId: LegalEntityId }>(l: T[]) => T[];
 
 export function FindingsPanel({ filter, isAuditor }: { filter: EntityFilter; isAuditor: boolean }) {
-  const [items, setItems] = usePersistedState<AuditFindingF46[]>("auditFindings", INITIAL_AUDIT_FINDINGS);
+  const [items, setItems] = usePersistedState<AuditFindingF46[]>(
+    "auditFindings",
+    INITIAL_AUDIT_FINDINGS,
+  );
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
     finding: "",
@@ -269,7 +272,10 @@ export function FindingsPanel({ filter, isAuditor }: { filter: EntityFilter; isA
 }
 
 export function IrregularityPanel({ filter }: { filter: EntityFilter }) {
-  const [items, setItems] = usePersistedState<FinancialIrregularityF34[]>("irregularities", INITIAL_IRREGULARITIES);
+  const [items, setItems] = usePersistedState<FinancialIrregularityF34[]>(
+    "irregularities",
+    INITIAL_IRREGULARITIES,
+  );
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({ summary: "", incidentDate: "", implicatedPerson: "" });
 
