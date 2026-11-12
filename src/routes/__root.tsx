@@ -110,6 +110,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      {
+        rel: "icon",
+        type: "image/png",
+        href: "https://vibe.filesafe.space/1794402760003288526/attachments/a1f900fe-a8bb-42ac-aafa-acc12aeb5213.png",
+      },
+      {
+        rel: "apple-touch-icon",
+        href: "https://vibe.filesafe.space/1794402760003288526/attachments/a1f900fe-a8bb-42ac-aafa-acc12aeb5213.png",
+      },
     ],
   }),
   shellComponent: RootShell,

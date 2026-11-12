@@ -124,16 +124,24 @@ export const provisionUser = createServerFn({ method: "POST" })
     });
 
     // 4. Send the branded invitation email to the new user.
+    //    Call the underlying mail helper + template directly (NOT the
+    //    sendInvitationEmailFn server-function stub — calling a server fn
+    //    from inside another server fn handler routes through an RPC stub
+    //    that is absent from the worker manifest in the published app).
     try {
-      const { sendInvitationEmailFn } = await import("./account-emails.functions");
-      await sendInvitationEmailFn({
-        data: {
-          name: data.name,
-          email: data.email,
-          role: data.role.replace(/_/g, " "),
-          department: dept?.name ?? "—",
-        },
+      const { sendMail } = await import("./mail.server");
+      const { invitationEmail } = await import("./mail-templates.server");
+      const { subject, html } = invitationEmail({
+        name: data.name,
+        email: data.email,
+        role: data.role.replace(/_/g, " "),
+        department: dept?.name ?? "—",
+        loginUrl:
+          typeof process !== "undefined" && process.env["PUBLIC_SITE_URL"]
+            ? `${process.env["PUBLIC_SITE_URL"]}/auth`
+            : "https://emis.edunite2serve.org/auth",
       });
+      await sendMail({ to: data.email, subject, html });
     } catch (e) {
       console.error("[Provision] invitation email failed:", e);
     }

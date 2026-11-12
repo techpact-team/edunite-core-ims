@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, Mail, Send, ScrollText, RotateCw } from "lucide-react";
 import { useIMS } from "../../ims-context";
+import { sendMailFn } from "../../send-mail.functions";
 import {
   SectionCard,
   Field,
@@ -16,9 +18,11 @@ import type { EmailTemplate } from "../../ims-types";
 
 export function EmailTemplatesPanel() {
   const { state, saveEmailTemplate, sendTestEmail } = useIMS();
+  const sendMailRpc = useServerFn(sendMailFn);
   const [editing, setEditing] = useState<string | null>(null);
   const [testRecipient, setTestRecipient] = useState("");
   const [testTpl, setTestTpl] = useState<string>("");
+  const [sending, setSending] = useState(false);
 
   return (
     <div className="space-y-5">
@@ -99,44 +103,46 @@ export function EmailTemplatesPanel() {
           ))}
         </select>
         <PrimaryButton
-          disabled={!testTpl || !testRecipient.trim()}
+          disabled={!testTpl || !testRecipient.trim() || sending}
           onClick={async () => {
             if (!testTpl || !testRecipient.trim()) return;
+            const tpl = state.emailTemplates.find((t) => t.id === testTpl);
+            if (!tpl) return;
             sendTestEmail(testTpl, testRecipient.trim());
+            setSending(true);
             try {
-              const tpl = state.emailTemplates.find((t) => t.id === testTpl);
-              if (tpl) {
-                const { sendMailFn } = await import("@/lib/send-mail.functions");
-                await sendMailFn({
-                  data: {
-                    to: testRecipient.trim(),
-                    subject: `[TEST] ${tpl.subject}`,
-                    html: `<div style="font-family:'Mulish',Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:10px;">
-                      <div style="text-align:center;padding-bottom:16px;border-bottom:2px solid #0f766e;">
-                        <h2 style="color:#0f2b5c;margin:0;">Edunite2Serve IMS</h2>
-                        <p style="color:#64748b;font-size:13px;margin:4px 0 0;">Test email — ${tpl.category}</p>
-                      </div>
-                      <div style="padding:20px 0;color:#1e293b;font-size:15px;line-height:1.6;">
-                        <h3 style="color:#0f2b5c;">${tpl.subject}</h3>
-                        <p>${tpl.body}</p>
-                      </div>
-                      <div style="border-top:1px solid #e2e8f0;padding-top:14px;text-align:center;font-size:12px;color:#94a3b8;">
-                        Edunite2Serve — Enterprise for Wholeness
-                      </div>
-                    </div>`,
-                    category: tpl.category,
-                    relatedRef: "TEST",
-                  },
-                });
-                toast.success(`Test email sent to ${testRecipient.trim()}.`);
-              }
+              const res = await sendMailRpc({
+                data: {
+                  to: testRecipient.trim(),
+                  subject: `[TEST] ${tpl.subject}`,
+                  html: `<div style="font-family:'Mulish',Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:10px;">
+                    <div style="text-align:center;padding-bottom:16px;border-bottom:2px solid #0f766e;">
+                      <h2 style="color:#0f2b5c;margin:0;">Edunite2Serve IMS</h2>
+                      <p style="color:#64748b;font-size:13px;margin:4px 0 0;">Test email — ${tpl.category}</p>
+                    </div>
+                    <div style="padding:20px 0;color:#1e293b;font-size:15px;line-height:1.6;">
+                      <h3 style="color:#0f2b5c;">${tpl.subject}</h3>
+                      <p>${tpl.body}</p>
+                    </div>
+                    <div style="border-top:1px solid #e2e8f0;padding-top:14px;text-align:center;font-size:12px;color:#94a3b8;">
+                      Edunite2Serve — Enterprise for Wholeness
+                    </div>
+                  </div>`,
+                  category: tpl.category,
+                  relatedRef: "TEST",
+                },
+              });
+              if (res.success) toast.success(`Test email sent to ${testRecipient.trim()}.`);
+              else toast.error(`Test email failed: ${res.error}`);
             } catch (err) {
               console.error("[TestEmail SMTP error]", err);
               toast.error("Test email failed to send.");
+            } finally {
+              setSending(false);
             }
           }}
         >
-          <Send className="w-4 h-4" /> Send Test
+          <Send className="w-4 h-4" /> {sending ? "Sending…" : "Send Test"}
         </PrimaryButton>
       </SectionCard>
     </div>

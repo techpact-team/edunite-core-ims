@@ -16,6 +16,7 @@ import { handleProfileChangeSubmit, createAuditLog } from "./actions/profile-act
 import { handleLeaveSubmit, handleLeaveReview } from "./actions/leave-actions";
 import { buildFinancialSubmission, buildFinancialAdvance } from "./actions/finance-actions";
 import { downloadAttachment as downloadAttachmentFile, downloadTextDocument } from "./file-utils";
+import { printBrandedDocument } from "./branded-document";
 import { useIMSOrgActions, type IMSOrgActions } from "./use-ims-org-actions";
 import { useIMSAdminActions, type IMSAdminActions } from "./use-ims-admin-actions";
 // re-export the action shapes so the context type surface stays internal to this module
@@ -533,9 +534,16 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       `Downloaded verified copy of policy "${title}".`,
     );
     setState((prev) => ({ ...prev, auditLogs: [audit, ...prev.auditLogs] }));
-    const content = `Edunite2Serve Official Policy\n\nReference: ${reference}\nTitle: ${title}\n\nThis is a verified read-only copy generated from the central Policies & Procedures Library. The authoritative version remains the approved document held in secure storage. Employees may read and acknowledge but must not edit, replace or overwrite official policy.\n\n— Edunite2Serve Integrated Management System`;
-    downloadTextDocument(`${reference}-${title}.pdf`, content);
-    toast.success(`Downloading verified copy of "${title}".`);
+    printBrandedDocument({
+      title: title,
+      reference,
+      subtitle:
+        "Official read-only policy copy issued from the central Policies & Procedures Library",
+      bodyHtml:
+        "<p>This is a verified read-only copy generated from the central Policies &amp; Procedures Library. The authoritative version remains the approved document held in secure storage. Employees may read and acknowledge but must not edit, replace or overwrite official policy.</p>",
+      hideSignOff: true,
+    });
+    toast.success(`Opening verified copy of "${title}".`);
   };
 
   const downloadEmployeeDocument = (doc: EmployeeDocument, employeeId: string) => {
@@ -560,9 +568,23 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       `Downloaded "${doc.title}" (${doc.category}) for employee ${employeeId}.`,
     );
     setState((prev) => ({ ...prev, auditLogs: [audit, ...prev.auditLogs] }));
-    const content = `Edunite2Serve Employee Document\n\nDocument: ${doc.title}\nCategory: ${doc.category}\nVersion: ${doc.version}\nEmployee ID: ${employeeId}\nUpload Date: ${doc.uploadDate}\nStatus: ${doc.status}\nConfidential: ${doc.confidential ? "Yes" : "No"}\n\nThis is a verified copy generated from the secure employee document repository. Signed contracts must not be altered.\n\n— Edunite2Serve Integrated Management System`;
-    downloadTextDocument(`${doc.title}.pdf`, content);
-    toast.success(`Downloading verified copy of "${doc.title}".`);
+    printBrandedDocument({
+      title: doc.title,
+      reference: `${employeeId} · ${doc.category}`,
+      subtitle: "Verified copy from the secure employee document repository",
+      fields: [
+        { label: "Document", value: doc.title },
+        { label: "Category", value: doc.category },
+        { label: "Version", value: doc.version },
+        { label: "Employee ID", value: employeeId },
+        { label: "Upload Date", value: doc.uploadDate },
+        { label: "Status", value: doc.status },
+        { label: "Confidential", value: doc.confidential ? "Yes" : "No" },
+      ],
+      bodyHtml:
+        "<p>This is a verified copy generated from the secure employee document repository. Signed contracts must not be altered.</p>",
+    });
+    toast.success(`Opening verified copy of "${doc.title}".`);
   };
 
   return (
