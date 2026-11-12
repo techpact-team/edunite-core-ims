@@ -7,6 +7,10 @@ import {
   FolderKanban,
   ShieldAlert,
   ArrowUpRight,
+  ArrowUp,
+  ArrowDown,
+  ArrowRight,
+  GitBranch,
   CheckCircle2,
   Clock,
   FileText,
@@ -476,7 +480,104 @@ export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) =
         </SectionCard>
       </div>
 
-      {/* Recent activity */}
+      {/* Your reporting line & information flow */}
+      <SectionCard
+        title="Your Reporting Line & Information Flow"
+        description="How priorities, evidence and escalations move through your role"
+        icon={GitBranch}
+        bodyClassName="grid grid-cols-1 md:grid-cols-3 gap-3"
+      >
+        {/* Upward */}
+        <div className="rounded-lg border border-border bg-card p-3 space-y-1.5">
+          <div className="flex items-center gap-1.5 text-emerald-600">
+            <ArrowUp className="w-3.5 h-3.5" />
+            <span className="text-[11px] font-bold uppercase tracking-wide">Upward</span>
+          </div>
+          <p className="text-[12px] text-muted-foreground">You report to:</p>
+          {reportsTo ? (
+            <div className="text-[13px]">
+              <div className="font-semibold text-foreground">{reportsTo.name}</div>
+              <div className="text-[11px] text-muted-foreground">
+                {reportsTo.position ?? reportsTo.jobTitle}
+              </div>
+            </div>
+          ) : (
+            <p className="text-[12px] text-foreground font-medium">
+              Top-level — you are the Executive Director.
+            </p>
+          )}
+          <p className="text-[10px] text-muted-foreground pt-0.5">
+            Submit progress, requests & evidence upward.
+          </p>
+        </div>
+        {/* Downward */}
+        <div className="rounded-lg border border-border bg-card p-3 space-y-1.5">
+          <div className="flex items-center gap-1.5 text-blue-600">
+            <ArrowDown className="w-3.5 h-3.5" />
+            <span className="text-[11px] font-bold uppercase tracking-wide">Downward</span>
+          </div>
+          <p className="text-[12px] text-muted-foreground">
+            Direct reports:{" "}
+            <span className="font-semibold text-foreground">{directReportCount}</span>
+          </p>
+          {directReportCount > 0 ? (
+            <div className="space-y-0.5">
+              {state.users
+                .filter((u) => u.supervisorId === currentUser.id)
+                .slice(0, 4)
+                .map((r) => (
+                  <div key={r.id} className="text-[12px] flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                    <span className="text-foreground font-medium">{r.name}</span>
+                    <span className="text-muted-foreground text-[10px]">
+                      ({r.position ?? r.jobTitle})
+                    </span>
+                  </div>
+                ))}
+              {directReportCount > 4 && (
+                <p className="text-[10px] text-muted-foreground">+{directReportCount - 4} more</p>
+              )}
+            </div>
+          ) : (
+            <p className="text-[12px] text-muted-foreground">No direct reports assigned.</p>
+          )}
+          <p className="text-[10px] text-muted-foreground pt-0.5">
+            Assign tasks & set priorities downward.
+          </p>
+        </div>
+        {/* Horizontal */}
+        <div className="rounded-lg border border-border bg-card p-3 space-y-1.5">
+          <div className="flex items-center gap-1.5 text-amber-600">
+            <ArrowRight className="w-3.5 h-3.5" />
+            <span className="text-[11px] font-bold uppercase tracking-wide">Horizontal</span>
+          </div>
+          <p className="text-[12px] text-muted-foreground">Department coordination:</p>
+          <div className="text-[13px]">
+            <div className="font-semibold text-foreground">{dept?.name ?? "—"}</div>
+            {dept && (
+              <div className="text-[11px] text-muted-foreground mt-0.5">
+                {dept.employeeCount} personnel · Head: {dept.headName}
+              </div>
+            )}
+          </div>
+          {currentUser.secondaryDepartments && currentUser.secondaryDepartments.length > 0 && (
+            <div className="pt-1">
+              <p className="text-[10px] text-emerald-600 font-semibold">Secondary departments:</p>
+              {currentUser.secondaryDepartments.map((s, i) => {
+                const sd = state.departments.find((d) => d.id === s.departmentId);
+                return (
+                  <div key={i} className="text-[11px] text-muted-foreground">
+                    {sd?.name ?? s.departmentId} — {s.jobTitle}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+          <p className="text-[10px] text-muted-foreground pt-0.5">
+            Coordinate cross-functionally with HR, Finance & Procurement.
+          </p>
+        </div>
+      </SectionCard>
       <SectionCard
         title="Recent Activity"
         description="Latest audit trail entries"

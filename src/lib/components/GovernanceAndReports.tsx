@@ -10,14 +10,9 @@ import {
   Plus,
   FileStack,
 } from "lucide-react";
-import {
-  PolicyDocument,
-  Department,
-  AuditTrailLog,
-  SystemNotification,
-  FormCatalogEntry,
-} from "../ims-types";
+import { PolicyDocument, AuditTrailLog, SystemNotification, FormCatalogEntry } from "../ims-types";
 import { HR_FORM_CATALOG, FINANCE_FORM_CATALOG, formsForRole } from "../data/form-catalog";
+import { OrganisationStructure } from "./governance/OrganisationStructure";
 
 export function GovernanceAndReports({
   view,
@@ -147,36 +142,18 @@ export function GovernanceAndReports({
 
       {view === "departments" && (
         <div className="space-y-6">
-          <div className="bg-card p-5 rounded-xl border border-border shadow-xs space-y-4">
+          <div className="bg-card p-5 rounded-xl border border-border space-y-1">
             <h3 className="font-bold text-sm text-foreground flex items-center gap-2">
               <Building className="w-4 h-4 text-primary" />
-              Edunite2Serve Departmental Matrix & Reporting Structure
+              Edunite2Serve Organisational Structure & Reporting Hierarchy
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-              {state.departments.map((d: Department) => (
-                <div key={d.id} className="p-4 rounded-xl border border-border bg-card space-y-2">
-                  <div className="flex justify-between items-center font-bold">
-                    <span className="font-mono text-primary">{d.code}</span>
-                    <span className="text-[10px] px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800">
-                      {d.employeeCount} Personnel
-                    </span>
-                  </div>
-                  <h4 className="font-bold text-foreground">{d.name}</h4>
-                  <div className="text-muted-foreground">
-                    Department Head:{" "}
-                    <span className="font-semibold text-foreground">{d.headName}</span>
-                  </div>
-                  <div className="text-muted-foreground">
-                    Budget Allocated:{" "}
-                    <span className="font-semibold text-foreground">
-                      ${d.budgetAllocated.toLocaleString()}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-muted-foreground">{d.description}</p>
-                </div>
-              ))}
-            </div>
+            <p className="text-xs text-muted-foreground">
+              Configurable departments, reporting lines, multi-department assignments, vacant
+              positions and historical assignment records.
+            </p>
           </div>
+
+          <OrganisationStructure />
 
           {/* Add Department Form for System Admin */}
           {(currentUser.role === "system_admin" || currentUser.role === "executive_director") && (
