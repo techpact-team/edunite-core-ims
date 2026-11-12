@@ -14,6 +14,7 @@ import {
 import { toast } from "sonner";
 import { handleProfileChangeSubmit, createAuditLog } from "./actions/profile-actions";
 import { handleLeaveSubmit, handleLeaveReview } from "./actions/leave-actions";
+import { buildFinancialSubmission, buildFinancialAdvance } from "./actions/finance-actions";
 import { downloadAttachment as downloadAttachmentFile, downloadTextDocument } from "./file-utils";
 import { useIMSOrgActions, type IMSOrgActions } from "./use-ims-org-actions";
 import { useIMSAdminActions, type IMSAdminActions } from "./use-ims-admin-actions";
@@ -245,51 +246,10 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     budgetLine: string;
     projectOrGrantId?: string;
   }) => {
-    const ref = `E2S-FIN-2025-${Math.floor(1000 + Math.random() * 9000)}`;
-    const newReq: FinancialRequest = {
-      id: `fin-req-${Date.now()}`,
-      formCode: data.formCode,
-      formName: data.formName,
-      reference: ref,
-      requesterId: currentUser.employeeId,
-      requesterName: currentUser.name,
-      departmentId: currentUser.departmentId,
-      ...(data.projectOrGrantId ? { projectOrGrantId: data.projectOrGrantId } : {}),
-      amount: data.amount,
-      currency: data.currency,
-      payee: data.payee,
-      purpose: data.purpose,
-      budgetLine: data.budgetLine,
-      status: "Submitted to Staff Finance",
-      supportingDocsCount: 2,
-      createdAt: new Date().toISOString().replace("T", " ").substring(0, 10),
-      approvalHistory: [
-        {
-          stepName: "Request Submission",
-          actorName: currentUser.name,
-          role: currentUser.role,
-          action: "Submitted",
-          date: new Date().toISOString().replace("T", " ").substring(0, 16),
-          comments: `Requisition initiated for ${data.currency} ${data.amount.toLocaleString()}`,
-        },
-      ],
-    };
-
-    const audit = createAuditLog(
-      currentUser,
-      "FINANCIAL_REQUISITION_SUBMITTED",
-      "FINANCE_DISBURSEMENT",
-      ref,
-      `Requested ${data.currency} ${data.amount} for ${data.payee} on budget line ${data.budgetLine}`,
-    );
-
-    setState((prev) => ({
-      ...prev,
-      financialRequests: [newReq, ...prev.financialRequests],
-      auditLogs: [audit, ...prev.auditLogs],
-    }));
-
-    toast.success(`Financial Requisition ${ref} routed to Staff Finance.`);
+    const result = buildFinancialSubmission(state, currentUser, data);
+    if (!result) return;
+    setState((prev) => ({ ...prev, ...result.patch }));
+    toast.success(`Financial Requisition ${result.ref} routed to Staff Finance.`);
   };
 
   const advanceFinancialRequest = (
@@ -305,62 +265,9 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
   ) => {
     const req = state.financialRequests.find((f) => f.id === requestId);
     if (!req) return;
-
-    if (req.requesterId === currentUser.employeeId) {
-      toast.error(
-        "Segregation of duties violation: You cannot approve or recommend your own transaction!",
-      );
-      return;
-    }
-
-    let newStatus = req.status;
-    if (action === "Staff Recommended") newStatus = "Admin Finance Review";
-    else if (action === "Admin Recommended" || action === "Management Recommended")
-      newStatus = "Awaiting Executive Director Approval";
-    else if (action === "ED Approved") {
-      if (currentUser.role !== "executive_director") {
-        toast.error(
-          "Authority Matrix Violation: Final financial approval is restricted to the Executive Director!",
-        );
-        return;
-      }
-      newStatus = "Approved by Executive Director";
-    } else if (action === "Rejected") newStatus = "Rejected";
-    else if (action === "Returned") newStatus = "Returned for Correction";
-
-    const historyEntry = {
-      stepName: `${currentUser.role.toUpperCase()} Action`,
-      actorName: currentUser.name,
-      role: currentUser.role,
-      action: action === "ED Approved" ? ("Approved" as const) : ("Recommended" as const),
-      date: new Date().toISOString().replace("T", " ").substring(0, 16),
-      comments,
-    };
-
-    const updated = state.financialRequests.map((f) =>
-      f.id === requestId
-        ? {
-            ...f,
-            status: newStatus,
-            approvalHistory: [...f.approvalHistory, historyEntry],
-          }
-        : f,
-    );
-
-    const audit = createAuditLog(
-      currentUser,
-      `FINANCE_${action.toUpperCase().replace(/\s+/g, "_")}`,
-      "FINANCE_DISBURSEMENT",
-      req.reference,
-      `Action ${action} by ${currentUser.name} (${currentUser.role}). Comments: ${comments}`,
-    );
-
-    setState((prev) => ({
-      ...prev,
-      financialRequests: updated,
-      auditLogs: [audit, ...prev.auditLogs],
-    }));
-
+    const patch = buildFinancialAdvance(state, currentUser, requestId, action, comments);
+    if (!patch) return;
+    setState((prev) => ({ ...prev, ...patch }));
     toast.success(`Financial Voucher ${req.reference}: ${action}`);
   };
 
