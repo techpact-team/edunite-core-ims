@@ -70,26 +70,29 @@ function AuthPage() {
   return (
     <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-md bg-card border border-border rounded-xl shadow-xs p-6 sm:p-8 space-y-6">
-        {/* Organisation Branding Header */}
-        <div className="flex items-center gap-3 pb-2 border-b border-border">
-          <div className="h-11 w-11 rounded-lg bg-white border border-border p-1 flex items-center justify-center shrink-0">
-            <img src={BRAND_LOGO_URL} alt="Edunite2Serve logo" className="h-9 w-9 object-contain" />
-          </div>
-          <div className="min-w-0">
-            <div className="font-bold text-base leading-tight text-foreground flex items-center gap-1.5">
-              <span>Edunite2Serve</span>
-              <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.2 bg-primary/10 text-primary rounded">
-                IMS
-              </span>
-            </div>
-            <div className="text-xs text-muted-foreground font-medium">
+        {/* Centered Logo & Brand Header without background boxes */}
+        <div className="flex flex-col items-center text-center space-y-2 pb-2 border-b border-border">
+          <img
+            src={BRAND_LOGO_URL}
+            alt="Edunite2Serve logo"
+            className="h-16 w-16 sm:h-20 sm:w-20 object-contain drop-shadow-xs"
+            style={{ imageRendering: "-webkit-optimize-contrast" }}
+          />
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground leading-tight">
+              Edunite2Serve
+            </h2>
+            <p className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-primary mt-0.5">
+              Integrated Management System
+            </p>
+            <p className="text-xs text-muted-foreground font-medium mt-0.5">
               Enterprise for Wholeness
-            </div>
+            </p>
           </div>
         </div>
 
         {/* Title */}
-        <div>
+        <div className="text-center sm:text-left">
           <h1 className="text-2xl font-bold tracking-tight text-foreground">
             {mode === "signin" && "Sign in to your account"}
             {mode === "forgot" && "Reset your password"}
