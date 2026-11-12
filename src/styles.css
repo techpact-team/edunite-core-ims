@@ -250,34 +250,21 @@
   cursor: not-allowed;
 }
 
-/* Field headings — extrabold with a subtle brand gradient (navy → teal) */
+/* Field headings — bold green matching the Edunite2Serve brand logo */
 .ims-field-label {
   font-weight: 800;
   letter-spacing: -0.01em;
-  background: linear-gradient(100deg, oklch(0.28 0.06 255) 0%, var(--brand) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-.ims-field-label .text-destructive,
-.ims-field-label span {
-  -webkit-text-fill-color: initial;
-  color: var(--color-destructive);
+  color: #0f766e;
 }
 
-/* Field labels — extrabold with a subtle brand gradient */
-.ims-field-label {
-  font-weight: 800;
-  background: linear-gradient(
-    100deg,
-    var(--foreground) 0%,
-    color-mix(in oklab, var(--primary) 75%, var(--foreground)) 100%
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  letter-spacing: -0.01em;
+:is(.dark *) .ims-field-label {
+  color: #2dd4bf;
+}
+
+.ims-field-label .text-destructive,
+.ims-field-label .text-destructive-foreground,
+.ims-field-label .asterisk-danger {
+  color: var(--color-destructive);
 }
 
 /* Hide scrollbar for horizontal nav rails */

@@ -124,7 +124,7 @@ function AuthPage() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4" onChange={clearError}>
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold text-foreground">
+              <label className="ims-field-label text-sm flex items-center gap-1">
                 {mode === "forgot" ? "Registered email" : "Email"}
               </label>
               <div className="relative">
@@ -143,7 +143,7 @@ function AuthPage() {
 
             {mode !== "forgot" && (
               <div className="space-y-1.5">
-                <label className="text-sm font-semibold text-foreground">Password</label>
+                <label className="ims-field-label text-sm flex items-center gap-1">Password</label>
                 <div className="relative">
                   <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                   <input
