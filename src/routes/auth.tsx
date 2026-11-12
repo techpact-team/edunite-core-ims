@@ -85,9 +85,6 @@ function AuthPage() {
             <p className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-primary mt-0.5">
               Integrated Management System
             </p>
-            <p className="text-xs text-muted-foreground font-medium mt-0.5">
-              Enterprise for Wholeness
-            </p>
           </div>
         </div>
 
@@ -215,10 +212,6 @@ function AuthPage() {
           </div>
         )}
 
-        {/* Footer info note */}
-        <div className="pt-2 border-t border-border text-center text-xs text-muted-foreground">
-          Staff accounts are managed by the System Administrator.
-        </div>
       </div>
     </div>
   );
