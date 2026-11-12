@@ -1,7 +1,32 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { useIMS, BRAND_LOGO_URL } from "../ims-context";
-import { SystemNotification, LeaveRequest, FinancialRequest } from "../ims-types";
-import { Menu, X, Bell } from "lucide-react";
+import { SystemNotification, LeaveRequest, FinancialRequest, UserRole } from "../ims-types";
+import { isHRAdmin, isComplianceAdmin, isFinanceRole, isSupervisorRole } from "../data/roles";
+import {
+  Bell,
+  Grid3x3,
+  LogOut,
+  LayoutDashboard,
+  ListTodo,
+  UserRound,
+  FileText,
+  Users,
+  Wallet,
+  ShoppingCart,
+  Landmark,
+  Building2,
+  ShieldCheck,
+  Settings,
+  FolderKanban,
+  Network,
+  Lock,
+  Wrench,
+  CheckCheck,
+  X,
+} from "lucide-react";
 
 export interface NavItem {
   id: string;
@@ -10,23 +35,176 @@ export interface NavItem {
   badge?: number | undefined;
 }
 
-const ALL_NAV: { id: string; label: string; icon: React.ComponentType<{ className?: string }> }[] =
-  [
-    { id: "dashboard", label: "Dashboard", icon: DashboardIcon },
-    { id: "my-tasks", label: "My Tasks", icon: TasksIcon },
-    { id: "self-service", label: "My Profile", icon: ProfileIcon },
-    { id: "policies", label: "Policies", icon: PolicyIcon },
-    { id: "hr-module", label: "HR", icon: HRIcon },
-    { id: "finance-module", label: "Finance", icon: FinanceIcon },
-    { id: "procurement", label: "Procurement", icon: ProcurementIcon },
-    { id: "grants-assets", label: "Grants & Assets", icon: GrantsIcon },
-    { id: "departments", label: "Departments", icon: DeptIcon },
-    { id: "forms", label: "Forms", icon: FormIcon },
-    { id: "audit-logs", label: "Audit & Compliance", icon: AuditIcon },
-    { id: "notifications", label: "Notifications", icon: BellIcon },
-    { id: "admin-settings", label: "Settings", icon: SettingsIcon },
-  ];
+/* ------------------------------------------------------------------ */
+/* Module catalogue for the cube launcher. Each entry carries the      */
+/* distinct colour used for its tile icon (DHIS2-inspired).             */
+/* ------------------------------------------------------------------ */
+interface LauncherModule {
+  id: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  /** Tailwind classes for the icon tile background + foreground. */
+  tile: string;
+  /** Optional sub-items (e.g. Organisation & Access Management). */
+  children?: { id: string; label: string }[];
+}
 
+const ALL_MODULES: LauncherModule[] = [
+  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, tile: "bg-brand text-white" },
+  { id: "my-tasks", label: "My Tasks", icon: ListTodo, tile: "bg-brand-cyan text-white" },
+  { id: "self-service", label: "My Profile", icon: UserRound, tile: "bg-brand-green text-white" },
+  { id: "policies", label: "Policies", icon: FileText, tile: "bg-brand-gold text-white" },
+  { id: "hr-module", label: "HR & People", icon: Users, tile: "bg-brand-magenta text-white" },
+  { id: "finance-module", label: "Finance", icon: Wallet, tile: "bg-brand text-white" },
+  {
+    id: "procurement",
+    label: "Procurement",
+    icon: ShoppingCart,
+    tile: "bg-brand-orange text-white",
+  },
+  {
+    id: "grants-assets",
+    label: "Grants & Assets",
+    icon: Landmark,
+    tile: "bg-brand-cyan text-white",
+  },
+  { id: "departments", label: "Departments", icon: Building2, tile: "bg-brand-green text-white" },
+  { id: "forms", label: "Forms", icon: FolderKanban, tile: "bg-brand-gold text-white" },
+  {
+    id: "audit-logs",
+    label: "Audit & Compliance",
+    icon: ShieldCheck,
+    tile: "bg-brand-magenta text-white",
+  },
+  { id: "notifications", label: "Notifications", icon: Bell, tile: "bg-brand-orange text-white" },
+];
+
+/** Superadmin-only administration modules. */
+const ADMIN_MODULES: LauncherModule[] = [
+  {
+    id: "admin-users",
+    label: "User Management",
+    icon: Users,
+    tile: "bg-brand text-white",
+  },
+  {
+    id: "admin-org-access",
+    label: "Organisation & Access",
+    icon: Network,
+    tile: "bg-brand-cyan text-white",
+    children: [
+      { id: "departments", label: "Departments" },
+      { id: "admin-roles", label: "Roles" },
+      { id: "admin-permissions", label: "Permissions" },
+    ],
+  },
+  {
+    id: "admin-settings",
+    label: "System Settings",
+    icon: Settings,
+    tile: "bg-brand-green text-white",
+  },
+  {
+    id: "admin-workflow",
+    label: "Workflow Management",
+    icon: FolderKanban,
+    tile: "bg-brand-gold text-white",
+  },
+  {
+    id: "admin-security",
+    label: "Security & Auditing",
+    icon: Lock,
+    tile: "bg-brand-magenta text-white",
+  },
+  {
+    id: "admin-maintenance",
+    label: "System Maintenance",
+    icon: Wrench,
+    tile: "bg-brand-orange text-white",
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* Role-based module visibility. Hiding a tile is presentation only —  */
+/* backend permission enforcement remains authoritative.               */
+/* ------------------------------------------------------------------ */
+function visibleModules(role: UserRole): LauncherModule[] {
+  const isSuperAdmin = role === "system_admin" || role === "platform_admin";
+
+  if (isSuperAdmin) {
+    // Superadmin: full operational modules + administration centre.
+    return [...ALL_MODULES, ...ADMIN_MODULES];
+  }
+
+  const modules: LauncherModule[] = [ALL_MODULES[0]!]; // dashboard always
+
+  // My Tasks — everyone with a workflow role.
+  modules.push(ALL_MODULES[1]!);
+
+  // My Profile — everyone.
+  modules.push(ALL_MODULES[2]!);
+
+  // Policies — everyone (read-only).
+  modules.push(ALL_MODULES[3]!);
+
+  // HR — HR administration (COO + legacy hr_admin).
+  if (isHRAdmin(role)) modules.push(ALL_MODULES[4]!);
+
+  // Finance — finance roles + ED.
+  if (isFinanceRole(role)) modules.push(ALL_MODULES[5]!);
+
+  // Procurement — procurement officer + finance roles + ED + COO + lead admin.
+  if (
+    role === "procurement_officer" ||
+    isFinanceRole(role) ||
+    role === "coo" ||
+    role === "lead_admin" ||
+    role === "executive_director"
+  )
+    modules.push(ALL_MODULES[6]!);
+
+  // Grants & Assets — grant owner, asset custodian, partner, finance, ED, COO, lead admin.
+  if (
+    role === "grant_owner" ||
+    role === "asset_custodian" ||
+    role === "partner" ||
+    isFinanceRole(role) ||
+    role === "coo" ||
+    role === "lead_admin" ||
+    role === "executive_director"
+  )
+    modules.push(ALL_MODULES[7]!);
+
+  // Departments — supervisors, leads, COO, ED.
+  if (
+    isSupervisorRole(role) ||
+    role === "coo" ||
+    role === "lead_admin" ||
+    role === "executive_director"
+  )
+    modules.push(ALL_MODULES[8]!);
+
+  // Forms — everyone.
+  modules.push(ALL_MODULES[9]!);
+
+  // Audit & Compliance — compliance admin, auditor, independent reviewer, ED.
+  if (
+    isComplianceAdmin(role) ||
+    role === "auditor" ||
+    role === "independent_reviewer" ||
+    role === "executive_director"
+  )
+    modules.push(ALL_MODULES[10]!);
+
+  // Notifications — everyone.
+  modules.push(ALL_MODULES[11]!);
+
+  return modules;
+}
+
+/* ------------------------------------------------------------------ */
+/* Main navigation component — compact single-line top bar.            */
+/* ------------------------------------------------------------------ */
 export function IMSNavbar({
   activeTab,
   setActiveTab,
@@ -34,41 +212,62 @@ export function IMSNavbar({
   activeTab: string;
   setActiveTab: (t: string) => void;
 }) {
-  const { currentUser, state } = useIMS();
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const { currentUser, state, markNotificationRead } = useIMS();
+  const navigate = useNavigate();
+  const [launcherOpen, setLauncherOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [expandedAdmin, setExpandedAdmin] = useState<string | null>(null);
 
-  const unreadNotifs = state.notifications.filter(
+  const launcherRef = useRef<HTMLDivElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
+
+  const modules = visibleModules(currentUser.role);
+
+  const myNotifications = state.notifications.filter(
     (n: SystemNotification) =>
-      !n.read &&
-      (n.recipientRole === currentUser.role || n.recipientEmployeeId === currentUser.employeeId),
-  ).length;
+      n.recipientRole === currentUser.role || n.recipientEmployeeId === currentUser.employeeId,
+  );
+  const unreadNotifs = myNotifications.filter((n) => !n.read).length;
 
-  const isHR = currentUser.role === "hr_admin" || currentUser.role === "system_admin";
-  const isFinance =
-    currentUser.role === "admin_finance" ||
-    currentUser.role === "staff_finance" ||
-    currentUser.role === "management_finance" ||
-    currentUser.role === "executive_director";
-  const isSuperAdmin = currentUser.role === "system_admin";
+  // Close popovers on outside click.
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (launcherRef.current && !launcherRef.current.contains(e.target as Node)) {
+        setLauncherOpen(false);
+        setExpandedAdmin(null);
+      }
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
 
-  const badges: Record<string, number | undefined> = {
-    "hr-module": isHR
-      ? state.leaveRequests.filter(
-          (l: LeaveRequest) => l.status === "Submitted" || l.status === "Supervisor Approved",
-        ).length
-      : undefined,
-    "finance-module": isFinance
-      ? state.financialRequests.filter(
-          (f: FinancialRequest) => f.status.includes("Review") || f.status.includes("Awaiting"),
-        ).length
-      : undefined,
-    notifications: unreadNotifs > 0 ? unreadNotifs : undefined,
+  // Close on Escape.
+  useEffect(() => {
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setLauncherOpen(false);
+        setNotifOpen(false);
+        setExpandedAdmin(null);
+      }
+    }
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, []);
+
+  const handleSelect = (id: string) => {
+    setActiveTab(id);
+    setLauncherOpen(false);
+    setExpandedAdmin(null);
   };
 
-  const navItems: NavItem[] = ALL_NAV.map((n) => ({
-    ...n,
-    badge: badges[n.id],
-  })).filter((n) => (n.id === "admin-settings" ? isSuperAdmin : true));
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    toast.info("Signed out.");
+    navigate({ to: "/auth" });
+  };
 
   const initials = currentUser.name
     .split(" ")
@@ -76,348 +275,229 @@ export function IMSNavbar({
     .join("")
     .substring(0, 2);
 
-  const handleNav = (id: string) => {
-    setActiveTab(id);
-    setMobileOpen(false);
-  };
-
-  const SidebarContent = (
-    <nav className="flex flex-col gap-0.5 px-3 py-4">
-      {navItems.map((item) => {
-        const active = activeTab === item.id;
-        const Icon = item.icon;
-        return (
-          <button
-            key={item.id}
-            onClick={() => handleNav(item.id)}
-            className={`flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors w-full text-left ${
-              active
-                ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-            }`}
-          >
-            <Icon className="w-4 h-4 shrink-0" />
-            <span className="flex-1 truncate">{item.label}</span>
-            {item.badge !== undefined && item.badge > 0 && (
-              <span
-                className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                  active ? "bg-white/25 text-white" : "bg-destructive text-destructive-foreground"
-                }`}
-              >
-                {item.badge}
-              </span>
-            )}
-          </button>
-        );
-      })}
-    </nav>
-  );
-
   return (
-    <>
-      {/* Top bar */}
-      <header className="bg-card border-b border-border sticky top-0 z-30">
-        <div className="max-w-[1600px] mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between h-14 gap-4">
-            <div className="flex items-center gap-3">
-              {/* Mobile menu button */}
-              <button
-                onClick={() => setMobileOpen(true)}
-                className="lg:hidden p-1.5 rounded-md hover:bg-muted text-muted-foreground"
-                aria-label="Open navigation"
-              >
-                <Menu className="w-5 h-5" />
-              </button>
-
-              <div className="h-9 w-auto flex items-center bg-white p-1 rounded-md border border-border">
-                <img
-                  src={BRAND_LOGO_URL}
-                  alt="Edunite2Serve Enterprise for Wholeness Logo"
-                  className="h-7 object-contain"
-                />
+    <header className="bg-card border-b border-border sticky top-0 z-40">
+      <div className="px-3 sm:px-5">
+        <div className="flex items-center justify-between h-14 gap-3">
+          {/* LEFT — logo */}
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img
+              src={BRAND_LOGO_URL}
+              alt="Edunite2Serve logo"
+              className="h-8 w-8 sm:h-9 sm:w-9 object-contain shrink-0"
+              style={{ imageRendering: "-webkit-optimize-contrast" }}
+            />
+            <div className="hidden sm:block min-w-0 leading-tight">
+              <div className="text-sm font-bold tracking-tight text-foreground truncate">
+                Edunite2Serve
               </div>
-              <div className="hidden sm:block">
-                <div className="text-sm font-bold tracking-tight text-foreground flex items-center gap-1.5">
-                  <span>Edunite2Serve</span>
-                  <span className="text-[9px] uppercase font-bold tracking-wider px-1.5 py-0.5 bg-primary/10 text-primary rounded">
-                    IMS
-                  </span>
-                </div>
-                <p className="text-[11px] text-muted-foreground font-medium">
-                  Enterprise for Wholeness
-                </p>
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-primary truncate">
+                Integrated Management System
               </div>
             </div>
+          </div>
 
-            <div className="flex items-center gap-2">
-              {/* Notifications bell */}
+          {/* RIGHT — bell, cube launcher, sign-out */}
+          <div className="flex items-center gap-1 sm:gap-2">
+            {/* Notifications */}
+            <div className="relative" ref={notifRef}>
               <button
-                onClick={() => setActiveTab("notifications")}
+                onClick={() => setNotifOpen((o) => !o)}
                 className="relative p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
                 aria-label="Notifications"
+                aria-expanded={notifOpen}
               >
-                <Bell className="w-4.5 h-4.5" />
+                <Bell className="w-5 h-5" />
                 {unreadNotifs > 0 && (
-                  <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold flex items-center justify-center">
+                  <span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center">
                     {unreadNotifs > 9 ? "9+" : unreadNotifs}
                   </span>
                 )}
               </button>
 
-              <div className="hidden sm:flex flex-col items-end leading-tight">
-                <span className="text-xs font-semibold text-foreground">{currentUser.name}</span>
-                <span className="text-[10px] text-muted-foreground">{currentUser.jobTitle}</span>
-              </div>
-              <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center font-bold text-primary text-xs">
+              {notifOpen && (
+                <div
+                  role="dialog"
+                  aria-label="Notifications"
+                  className="absolute right-0 mt-2 w-[22rem] max-w-[calc(100vw-1.5rem)] bg-popover border border-border rounded-xl shadow-lg overflow-hidden animate-in fade-in-0 zoom-in-95 origin-top-right"
+                >
+                  <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/40">
+                    <span className="text-sm font-bold text-foreground">Notifications</span>
+                    {unreadNotifs > 0 && (
+                      <button
+                        onClick={() => {
+                          myNotifications
+                            .filter((n) => !n.read)
+                            .forEach((n) => markNotificationRead(n.id));
+                        }}
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5" /> Mark all read
+                      </button>
+                    )}
+                  </div>
+                  <div className="max-h-80 overflow-y-auto divide-y divide-border">
+                    {myNotifications.length === 0 ? (
+                      <div className="px-4 py-8 text-center text-sm text-muted-foreground">
+                        You're all caught up.
+                      </div>
+                    ) : (
+                      myNotifications.slice(0, 12).map((n) => (
+                        <button
+                          key={n.id}
+                          onClick={() => {
+                            setActiveTab("notifications");
+                            setNotifOpen(false);
+                          }}
+                          className={`w-full text-left px-4 py-3 hover:bg-muted/60 transition-colors flex gap-3 ${
+                            !n.read ? "bg-primary/5" : ""
+                          }`}
+                        >
+                          {!n.read && (
+                            <span className="mt-1.5 w-2 h-2 rounded-full bg-primary shrink-0" />
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-semibold text-foreground truncate">
+                                {n.title}
+                              </span>
+                              <span className="text-[10px] text-muted-foreground shrink-0">
+                                {new Date(n.createdAt).toLocaleDateString()}
+                              </span>
+                            </div>
+                            <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">
+                              {n.description}
+                            </p>
+                            <span className="text-[10px] font-medium text-primary mt-1 inline-block">
+                              {n.relatedRecordRef}
+                            </span>
+                          </div>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                  <button
+                    onClick={() => {
+                      setActiveTab("notifications");
+                      setNotifOpen(false);
+                    }}
+                    className="w-full text-center text-xs font-semibold text-primary py-2.5 border-t border-border hover:bg-muted/60 transition-colors"
+                  >
+                    View all notifications
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Cube application launcher */}
+            <div className="relative" ref={launcherRef}>
+              <button
+                onClick={() => setLauncherOpen((o) => !o)}
+                className={`p-2 rounded-md transition-colors ${
+                  launcherOpen
+                    ? "bg-primary/10 text-primary"
+                    : "hover:bg-muted text-muted-foreground hover:text-foreground"
+                }`}
+                aria-label="Application launcher"
+                aria-expanded={launcherOpen}
+              >
+                <Grid3x3 className="w-5 h-5" />
+              </button>
+
+              {launcherOpen && (
+                <div
+                  role="dialog"
+                  aria-label="Application launcher"
+                  className="absolute right-0 mt-2 w-[26rem] max-w-[calc(100vw-1.5rem)] bg-popover border border-border rounded-xl shadow-lg p-4 animate-in fade-in-0 zoom-in-95 origin-top-right"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-sm font-bold text-foreground">Applications</span>
+                    <button
+                      onClick={() => setLauncherOpen(false)}
+                      className="p-1 rounded-md hover:bg-muted text-muted-foreground"
+                      aria-label="Close launcher"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 max-h-[60vh] overflow-y-auto pr-1">
+                    {modules.map((m) => {
+                      const Icon = m.icon;
+                      const isActive = activeTab === m.id;
+                      const hasChildren = !!m.children?.length;
+                      const isExpanded = expandedAdmin === m.id;
+                      return (
+                        <div key={m.id} className="flex flex-col items-center">
+                          <button
+                            onClick={() => {
+                              if (hasChildren) {
+                                setExpandedAdmin((cur) => (cur === m.id ? null : m.id));
+                              } else {
+                                handleSelect(m.id);
+                              }
+                            }}
+                            className={`group flex flex-col items-center gap-1.5 w-full p-2 rounded-lg transition-all ${
+                              isActive ? "bg-primary/10 ring-1 ring-primary/30" : "hover:bg-muted"
+                            }`}
+                          >
+                            <span
+                              className={`w-11 h-11 rounded-xl flex items-center justify-center shadow-sm ${m.tile}`}
+                            >
+                              <Icon className="w-5 h-5" />
+                            </span>
+                            <span className="text-[11px] font-medium text-foreground text-center leading-tight line-clamp-2">
+                              {m.label}
+                            </span>
+                          </button>
+
+                          {hasChildren && isExpanded && (
+                            <div className="w-full mt-1 mb-1 space-y-0.5 bg-muted/50 rounded-lg p-1.5">
+                              {m.children!.map((c) => (
+                                <button
+                                  key={c.id}
+                                  onClick={() => handleSelect(c.id)}
+                                  className="w-full text-left text-[11px] font-medium text-foreground hover:text-primary hover:bg-card rounded px-2 py-1.5 transition-colors"
+                                >
+                                  {c.label}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Sign out */}
+            <button
+              onClick={handleSignOut}
+              className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+              aria-label="Sign out"
+              title={`Sign out ${currentUser.name}`}
+            >
+              <LogOut className="w-5 h-5" />
+            </button>
+
+            {/* User avatar chip (compact) */}
+            <div className="hidden sm:flex items-center gap-2 pl-2 ml-1 border-l border-border">
+              <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center font-bold text-primary text-xs shrink-0">
                 {initials}
+              </div>
+              <div className="leading-tight max-w-[9rem]">
+                <div className="text-xs font-semibold text-foreground truncate">
+                  {currentUser.name}
+                </div>
+                <div className="text-[10px] text-muted-foreground truncate">
+                  {currentUser.jobTitle}
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </header>
-
-      {/* Desktop sidebar */}
-      <aside className="hidden lg:block fixed top-0 left-0 h-screen w-60 bg-sidebar border-r border-sidebar-border z-20 pt-14 overflow-y-auto">
-        {SidebarContent}
-      </aside>
-
-      {/* Mobile drawer */}
-      {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <aside className="relative w-64 h-full bg-sidebar border-r border-sidebar-border overflow-y-auto">
-            <div className="flex items-center justify-between px-4 h-14 border-b border-sidebar-border">
-              <span className="text-sm font-bold text-sidebar-foreground">Navigation</span>
-              <button
-                onClick={() => setMobileOpen(false)}
-                className="p-1.5 rounded-md hover:bg-sidebar-accent text-sidebar-foreground"
-                aria-label="Close navigation"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            {SidebarContent}
-          </aside>
-        </div>
-      )}
-    </>
-  );
-}
-
-/* ---- inline icons (avoid extra imports churn) ---- */
-function TasksIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M9 11l3 3L22 4" />
-      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-    </svg>
-  );
-}
-function DashboardIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="3" y="3" width="7" height="9" rx="1" />
-      <rect x="14" y="3" width="7" height="5" rx="1" />
-      <rect x="14" y="12" width="7" height="9" rx="1" />
-      <rect x="3" y="16" width="7" height="5" rx="1" />
-    </svg>
-  );
-}
-function ProfileIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-      <circle cx="12" cy="7" r="4" />
-    </svg>
-  );
-}
-function PolicyIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
-      <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
-    </svg>
-  );
-}
-function HRIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="4" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-    </svg>
-  );
-}
-function FinanceIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <line x1="12" y1="1" x2="12" y2="23" />
-      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
-    </svg>
-  );
-}
-function ProcurementIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="9" cy="21" r="1" />
-      <circle cx="20" cy="21" r="1" />
-      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-    </svg>
-  );
-}
-function GrantsIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-      <polyline points="9 22 9 12 15 12 15 22" />
-    </svg>
-  );
-}
-function DeptIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="4" y="2" width="16" height="20" rx="2" />
-      <path d="M9 22v-4h6v4" />
-      <path d="M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01" />
-    </svg>
-  );
-}
-function FormIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-      <polyline points="14 2 14 8 20 8" />
-      <line x1="8" y1="13" x2="16" y2="13" />
-      <line x1="8" y1="17" x2="16" y2="17" />
-    </svg>
-  );
-}
-function AuditIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-      <path d="m9 12 2 2 4-4" />
-    </svg>
-  );
-}
-function BellIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
-      <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
-    </svg>
-  );
-}
-function SettingsIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
+      </div>
+    </header>
   );
 }

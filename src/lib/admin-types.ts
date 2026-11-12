@@ -36,11 +36,7 @@ export interface EmployeeIdConfig {
 }
 
 export type AccountStatus =
-  | "Invitation Pending"
-  | "Active"
-  | "Suspended"
-  | "Deactivated"
-  | "Password Reset Required";
+  "Invitation Pending" | "Active" | "Suspended" | "Deactivated" | "Password Reset Required";
 
 /**
  * Additional department assignment for a managed user. Supports one primary

@@ -28,8 +28,7 @@ export const APPROVED_ROLES: {
   {
     value: "lead_admin",
     label: "Lead Admin",
-    description:
-      "Operations administration, departmental coordination and consolidated reporting.",
+    description: "Operations administration, departmental coordination and consolidated reporting.",
   },
   {
     value: "personal_assistant",
@@ -64,8 +63,7 @@ export const APPROVED_ROLES: {
   {
     value: "independent_reviewer",
     label: "Independent Reviewer",
-    description:
-      "Independent review of finance, segregation of duties and access reviews.",
+    description: "Independent review of finance, segregation of duties and access reviews.",
   },
   {
     value: "employee",
@@ -76,14 +74,12 @@ export const APPROVED_ROLES: {
   {
     value: "procurement_officer",
     label: "Procurement Officer",
-    description:
-      "Manages requisitions, suppliers, quotations and procurement workflow.",
+    description: "Manages requisitions, suppliers, quotations and procurement workflow.",
   },
   {
     value: "auditor",
     label: "External Auditor",
-    description:
-      "Read-only, time-limited access to authorised records and audit evidence.",
+    description: "Read-only, time-limited access to authorised records and audit evidence.",
   },
   {
     value: "partner",
@@ -122,11 +118,7 @@ export function roleLabel(role: UserRole): string {
  * Assignable responsibilities that do not require a separate login role.
  * Attached to a user's record rather than their system role.
  */
-export type Responsibility =
-  | "Project Owner"
-  | "Grant Owner"
-  | "Asset Custodian"
-  | "Supervisor";
+export type Responsibility = "Project Owner" | "Grant Owner" | "Asset Custodian" | "Supervisor";
 
 export const RESPONSIBILITY_OPTIONS: Responsibility[] = [
   "Project Owner",

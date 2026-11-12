@@ -1,7 +1,4 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
 import { IMSProvider, useIMS } from "../ims-context";
 import { IMSNavbar } from "./Navigation";
 import { EmployeeSelfService } from "./EmployeeSelfService";
@@ -15,26 +12,7 @@ import { MyTasksView } from "./workflow/MyTasksView";
 import { ComplianceAuditView } from "./workflow/compliance/ComplianceAuditView";
 import { AuthSync, defaultTabForRole } from "./AuthSync";
 import { LEGAL_ENTITIES, type LegalEntityId } from "../types/master-workflow";
-import { LogOut, Building2 } from "lucide-react";
-
-function SignOutButton() {
-  const navigate = useNavigate();
-  const { currentUser } = useIMS();
-  return (
-    <button
-      onClick={async () => {
-        await supabase.auth.signOut();
-        toast.info("Signed out.");
-        navigate({ to: "/auth" });
-      }}
-      className="inline-flex items-center gap-1.5 text-[11px] text-muted-foreground hover:text-foreground border border-border rounded px-2.5 py-1 hover:bg-accent transition-colors"
-      title={`Sign out ${currentUser.name}`}
-    >
-      <LogOut className="w-3 h-3" />
-      Sign out
-    </button>
-  );
-}
+import { Building2 } from "lucide-react";
 
 function Shell() {
   const { currentUser } = useIMS();
@@ -58,9 +36,9 @@ function Shell() {
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <IMSNavbar activeTab={activeTab} setActiveTab={setActiveTab} />
 
-      <main className="flex-1 w-full lg:pl-60">
+      <main className="flex-1 w-full">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {/* Legal entity selector — multi-entity support (Malawi + US) */}
             <div className="flex items-center gap-2">
               <Building2 className="w-4 h-4 text-muted-foreground" />
@@ -84,7 +62,6 @@ function Shell() {
                 ))}
               </select>
             </div>
-            <SignOutButton />
           </div>
           {activeTab === "dashboard" && <ExecutiveDashboard onNavigate={(t) => setActiveTab(t)} />}
           {activeTab === "my-tasks" && (
@@ -111,7 +88,7 @@ function Shell() {
         </div>
       </main>
 
-      <footer className="lg:pl-60 border-t border-border bg-card py-4">
+      <footer className="border-t border-border bg-card py-4">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-muted-foreground">
           <span>© {new Date().getFullYear()} Edunite2Serve — Enterprise for Wholeness</span>
           <span>Integrated Management System</span>
