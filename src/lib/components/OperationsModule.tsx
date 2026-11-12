@@ -15,13 +15,26 @@ import {
   RefChip,
 } from "./ui-primitives";
 import type { LegalEntityId } from "../types/master-workflow";
+import { Heart, FileCheck2, Send, ClipboardCheck, Scale } from "lucide-react";
 import { RequisitionsF08Tab } from "./workflow/procurement/RequisitionsF08Tab";
 import { SuppliersF09Tab } from "./workflow/procurement/SuppliersF09Tab";
 import { SourcingAndCOITab } from "./workflow/procurement/SourcingAndCOITab";
 import { InspectionAndInvoiceTab } from "./workflow/procurement/InspectionAndInvoiceTab";
+import { DonationsF20F26Tab } from "./workflow/grants/DonationsF20F26Tab";
+import { GrantSetupF21Tab } from "./workflow/grants/GrantSetupF21Tab";
+import { DisbursementsAndPartnerPortalTab } from "./workflow/grants/DisbursementsAndPartnerPortalTab";
+import { MonitoringAndTimesheetsTab } from "./workflow/grants/MonitoringAndTimesheetsTab";
+import { ReconciliationsAndCloseoutTab } from "./workflow/grants/ReconciliationsAndCloseoutTab";
 
 type Section = "procurement" | "grants-assets";
 type ProcSubTab = "f08" | "f09" | "sourcing" | "f11-invoice" | "legacy";
+type GrantsSubTab =
+  | "donations"
+  | "setup"
+  | "disbursements"
+  | "monitoring-timesheets"
+  | "recons-closeout"
+  | "projects-assets";
 
 export function OperationsModule({
   defaultSection,
@@ -33,6 +46,7 @@ export function OperationsModule({
   const { state, submitProcurement } = useIMS();
   const [section, setSection] = useState<Section>(defaultSection);
   const [procSubTab, setProcSubTab] = useState<ProcSubTab>("f08");
+  const [grantsSubTab, setGrantsSubTab] = useState<GrantsSubTab>("donations");
 
   const [prcTitle, setPrcTitle] = useState("");
   const [prcCost, setPrcCost] = useState(500);
