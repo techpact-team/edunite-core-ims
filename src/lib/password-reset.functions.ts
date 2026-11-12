@@ -10,11 +10,14 @@ const resetRequestSchema = z.object({
 export const requestPasswordResetFn = createServerFn({ method: "POST" })
   .validator((data: unknown) => resetRequestSchema.parse(data))
   .handler(async ({ data }) => {
-    const smtpPass =
-      process.env["MAIL_API_KEY"] ||
-      "8bb791be858838589370ff403226ec30929ff9cd835af23c601a11e5816d1dce";
+    const smtpPass = process.env["MAIL_API_KEY"];
     const smtpUser = "info@edunite2serve.org";
     const smtpHost = "smtp.hostinger.com";
+
+    if (!smtpPass) {
+      console.error("[PasswordReset] MAIL_API_KEY secret is not set");
+      return { success: false, error: "Email service is not configured." };
+    }
 
     let resetUrl = data.redirectTo || "https://edunite-core-ims.vibepreview.app/auth";
 
@@ -23,9 +26,7 @@ export const requestPasswordResetFn = createServerFn({ method: "POST" })
       const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
         type: "recovery",
         email: data.email,
-        options: {
-          redirectTo: resetUrl,
-        },
+        options: { redirectTo: resetUrl },
       });
 
       if (!linkErr && linkData?.properties?.action_link) {
@@ -36,7 +37,7 @@ export const requestPasswordResetFn = createServerFn({ method: "POST" })
     }
 
     const htmlBody = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; rounded: 8px;">
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
         <div style="text-align: center; padding-bottom: 20px; border-bottom: 2px solid #0f2b5c;">
           <h2 style="color: #0f2b5c; margin: 0;">Edunite2Serve IMS</h2>
           <p style="color: #666; font-size: 14px; margin: 4px 0 0 0;">Integrated Management System</p>
@@ -60,13 +61,7 @@ export const requestPasswordResetFn = createServerFn({ method: "POST" })
       host: smtpHost,
       port: 465,
       secure: true,
-      auth: {
-        user: smtpUser,
-        pass: smtpPass,
-      },
-      tls: {
-        rejectUnauthorized: false,
-      },
+      auth: { user: smtpUser, pass: smtpPass },
     });
 
     try {
@@ -78,16 +73,10 @@ export const requestPasswordResetFn = createServerFn({ method: "POST" })
         html: htmlBody,
       });
 
-      return {
-        success: true,
-        messageId: info.messageId,
-      };
+      return { success: true, messageId: info.messageId };
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : String(err);
       console.error("[Hostinger Password Reset Error]", message);
-      return {
-        success: false,
-        error: message,
-      };
+      return { success: false, error: message };
     }
   });
