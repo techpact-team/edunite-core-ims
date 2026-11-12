@@ -1,26 +1,36 @@
 // Edunite2Serve Integrated Management System (IMS) - Unified Types & Mock Database Architecture
 
 export type UserRole =
-  | "platform_admin" // Platform Admin (manages users and settings only, cannot approve anything)
-  | "board" // Board Member
-  | "executive_director" // Executive Director (ED)
+  // ---- 13 approved active system access roles ----
+  | "system_admin" // Superadmin — full technical & system administration
+  | "executive_director" // Executive Lead / CEO (ED)
   | "lead_admin" // Lead Admin (operations administrator)
-  | "finance_admin" // Finance Admin (finance setup, releases payments, posts journals)
-  | "management_finance" // Finance Management (reviews and approves finance records)
+  | "personal_assistant" // Personal Assistant to Executive Lead
+  | "coo" // COO — operations + consolidated HR & compliance administration
+  | "finance_admin" // Finance Admin (releases payments, posts journals)
+  | "management_finance" // Finance Management (reviews & approves finance records)
   | "staff_finance" // Finance Staff (prepares finance records)
   | "independent_reviewer" // Independent Reviewer
-  | "hr_admin" // HR Admin
-  | "line_manager" // Line Manager (Department Head / Supervisor)
-  | "employee" // Employee (staff and interns)
-  | "grant_owner" // Project or Grant Owner
+  | "employee" // Employee / Intern (staff self-service)
   | "procurement_officer" // Procurement Officer
-  | "asset_custodian" // Asset Custodian
-  | "compliance_officer" // Compliance Officer
   | "auditor" // External Auditor (read-only, time-limited access)
   | "partner" // Partner (external, can only submit grant reports)
-  | "system_admin" // Legacy compatibility alias for Platform Admin
-  | "admin_finance" // Legacy compatibility alias
-  | "supervisor"; // Legacy compatibility alias for Line Manager
+  // ---- Legacy / consolidated roles retained for historical records ----
+  // These remain valid values so existing audit trails, approval history and
+  // stored records keep type-checking, but they are no longer offered as new
+  // login roles. HR Admin, Line Manager/Supervisor, Compliance Officer,
+  // Asset Custodian and Project/Grant Owner responsibilities are now handled
+  // through COO, reporting relationships, department assignments and
+  // record-level responsibilities rather than separate login roles.
+  | "platform_admin" // Legacy alias for system_admin
+  | "board" // Historical Board records (no longer a login role)
+  | "hr_admin" // Consolidated under COO
+  | "admin_finance" // Legacy alias for finance_admin / management_finance
+  | "line_manager" // Consolidated under reporting relationships
+  | "supervisor" // Consolidated under reporting relationships
+  | "grant_owner" // Now a record-level responsibility, not a login role
+  | "asset_custodian" // Asset custody now admin'd by Superadmin
+  | "compliance_officer"; // Consolidated under COO
 
 export interface UserAccount {
   id: string;
@@ -654,78 +664,17 @@ export interface AssetMaintenance {
 }
 
 /* ------------------------------------------------------------------ */
-/* Superadmin Control Centre — organisation settings, user management, */
-/* roles/permissions, employee-ID generation, email notifications       */
+/* Superadmin Control Centre types re-exported from admin-types.ts     */
+/* (extracted to keep this file maintainable)                           */
 /* ------------------------------------------------------------------ */
-
-export interface OrgSettings {
-  name: string;
-  tagline: string;
-  logoUrl: string;
-  address: string;
-  officialEmail: string;
-  phone: string;
-  website: string;
-  registrationNo: string;
-  country: string;
-  timezone: string;
-  dateFormat: string;
-  currency: string;
-  emailSignature: string;
-}
-
-export interface EmployeeIdConfig {
-  prefix: string; // e.g. "E2S"
-  useDeptPrefix: boolean; // department-specific prefix segment
-  digits: number; // number of zero-padded digits
-  nextSequence: number; // next number to assign
-  reuseAfterDeparture: boolean; // false by policy — IDs are permanent
-}
-
-export type AccountStatus =
-  "Invitation Pending" | "Active" | "Suspended" | "Deactivated" | "Password Reset Required";
-
-export interface ManagedUser {
-  id: string;
-  staffId: string;
-  name: string;
-  email: string;
-  departmentId: string;
-  position: string;
-  role: UserRole;
-  accountStatus: AccountStatus;
-  lastLogin: string | null;
-  createdAt: string;
-}
-
-export interface RoleDefinition {
-  id: string;
-  name: string;
-  description: string;
-  active: boolean;
-  moduleAccess: string[]; // e.g. ["hr:view","finance:approve"]
-  workflowAccess: string[]; // e.g. ["submit","review","approve"]
-  dataAccess: string[]; // e.g. ["own","department"]
-  userCount: number;
-}
-
-export interface EmailTemplate {
-  id: string;
-  category: string;
-  subject: string;
-  body: string;
-  enabled: boolean;
-}
-
-export type EmailStatus = "Queued" | "Sent" | "Delivered" | "Failed" | "Bounced" | "Retrying";
-
-export interface EmailLog {
-  id: string;
-  recipient: string;
-  category: string;
-  subject: string;
-  sentAt: string;
-  relatedRef: string;
-  status: EmailStatus;
-  failureReason: string | null;
-}
+export type {
+  OrgSettings,
+  EmployeeIdConfig,
+  AccountStatus,
+  ManagedUser,
+  SecondaryAssignment,
+  RoleDefinition,
+  EmailTemplate,
+  EmailStatus,
+  EmailLog,
+} from "./admin-types";
