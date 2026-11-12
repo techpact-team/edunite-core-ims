@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { usePersistedState } from "../../use-persisted-state";
 import { useIMS } from "../../ims-context";
 import { LegalEntityId } from "../../types/master-workflow";
 import {
@@ -35,20 +36,31 @@ export function SpendingFlowView({ selectedEntity }: { selectedEntity: LegalEnti
     "f01",
   );
 
-  const [budgetLines, setBudgetLines] = useState(INITIAL_BUDGET_LINES);
-  const [f01Requests, setF01Requests] =
-    useState<DetailedFinancialRequestF01[]>(INITIAL_DETAILED_F01);
-  const [f04Reallocations, setF04Reallocations] = useState<BudgetReallocationF04[]>(
+  const [budgetLines, setBudgetLines] = usePersistedState("budgetLines", INITIAL_BUDGET_LINES);
+  const [f01Requests, setF01Requests] = usePersistedState<DetailedFinancialRequestF01[]>(
+    "f01Requests",
+    INITIAL_DETAILED_F01,
+  );
+  const [f04Reallocations, setF04Reallocations] = usePersistedState<BudgetReallocationF04[]>(
+    "f04Reallocations",
     INITIAL_BUDGET_REALLOCATIONS_F04,
   );
-  const [f05Claims, setF05Claims] = useState<ExpenseReimbursementF05[]>(
+  const [f05Claims, setF05Claims] = usePersistedState<ExpenseReimbursementF05[]>(
+    "f05Claims",
     INITIAL_EXPENSE_REIMBURSEMENTS_F05,
   );
-  const [f06Advances, setF06Advances] = useState<CashAdvanceF06[]>(INITIAL_CASH_ADVANCES_F06);
-  const [f07Emergencies, setF07Emergencies] = useState<EmergencyExpenditureF07[]>(
+  const [f06Advances, setF06Advances] = usePersistedState<CashAdvanceF06[]>(
+    "f06Advances",
+    INITIAL_CASH_ADVANCES_F06,
+  );
+  const [f07Emergencies, setF07Emergencies] = usePersistedState<EmergencyExpenditureF07[]>(
+    "f07Emergencies",
     INITIAL_EMERGENCY_EXPENDITURES_F07,
   );
-  const [f02Vouchers, setF02Vouchers] = useState<PaymentVoucherF02[]>(INITIAL_PAYMENT_VOUCHERS_F02);
+  const [f02Vouchers, setF02Vouchers] = usePersistedState<PaymentVoucherF02[]>(
+    "f02Vouchers",
+    INITIAL_PAYMENT_VOUCHERS_F02,
+  );
 
   const [showF01Modal, setShowF01Modal] = useState(false);
   const [showF02Modal, setShowF02Modal] = useState(false);

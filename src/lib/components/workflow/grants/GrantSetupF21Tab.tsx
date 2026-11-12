@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { usePersistedState } from "../../../use-persisted-state";
 import { useIMS } from "../../../ims-context";
 import { LegalEntityId } from "../../../types/master-workflow";
 import { INITIAL_GRANTS_F21 } from "../../../data/grants-extended-records";
@@ -8,7 +9,7 @@ import { toast } from "sonner";
 
 export function GrantSetupF21Tab({ selectedEntity }: { selectedEntity: LegalEntityId | "ALL" }) {
   const { currentUser } = useIMS();
-  const [grants, setGrants] = useState<GrantSetupF21[]>(INITIAL_GRANTS_F21);
+  const [grants, setGrants] = usePersistedState<GrantSetupF21[]>("grantsF21", INITIAL_GRANTS_F21);
   const [showModal, setShowModal] = useState(false);
 
   const [form, setForm] = useState({

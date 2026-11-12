@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { usePersistedState } from "../../../use-persisted-state";
 import { useIMS } from "../../../ims-context";
 import { LegalEntityId } from "../../../types/master-workflow";
 import { INITIAL_DONATIONS_F20, INITIAL_IN_KIND_F26 } from "../../../data/grants-extended-records";
@@ -10,8 +11,14 @@ import { downloadTextDocument } from "../../../file-utils";
 export function DonationsF20F26Tab({ selectedEntity }: { selectedEntity: LegalEntityId | "ALL" }) {
   const { currentUser } = useIMS();
   const [subTab, setSubTab] = useState<"f20" | "f26">("f20");
-  const [donations, setDonations] = useState<DonationReceiptF20[]>(INITIAL_DONATIONS_F20);
-  const [inKind, setInKind] = useState<InKindDonationF26[]>(INITIAL_IN_KIND_F26);
+  const [donations, setDonations] = usePersistedState<DonationReceiptF20[]>(
+    "donationsF20",
+    INITIAL_DONATIONS_F20,
+  );
+  const [inKind, setInKind] = usePersistedState<InKindDonationF26[]>(
+    "inKindDonations",
+    INITIAL_IN_KIND_F26,
+  );
   const [showF20Modal, setShowF20Modal] = useState(false);
 
   const [f20Form, setF20Form] = useState({

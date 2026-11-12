@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { usePersistedState } from "../../../use-persisted-state";
 import { useIMS } from "../../../ims-context";
 import { LegalEntityId } from "../../../types/master-workflow";
 import {
@@ -13,8 +14,12 @@ export function BankRegisterView({ selectedEntity }: { selectedEntity: LegalEnti
   const { currentUser } = useIMS();
   const [subTab, setSubTab] = useState<"f38" | "f17">("f38");
 
-  const [accounts, setAccounts] = useState<BankAccountWalletF38[]>(INITIAL_BANK_ACCOUNTS_F38);
-  const [signatoryRequests, setSignatoryRequests] = useState<SignatoryChangeRequestF17[]>(
+  const [accounts, setAccounts] = usePersistedState<BankAccountWalletF38[]>(
+    "bankAccounts",
+    INITIAL_BANK_ACCOUNTS_F38,
+  );
+  const [signatoryRequests, setSignatoryRequests] = usePersistedState<SignatoryChangeRequestF17[]>(
+    "signatoryChanges",
     INITIAL_SIGNATORY_CHANGES_F17,
   );
 

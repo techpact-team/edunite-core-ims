@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { usePersistedState } from "../../../use-persisted-state";
 import { useIMS } from "../../../ims-context";
 import { LegalEntityId } from "../../../types/master-workflow";
 import {
@@ -31,8 +32,14 @@ export function JournalsAndSchedulesView({
   const { currentUser } = useIMS();
   const [subTab, setSubTab] = useState<"f19" | "f39">("f19");
 
-  const [journals, setJournals] = useState<JournalEntryF19[]>(INITIAL_JOURNAL_ENTRIES_F19);
-  const [schedules, setSchedules] = useState<ScheduleRollForwardF39[]>(INITIAL_SCHEDULES_F39);
+  const [journals, setJournals] = usePersistedState<JournalEntryF19[]>(
+    "journalEntries",
+    INITIAL_JOURNAL_ENTRIES_F19,
+  );
+  const [schedules, setSchedules] = usePersistedState<ScheduleRollForwardF39[]>(
+    "schedulesF39",
+    INITIAL_SCHEDULES_F39,
+  );
 
   // New F19 Journal Form
   const [showF19Modal, setShowF19Modal] = useState(false);

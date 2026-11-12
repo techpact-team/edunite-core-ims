@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { usePersistedState } from "../../../use-persisted-state";
 import { useIMS } from "../../../ims-context";
 import { LegalEntityId } from "../../../types/master-workflow";
 import {
@@ -32,8 +33,14 @@ export function PettyCashView({ selectedEntity }: { selectedEntity: LegalEntityI
     INITIAL_PETTY_CASH_SETTINGS.find((s: PettyCashSettings) => s.entityId === effectiveEntity) ??
     INITIAL_PETTY_CASH_SETTINGS[0]!;
 
-  const [vouchers, setVouchers] = useState<PettyCashVoucherF14[]>(INITIAL_PETTY_CASH_VOUCHERS_F14);
-  const [counts, setCounts] = useState<PettyCashCountF15[]>(INITIAL_PETTY_CASH_COUNTS_F15);
+  const [vouchers, setVouchers] = usePersistedState<PettyCashVoucherF14[]>(
+    "pettyCashVouchers",
+    INITIAL_PETTY_CASH_VOUCHERS_F14,
+  );
+  const [counts, setCounts] = usePersistedState<PettyCashCountF15[]>(
+    "pettyCashCounts",
+    INITIAL_PETTY_CASH_COUNTS_F15,
+  );
 
   // New F14 Voucher Form state
   const [showVoucherModal, setShowVoucherModal] = useState(false);

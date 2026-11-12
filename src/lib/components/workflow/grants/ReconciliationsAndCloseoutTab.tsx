@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { usePersistedState } from "../../../use-persisted-state";
 import { useIMS } from "../../../ims-context";
 import { LegalEntityId } from "../../../types/master-workflow";
 import {
@@ -29,10 +30,18 @@ export function ReconciliationsAndCloseoutTab({
 }) {
   const { currentUser } = useIMS();
   const [subTab, setSubTab] = useState<"f37" | "f48" | "f25">("f37");
-  const [grantRecons, setGrantRecons] =
-    useState<GrantFundReconciliationF37[]>(INITIAL_GRANT_RECON_F37);
-  const [transfers, setTransfers] = useState<InterOrgTransferF48[]>(INITIAL_INTER_ORG_F48);
-  const [closeouts, setCloseouts] = useState<GrantCloseoutF25[]>(INITIAL_CLOSEOUTS_F25);
+  const [grantRecons, setGrantRecons] = usePersistedState<GrantFundReconciliationF37[]>(
+    "grantFundReconciliations",
+    INITIAL_GRANT_RECON_F37,
+  );
+  const [transfers, setTransfers] = usePersistedState<InterOrgTransferF48[]>(
+    "interOrgTransfers",
+    INITIAL_INTER_ORG_F48,
+  );
+  const [closeouts, setCloseouts] = usePersistedState<GrantCloseoutF25[]>(
+    "grantCloseouts",
+    INITIAL_CLOSEOUTS_F25,
+  );
 
   const filterByEntity = <T extends { entityId: LegalEntityId }>(list: T[]): T[] => {
     if (selectedEntity === "ALL") return list;

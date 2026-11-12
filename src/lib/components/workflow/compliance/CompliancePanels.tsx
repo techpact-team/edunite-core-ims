@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { usePersistedState } from "../../../use-persisted-state";
 import {
   SectionCard,
   StatusBadge,
@@ -57,7 +58,7 @@ export function StatutoryPanel({
   filter: EntityFilter;
   isAuditor: boolean;
 }) {
-  const [items, setItems] = useState<StatutoryComplianceEntryF45[]>(INITIAL_STATUTORY);
+  const [items, setItems] = usePersistedState<StatutoryComplianceEntryF45[]>("statutory", INITIAL_STATUTORY);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
     obligation: "",
@@ -210,7 +211,8 @@ export function StatutoryPanel({
 }
 
 export function PayrollVerifyPanel({ filter }: { filter: EntityFilter }) {
-  const [items, setItems] = useState<PayrollStatutoryVerificationF41[]>(
+  const [items, setItems] = usePersistedState<PayrollStatutoryVerificationF41[]>(
+    "payrollVerification",
     INITIAL_PAYROLL_VERIFICATION,
   );
 
@@ -284,7 +286,7 @@ export function PayrollVerifyPanel({ filter }: { filter: EntityFilter }) {
 }
 
 export function BoardPanel({ filter }: { filter: EntityFilter }) {
-  const [items] = useState<BoardOversightF42[]>(INITIAL_BOARD_OVERSIGHT);
+  const [items] = usePersistedState<BoardOversightF42[]>("boardOversight", INITIAL_BOARD_OVERSIGHT);
   const list = filter(items);
 
   return (
@@ -334,7 +336,7 @@ export function BoardPanel({ filter }: { filter: EntityFilter }) {
 }
 
 export function ProcToPayPanel({ filter }: { filter: EntityFilter }) {
-  const [items] = useState<ProcToPayEvidenceF43[]>(INITIAL_PROC_TO_PAY);
+  const [items] = usePersistedState<ProcToPayEvidenceF43[]>("procToPay", INITIAL_PROC_TO_PAY);
   const list = filter(items);
 
   return (
@@ -381,7 +383,7 @@ export function ProcToPayPanel({ filter }: { filter: EntityFilter }) {
 }
 
 export function InternalReviewPanel({ filter }: { filter: EntityFilter }) {
-  const [items] = useState<InternalComplianceReviewF33[]>(INITIAL_INTERNAL_REVIEWS);
+  const [items] = usePersistedState<InternalComplianceReviewF33[]>("internalReviews", INITIAL_INTERNAL_REVIEWS);
   const list = filter(items);
 
   return (
@@ -419,7 +421,7 @@ export function InternalReviewPanel({ filter }: { filter: EntityFilter }) {
 }
 
 export function SoDPanel({ filter }: { filter: EntityFilter }) {
-  const [items, setItems] = useState<SoDAccessReviewF47[]>(INITIAL_SOD_REVIEWS);
+  const [items, setItems] = usePersistedState<SoDAccessReviewF47[]>("sodReviews", INITIAL_SOD_REVIEWS);
 
   const sign = (id: string, field: "financeManagementSigned" | "independentReviewerSigned") => {
     setItems((prev) => prev.map((r) => (r.id === id ? { ...r, [field]: true } : r)));
@@ -496,7 +498,7 @@ export function SoDPanel({ filter }: { filter: EntityFilter }) {
 }
 
 export function AuditCalendarPanel({ filter }: { filter: EntityFilter }) {
-  const [calendars] = useState<AuditCalendar[]>(INITIAL_AUDIT_CALENDARS);
+  const [calendars] = usePersistedState<AuditCalendar[]>("auditCalendars", INITIAL_AUDIT_CALENDARS);
   const list = filter(calendars);
 
   return (
@@ -537,7 +539,7 @@ export function AuditCalendarPanel({ filter }: { filter: EntityFilter }) {
 }
 
 export function ReadinessPanel({ filter }: { filter: EntityFilter }) {
-  const [items] = useState<ReadinessAssessment[]>(INITIAL_READINESS);
+  const [items] = usePersistedState<ReadinessAssessment[]>("readiness", INITIAL_READINESS);
   const list = filter(items);
 
   return (
@@ -600,7 +602,7 @@ export function ReadinessPanel({ filter }: { filter: EntityFilter }) {
 }
 
 export function SettingsPanel() {
-  const [settings] = useState<ComplianceAuditSettings>(INITIAL_COMPLIANCE_SETTINGS);
+  const [settings] = usePersistedState<ComplianceAuditSettings>("complianceSettings", INITIAL_COMPLIANCE_SETTINGS);
 
   return (
     <>

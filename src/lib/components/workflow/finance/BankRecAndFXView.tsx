@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { usePersistedState } from "../../../use-persisted-state";
 import { useIMS } from "../../../ims-context";
 import { LegalEntityId } from "../../../types/master-workflow";
 import {
@@ -28,10 +29,14 @@ export function BankRecAndFXView({ selectedEntity }: { selectedEntity: LegalEnti
   const { currentUser } = useIMS();
   const [subTab, setSubTab] = useState<"f16" | "f18">("f16");
 
-  const [reconciliations, setReconciliations] = useState<BankReconciliationF16[]>(
+  const [reconciliations, setReconciliations] = usePersistedState<BankReconciliationF16[]>(
+    "bankReconciliations",
     INITIAL_BANK_RECONCILIATIONS_F16,
   );
-  const [fxRecords, setFxRecords] = useState<ForeignCurrencyRecordF18[]>(INITIAL_FX_RECORDS_F18);
+  const [fxRecords, setFxRecords] = usePersistedState<ForeignCurrencyRecordF18[]>(
+    "fxRecords",
+    INITIAL_FX_RECORDS_F18,
+  );
 
   // F16 upload & reconciliation state
   const [showF16Modal, setShowF16Modal] = useState(false);

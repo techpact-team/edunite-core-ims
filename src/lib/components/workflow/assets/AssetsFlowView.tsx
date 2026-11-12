@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { usePersistedState } from "../../../use-persisted-state";
 import { LegalEntityId } from "../../../types/master-workflow";
 import {
   AssetRegistrationF27,
@@ -27,15 +28,24 @@ interface Props {
 
 export function AssetsFlowView({ selectedEntity = "ALL" }: Props) {
   const [subTab, setSubTab] = useState<AssetSubTab>("f27");
-  const [settings, setSettings] = useState<AssetSettingsConfig>(DEFAULT_ASSET_SETTINGS);
-  const [registrations, setRegistrations] = useState<AssetRegistrationF27[]>(
+  const [settings, setSettings] = usePersistedState<AssetSettingsConfig>(
+    "assetSettings",
+    DEFAULT_ASSET_SETTINGS,
+  );
+  const [registrations, setRegistrations] = usePersistedState<AssetRegistrationF27[]>(
+    "assetRegistrations",
     INITIAL_ASSET_REGISTRATIONS_F27,
   );
-  const [assignments, setAssignments] = useState<AssetAssignmentF28[]>(
+  const [assignments, setAssignments] = usePersistedState<AssetAssignmentF28[]>(
+    "assetAssignments",
     INITIAL_ASSET_ASSIGNMENTS_F28,
   );
-  const [disposals, setDisposals] = useState<AssetDisposalF29[]>(INITIAL_ASSET_DISPOSALS_F29);
-  const [verifications, setVerifications] = useState<AssetVerificationF40[]>(
+  const [disposals, setDisposals] = usePersistedState<AssetDisposalF29[]>(
+    "assetDisposals",
+    INITIAL_ASSET_DISPOSALS_F29,
+  );
+  const [verifications, setVerifications] = usePersistedState<AssetVerificationF40[]>(
+    "assetVerifications",
     INITIAL_ASSET_VERIFICATIONS_F40,
   );
 

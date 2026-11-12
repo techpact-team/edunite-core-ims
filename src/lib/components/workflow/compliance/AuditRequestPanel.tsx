@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { usePersistedState } from "../../../use-persisted-state";
 import { useIMS } from "../../../ims-context";
 import {
   SectionCard,
@@ -38,7 +39,7 @@ export function AuditRequestPanel({
   isAuditor: boolean;
 }) {
   const { currentUser } = useIMS();
-  const [items, setItems] = useState<AuditRequestF35[]>(INITIAL_AUDIT_REQUESTS);
+  const [items, setItems] = usePersistedState<AuditRequestF35[]>("auditRequests", INITIAL_AUDIT_REQUESTS);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState({
     title: "",
@@ -261,8 +262,8 @@ export function AuditRequestPanel({
 }
 
 export function AuditorAccessPanel() {
-  const [accounts] = useState<AuditorAccount[]>(INITIAL_AUDITOR_ACCOUNTS);
-  const [qa, setQa] = useState<AuditorQandA[]>(INITIAL_AUDITOR_QA);
+  const [accounts] = usePersistedState<AuditorAccount[]>("auditorAccounts", INITIAL_AUDITOR_ACCOUNTS);
+  const [qa, setQa] = usePersistedState<AuditorQandA[]>("auditorQA", INITIAL_AUDITOR_QA);
   const [answer, setAnswer] = useState("");
 
   const answerQ = (id: string) => {

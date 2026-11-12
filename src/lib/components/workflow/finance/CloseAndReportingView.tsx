@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { usePersistedState } from "../../../use-persisted-state";
 import { useIMS } from "../../../ims-context";
 import { LegalEntityId } from "../../../types/master-workflow";
 import {
@@ -32,10 +33,16 @@ export function CloseAndReportingView({
   const { currentUser } = useIMS();
   const [subTab, setSubTab] = useState<"f31" | "f32" | "f36">("f31");
 
-  const [bvaReports, setBvaReports] = useState<BudgetVsActualReportF31[]>(INITIAL_BVA_REPORTS_F31);
-  const [closeCycles, setCloseCycles] =
-    useState<MonthlyFinancialCloseF32[]>(INITIAL_MONTHLY_CLOSE_F32);
-  const [trialBalances, setTrialBalances] = useState<TrialBalanceVersionF36[]>(
+  const [bvaReports, setBvaReports] = usePersistedState<BudgetVsActualReportF31[]>(
+    "bvaReports",
+    INITIAL_BVA_REPORTS_F31,
+  );
+  const [closeCycles, setCloseCycles] = usePersistedState<MonthlyFinancialCloseF32[]>(
+    "monthlyCloseCycles",
+    INITIAL_MONTHLY_CLOSE_F32,
+  );
+  const [trialBalances, setTrialBalances] = usePersistedState<TrialBalanceVersionF36[]>(
+    "trialBalances",
     INITIAL_TRIAL_BALANCES_F36,
   );
 

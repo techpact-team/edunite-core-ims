@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { usePersistedState } from "../../../use-persisted-state";
 import { useIMS } from "../../../ims-context";
 import { LegalEntityId } from "../../../types/master-workflow";
 import {
@@ -23,9 +24,14 @@ export function MonitoringAndTimesheetsTab({
 }) {
   const { currentUser } = useIMS();
   const [subTab, setSubTab] = useState<"f24" | "f30">("f24");
-  const [monitoringList, setMonitoringList] =
-    useState<PartnerMonitoringF24[]>(INITIAL_MONITORING_F24);
-  const [timesheets, setTimesheets] = useState<ProjectTimesheetF30[]>(INITIAL_TIMESHEETS_F30);
+  const [monitoringList, setMonitoringList] = usePersistedState<PartnerMonitoringF24[]>(
+    "partnerMonitoring",
+    INITIAL_MONITORING_F24,
+  );
+  const [timesheets, setTimesheets] = usePersistedState<ProjectTimesheetF30[]>(
+    "projectTimesheets",
+    INITIAL_TIMESHEETS_F30,
+  );
   const [showF30Modal, setShowF30Modal] = useState(false);
 
   // F30 Form state

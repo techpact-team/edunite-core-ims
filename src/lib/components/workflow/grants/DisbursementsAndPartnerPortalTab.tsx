@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { usePersistedState } from "../../../use-persisted-state";
 import { useIMS } from "../../../ims-context";
 import { LegalEntityId } from "../../../types/master-workflow";
 import {
@@ -24,9 +25,12 @@ export function DisbursementsAndPartnerPortalTab({
 }) {
   const { currentUser } = useIMS();
   const [subTab, setSubTab] = useState<"f22" | "f23">("f22");
-  const [disbursements, setDisbursements] =
-    useState<GrantDisbursementF22[]>(INITIAL_DISBURSEMENTS_F22);
-  const [partnerReports, setPartnerReports] = useState<PartnerReportF23[]>(
+  const [disbursements, setDisbursements] = usePersistedState<GrantDisbursementF22[]>(
+    "grantDisbursements",
+    INITIAL_DISBURSEMENTS_F22,
+  );
+  const [partnerReports, setPartnerReports] = usePersistedState<PartnerReportF23[]>(
+    "partnerReports",
     INITIAL_PARTNER_REPORTS_F23,
   );
   const [showF22Modal, setShowF22Modal] = useState(false);
