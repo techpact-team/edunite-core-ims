@@ -83,9 +83,12 @@ function AuthPage() {
           setMode("signin");
         }
       } else if (mode === "forgot") {
-        const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: typeof window !== "undefined" ? `${window.location.origin}/auth` : "/auth",
-        });
+        const redirectTo =
+          typeof window !== "undefined" ? `${window.location.origin}/auth` : undefined;
+        const { error: err } = await supabase.auth.resetPasswordForEmail(
+          email,
+          redirectTo ? { redirectTo } : undefined,
+        );
         if (err) {
           setError(err.message);
           return;

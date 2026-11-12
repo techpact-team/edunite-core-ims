@@ -20,6 +20,11 @@ import {
   Briefcase,
 } from "lucide-react";
 import {
+  roleDashboardTasks,
+  roleDashboardKpis,
+  type DashboardTask,
+} from "../data/dashboard-role-data";
+import {
   FinancialRequest,
   LeaveRequest,
   ProfileChangeRequest,
@@ -157,6 +162,13 @@ export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) =
         }),
       );
   }
+
+  // Augment with role-specific tasks from the dashboard-role-data module
+  // (covers COO/Lead Admin, Department Lead, Grant Owner, Compliance Officer,
+  // Finance Admin release queue, Finance Management reconciliation, etc.)
+  const extraTasks: DashboardTask[] = roleDashboardTasks(state, currentUser);
+  const seenRefs = new Set(myTasks.map((t) => t.ref + t.title));
+  extraTasks.filter((t) => !seenRefs.has(t.ref + t.title)).forEach((t) => myTasks.push(t));
 
   /* ---------- recent activity (audit log) ---------- */
   const recentLogs = state.auditLogs.slice(0, 6);
@@ -327,6 +339,24 @@ export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) =
       tone={unreadNotifs > 0 ? "pending" : "muted"}
     />,
   );
+
+  // Augment with role-specific KPIs from the dashboard-role-data module
+  const extraKpis = roleDashboardKpis(state, currentUser);
+  const seenKpiKeys = new Set<string>(["staff", "fin", "budget", "leave", "proc", "notif"]);
+  extraKpis.forEach((k) => {
+    if (!seenKpiKeys.has(k.key)) {
+      kpiCards.push(
+        <StatCard
+          key={k.key}
+          label={k.label}
+          value={k.value}
+          hint={k.hint}
+          icon={Landmark}
+          tone={k.tone}
+        />,
+      );
+    }
+  });
 
   // Position-aware context for dashboard personalisation
   const position = currentUser.position ?? currentUser.jobTitle;
