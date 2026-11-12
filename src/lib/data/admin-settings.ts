@@ -35,121 +35,102 @@ export const INITIAL_EMPLOYEE_ID_CONFIG: EmployeeIdConfig = {
   reuseAfterDeparture: false,
 };
 
-/** Build the managed-user roster from the existing demo users so the admin
- *  centre reflects real accounts already configured in the system. */
+/** Managed-user roster starts empty. Accounts are created by the
+ *  administrator through the User Management panel. */
 export function buildInitialManagedUsers(): ManagedUser[] {
-  const now = new Date().toISOString().replace("T", " ").substring(0, 10);
-  return INITIAL_USERS.map((u, i) => ({
-    id: u.id,
-    staffId: u.employeeId,
-    name: u.name,
-    email: u.email,
-    departmentId: u.departmentId,
-    position: u.position ?? u.jobTitle,
-    role: u.role,
-    accountStatus: i % 7 === 0 ? "Invitation Pending" : "Active",
-    lastLogin: i % 5 === 0 ? null : "2025-03-21 09:14",
-    createdAt: "2024-11-02",
-  }));
+  return [];
 }
 
 export const INITIAL_ROLE_DEFINITIONS: RoleDefinition[] = [
   {
     id: "role-admin",
     name: "system_admin",
-    description:
-      "Lead Administrator — full technical configuration, user & access management. Does NOT automatically receive business approval authority.",
+    description: "Lead Administrator — full technical configuration and user & access management. Does not receive business approval authority.",
     active: true,
     moduleAccess: ["all:view", "all:manage", "users:manage", "settings:manage"],
     workflowAccess: [],
     dataAccess: ["organisation-wide"],
-    userCount: 1,
+    userCount: 0,
   },
   {
     id: "role-exec",
     name: "executive_director",
-    description:
-      "Executive Lead — organisation-wide oversight and final financial approval under the approved authority matrix.",
+    description: "Executive Lead — organisation-wide oversight and final financial approval under the approved authority matrix.",
     active: true,
     moduleAccess: ["dashboard:view", "finance:approve", "hr:view", "reports:view"],
     workflowAccess: ["approve", "reject", "return"],
     dataAccess: ["organisation-wide"],
-    userCount: 1,
+    userCount: 0,
   },
   {
     id: "role-hr",
     name: "hr_admin",
-    description:
-      "HR Administrator — employee records, contracts, leave, cases & profile approvals.",
+    description: "HR Administrator — employee records, contracts, leave, cases and profile approvals.",
     active: true,
     moduleAccess: ["hr:manage", "contracts:manage", "policies:manage"],
     workflowAccess: ["review", "validate", "approve"],
     dataAccess: ["department", "restricted-confidential"],
-    userCount: 1,
+    userCount: 0,
   },
   {
     id: "role-admin-fin",
     name: "admin_finance",
-    description:
-      "Finance Manager — budget, compliance & financial review before management approval.",
+    description: "Finance Manager — budget, compliance and financial review before management approval.",
     active: true,
     moduleAccess: ["finance:review", "budget:manage", "suppliers:manage"],
     workflowAccess: ["review", "recommend"],
     dataAccess: ["department", "organisation-wide"],
-    userCount: 1,
+    userCount: 0,
   },
   {
     id: "role-staff-fin",
     name: "staff_finance",
-    description:
-      "Finance Officer — prepare vouchers & process payments AFTER authorisation. Cannot approve own transactions.",
+    description: "Finance Officer — prepare vouchers and process payments after authorisation. Cannot approve own transactions.",
     active: true,
     moduleAccess: ["finance:create", "payments:process"],
     workflowAccess: ["submit", "process", "reconcile"],
     dataAccess: ["own", "department"],
-    userCount: 1,
+    userCount: 0,
   },
   {
     id: "role-mgmt-fin",
     name: "management_finance",
-    description:
-      "Financial Reviewer — review financial reports & recommend to the Executive Director.",
+    description: "Financial Reviewer — review financial reports and recommend to the Executive Director.",
     active: true,
     moduleAccess: ["finance:review", "reports:view"],
     workflowAccess: ["review", "recommend"],
     dataAccess: ["organisation-wide"],
-    userCount: 1,
+    userCount: 0,
   },
   {
     id: "role-supervisor",
     name: "supervisor",
-    description:
-      "Department Head / Supervisor — oversee assigned employees & review their requests.",
+    description: "Department Head / Supervisor — oversee assigned employees and review their requests.",
     active: true,
     moduleAccess: ["hr:view", "requests:review"],
     workflowAccess: ["review", "approve", "return"],
     dataAccess: ["assigned-employees"],
-    userCount: 6,
+    userCount: 0,
   },
   {
     id: "role-employee",
     name: "employee",
-    description: "Staff Self-Service — own profile, documents, policies, requests & notifications.",
+    description: "Staff Self-Service — own profile, documents, policies, requests and notifications.",
     active: true,
     moduleAccess: ["self-service:view", "policies:view"],
     workflowAccess: ["submit"],
     dataAccess: ["own"],
-    userCount: 18,
+    userCount: 0,
   },
   {
     id: "role-auditor",
     name: "auditor",
-    description: "Compliance Reviewer — read-only access to authorised records & audit evidence.",
+    description: "Compliance Reviewer — read-only access to authorised records and audit evidence.",
     active: true,
     moduleAccess: ["audit:view", "reports:view"],
     workflowAccess: [],
     dataAccess: ["organisation-wide-readonly"],
-    userCount: 1,
+    userCount: 0,
   },
 ];
 
@@ -212,37 +193,6 @@ export const INITIAL_EMAIL_TEMPLATES: EmailTemplate[] = [
   },
 ];
 
-export const INITIAL_EMAIL_LOGS: EmailLog[] = [
-  {
-    id: "eml-1",
-    recipient: "sarah.achieng@edunite2serve.org",
-    category: "Approval Request",
-    subject: "A request awaits your approval — Edunite2Serve IMS",
-    sentAt: "2025-03-21 08:02",
-    relatedRef: "E2S-FIN-2025-4821",
-    status: "Delivered",
-    failureReason: null,
-  },
-  {
-    id: "eml-2",
-    recipient: "grace.mwende@edunite2serve.org",
-    category: "Account Invitation",
-    subject: "Your Edunite2Serve IMS account is ready",
-    sentAt: "2025-03-20 16:40",
-    relatedRef: "E2S-028",
-    status: "Sent",
-    failureReason: null,
-  },
-  {
-    id: "eml-3",
-    recipient: "old-address@example.com",
-    category: "Password Reset",
-    subject: "Reset your Edunite2Serve IMS password",
-    sentAt: "2025-03-19 11:15",
-    relatedRef: "E2S-014",
-    status: "Bounced",
-    failureReason: "Recipient address does not exist (550 5.1.1)",
-  },
-];
+export const INITIAL_EMAIL_LOGS: EmailLog[] = [];
 
 export { INITIAL_DEPARTMENTS };

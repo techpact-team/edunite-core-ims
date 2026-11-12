@@ -20,13 +20,10 @@ export function RoleSwitcherBar() {
           <span className="font-semibold text-white">
             {currentUser.name} · {currentUser.jobTitle}
           </span>
-          <span className="text-sidebar-foreground/60 hidden sm:inline">
-            · <span className="text-brand-green font-semibold">{currentUser.role.replace(/_/g, " ")}</span>
-          </span>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-sidebar-foreground/50 hidden md:inline">View as:</span>
+          <span className="text-sidebar-foreground/50 hidden md:inline">Switch user:</span>
           <select
             value={currentUser.id}
             onChange={(e) => switchUser(e.target.value)}

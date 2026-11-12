@@ -114,13 +114,8 @@ function Shell() {
 
       <footer className="lg:pl-60 border-t border-border bg-card py-4">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-muted-foreground">
-          <span>
-            © {new Date().getFullYear()} Edunite2Serve — Enterprise for Wholeness. All Rights
-            Reserved.
-          </span>
-          <span className="font-mono">
-            Integrated Management System (IMS) · Secure Multi-Tier RBAC
-          </span>
+          <span>© {new Date().getFullYear()} Edunite2Serve — Enterprise for Wholeness</span>
+          <span>Integrated Management System</span>
         </div>
       </footer>
     </div>

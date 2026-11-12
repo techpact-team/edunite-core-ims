@@ -46,7 +46,10 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Edunite2Serve Brand cross and accent tokens */
+  /* Edunite2Serve standard brand colour (teal-green) */
+  --color-brand: var(--brand);
+
+  /* Status accents */
   --color-brand-green: var(--brand-green);
   --color-brand-cyan: var(--brand-cyan);
   --color-brand-orange: var(--brand-orange);
@@ -58,91 +61,93 @@
   --radius: 0.625rem;
   /* Clean neutral surfaces */
   --background: oklch(0.985 0.003 250);
-  --foreground: oklch(0.22 0.02 255);
+  --foreground: oklch(0.24 0.02 255);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.02 255);
+  --card-foreground: oklch(0.24 0.02 255);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.02 255);
+  --popover-foreground: oklch(0.24 0.02 255);
 
-  /* Edunite2Serve brand primary — deep navy used for navigation & headings */
-  --primary: oklch(0.32 0.07 258);
+  /* Edunite2Serve standard brand colour — teal-green (for Wholeness) */
+  --brand: oklch(0.52 0.1 178);
+  --primary: var(--brand);
   --primary-foreground: oklch(0.99 0.003 250);
 
-  --secondary: oklch(0.96 0.008 250);
-  --secondary-foreground: oklch(0.3 0.03 255);
+  --secondary: oklch(0.96 0.012 178);
+  --secondary-foreground: oklch(0.32 0.05 178);
 
   --muted: oklch(0.965 0.004 250);
-  --muted-foreground: oklch(0.45 0.02 255);
+  --muted-foreground: oklch(0.46 0.02 255);
 
-  --accent: oklch(0.95 0.012 255);
-  --accent-foreground: oklch(0.28 0.04 255);
+  --accent: oklch(0.95 0.03 178);
+  --accent-foreground: oklch(0.3 0.06 178);
 
   --destructive: oklch(0.55 0.2 25);
   --destructive-foreground: oklch(0.99 0 0);
 
   --border: oklch(0.91 0.005 250);
   --input: oklch(0.9 0.005 250);
-  --ring: oklch(0.38 0.07 258);
+  --ring: var(--brand);
 
-  /* Edunite2Serve accent green — for positive / approved statuses */
-  --brand-green: oklch(0.5 0.12 150);
+  /* Status accents */
+  --brand-green: oklch(0.55 0.13 150);
   --brand-cyan: oklch(0.62 0.1 220);
   --brand-orange: oklch(0.68 0.16 55);
   --brand-magenta: oklch(0.58 0.2 340);
   --brand-gold: oklch(0.78 0.15 85);
 
-  --chart-1: oklch(0.32 0.07 258); /* Navy */
-  --chart-2: oklch(0.5 0.12 150); /* Green */
-  --chart-3: oklch(0.62 0.1 220); /* Cyan */
-  --chart-4: oklch(0.68 0.16 55); /* Orange */
-  --chart-5: oklch(0.58 0.2 340); /* Magenta */
+  --chart-1: var(--brand);
+  --chart-2: oklch(0.55 0.13 150);
+  --chart-3: oklch(0.62 0.1 220);
+  --chart-4: oklch(0.68 0.16 55);
+  --chart-5: oklch(0.58 0.2 340);
 
-  /* Sidebar: deep navy brand */
-  --sidebar: oklch(0.24 0.06 258);
-  --sidebar-foreground: oklch(0.92 0.01 250);
-  --sidebar-primary: oklch(0.5 0.12 150);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.3 0.05 258);
+  /* Sidebar: brand teal-green */
+  --sidebar: oklch(0.34 0.07 178);
+  --sidebar-foreground: oklch(0.97 0.004 250);
+  --sidebar-primary: oklch(0.72 0.1 178);
+  --sidebar-primary-foreground: oklch(0.16 0.03 178);
+  --sidebar-accent: oklch(0.4 0.07 178);
   --sidebar-accent-foreground: oklch(0.98 0.003 250);
-  --sidebar-border: oklch(0.32 0.04 258);
-  --sidebar-ring: oklch(0.5 0.12 150);
+  --sidebar-border: oklch(0.42 0.06 178);
+  --sidebar-ring: oklch(0.72 0.1 178);
 
-  /* Professional typography scale — 16px body standard */
-  --text-page-heading: 1.875rem; /* 30px main page headings */
-  --text-section-heading: 1.375rem; /* 22px section headings */
-  --text-card-heading: 1.125rem; /* 18px card headings */
-  --text-body: 1rem; /* 16px standard body */
-  --text-table: 0.9375rem; /* 15px table content */
-  --text-secondary: 0.875rem; /* 14px secondary info */
-  --text-meta: 0.8125rem; /* 13px small metadata */
+  /* Typography scale — 16px body standard, Mulish */
+  --text-page-heading: 1.875rem;
+  --text-section-heading: 1.375rem;
+  --text-card-heading: 1.125rem;
+  --text-body: 1rem;
+  --text-table: 0.9375rem;
+  --text-secondary: 0.875rem;
+  --text-meta: 0.8125rem;
 }
 
 .dark {
-  --background: oklch(0.16 0.015 258);
+  --background: oklch(0.16 0.015 255);
   --foreground: oklch(0.96 0.004 250);
-  --card: oklch(0.2 0.015 258);
+  --card: oklch(0.2 0.015 255);
   --card-foreground: oklch(0.96 0.004 250);
-  --popover: oklch(0.2 0.015 258);
+  --popover: oklch(0.2 0.015 255);
   --popover-foreground: oklch(0.96 0.004 250);
 
-  --primary: oklch(0.55 0.08 255);
-  --primary-foreground: oklch(0.12 0.01 258);
+  --brand: oklch(0.62 0.11 178);
+  --primary: var(--brand);
+  --primary-foreground: oklch(0.12 0.01 255);
 
-  --secondary: oklch(0.26 0.02 258);
+  --secondary: oklch(0.26 0.02 255);
   --secondary-foreground: oklch(0.96 0.004 250);
 
-  --muted: oklch(0.26 0.02 258);
+  --muted: oklch(0.26 0.02 255);
   --muted-foreground: oklch(0.7 0.01 250);
 
-  --accent: oklch(0.3 0.03 258);
+  --accent: oklch(0.3 0.04 178);
   --accent-foreground: oklch(0.96 0.004 250);
 
   --destructive: oklch(0.62 0.2 25);
   --destructive-foreground: oklch(0.99 0 0);
 
-  --border: oklch(0.3 0.015 258);
-  --input: oklch(0.3 0.015 258);
-  --ring: oklch(0.55 0.08 255);
+  --border: oklch(0.3 0.015 255);
+  --input: oklch(0.3 0.015 255);
+  --ring: var(--brand);
 
   --brand-green: oklch(0.6 0.13 150);
   --brand-cyan: oklch(0.68 0.1 220);
@@ -150,20 +155,20 @@
   --brand-magenta: oklch(0.65 0.2 340);
   --brand-gold: oklch(0.82 0.15 85);
 
-  --chart-1: oklch(0.55 0.08 255);
+  --chart-1: var(--brand);
   --chart-2: oklch(0.6 0.13 150);
   --chart-3: oklch(0.68 0.1 220);
   --chart-4: oklch(0.72 0.16 55);
   --chart-5: oklch(0.65 0.2 340);
 
-  --sidebar: oklch(0.14 0.015 258);
+  --sidebar: oklch(0.18 0.03 178);
   --sidebar-foreground: oklch(0.92 0.01 250);
-  --sidebar-primary: oklch(0.6 0.13 150);
-  --sidebar-primary-foreground: oklch(0.12 0.01 258);
-  --sidebar-accent: oklch(0.22 0.02 258);
+  --sidebar-primary: oklch(0.72 0.1 178);
+  --sidebar-primary-foreground: oklch(0.12 0.01 255);
+  --sidebar-accent: oklch(0.24 0.04 178);
   --sidebar-accent-foreground: oklch(0.98 0.003 250);
-  --sidebar-border: oklch(0.24 0.015 258);
-  --sidebar-ring: oklch(0.6 0.13 150);
+  --sidebar-border: oklch(0.26 0.03 178);
+  --sidebar-ring: oklch(0.72 0.1 178);
 }
 
 @layer base {
@@ -173,14 +178,21 @@
 
   html {
     font-size: 100%;
+    font-family: "Mulish", sans-serif;
   }
 
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    font-family: "Mulish", sans-serif;
     font-size: var(--text-body);
-    line-height: 1.55;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: "Mulish", sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.01em;
   }
 
   h1 {
