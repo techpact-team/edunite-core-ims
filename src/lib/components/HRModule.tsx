@@ -9,6 +9,7 @@ import {
   EmployeeDocument,
 } from "../ims-types";
 import { FileUploader } from "./FileUploader";
+import { HRWorkflowView } from "./workflow/hr/HRWorkflowView";
 import {
   PageHeader,
   SectionCard,
@@ -35,8 +36,8 @@ export function HRModule() {
     attachmentsForCategory,
   } = useIMS();
   const [activeHRTab, setActiveHRTab] = useState<
-    "leaves" | "employees" | "profile-updates" | "grievances" | "docs"
-  >("leaves");
+    "forms" | "leaves" | "employees" | "profile-updates" | "grievances" | "docs"
+  >("forms");
 
   const [docEmployeeId, setDocEmployeeId] = useState("E2S-030");
   const [docTitle, setDocTitle] = useState("");
@@ -74,6 +75,7 @@ export function HRModule() {
   ).length;
 
   const tabs = [
+    { id: "forms", label: "HR Forms (HR 01–11)" },
     { id: "leaves", label: "Leave Register", badge: isHRAdmin ? pendingLeaves : undefined },
     { id: "employees", label: "Employee Directory" },
     {
@@ -122,6 +124,8 @@ export function HRModule() {
         active={activeHRTab}
         onChange={(t) => setActiveHRTab(t as typeof activeHRTab)}
       />
+
+      {activeHRTab === "forms" && <HRWorkflowView />}
 
       {activeHRTab === "leaves" && (
         <SectionCard
