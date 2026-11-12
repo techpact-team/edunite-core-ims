@@ -88,13 +88,17 @@ export function GrantSetupF21Tab({ selectedEntity }: { selectedEntity: LegalEnti
     };
     setGrants([newG, ...grants]);
     setShowModal(false);
-    toast.success(`Grant ${newG.grantCode} registered! Enforced as required code on funded transactions.`);
+    toast.success(
+      `Grant ${newG.grantCode} registered! Enforced as required code on funded transactions.`,
+    );
   };
 
   return (
     <div className="space-y-4 text-xs">
       <div className="flex justify-between items-center border-b border-border pb-2">
-        <span className="font-bold text-foreground">Grant Setup Register & Compliance Mandates (F21)</span>
+        <span className="font-bold text-foreground">
+          Grant Setup Register & Compliance Mandates (F21)
+        </span>
         <button
           onClick={() => setShowModal(true)}
           className="px-3 py-1.5 bg-primary text-primary-foreground rounded-lg font-semibold flex items-center gap-1.5"
@@ -106,7 +110,12 @@ export function GrantSetupF21Tab({ selectedEntity }: { selectedEntity: LegalEnti
       <div className="p-3 bg-purple-500/10 border border-purple-500/20 rounded-xl flex items-start gap-2.5">
         <FileCheck2 className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
         <div>
-          <span className="font-bold text-purple-900 dark:text-purple-300">Grant Code Requirement:</span> Once registered, the Grant Code is a mandatory validation key on requisitions (F08), vouchers (F02), timesheets (F30), and partner disbursements. Costs falling outside the award period or non-eligible categories are blocked.
+          <span className="font-bold text-purple-900 dark:text-purple-300">
+            Grant Code Requirement:
+          </span>{" "}
+          Once registered, the Grant Code is a mandatory validation key on requisitions (F08),
+          vouchers (F02), timesheets (F30), and partner disbursements. Costs falling outside the
+          award period or non-eligible categories are blocked.
         </div>
       </div>
 
@@ -126,7 +135,9 @@ export function GrantSetupF21Tab({ selectedEntity }: { selectedEntity: LegalEnti
                 </div>
               </div>
               <div className="text-right">
-                <span className="text-base font-extrabold text-foreground">{g.currency} {g.totalAwardAmount.toLocaleString()}</span>
+                <span className="text-base font-extrabold text-foreground">
+                  {g.currency} {g.totalAwardAmount.toLocaleString()}
+                </span>
                 <div className="text-[11px] text-muted-foreground flex items-center gap-1 justify-end">
                   <Calendar className="w-3 h-3" /> {g.awardStartDate} to {g.awardEndDate}
                 </div>
@@ -143,13 +154,20 @@ export function GrantSetupF21Tab({ selectedEntity }: { selectedEntity: LegalEnti
                   return (
                     <div key={bl.id} className="p-2.5 bg-muted/30 rounded border border-border/60">
                       <div className="font-mono text-primary font-bold text-[11px]">{bl.code}</div>
-                      <div className="text-[11px] text-foreground font-medium truncate">{bl.category}</div>
+                      <div className="text-[11px] text-foreground font-medium truncate">
+                        {bl.category}
+                      </div>
                       <div className="flex justify-between text-[11px] text-muted-foreground mt-1">
-                        <span>{g.currency} {bl.spentAmount.toLocaleString()}</span>
+                        <span>
+                          {g.currency} {bl.spentAmount.toLocaleString()}
+                        </span>
                         <span className="font-semibold">{pct}%</span>
                       </div>
                       <div className="w-full bg-muted rounded-full h-1.5 mt-1 overflow-hidden">
-                        <div className={`h-full ${pct > 90 ? "bg-destructive" : "bg-primary"}`} style={{ width: `${Math.min(pct, 100)}%` }} />
+                        <div
+                          className={`h-full ${pct > 90 ? "bg-destructive" : "bg-primary"}`}
+                          style={{ width: `${Math.min(pct, 100)}%` }}
+                        />
                       </div>
                     </div>
                   );
@@ -158,14 +176,30 @@ export function GrantSetupF21Tab({ selectedEntity }: { selectedEntity: LegalEnti
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 bg-muted/20 rounded text-muted-foreground text-[11px]">
-              <div><span className="font-bold text-foreground block">Flexibility:</span> {g.budgetFlexibilityRule}</div>
-              <div><span className="font-bold text-foreground block">Procurement:</span> {g.procurementRules}</div>
-              <div><span className="font-bold text-foreground block">Cost Allocation:</span> {g.costAllocationRules}</div>
+              <div>
+                <span className="font-bold text-foreground block">Flexibility:</span>{" "}
+                {g.budgetFlexibilityRule}
+              </div>
+              <div>
+                <span className="font-bold text-foreground block">Procurement:</span>{" "}
+                {g.procurementRules}
+              </div>
+              <div>
+                <span className="font-bold text-foreground block">Cost Allocation:</span>{" "}
+                {g.costAllocationRules}
+              </div>
             </div>
 
             <div className="flex justify-between items-center pt-2 border-t border-border text-[11px] text-muted-foreground">
-              <span>Next Report Due: <span className="font-mono text-primary font-semibold">{g.reportingSchedule[g.reportingSchedule.length - 1]?.dueDate || "Upcoming"}</span></span>
-              <span className="flex items-center gap-1 font-mono"><FileText className="w-3.5 h-3.5 text-primary" /> {g.agreementFileName}</span>
+              <span>
+                Next Report Due:{" "}
+                <span className="font-mono text-primary font-semibold">
+                  {g.reportingSchedule[g.reportingSchedule.length - 1]?.dueDate || "Upcoming"}
+                </span>
+              </span>
+              <span className="flex items-center gap-1 font-mono">
+                <FileText className="w-3.5 h-3.5 text-primary" /> {g.agreementFileName}
+              </span>
             </div>
           </div>
         ))}
@@ -178,41 +212,93 @@ export function GrantSetupF21Tab({ selectedEntity }: { selectedEntity: LegalEnti
             <form onSubmit={handleCreate} className="space-y-2.5">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-muted-foreground block mb-0.5">Grant Code (Unique) *</label>
-                  <input required value={form.grantCode} onChange={(e) => setForm({ ...form, grantCode: e.target.value })} className="w-full p-2 border border-border rounded bg-background font-mono font-bold" />
+                  <label className="text-muted-foreground block mb-0.5">
+                    Grant Code (Unique) *
+                  </label>
+                  <input
+                    required
+                    value={form.grantCode}
+                    onChange={(e) => setForm({ ...form, grantCode: e.target.value })}
+                    className="w-full p-2 border border-border rounded bg-background font-mono font-bold"
+                  />
                 </div>
                 <div>
                   <label className="text-muted-foreground block mb-0.5">Grant Title *</label>
-                  <input required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Project Title" className="w-full p-2 border border-border rounded bg-background" />
+                  <input
+                    required
+                    value={form.title}
+                    onChange={(e) => setForm({ ...form, title: e.target.value })}
+                    placeholder="Project Title"
+                    className="w-full p-2 border border-border rounded bg-background"
+                  />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="text-muted-foreground block mb-0.5">Donor Name *</label>
-                  <input required value={form.donorName} onChange={(e) => setForm({ ...form, donorName: e.target.value })} placeholder="Donor Organization" className="w-full p-2 border border-border rounded bg-background" />
+                  <input
+                    required
+                    value={form.donorName}
+                    onChange={(e) => setForm({ ...form, donorName: e.target.value })}
+                    placeholder="Donor Organization"
+                    className="w-full p-2 border border-border rounded bg-background"
+                  />
                 </div>
                 <div>
                   <label className="text-muted-foreground block mb-0.5">Award Amount *</label>
-                  <input type="number" required value={form.totalAwardAmount} onChange={(e) => setForm({ ...form, totalAwardAmount: Number(e.target.value) })} className="w-full p-2 border border-border rounded bg-background font-mono font-bold" />
+                  <input
+                    type="number"
+                    required
+                    value={form.totalAwardAmount}
+                    onChange={(e) => setForm({ ...form, totalAwardAmount: Number(e.target.value) })}
+                    className="w-full p-2 border border-border rounded bg-background font-mono font-bold"
+                  />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="text-muted-foreground block mb-0.5">Start Date</label>
-                  <input type="date" value={form.awardStartDate} onChange={(e) => setForm({ ...form, awardStartDate: e.target.value })} className="w-full p-2 border border-border rounded bg-background" />
+                  <input
+                    type="date"
+                    value={form.awardStartDate}
+                    onChange={(e) => setForm({ ...form, awardStartDate: e.target.value })}
+                    className="w-full p-2 border border-border rounded bg-background"
+                  />
                 </div>
                 <div>
                   <label className="text-muted-foreground block mb-0.5">End Date</label>
-                  <input type="date" value={form.awardEndDate} onChange={(e) => setForm({ ...form, awardEndDate: e.target.value })} className="w-full p-2 border border-border rounded bg-background" />
+                  <input
+                    type="date"
+                    value={form.awardEndDate}
+                    onChange={(e) => setForm({ ...form, awardEndDate: e.target.value })}
+                    className="w-full p-2 border border-border rounded bg-background"
+                  />
                 </div>
               </div>
               <div>
-                <label className="text-muted-foreground block mb-0.5">Eligible Cost Categories</label>
-                <input value={form.eligibleCostCategories} onChange={(e) => setForm({ ...form, eligibleCostCategories: e.target.value })} className="w-full p-2 border border-border rounded bg-background" />
+                <label className="text-muted-foreground block mb-0.5">
+                  Eligible Cost Categories
+                </label>
+                <input
+                  value={form.eligibleCostCategories}
+                  onChange={(e) => setForm({ ...form, eligibleCostCategories: e.target.value })}
+                  className="w-full p-2 border border-border rounded bg-background"
+                />
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-border">
-                <button type="button" onClick={() => setShowModal(false)} className="px-3 py-1.5 border border-border rounded">Cancel</button>
-                <button type="submit" className="px-3 py-1.5 bg-primary text-primary-foreground rounded font-semibold">Activate Grant</button>
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  className="px-3 py-1.5 border border-border rounded"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 bg-primary text-primary-foreground rounded font-semibold"
+                >
+                  Activate Grant
+                </button>
               </div>
             </form>
           </div>

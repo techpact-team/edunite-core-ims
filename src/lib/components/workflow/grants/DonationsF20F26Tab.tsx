@@ -61,7 +61,9 @@ export function DonationsF20F26Tab({ selectedEntity }: { selectedEntity: LegalEn
       }),
     );
     toast.success(
-      !currentlyRecognized ? "Donation recognized as income." : "Reclassified to deferred liability.",
+      !currentlyRecognized
+        ? "Donation recognized as income."
+        : "Reclassified to deferred liability.",
     );
   };
 
@@ -112,7 +114,9 @@ export function DonationsF20F26Tab({ selectedEntity }: { selectedEntity: LegalEn
           <button
             onClick={() => setSubTab("f20")}
             className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 ${
-              subTab === "f20" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"
+              subTab === "f20"
+                ? "bg-primary text-primary-foreground"
+                : "bg-card text-muted-foreground hover:bg-muted"
             }`}
           >
             <Heart className="w-3.5 h-3.5" /> Donations (F20)
@@ -120,7 +124,9 @@ export function DonationsF20F26Tab({ selectedEntity }: { selectedEntity: LegalEn
           <button
             onClick={() => setSubTab("f26")}
             className={`px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 ${
-              subTab === "f26" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"
+              subTab === "f26"
+                ? "bg-primary text-primary-foreground"
+                : "bg-card text-muted-foreground hover:bg-muted"
             }`}
           >
             <Gift className="w-3.5 h-3.5" /> In-Kind Donations (F26)
@@ -141,7 +147,11 @@ export function DonationsF20F26Tab({ selectedEntity }: { selectedEntity: LegalEn
           <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl flex items-start gap-2.5">
             <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-amber-900 dark:text-amber-300">Revenue Recognition Control:</span> Cash received is NOT automatically income. Only Finance Management can set &quot;Recognized as Income: Yes&quot;.
+              <span className="font-bold text-amber-900 dark:text-amber-300">
+                Revenue Recognition Control:
+              </span>{" "}
+              Cash received is NOT automatically income. Only Finance Management can set
+              &quot;Recognized as Income: Yes&quot;.
             </div>
           </div>
           <div className="grid gap-3">
@@ -149,25 +159,44 @@ export function DonationsF20F26Tab({ selectedEntity }: { selectedEntity: LegalEn
               <div key={d.id} className="p-4 bg-card border border-border rounded-xl space-y-2.5">
                 <div className="flex justify-between items-center border-b border-border/60 pb-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">F20</span>
+                    <span className="font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">
+                      F20
+                    </span>
                     <span className="font-semibold text-foreground">{d.reference}</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm text-foreground">{d.currency} {d.amount.toLocaleString()}</span>
-                    <span className={`px-2 py-0.5 rounded text-[11px] font-semibold ${d.recognizedAsIncome ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/10 text-amber-800 dark:text-amber-300"}`}>
+                    <span className="font-bold text-sm text-foreground">
+                      {d.currency} {d.amount.toLocaleString()}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded text-[11px] font-semibold ${d.recognizedAsIncome ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300" : "bg-amber-500/10 text-amber-800 dark:text-amber-300"}`}
+                    >
                       {d.recognizedAsIncome ? "Recognized as Income" : "Deferred Liability"}
                     </span>
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-muted-foreground">
-                  <div><span className="text-foreground font-medium block">Donor:</span> {d.donorName}</div>
-                  <div><span className="text-foreground font-medium block">Payment Channel:</span> {d.paymentMethod} ({d.receivedDate})</div>
-                  <div><span className="text-foreground font-medium block">Restriction:</span> {d.grantRestrictionCode || "Unrestricted"}</div>
+                  <div>
+                    <span className="text-foreground font-medium block">Donor:</span> {d.donorName}
+                  </div>
+                  <div>
+                    <span className="text-foreground font-medium block">Payment Channel:</span>{" "}
+                    {d.paymentMethod} ({d.receivedDate})
+                  </div>
+                  <div>
+                    <span className="text-foreground font-medium block">Restriction:</span>{" "}
+                    {d.grantRestrictionCode || "Unrestricted"}
+                  </div>
                 </div>
-                <div className="p-2 bg-muted/40 rounded text-muted-foreground">{d.purposeDescription}</div>
+                <div className="p-2 bg-muted/40 rounded text-muted-foreground">
+                  {d.purposeDescription}
+                </div>
                 <div className="flex justify-between items-center pt-2 border-t border-border">
                   <div className="flex gap-2">
-                    <button onClick={() => handleDownloadAck(d)} className="px-2.5 py-1 bg-muted rounded font-semibold text-foreground flex items-center gap-1.5">
+                    <button
+                      onClick={() => handleDownloadAck(d)}
+                      className="px-2.5 py-1 bg-muted rounded font-semibold text-foreground flex items-center gap-1.5"
+                    >
                       <Download className="w-3.5 h-3.5 text-primary" /> Acknowledgment PDF
                     </button>
                     {isFinanceManagement && (
@@ -175,11 +204,15 @@ export function DonationsF20F26Tab({ selectedEntity }: { selectedEntity: LegalEn
                         onClick={() => toggleIncomeRecognition(d.id, d.recognizedAsIncome)}
                         className={`px-2.5 py-1 rounded font-semibold ${d.recognizedAsIncome ? "bg-amber-100 text-amber-800" : "bg-emerald-600 text-white"}`}
                       >
-                        {d.recognizedAsIncome ? "Reclassify to Deferred" : "Set Recognized as Income"}
+                        {d.recognizedAsIncome
+                          ? "Reclassify to Deferred"
+                          : "Set Recognized as Income"}
                       </button>
                     )}
                   </div>
-                  <span className="text-muted-foreground text-[11px]">By: {d.signOff.preparedBy?.name}</span>
+                  <span className="text-muted-foreground text-[11px]">
+                    By: {d.signOff.preparedBy?.name}
+                  </span>
                 </div>
               </div>
             ))}
@@ -191,14 +224,21 @@ export function DonationsF20F26Tab({ selectedEntity }: { selectedEntity: LegalEn
             <div key={ik.id} className="p-4 bg-card border border-border rounded-xl space-y-2">
               <div className="flex justify-between items-center border-b border-border/60 pb-2">
                 <div className="flex items-center gap-2">
-                  <span className="font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">F26</span>
+                  <span className="font-mono font-bold text-primary bg-primary/10 px-2 py-0.5 rounded">
+                    F26
+                  </span>
                   <span className="font-semibold text-foreground">{ik.reference}</span>
                   <span className="px-2 py-0.5 bg-muted rounded text-[11px]">{ik.category}</span>
                 </div>
-                <span className="font-bold text-sm text-foreground">{ik.currency} {ik.valuationAmount.toLocaleString()}</span>
+                <span className="font-bold text-sm text-foreground">
+                  {ik.currency} {ik.valuationAmount.toLocaleString()}
+                </span>
               </div>
               <div className="text-muted-foreground">
-                <span className="text-foreground font-medium">{ik.quantity} {ik.unit}</span> · {ik.itemDescription}
+                <span className="text-foreground font-medium">
+                  {ik.quantity} {ik.unit}
+                </span>{" "}
+                · {ik.itemDescription}
               </div>
               <div className="grid grid-cols-2 gap-2 text-muted-foreground text-[11px]">
                 <div>Valuation Basis: {ik.valuationBasis}</div>
@@ -219,16 +259,33 @@ export function DonationsF20F26Tab({ selectedEntity }: { selectedEntity: LegalEn
             <form onSubmit={handleCreateF20} className="space-y-2.5">
               <div>
                 <label className="text-muted-foreground block mb-0.5">Donor Name *</label>
-                <input required value={f20Form.donorName} onChange={(e) => setF20Form({ ...f20Form, donorName: e.target.value })} className="w-full p-2 border border-border rounded bg-background" />
+                <input
+                  required
+                  value={f20Form.donorName}
+                  onChange={(e) => setF20Form({ ...f20Form, donorName: e.target.value })}
+                  className="w-full p-2 border border-border rounded bg-background"
+                />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
                   <label className="text-muted-foreground block mb-0.5">Amount *</label>
-                  <input type="number" required value={f20Form.amount} onChange={(e) => setF20Form({ ...f20Form, amount: Number(e.target.value) })} className="w-full p-2 border border-border rounded bg-background font-mono font-bold" />
+                  <input
+                    type="number"
+                    required
+                    value={f20Form.amount}
+                    onChange={(e) => setF20Form({ ...f20Form, amount: Number(e.target.value) })}
+                    className="w-full p-2 border border-border rounded bg-background font-mono font-bold"
+                  />
                 </div>
                 <div>
                   <label className="text-muted-foreground block mb-0.5">Currency</label>
-                  <select value={f20Form.currency} onChange={(e) => setF20Form({ ...f20Form, currency: e.target.value as "MWK" | "USD" })} className="w-full p-2 border border-border rounded bg-background">
+                  <select
+                    value={f20Form.currency}
+                    onChange={(e) =>
+                      setF20Form({ ...f20Form, currency: e.target.value as "MWK" | "USD" })
+                    }
+                    className="w-full p-2 border border-border rounded bg-background"
+                  >
                     <option value="MWK">MWK</option>
                     <option value="USD">USD</option>
                   </select>
@@ -236,11 +293,28 @@ export function DonationsF20F26Tab({ selectedEntity }: { selectedEntity: LegalEn
               </div>
               <div>
                 <label className="text-muted-foreground block mb-0.5">Purpose Description *</label>
-                <textarea required rows={2} value={f20Form.purposeDescription} onChange={(e) => setF20Form({ ...f20Form, purposeDescription: e.target.value })} className="w-full p-2 border border-border rounded bg-background" />
+                <textarea
+                  required
+                  rows={2}
+                  value={f20Form.purposeDescription}
+                  onChange={(e) => setF20Form({ ...f20Form, purposeDescription: e.target.value })}
+                  className="w-full p-2 border border-border rounded bg-background"
+                />
               </div>
               <div className="flex justify-end gap-2 pt-2 border-t border-border">
-                <button type="button" onClick={() => setShowF20Modal(false)} className="px-3 py-1.5 border border-border rounded">Cancel</button>
-                <button type="submit" className="px-3 py-1.5 bg-primary text-primary-foreground rounded font-semibold">Save Receipt</button>
+                <button
+                  type="button"
+                  onClick={() => setShowF20Modal(false)}
+                  className="px-3 py-1.5 border border-border rounded"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 bg-primary text-primary-foreground rounded font-semibold"
+                >
+                  Save Receipt
+                </button>
               </div>
             </form>
           </div>

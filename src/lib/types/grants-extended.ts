@@ -38,10 +38,12 @@ export interface InKindDonationF26 {
   donorName: string;
   donorContact: string;
   itemDescription: string;
-  category: "Vehicle" | "IT / Equipment" | "Medical / Supplies" | "Office Furniture" | "Services / Labor";
+  category:
+    "Vehicle" | "IT / Equipment" | "Medical / Supplies" | "Office Furniture" | "Services / Labor";
   quantity: number;
   unit: string;
-  valuationBasis: "Independent Appraisal" | "Market Fair Value" | "Donor Invoiced Value" | "Replacement Cost";
+  valuationBasis:
+    "Independent Appraisal" | "Market Fair Value" | "Donor Invoiced Value" | "Replacement Cost";
   valuationAmount: number;
   currency: "MWK" | "USD";
   valuationEvidenceFileName: string;
@@ -88,7 +90,8 @@ export interface GrantSetupF21 {
     reportType: "Financial & Narrative" | "Quarterly Interim" | "Annual Final";
     status: "Upcoming" | "Submitted" | "Overdue" | "Accepted";
   }[];
-  assetOwnershipTerms: "Retained by E2S after closeout" | "Transferred to Community Partners" | "Returned to Donor";
+  assetOwnershipTerms:
+    "Retained by E2S after closeout" | "Transferred to Community Partners" | "Returned to Donor";
   refundTerms: "Unspent funds returned within 30 days of audit" | "Reallocated with donor consent";
   agreementFileName: string;
   status: "Active" | "Closed" | "Suspended";
@@ -176,7 +179,10 @@ export interface PartnerMonitoringF24 {
   id: string;
   reference: string; // ENTITY-F24-YEAR-SEQ
   entityId: LegalEntityId;
-  type: "F24 Partner Desk/Site Review" | "F44 Micro-Grant Verification" | "F44 Micro-Grant Accountability Verification";
+  type:
+    | "F24 Partner Desk/Site Review"
+    | "F44 Micro-Grant Verification"
+    | "F44 Micro-Grant Accountability Verification";
   grantCode: string;
   partnerName: string;
   reviewType: "Desk Review" | "Field Site Visit" | "Random Sample Voucher Audit";
@@ -289,7 +295,11 @@ export interface InterOrgTransferF48 {
   exchangeRateApplied: number;
   expectedConvertedAmount: number;
   varianceDifference: number;
-  varianceCause: "Bank intermediary wire fee deduction" | "Exchange rate spread variance" | "Timing value date delay" | "None";
+  varianceCause:
+    | "Bank intermediary wire fee deduction"
+    | "Exchange rate spread variance"
+    | "Timing value date delay"
+    | "None";
   assignedOwner: string;
   resolutionDueDate: string;
   counterpartyConfirmed: boolean;

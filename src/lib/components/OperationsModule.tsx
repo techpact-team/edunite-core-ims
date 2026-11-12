@@ -272,80 +272,133 @@ export function OperationsModule({
           )}
         </div>
       ) : (
-        <div className="space-y-5">
-          <SectionCard
-            title="Active Projects & Restricted Donor Grants"
-            description="Donor-restricted funds, budgets, disbursements and partner monitoring"
-            icon={FolderKanban}
-            bodyClassName="grid grid-cols-1 md:grid-cols-2 gap-3"
-          >
-            {state.projects.map((proj: ProjectGrant) => (
-              <div
-                key={proj.id}
-                className="p-4 rounded-lg border border-border bg-card space-y-2 text-xs"
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-1.5 border-b border-border pb-2 text-xs font-semibold">
+            {(
+              [
+                { id: "donations", label: "Donations (F20, F26)", icon: Heart },
+                { id: "setup", label: "Grant Setup (F21)", icon: FileCheck2 },
+                { id: "disbursements", label: "Disbursements & Partner (F22, F23)", icon: Send },
+                {
+                  id: "monitoring-timesheets",
+                  label: "Monitoring & Timesheets (F24, F44, F30)",
+                  icon: ClipboardCheck,
+                },
+                {
+                  id: "recons-closeout",
+                  label: "Reconciliations & Closeout (F37, F48, F25)",
+                  icon: Scale,
+                },
+                { id: "projects-assets", label: "Projects & Assets", icon: Server },
+              ] as { id: GrantsSubTab; label: string; icon: typeof Heart }[]
+            ).map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setGrantsSubTab(t.id)}
+                className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+                  grantsSubTab === t.id
+                    ? "bg-primary text-primary-foreground"
+                    : "bg-card text-muted-foreground hover:bg-muted"
+                }`}
               >
-                <div className="flex items-center justify-between">
-                  <RefChip>{proj.code}</RefChip>
-                  <StatusBadge status={proj.status} />
-                </div>
-                <h4 className="font-bold text-foreground text-sm">{proj.title}</h4>
-                <div className="text-muted-foreground">
-                  Donor: {proj.donor} · Lead: {proj.managerName}
-                </div>
-                <div className="grid grid-cols-3 gap-2 py-2 border-y border-border text-center">
-                  <div>
-                    <div className="font-bold text-foreground">
-                      ${proj.totalGrant.toLocaleString()}
-                    </div>
-                    <div className="text-[10px] text-muted-foreground">Award</div>
-                  </div>
-                  <div>
-                    <div className="font-bold text-emerald-600">
-                      ${proj.disbursedAmount.toLocaleString()}
-                    </div>
-                    <div className="text-[10px] text-muted-foreground">Disbursed</div>
-                  </div>
-                  <div>
-                    <div className="font-bold text-primary">
-                      ${proj.spentAmount.toLocaleString()}
-                    </div>
-                    <div className="text-[10px] text-muted-foreground">Accounted</div>
-                  </div>
-                </div>
-                <div className="text-[11px] text-muted-foreground italic">
-                  {proj.restrictedFundsNotes}
-                </div>
-              </div>
+                <t.icon className="w-3.5 h-3.5" /> {t.label}
+              </button>
             ))}
-          </SectionCard>
+          </div>
 
-          <SectionCard
-            title="Fixed Asset Register"
-            description="F27–F29 · registration, assignment, condition and custodian"
-            icon={Server}
-            bodyClassName="grid grid-cols-1 md:grid-cols-3 gap-3"
-          >
-            {state.assets.map((ast: AssetRecord) => (
-              <div
-                key={ast.id}
-                className="p-4 rounded-lg border border-border bg-card space-y-2 text-xs"
+          {grantsSubTab === "donations" && <DonationsF20F26Tab selectedEntity={selectedEntity} />}
+          {grantsSubTab === "setup" && <GrantSetupF21Tab selectedEntity={selectedEntity} />}
+          {grantsSubTab === "disbursements" && (
+            <DisbursementsAndPartnerPortalTab selectedEntity={selectedEntity} />
+          )}
+          {grantsSubTab === "monitoring-timesheets" && (
+            <MonitoringAndTimesheetsTab selectedEntity={selectedEntity} />
+          )}
+          {grantsSubTab === "recons-closeout" && (
+            <ReconciliationsAndCloseoutTab selectedEntity={selectedEntity} />
+          )}
+
+          {grantsSubTab === "projects-assets" && (
+            <div className="space-y-5">
+              <SectionCard
+                title="Active Projects & Restricted Donor Grants"
+                description="Donor-restricted funds, budgets, disbursements and partner monitoring"
+                icon={FolderKanban}
+                bodyClassName="grid grid-cols-1 md:grid-cols-2 gap-3"
               >
-                <div className="flex items-center justify-between">
-                  <RefChip>{ast.assetTag}</RefChip>
-                  <StatusBadge status={ast.condition} />
-                </div>
-                <h4 className="font-bold text-foreground">{ast.description}</h4>
-                <div className="text-muted-foreground">
-                  Category: {ast.category} · Cost: ${ast.purchaseValue.toLocaleString()}
-                </div>
-                <div className="text-muted-foreground">
-                  Custodian:{" "}
-                  <span className="font-semibold text-foreground">{ast.assignedEmployeeName}</span>
-                </div>
-                <div className="text-[11px] text-muted-foreground">Location: {ast.location}</div>
-              </div>
-            ))}
-          </SectionCard>
+                {state.projects.map((proj: ProjectGrant) => (
+                  <div
+                    key={proj.id}
+                    className="p-4 rounded-lg border border-border bg-card space-y-2 text-xs"
+                  >
+                    <div className="flex items-center justify-between">
+                      <RefChip>{proj.code}</RefChip>
+                      <StatusBadge status={proj.status} />
+                    </div>
+                    <h4 className="font-bold text-foreground text-sm">{proj.title}</h4>
+                    <div className="text-muted-foreground">
+                      Donor: {proj.donor} · Lead: {proj.managerName}
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 py-2 border-y border-border text-center">
+                      <div>
+                        <div className="font-bold text-foreground">
+                          ${proj.totalGrant.toLocaleString()}
+                        </div>
+                        <div className="text-[10px] text-muted-foreground">Award</div>
+                      </div>
+                      <div>
+                        <div className="font-bold text-emerald-600">
+                          ${proj.disbursedAmount.toLocaleString()}
+                        </div>
+                        <div className="text-[10px] text-muted-foreground">Disbursed</div>
+                      </div>
+                      <div>
+                        <div className="font-bold text-primary">
+                          ${proj.spentAmount.toLocaleString()}
+                        </div>
+                        <div className="text-[10px] text-muted-foreground">Accounted</div>
+                      </div>
+                    </div>
+                    <div className="text-[11px] text-muted-foreground italic">
+                      {proj.restrictedFundsNotes}
+                    </div>
+                  </div>
+                ))}
+              </SectionCard>
+
+              <SectionCard
+                title="Fixed Asset Register"
+                description="F27–F29 · registration, assignment, condition and custodian"
+                icon={Server}
+                bodyClassName="grid grid-cols-1 md:grid-cols-3 gap-3"
+              >
+                {state.assets.map((ast: AssetRecord) => (
+                  <div
+                    key={ast.id}
+                    className="p-4 rounded-lg border border-border bg-card space-y-2 text-xs"
+                  >
+                    <div className="flex items-center justify-between">
+                      <RefChip>{ast.assetTag}</RefChip>
+                      <StatusBadge status={ast.condition} />
+                    </div>
+                    <h4 className="font-bold text-foreground">{ast.description}</h4>
+                    <div className="text-muted-foreground">
+                      Category: {ast.category} · Cost: ${ast.purchaseValue.toLocaleString()}
+                    </div>
+                    <div className="text-muted-foreground">
+                      Custodian:{" "}
+                      <span className="font-semibold text-foreground">
+                        {ast.assignedEmployeeName}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-muted-foreground">
+                      Location: {ast.location}
+                    </div>
+                  </div>
+                ))}
+              </SectionCard>
+            </div>
+          )}
         </div>
       )}
     </div>
