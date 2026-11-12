@@ -1,15 +1,26 @@
 // Edunite2Serve Integrated Management System (IMS) - Unified Types & Mock Database Architecture
 
 export type UserRole =
-  | "system_admin" // Lead Administrator / System Administrator
-  | "executive_director" // Executive Director
-  | "hr_admin" // HR Administrator / HR Officer
-  | "admin_finance" // Admin Finance / Finance Manager
-  | "staff_finance" // Staff Finance / Finance Officer
-  | "management_finance" // Management Finance / Financial Reviewer
-  | "supervisor" // Supervisor / Department Head
-  | "employee" // Employee / Staff Self-Service User
-  | "auditor"; // Auditor / Compliance Reviewer
+  | "platform_admin"       // Platform Admin (manages users and settings only, cannot approve anything)
+  | "board"                // Board Member
+  | "executive_director"   // Executive Director (ED)
+  | "lead_admin"           // Lead Admin (operations administrator)
+  | "finance_admin"        // Finance Admin (finance setup, releases payments, posts journals)
+  | "management_finance"   // Finance Management (reviews and approves finance records)
+  | "staff_finance"        // Finance Staff (prepares finance records)
+  | "independent_reviewer" // Independent Reviewer
+  | "hr_admin"             // HR Admin
+  | "line_manager"         // Line Manager (Department Head / Supervisor)
+  | "employee"             // Employee (staff and interns)
+  | "grant_owner"          // Project or Grant Owner
+  | "procurement_officer"  // Procurement Officer
+  | "asset_custodian"      // Asset Custodian
+  | "compliance_officer"   // Compliance Officer
+  | "auditor"              // External Auditor (read-only, time-limited access)
+  | "partner"              // Partner (external, can only submit grant reports)
+  | "system_admin"         // Legacy compatibility alias for Platform Admin
+  | "admin_finance"        // Legacy compatibility alias
+  | "supervisor";          // Legacy compatibility alias for Line Manager
 
 export interface UserAccount {
   id: string;
@@ -137,7 +148,9 @@ export interface ProfileChangeRequest {
 
 export interface LeaveRequest {
   id: string;
+  entityId?: "E2S-MW" | "E2S-US";
   reference: string;
+  version?: number;
   employeeId: string;
   employeeName: string;
   departmentId: string;
@@ -152,12 +165,24 @@ export interface LeaveRequest {
   reason: string;
   medicalDocAttached?: boolean;
   status:
+    | "Draft"
     | "Submitted"
+    | "In Review"
+    | "Approved"
+    | "Returned"
+    | "Declined"
+    | "Executed"
+    | "Filed"
+    | "Locked"
     | "Supervisor Approved"
     | "HR Validated"
-    | "Approved"
     | "Rejected"
     | "Returned for Correction";
+  signOff?: {
+    preparedBy?: { name: string; role: string; signedAt: string; userId: string };
+    reviewedBy?: { name: string; role: string; signedAt: string; userId: string; comments?: string };
+    decidedBy?: { name: string; role: string; signedAt: string; decision: string; userId: string; comments?: string };
+  };
   approvalFlow: {
     stage: "Supervisor" | "HR" | "Management" | "Completed";
     reviewedBy?: string;
@@ -194,20 +219,31 @@ export interface GrievanceCase {
 
 export interface FinancialRequest {
   id: string;
+  entityId?: "E2S-MW" | "E2S-US"; // Multi-entity support
   formCode: string; // F01 - F48 (e.g. F01 Payment Voucher, F04 Cash Advance, F07 Requisition)
   formName: string;
   reference: string;
+  version?: number;
   requesterId: string;
   requesterName: string;
   departmentId: string;
   projectOrGrantId?: string | undefined;
   amount: number;
-  currency: "USD" | "KES" | "EUR" | "GBP";
+  currency: "MWK" | "USD" | "KES" | "EUR" | "GBP";
   payee: string;
   purpose: string;
   budgetLine: string;
   status:
     | "Draft"
+    | "Submitted"
+    | "In Review"
+    | "Approved"
+    | "Returned"
+    | "Declined"
+    | "Executed"
+    | "Filed"
+    | "Locked"
+    | "Voided"
     | "Submitted to Staff Finance"
     | "Admin Finance Review"
     | "Management Finance Review"
@@ -219,6 +255,12 @@ export interface FinancialRequest {
     | "Returned for Correction";
   supportingDocsCount: number;
   createdAt: string;
+  signOff?: {
+    preparedBy?: { name: string; role: string; signedAt: string; userId: string };
+    reviewedBy?: { name: string; role: string; signedAt: string; userId: string; comments?: string };
+    decidedBy?: { name: string; role: string; signedAt: string; decision: string; userId: string; comments?: string };
+    executedBy?: { name: string; role: string; signedAt: string; userId: string; voucherNo?: string };
+  };
   approvalHistory: {
     stepName: string;
     actorName: string;
@@ -239,15 +281,27 @@ export interface FinancialRequest {
 
 export interface ProcurementRequisition {
   id: string;
+  entityId?: "E2S-MW" | "E2S-US";
   reference: string;
+  version?: number;
   title: string;
   requesterName: string;
+  requesterId?: string;
   department: string;
   estimatedCost: number;
   currency: string;
   vendorSelected?: string | undefined;
   quotationsReceived: number;
   status:
+    | "Draft"
+    | "Submitted"
+    | "In Review"
+    | "Approved"
+    | "Returned"
+    | "Declined"
+    | "Executed"
+    | "Filed"
+    | "Locked"
     | "Requisition Submitted"
     | "Budget Check"
     | "Sourcing Quotations"
@@ -255,6 +309,11 @@ export interface ProcurementRequisition {
     | "PO Issued"
     | "Goods Received & Inspected"
     | "Invoice Matched & Sent to Finance";
+  signOff?: {
+    preparedBy?: { name: string; role: string; signedAt: string; userId: string };
+    reviewedBy?: { name: string; role: string; signedAt: string; userId: string; comments?: string };
+    decidedBy?: { name: string; role: string; signedAt: string; decision: string; userId: string; comments?: string };
+  };
   conflictOfInterestDeclared: boolean;
   createdAt: string;
 }
