@@ -12,6 +12,7 @@ import { GovernanceAndReports } from "./GovernanceAndReports";
 import { ExecutiveDashboard } from "./ExecutiveDashboard";
 import { AdminSettingsModule } from "./AdminSettingsModule";
 import { MyTasksView } from "./workflow/MyTasksView";
+import { ComplianceAuditView } from "./workflow/compliance/ComplianceAuditView";
 import { LEGAL_ENTITIES, type LegalEntityId } from "../types/master-workflow";
 import { LogOut, Building2 } from "lucide-react";
 
@@ -85,7 +86,12 @@ function Shell() {
           {activeTab === "grants-assets" && <OperationsModule defaultSection="grants-assets" />}
           {activeTab === "departments" && <GovernanceAndReports view="departments" />}
           {activeTab === "forms" && <GovernanceAndReports view="forms" />}
-          {activeTab === "audit-logs" && <GovernanceAndReports view="audit" />}
+          {activeTab === "audit-logs" && (
+            <div className="space-y-6">
+              <ComplianceAuditView selectedEntity={selectedEntity} />
+              <GovernanceAndReports view="audit" />
+            </div>
+          )}
           {activeTab === "notifications" && <GovernanceAndReports view="notifications" />}
           {activeTab === "admin-settings" && <AdminSettingsModule />}
         </div>

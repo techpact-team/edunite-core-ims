@@ -1,0 +1,601 @@
+import {
+  AuditRequestF35,
+  AuditorAccount,
+  AuditorQandA,
+  AuditFindingF46,
+  StatutoryComplianceEntryF45,
+  PayrollStatutoryVerificationF41,
+  BoardOversightF42,
+  ProcToPayEvidenceF43,
+  InternalComplianceReviewF33,
+  SoDAccessReviewF47,
+  FinancialIrregularityF34,
+  AuditCalendar,
+  ReadinessAssessment,
+  ComplianceAuditSettings,
+} from "../types/compliance-audit-records";
+
+export const INITIAL_AUDIT_REQUESTS: AuditRequestF35[] = [
+  {
+    id: "ar35-01",
+    reference: "E2S-MW-F35-2025-1001",
+    entityId: "E2S-MW",
+    title: "Bank reconciliation schedules — Q1 2025",
+    description: "Provide all monthly bank reconciliations for Q1 with supporting statements.",
+    owner: "Finance Admin",
+    preparer: "Staff Finance",
+    reviewer: "Finance Management",
+    dueDate: "2025-04-30",
+    status: "Submitted",
+    auditorConfirmationAttached: false,
+    versions: [
+      {
+        version: 1,
+        fileName: "bank-rec-q1-v1.pdf",
+        uploadedAt: "2025-04-20",
+        uploadedBy: "Staff Finance",
+      },
+    ],
+    auditorNotifiedOfChange: false,
+    createdAt: "2025-04-10",
+  },
+  {
+    id: "ar35-02",
+    reference: "E2S-MW-F35-2025-1002",
+    entityId: "E2S-MW",
+    title: "Grant expenditure evidence — VLC programme",
+    description: "All expenditure records and receipts for the VLC grant.",
+    owner: "Grant Owner",
+    preparer: "Finance Staff",
+    reviewer: "Management Finance",
+    dueDate: "2025-05-15",
+    status: "Accepted",
+    auditorConfirmationAttached: true,
+    versions: [
+      {
+        version: 1,
+        fileName: "vlc-expenditure-v1.pdf",
+        uploadedAt: "2025-05-01",
+        uploadedBy: "Finance Staff",
+      },
+      {
+        version: 2,
+        fileName: "vlc-expenditure-v2.pdf",
+        uploadedAt: "2025-05-08",
+        uploadedBy: "Finance Staff",
+      },
+    ],
+    auditorNotifiedOfChange: true,
+    createdAt: "2025-04-25",
+  },
+];
+
+export const INITIAL_AUDITOR_ACCOUNTS: AuditorAccount[] = [
+  {
+    id: "aud-01",
+    auditorName: "Jane Mwale",
+    organization: "Mwale & Associates",
+    email: "jane@mwale-audit.com",
+    scopeFolder: "Audit 2025 — Curated Folder",
+    validFrom: "2025-03-01",
+    validUntil: "2025-06-30",
+    status: "Active",
+    accessLogs: [
+      {
+        id: "al-01",
+        timestamp: "2025-04-15 10:30",
+        action: "Viewed",
+        recordRef: "E2S-MW-F35-2025-1001",
+      },
+      {
+        id: "al-02",
+        timestamp: "2025-04-15 10:35",
+        action: "Downloaded",
+        recordRef: "bank-rec-q1-v1.pdf",
+      },
+    ],
+  },
+];
+
+export const INITIAL_AUDITOR_QA: AuditorQandA[] = [
+  {
+    id: "qa-01",
+    question: "Can you provide the signed delegation of authority register?",
+    askedBy: "Jane Mwale (Auditor)",
+    askedAt: "2025-04-12",
+    answer: "",
+    answeredBy: "",
+    answeredAt: "",
+    visibleToBoard: true,
+  },
+  {
+    id: "qa-02",
+    question: "What is the capitalisation threshold for fixed assets?",
+    askedBy: "Jane Mwale (Auditor)",
+    askedAt: "2025-04-14",
+    answer: "MWK 500,000 per Settings — items below are expensed.",
+    answeredBy: "Finance Admin",
+    answeredAt: "2025-04-14",
+    visibleToBoard: true,
+  },
+];
+
+export const INITIAL_AUDIT_FINDINGS: AuditFindingF46[] = [
+  {
+    id: "af46-01",
+    reference: "E2S-MW-F46-2025-1001",
+    entityId: "E2S-MW",
+    finding: "Petty cash count discrepancy not explained in March count",
+    criteria: "F15 requires explanation for any difference",
+    cause: "Counter omitted coins section",
+    impact: "Minor — K2,500 difference",
+    riskLevel: "Low",
+    response: "Management accepted.",
+    correctiveAction: "Retrain counter; add coins checklist",
+    owner: "Finance Admin",
+    implementer: "Staff Finance",
+    retester: "Management Finance",
+    originalDueDate: "2025-05-01",
+    currentDueDate: "2025-05-01",
+    retestPassed: false,
+    status: "In progress",
+    escalatedToBoard: false,
+    createdAt: "2025-04-05",
+  },
+  {
+    id: "af46-02",
+    reference: "E2S-MW-F46-2025-1002",
+    entityId: "E2S-MW",
+    finding: "Two payments processed without ED approval evidence",
+    criteria: "Authority matrix requires ED approval above threshold",
+    cause: "Approval recorded verbally, not in system",
+    impact: "High — control bypass",
+    riskLevel: "High",
+    response: "Management accepted; controls reinforced.",
+    correctiveAction: "Block payment processing without system approval; retrain Finance Staff",
+    owner: "Executive Director",
+    implementer: "Finance Admin",
+    retester: "Independent Reviewer",
+    originalDueDate: "2025-04-30",
+    currentDueDate: "2025-05-15",
+    retestPassed: false,
+    status: "Implemented awaiting test",
+    escalatedToBoard: false,
+    createdAt: "2025-03-20",
+  },
+];
+
+export const INITIAL_STATUTORY: StatutoryComplianceEntryF45[] = [
+  {
+    id: "sc45-01",
+    reference: "E2S-MW-F45-2025-1001",
+    entityId: "E2S-MW",
+    obligation: "PAYE monthly remittance",
+    source: "Malawi Revenue Authority",
+    effectivePeriod: "Monthly 2025",
+    rateOrBasis: "Per PAYE bands",
+    deadline: "2025-05-09",
+    owner: "Finance Admin",
+    evidenceRef: "PAYE-Apr-2025.pdf",
+    verifiedByAdviser: true,
+    verifierName: "Tax Adviser — KPH Consulting",
+    status: "Upcoming",
+    createdAt: "2025-01-15",
+  },
+  {
+    id: "sc45-02",
+    reference: "E2S-MW-F45-2025-1002",
+    entityId: "E2S-MW",
+    obligation: "Annual return — NGO Board",
+    source: "NGO Board of Malawi",
+    effectivePeriod: "Annual FY2025",
+    rateOrBasis: "N/A",
+    deadline: "2025-03-31",
+    owner: "Lead Admin",
+    evidenceRef: "ngo-board-return-2025.pdf",
+    verifiedByAdviser: true,
+    verifierName: "Legal Officer — E2S",
+    status: "Compliant",
+    createdAt: "2025-01-10",
+  },
+];
+
+export const INITIAL_PAYROLL_VERIFICATION: PayrollStatutoryVerificationF41[] = [
+  {
+    id: "pv41-01",
+    reference: "E2S-MW-F41-2025-1001",
+    entityId: "E2S-MW",
+    payrollMonth: "March 2025",
+    filingType: "PAYE",
+    checklist: [
+      {
+        id: "c1",
+        label: "Gross payroll reconciled to contracts",
+        evidenceAttached: true,
+        accepted: true,
+      },
+      {
+        id: "c2",
+        label: "Deductions calculated per bands",
+        evidenceAttached: true,
+        accepted: true,
+      },
+      {
+        id: "c3",
+        label: "Net equals bank payment schedule",
+        evidenceAttached: true,
+        accepted: false,
+      },
+      {
+        id: "c4",
+        label: "PAYE remittance proof attached",
+        evidenceAttached: false,
+        accepted: false,
+      },
+    ],
+    status: "Submitted",
+    createdAt: "2025-04-05",
+  },
+];
+
+export const INITIAL_BOARD_OVERSIGHT: BoardOversightF42[] = [
+  {
+    id: "bo42-01",
+    reference: "E2S-MW-F42-2025-1001",
+    entityId: "E2S-MW",
+    decisions: [
+      {
+        id: "d1",
+        title: "Approved FY2025 budget",
+        meetingDate: "2025-01-20",
+        decision: "Approved",
+        minutesRef: "MIN-2025-01",
+      },
+      {
+        id: "d2",
+        title: "Approved delegation of authority",
+        meetingDate: "2025-01-20",
+        decision: "Approved",
+        minutesRef: "MIN-2025-01",
+      },
+    ],
+    relatedParties: [
+      {
+        id: "rp1",
+        name: "Baraka Supplies Ltd",
+        relationship: "Owned by employee's spouse",
+        declaredAt: "2025-01-15",
+        usedInConflictChecks: true,
+      },
+    ],
+    liquidityForecastReviewed: true,
+    liquidityForecastNotes: "6-month forecast reviewed; adequate reserves confirmed.",
+    createdAt: "2025-01-20",
+  },
+];
+
+export const INITIAL_PROC_TO_PAY: ProcToPayEvidenceF43[] = [
+  {
+    id: "pp43-01",
+    reference: "E2S-MW-F43-2025-1001",
+    entityId: "E2S-MW",
+    purchaseChainRef: "E2S-MW-F08-2025-2001",
+    stages: [
+      {
+        id: "s1",
+        stage: "Requisition",
+        exists: true,
+        reference: "F08-2001",
+        missingExplanation: "",
+      },
+      {
+        id: "s2",
+        stage: "Budget check",
+        exists: true,
+        reference: "Budget verified",
+        missingExplanation: "",
+      },
+      {
+        id: "s3",
+        stage: "Supplier check",
+        exists: true,
+        reference: "F09-verified",
+        missingExplanation: "",
+      },
+      {
+        id: "s4",
+        stage: "Quotes",
+        exists: true,
+        reference: "F10-3 quotes",
+        missingExplanation: "",
+      },
+      {
+        id: "s5",
+        stage: "Conflicts",
+        exists: true,
+        reference: "F12-clear",
+        missingExplanation: "",
+      },
+      { id: "s6", stage: "Order", exists: true, reference: "PO-1001", missingExplanation: "" },
+      {
+        id: "s7",
+        stage: "Delivery",
+        exists: true,
+        reference: "F11-received",
+        missingExplanation: "",
+      },
+      {
+        id: "s8",
+        stage: "Invoice",
+        exists: true,
+        reference: "INV-2001 matched",
+        missingExplanation: "",
+      },
+      {
+        id: "s9",
+        stage: "Approval",
+        exists: true,
+        reference: "ED approved",
+        missingExplanation: "",
+      },
+      {
+        id: "s10",
+        stage: "Payment",
+        exists: true,
+        reference: "F02-PV-1001",
+        missingExplanation: "",
+      },
+      {
+        id: "s11",
+        stage: "Posting",
+        exists: false,
+        reference: "",
+        missingExplanation: "Journal pending — not yet posted",
+      },
+    ],
+    status: "Missing Stages",
+    createdAt: "2025-04-01",
+  },
+];
+
+export const INITIAL_INTERNAL_REVIEWS: InternalComplianceReviewF33[] = [
+  {
+    id: "ir33-01",
+    reference: "E2S-MW-F33-2025-Q1",
+    entityId: "E2S-MW",
+    quarter: "Q1 2025",
+    transactionListSummary: "342 transactions reviewed",
+    sampleMethod: "Random 10% + all high-value",
+    sampleDrawn: "42 transactions sampled",
+    exceptionsFound: 2,
+    results: "2 exceptions: 1 missing receipt (resolved), 1 late approval (coaching issued).",
+    status: "Completed",
+    createdAt: "2025-04-15",
+  },
+];
+
+export const INITIAL_SOD_REVIEWS: SoDAccessReviewF47[] = [
+  {
+    id: "sod47-01",
+    reference: "E2S-MW-F47-2025-Q1",
+    entityId: "E2S-MW",
+    quarter: "Q1 2025",
+    totalUsers: 30,
+    breaches: [
+      {
+        id: "b1",
+        userName: "Staff Finance A",
+        roleCombination: "Prepares + Releases payment",
+        breachRule: "Cannot prepare and release same payment",
+      },
+    ],
+    recentChanges: [
+      {
+        id: "c1",
+        userName: "Finance Admin",
+        change: "Role expanded to post journals",
+        date: "2025-03-01",
+      },
+      {
+        id: "c2",
+        userName: "HR Admin",
+        change: "Access to payroll module granted",
+        date: "2025-02-15",
+      },
+    ],
+    financeManagementSigned: true,
+    independentReviewerSigned: false,
+    createdAt: "2025-04-01",
+  },
+];
+
+export const INITIAL_IRREGULARITIES: FinancialIrregularityF34[] = [
+  {
+    id: "fi34-01",
+    reference: "E2S-MW-F34-2025-1001",
+    entityId: "E2S-MW",
+    reportedBy: "Confidential Reporter",
+    incidentDate: "2025-03-10",
+    summary: "Suspected duplicate payment to supplier — same invoice number, two vouchers.",
+    implicatedPerson: "Staff Finance B",
+    routedAroundImplicated: true,
+    boardDesignatedRecipient: "Board Audit Committee Chair",
+    participants: ["Board Audit Committee Chair", "Finance Management", "Independent Reviewer"],
+    status: "Under Investigation",
+    originalDocumentsPreserved: true,
+    createdAt: "2025-03-12",
+  },
+];
+
+export const INITIAL_AUDIT_CALENDARS: AuditCalendar[] = [
+  {
+    id: "ac-01",
+    entityId: "E2S-MW",
+    fiscalYear: "FY2025",
+    yearEndDate: "2025-12-31",
+    tasks: [
+      {
+        id: "t1",
+        label: "Confirm auditor & scope",
+        offsetDays: -90,
+        dueDate: "2025-09-30",
+        owner: "Executive Director",
+        status: "Planned",
+      },
+      {
+        id: "t2",
+        label: "Agree audit requests list",
+        offsetDays: -60,
+        dueDate: "2025-10-31",
+        owner: "Finance Admin",
+        status: "Planned",
+      },
+      {
+        id: "t3",
+        label: "Stock counts & year-end counts",
+        offsetDays: 0,
+        dueDate: "2025-12-31",
+        owner: "Asset Custodian",
+        status: "Planned",
+      },
+      {
+        id: "t4",
+        label: "Reconciliations & trial balance",
+        offsetDays: 30,
+        dueDate: "2026-01-31",
+        owner: "Finance Admin",
+        status: "Planned",
+      },
+      {
+        id: "t5",
+        label: "Management review of draft accounts",
+        offsetDays: 45,
+        dueDate: "2026-02-15",
+        owner: "Executive Director",
+        status: "Planned",
+      },
+      {
+        id: "t6",
+        label: "Fieldwork",
+        offsetDays: 60,
+        dueDate: "2026-03-01",
+        owner: "Auditor",
+        status: "Planned",
+      },
+      {
+        id: "t7",
+        label: "Signing of accounts",
+        offsetDays: 90,
+        dueDate: "2026-03-31",
+        owner: "Executive Director",
+        status: "Planned",
+      },
+      {
+        id: "t8",
+        label: "Filing with regulators",
+        offsetDays: 120,
+        dueDate: "2026-04-30",
+        owner: "Lead Admin",
+        status: "Planned",
+      },
+    ],
+  },
+];
+
+export const INITIAL_READINESS: ReadinessAssessment[] = [
+  {
+    id: "ra-01",
+    reference: "E2S-MW-READINESS-2025",
+    entityId: "E2S-MW",
+    assessmentDate: "2025-04-01",
+    checks: [
+      { id: "c1", category: "Governance", openItems: 0, result: "Ready" },
+      {
+        id: "c2",
+        category: "Ledger & trial balance",
+        openItems: 1,
+        result: "Ready with disclosed gaps",
+      },
+      { id: "c3", category: "Bank", openItems: 0, result: "Ready" },
+      { id: "c4", category: "Grants", openItems: 2, result: "Ready with disclosed gaps" },
+      { id: "c5", category: "Payroll & assets", openItems: 0, result: "Ready" },
+      { id: "c6", category: "Requests (F35)", openItems: 1, result: "Ready with disclosed gaps" },
+      { id: "c7", category: "Prior findings", openItems: 1, result: "Ready with disclosed gaps" },
+    ],
+    overallResult: "Ready with disclosed gaps",
+    cannotExceedEvidence: true,
+  },
+];
+
+export const INITIAL_COMPLIANCE_SETTINGS: ComplianceAuditSettings = {
+  retentionSchedule: [
+    {
+      id: "r1",
+      recordClass: "Financial records",
+      retentionPeriod: "7 years",
+      legalBasis: "Malawi tax law",
+    },
+    {
+      id: "r2",
+      recordClass: "Employee records",
+      retentionPeriod: "7 years after exit",
+      legalBasis: "Employment Act",
+    },
+    {
+      id: "r3",
+      recordClass: "Grant records",
+      retentionPeriod: "Per donor agreement (min 7 years)",
+      legalBasis: "Donor agreements",
+    },
+    {
+      id: "r4",
+      recordClass: "Audit evidence",
+      retentionPeriod: "10 years",
+      legalBasis: "Audit best practice",
+    },
+    {
+      id: "r5",
+      recordClass: "Disciplinary records",
+      retentionPeriod: "7 years after closure",
+      legalBasis: "Employment Act",
+    },
+  ],
+  backupTestLogs: [
+    {
+      id: "b1",
+      testDate: "2025-03-31",
+      testedBy: "Lead Admin",
+      result: "Passed",
+      notes: "DB restore verified; document restore verified",
+    },
+    {
+      id: "b2",
+      testDate: "2024-12-31",
+      testedBy: "Lead Admin",
+      result: "Passed",
+      notes: "Quarterly test",
+    },
+  ],
+  evidenceFolders: [
+    { id: "f1", name: "Governance", description: "Board minutes, decisions, delegations" },
+    { id: "f2", name: "Audit coordination", description: "Auditor requests, responses, Q&A" },
+    { id: "f3", name: "Accounts and close", description: "Trial balance, journals, monthly close" },
+    { id: "f4", name: "Cash banking and FX", description: "Bank recs, wallets, FX records" },
+    {
+      id: "f5",
+      name: "Grants and partners",
+      description: "Grant agreements, reports, reconciliations",
+    },
+    {
+      id: "f6",
+      name: "Purchases and assets",
+      description: "Procurement, invoices, asset register",
+    },
+    {
+      id: "f7",
+      name: "Restricted personnel",
+      description: "Payroll, medical, disciplinary — restricted access",
+    },
+    { id: "f8", name: "Oversight", description: "SoD reviews, irregularity reports, readiness" },
+  ],
+};
