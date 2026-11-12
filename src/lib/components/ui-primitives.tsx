@@ -288,8 +288,8 @@ export function Field({
 }) {
   return (
     <div className={`space-y-1.5 ${className}`}>
-      <label className="text-[15px] font-medium text-foreground flex items-center gap-1">
-        {label}
+      <label className="ims-field-label text-[15px] flex items-center gap-1">
+        <span className="ims-field-label-text">{label}</span>
         {required && <span className="text-destructive">*</span>}
       </label>
       {children}

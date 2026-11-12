@@ -450,3 +450,16 @@ export function handleRetryEmail(
     auditLogs: [audit, ...state.auditLogs],
   };
 }
+
+/* ---------- Email log status update (after real SMTP send) ---------- */
+
+export function setEmailLogStatus(
+  logs: EmailLog[],
+  emailId: string,
+  status: EmailLog["status"],
+  failureReason?: string,
+): EmailLog[] {
+  return logs.map((e) =>
+    e.id === emailId ? { ...e, status, failureReason: failureReason ?? null } : e,
+  );
+}

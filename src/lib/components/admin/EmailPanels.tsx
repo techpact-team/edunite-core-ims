@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import { CheckCircle2, Mail, Send, ScrollText, RotateCw } from "lucide-react";
 import { useIMS } from "../../ims-context";
 import {
@@ -109,15 +110,29 @@ export function EmailTemplatesPanel() {
                 await sendMailFn({
                   data: {
                     to: testRecipient.trim(),
-                    subject: tpl.subject,
-                    html: `<div style="font-family: Arial, sans-serif; padding: 20px;"><h3>${tpl.subject}</h3><p>${tpl.body}</p><hr/><p style="font-size: 12px; color: #666;">Edunite2Serve IMS Notification</p></div>`,
+                    subject: `[TEST] ${tpl.subject}`,
+                    html: `<div style="font-family:'Mulish',Arial,sans-serif;max-width:600px;margin:0 auto;padding:24px;border:1px solid #e2e8f0;border-radius:10px;">
+                      <div style="text-align:center;padding-bottom:16px;border-bottom:2px solid #0f766e;">
+                        <h2 style="color:#0f2b5c;margin:0;">Edunite2Serve IMS</h2>
+                        <p style="color:#64748b;font-size:13px;margin:4px 0 0;">Test email — ${tpl.category}</p>
+                      </div>
+                      <div style="padding:20px 0;color:#1e293b;font-size:15px;line-height:1.6;">
+                        <h3 style="color:#0f2b5c;">${tpl.subject}</h3>
+                        <p>${tpl.body}</p>
+                      </div>
+                      <div style="border-top:1px solid #e2e8f0;padding-top:14px;text-align:center;font-size:12px;color:#94a3b8;">
+                        Edunite2Serve — Enterprise for Wholeness
+                      </div>
+                    </div>`,
                     category: tpl.category,
                     relatedRef: "TEST",
                   },
                 });
+                toast.success(`Test email sent to ${testRecipient.trim()}.`);
               }
             } catch (err) {
               console.error("[TestEmail SMTP error]", err);
+              toast.error("Test email failed to send.");
             }
           }}
         >

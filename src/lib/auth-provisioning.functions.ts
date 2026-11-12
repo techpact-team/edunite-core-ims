@@ -106,6 +106,11 @@ export const provisionUser = createServerFn({ method: "POST" })
     }
 
     // 3. Create the employee profile record.
+    const { data: dept } = await supabaseAdmin
+      .from("departments")
+      .select("name")
+      .eq("id", data.departmentId)
+      .maybeSingle();
     await supabaseAdmin.from("employee_profiles").insert({
       user_id: newUserId,
       employee_id: data.staffId,
@@ -117,6 +122,21 @@ export const provisionUser = createServerFn({ method: "POST" })
       leave_balance_compassionate: 5,
       leave_balance_maternity: 0,
     });
+
+    // 4. Send the branded invitation email to the new user.
+    try {
+      const { sendInvitationEmailFn } = await import("./account-emails.functions");
+      await sendInvitationEmailFn({
+        data: {
+          name: data.name,
+          email: data.email,
+          role: data.role.replace(/_/g, " "),
+          department: dept?.name ?? "—",
+        },
+      });
+    } catch (e) {
+      console.error("[Provision] invitation email failed:", e);
+    }
 
     return { ok: true, userId: newUserId } satisfies ProvisionResult;
   });

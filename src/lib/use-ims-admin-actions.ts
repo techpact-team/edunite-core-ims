@@ -11,6 +11,7 @@ import {
   EmailTemplate,
 } from "./ims-types";
 import { provisionUser } from "./auth-provisioning.functions";
+import { sendPasswordResetEmailFn, sendInvitationEmailFn } from "./account-emails.functions";
 import {
   handleUpdateOrgSettings,
   handleUpdateEmployeeIdConfig,
@@ -26,6 +27,7 @@ import {
   handleSendTestEmail,
   handleRetryEmail,
   generateNextEmployeeId,
+  setEmailLogStatus,
 } from "./actions/admin-actions";
 
 export function useIMSAdminActions(
@@ -34,6 +36,8 @@ export function useIMSAdminActions(
   setState: (updater: (prev: IMSState) => IMSState) => void,
 ) {
   const provisionUserFn = useServerFn(provisionUser);
+  const sendPasswordResetEmailFnRpc = useServerFn(sendPasswordResetEmailFn);
+  const sendInvitationEmailFnRpc = useServerFn(sendInvitationEmailFn);
 
   const updateOrgSettings = (settings: OrgSettings) => {
     const patch = handleUpdateOrgSettings(state, currentUser, settings);
@@ -88,12 +92,43 @@ export function useIMSAdminActions(
     // 2. Only persist the local managed-user record once the Cloud account
     //    exists, so the roster never lists a user who cannot sign in.
     const patch = handleCreateUser(state, currentUser, { ...data, staffId });
+    const emailLogId = patch.emailLogs?.[0]?.id;
     setState((prev) => ({
       ...prev,
       ...patch,
       employeeIdConfig: { ...prev.employeeIdConfig, nextSequence: nextSeq },
     }));
-    toast.success(`Account created for ${data.name}. Invitation email sent.`);
+
+    // 3. Actually send the branded invitation email through Hostinger SMTP.
+    //    The local email log starts as "Queued" (from handleCreateUser); we
+    //    flip it to "Sent"/"Failed" once the SMTP call resolves.
+    try {
+      const dept = state.departments.find((d) => d.id === data.departmentId);
+      const res = await sendInvitationEmailFnRpc({
+        data: {
+          name: data.name,
+          email: data.email,
+          role: data.role.replace(/_/g, " "),
+          department: dept?.name ?? "—",
+        },
+      });
+      if (emailLogId) {
+        setState((prev) => ({
+          ...prev,
+          emailLogs: setEmailLogStatus(
+            prev.emailLogs,
+            emailLogId,
+            res.success ? "Sent" : "Failed",
+            res.error,
+          ),
+        }));
+      }
+      if (res.success) toast.success(`Account created for ${data.name}. Invitation email sent.`);
+      else toast.error(`Account created, but invitation email failed: ${res.error}`);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      toast.error(`Account created, but invitation email failed: ${msg}`);
+    }
   };
 
   const updateUserStatus = (userId: string, status: AccountStatus) => {
@@ -115,17 +150,61 @@ export function useIMSAdminActions(
     toast.success("Role and department assignment updated.");
   };
 
-  const sendPasswordReset = (userId: string) => {
+  const sendPasswordReset = async (userId: string) => {
     const patch = handleSendPasswordReset(state, currentUser, userId);
-    if (!patch.managedUsers) return;
+    if (!patch.managedUsers || !patch.emailLogs) return;
+    const user = state.managedUsers.find((u) => u.id === userId);
+    const emailLogId = patch.emailLogs[0]?.id;
     setState((prev) => ({ ...prev, ...patch }));
     toast.success("Secure password reset link queued for delivery.");
+    if (user) {
+      const res = await sendPasswordResetEmailFnRpc({ data: { email: user.email } });
+      if (emailLogId) {
+        setState((prev) => ({
+          ...prev,
+          emailLogs: setEmailLogStatus(
+            prev.emailLogs,
+            emailLogId,
+            res.success ? "Sent" : "Failed",
+            res.error,
+          ),
+        }));
+      }
+      if (res.success) toast.success(`Password reset email sent to ${user.email}.`);
+      else toast.error(`Reset email failed: ${res.error}`);
+    }
   };
 
-  const resendInvitation = (userId: string) => {
+  const resendInvitation = async (userId: string) => {
     const patch = handleResendInvitation(state, currentUser, userId);
+    const user = state.managedUsers.find((u) => u.id === userId);
+    const emailLogId = patch.emailLogs?.[0]?.id;
     setState((prev) => ({ ...prev, ...patch }));
     toast.success("Invitation resent.");
+    if (user) {
+      const dept = state.departments.find((d) => d.id === user.departmentId);
+      const res = await sendInvitationEmailFnRpc({
+        data: {
+          name: user.name,
+          email: user.email,
+          role: user.role.replace(/_/g, " "),
+          department: dept?.name ?? "—",
+        },
+      });
+      if (emailLogId) {
+        setState((prev) => ({
+          ...prev,
+          emailLogs: setEmailLogStatus(
+            prev.emailLogs,
+            emailLogId,
+            res.success ? "Sent" : "Failed",
+            res.error,
+          ),
+        }));
+      }
+      if (res.success) toast.success(`Invitation email sent to ${user.email}.`);
+      else toast.error(`Invitation email failed: ${res.error}`);
+    }
   };
 
   const updateDepartment = (
