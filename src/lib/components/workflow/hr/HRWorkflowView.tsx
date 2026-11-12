@@ -8,9 +8,33 @@ import { ProbationHR05 } from "./ProbationHR05";
 import { AttendanceOvertimeTab } from "./AttendanceOvertimeTab";
 import { FlexibleWorkHR08 } from "./FlexibleWorkHR08";
 import { LeaveManagementTab } from "./LeaveManagementTab";
-import { Users, CalendarClock, Briefcase, CalendarPlus } from "lucide-react";
+import { PerformanceTab } from "./PerformanceTab";
+import { GrievanceDisciplineTab } from "./GrievanceDisciplineTab";
+import { IncidentsActingBenefitsTab } from "./IncidentsActingBenefitsTab";
+import { PayrollTab } from "./PayrollTab";
+import { ExitClearanceTab } from "./ExitClearanceTab";
+import {
+  Users,
+  CalendarClock,
+  Briefcase,
+  CalendarPlus,
+  Target,
+  ShieldAlert,
+  AlertTriangle,
+  Wallet,
+  LogOut,
+} from "lucide-react";
 
-export type HRSubTab = "hire" | "attendance" | "flex" | "leave";
+export type HRSubTab =
+  | "hire"
+  | "attendance"
+  | "flex"
+  | "leave"
+  | "performance"
+  | "grievance"
+  | "incidents"
+  | "payroll"
+  | "exit";
 
 export function HRWorkflowView() {
   const [subTab, setSubTab] = useState<HRSubTab>("hire");
@@ -20,6 +44,11 @@ export function HRWorkflowView() {
     { id: "attendance", label: "Attendance & Overtime (HR 06–07)", icon: CalendarClock },
     { id: "flex", label: "Flexible Work (HR 08)", icon: Briefcase },
     { id: "leave", label: "Leave (HR 09–11)", icon: CalendarPlus },
+    { id: "performance", label: "Performance (HR 12–13)", icon: Target },
+    { id: "grievance", label: "Grievance & Discipline (HR 14–17)", icon: ShieldAlert },
+    { id: "incidents", label: "Incidents, Acting & Benefits (HR 18–20)", icon: AlertTriangle },
+    { id: "payroll", label: "Payroll (HR 21)", icon: Wallet },
+    { id: "exit", label: "Exit & Clearance (HR 22–26)", icon: LogOut },
   ];
 
   return (
@@ -42,6 +71,11 @@ export function HRWorkflowView() {
       {subTab === "attendance" && <AttendanceOvertimeTab />}
       {subTab === "flex" && <FlexibleWorkHR08 />}
       {subTab === "leave" && <LeaveManagementTab />}
+      {subTab === "performance" && <PerformanceTab />}
+      {subTab === "grievance" && <GrievanceDisciplineTab />}
+      {subTab === "incidents" && <IncidentsActingBenefitsTab />}
+      {subTab === "payroll" && <PayrollTab />}
+      {subTab === "exit" && <ExitClearanceTab />}
     </div>
   );
 }
