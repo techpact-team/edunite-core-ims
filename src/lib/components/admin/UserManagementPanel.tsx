@@ -52,8 +52,8 @@ export function UserManagementPanel() {
       {showCreate && (
         <CreateUserForm
           onCancel={() => setShowCreate(false)}
-          onCreate={(d) => {
-            createUser(d);
+          onCreate={async (d) => {
+            await createUser(d);
             setShowCreate(false);
           }}
         />

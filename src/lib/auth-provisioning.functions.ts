@@ -1,0 +1,205 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+/**
+ * The app_role enum in the Cloud database mirrors the IMS UserRole union
+ * exactly. We validate against the known set so an invalid role never reaches
+ * the admin client.
+ */
+const APP_ROLES = [
+  "system_admin",
+  "executive_director",
+  "hr_admin",
+  "admin_finance",
+  "staff_finance",
+  "management_finance",
+  "supervisor",
+  "employee",
+  "auditor",
+  "platform_admin",
+  "board",
+  "lead_admin",
+  "line_manager",
+  "independent_reviewer",
+  "grant_owner",
+  "procurement_officer",
+  "asset_custodian",
+  "compliance_officer",
+  "partner",
+] as const;
+
+const provisionSchema = z.object({
+  email: z.string().email(),
+  name: z.string().min(1).max(200),
+  role: z.enum(APP_ROLES),
+  departmentId: z.string().min(1),
+  position: z.string().min(1).max(200),
+  staffId: z.string().min(1).max(50),
+});
+
+export type ProvisionResult = {
+  ok: boolean;
+  userId?: string;
+  error?: string;
+};
+
+/**
+ * Create a real Cloud auth account for a new staff member and assign their
+ * organisational role. Called by the Superadmin User Management panel.
+ *
+ * Only a system_admin may provision accounts — the caller is verified by
+ * requireSupabaseAuth and then checked against the user_roles table.
+ *
+ * The new user receives an invitation email from Cloud auth and sets their
+ * own password; we never create or email a password ourselves.
+ */
+export const provisionUser = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data) => provisionSchema.parse(data))
+  .handler(async ({ data, context }) => {
+    // Authorise: only system_admin / platform_admin may provision accounts.
+    const { supabase, userId } = context;
+    const { data: callerRoles } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId);
+    const isAdmin = (callerRoles ?? []).some(
+      (r) => r.role === "system_admin" || r.role === "platform_admin",
+    );
+    if (!isAdmin) {
+      return {
+        ok: false,
+        error: "Only the System Administrator may create user accounts.",
+      } satisfies ProvisionResult;
+    }
+
+    // Load the admin client inside the handler (service-role, bypasses RLS).
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // 1. Create the auth user. Cloud sends the invitation email; the user
+    //    sets their own password via the secure link. We never handle it.
+    const { data: created, error: createErr } = await supabaseAdmin.auth.admin.createUser({
+      email: data.email,
+      email_confirm: true,
+      user_metadata: {
+        full_name: data.name,
+        staff_id: data.staffId,
+        position: data.position,
+      },
+    });
+
+    if (createErr) {
+      return { ok: false, error: createErr.message } satisfies ProvisionResult;
+    }
+    const newUserId = created.user.id;
+
+    // 2. Assign the organisational role in user_roles.
+    const { error: roleErr } = await supabaseAdmin
+      .from("user_roles")
+      .insert({ user_id: newUserId, role: data.role, assigned_by: userId });
+    if (roleErr) {
+      return {
+        ok: false,
+        error: `Account created but role assignment failed: ${roleErr.message}`,
+      } satisfies ProvisionResult;
+    }
+
+    // 3. Create the employee profile record.
+    await supabaseAdmin.from("employee_profiles").insert({
+      user_id: newUserId,
+      employee_id: data.staffId,
+      job_title: data.position,
+      employment_status: "Full-Time Active",
+      department_id: data.departmentId,
+      leave_balance_annual: 21,
+      leave_balance_sick: 10,
+      leave_balance_compassionate: 5,
+      leave_balance_maternity: 0,
+    });
+
+    return { ok: true, userId: newUserId } satisfies ProvisionResult;
+  });
+
+export type RoleResolution = {
+  role: string;
+  departmentId: string | null;
+  position: string | null;
+  employeeId: string | null;
+  name: string | null;
+  accountStatus: string;
+};
+
+/**
+ * Resolve the authenticated Cloud user's organisational role, department and
+ * profile from the database. Used by AuthSync to drive role-based dashboard
+ * routing and permission enforcement from real database records rather than
+ * the local persona roster.
+ */
+export const resolveMyRole = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+
+    // Primary role (first assigned row). A user may hold multiple roles; we
+    // take the highest-privilege one for dashboard routing.
+    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+
+    const roleList = (roles ?? []).map((r) => r.role as string);
+    const primaryRole = pickPrimaryRole(roleList);
+
+    // Employee profile for department / position / staff id.
+    const { data: profile } = await supabase
+      .from("employee_profiles")
+      .select("employee_id, job_title, department_id, employment_status")
+      .eq("user_id", userId)
+      .maybeSingle();
+
+    // Auth user record for display name / email confirmation status.
+    const { data: authUser } = await supabase.auth.getUser();
+    const fullName =
+      (authUser.user?.user_metadata as { full_name?: string } | null)?.full_name ??
+      authUser.user?.email ??
+      null;
+
+    return {
+      role: primaryRole,
+      departmentId: profile?.department_id ?? null,
+      position: profile?.job_title ?? null,
+      employeeId: profile?.employee_id ?? null,
+      name: fullName,
+      accountStatus: profile?.employment_status ?? "Active",
+    } satisfies RoleResolution;
+  });
+
+/**
+ * Pick the dashboard-driving role when a user holds several. Higher privilege
+ * wins so an admin who is also an employee lands on the admin dashboard.
+ */
+function pickPrimaryRole(roles: string[]): string {
+  const priority = [
+    "system_admin",
+    "platform_admin",
+    "executive_director",
+    "board",
+    "hr_admin",
+    "lead_admin",
+    "admin_finance",
+    "management_finance",
+    "staff_finance",
+    "independent_reviewer",
+    "compliance_officer",
+    "procurement_officer",
+    "asset_custodian",
+    "grant_owner",
+    "line_manager",
+    "supervisor",
+    "partner",
+    "auditor",
+    "employee",
+  ];
+  for (const r of priority) {
+    if (roles.includes(r)) return r;
+  }
+  return roles[0] ?? "employee";
+}

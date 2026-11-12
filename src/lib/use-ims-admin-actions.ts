@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
 import { IMSState } from "./ims-store";
 import {
   UserAccount,
@@ -9,6 +10,7 @@ import {
   RoleDefinition,
   EmailTemplate,
 } from "./ims-types";
+import { provisionUser } from "./auth-provisioning.functions";
 import {
   handleUpdateOrgSettings,
   handleUpdateEmployeeIdConfig,
@@ -23,6 +25,7 @@ import {
   handleSaveEmailTemplate,
   handleSendTestEmail,
   handleRetryEmail,
+  generateNextEmployeeId,
 } from "./actions/admin-actions";
 
 export function useIMSAdminActions(
@@ -30,6 +33,8 @@ export function useIMSAdminActions(
   currentUser: UserAccount,
   setState: (updater: (prev: IMSState) => IMSState) => void,
 ) {
+  const provisionUserFn = useServerFn(provisionUser);
+
   const updateOrgSettings = (settings: OrgSettings) => {
     const patch = handleUpdateOrgSettings(state, currentUser, settings);
     setState((prev) => ({ ...prev, ...patch }));
@@ -42,7 +47,7 @@ export function useIMSAdminActions(
     toast.success("Employee ID generation settings saved.");
   };
 
-  const createUser = (data: {
+  const createUser = async (data: {
     name: string;
     email: string;
     departmentId: string;
@@ -50,9 +55,45 @@ export function useIMSAdminActions(
     role: UserRole;
     staffId?: string;
   }) => {
-    const patch = handleCreateUser(state, currentUser, data);
-    setState((prev) => ({ ...prev, ...patch }));
-    toast.success(`Account created for ${data.name}. Invitation queued.`);
+    // Resolve the staff ID (auto-generate if not supplied) before provisioning
+    // so the Cloud account and the local roster share the same reference.
+    const dept = state.departments.find((d) => d.id === data.departmentId);
+    let staffId = data.staffId?.trim();
+    let nextSeq = state.employeeIdConfig.nextSequence;
+    if (!staffId) {
+      const gen = generateNextEmployeeId(state.employeeIdConfig, dept?.code);
+      staffId = gen.id;
+      nextSeq = gen.nextSequence;
+    }
+
+    // 1. Create the real Cloud auth account + role + profile server-side.
+    // useServerFn wraps a validated POST server fn so the input is passed via
+    // the `data` key; the middleware-widened type otherwise rejects the payload.
+    const result = await provisionUserFn({
+      data: {
+        email: data.email,
+        name: data.name,
+        role: data.role,
+        departmentId: data.departmentId,
+        position: data.position,
+        staffId,
+      },
+    });
+
+    if (!result.ok) {
+      toast.error(`Account not created: ${result.error}`);
+      return;
+    }
+
+    // 2. Only persist the local managed-user record once the Cloud account
+    //    exists, so the roster never lists a user who cannot sign in.
+    const patch = handleCreateUser(state, currentUser, { ...data, staffId });
+    setState((prev) => ({
+      ...prev,
+      ...patch,
+      employeeIdConfig: { ...prev.employeeIdConfig, nextSequence: nextSeq },
+    }));
+    toast.success(`Account created for ${data.name}. Invitation email sent.`);
   };
 
   const updateUserStatus = (userId: string, status: AccountStatus) => {

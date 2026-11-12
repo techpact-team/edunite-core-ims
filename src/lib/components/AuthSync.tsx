@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useIMS } from "../ims-context";
+import { resolveMyRole } from "../auth-provisioning.functions";
 import { createAuditLog } from "../actions/profile-actions";
 import { getInitialState, saveState, type IMSState } from "../ims-store";
 import type { UserRole } from "../ims-types";
@@ -85,6 +87,7 @@ function recordLoginAudit(actorName: string, role: UserRole, ref: string, detail
 export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void }) {
   const { state, switchUser, currentUser } = useIMS();
   const navigate = useNavigate();
+  const resolveMyRoleFn = useServerFn(resolveMyRole);
   const loggedRef = useRef<string | null>(null);
   const [, setResolved] = useState<string | null>(null);
 
@@ -103,11 +106,28 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
 
       const email = (authUser.email ?? "").toLowerCase();
 
-      // 1. Resolve to an IMS persona by email.
+      // 1. Resolve the database-driven role, department and profile.
+      //    This is the authoritative source for dashboard routing and
+      //    permission enforcement. Falls back to the local persona roster
+      //    only when the server call is unavailable (e.g. offline).
+      let dbRole: UserRole | null = null;
+      try {
+        const res = await resolveMyRoleFn();
+        if (active && res.role) {
+          dbRole = res.role as UserRole;
+        }
+      } catch {
+        // Server function may fail if Cloud is not reachable; fall through
+        // to the local persona resolution below.
+      }
+      if (!active) return;
+
+      // 2. Match a local IMS persona by email so the shell's currentUser
+      //    (which drives the in-app UI) reflects the signed-in identity.
       const match = state.users.find((u) => u.email.toLowerCase() === email);
 
       if (match) {
-        // 2. Enforce account status from the managed-user roster.
+        // 3. Enforce account status from the managed-user roster.
         const managed = state.managedUsers.find(
           (m) => m.id === match.id || m.email.toLowerCase() === email,
         );
@@ -121,12 +141,12 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
           return;
         }
 
-        // 3. Switch persona if the current demo persona is not the match.
+        // 4. Switch persona if the current persona is not the match.
         if (currentUser.id !== match.id) {
           switchUser(match.id);
         }
 
-        // 4. Record login activity once per session.
+        // 5. Record login activity once per session.
         if (loggedRef.current !== match.id) {
           loggedRef.current = match.id;
           recordLoginAudit(
@@ -137,22 +157,26 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
           );
         }
 
-        const tab = defaultTabForRole(match.role);
+        // 6. Prefer the database role for routing when available.
+        const effectiveRole = dbRole ?? match.role;
+        const tab = defaultTabForRole(effectiveRole);
         setResolved(tab);
         onResolved?.(tab);
       } else {
-        // No IMS persona linked yet (e.g. a freshly invited staff account).
-        // Keep the default demo persona but still record the login.
+        // No local IMS persona linked yet (e.g. a freshly invited staff
+        // account that has not been added to the local roster). Use the
+        // database role if we resolved one, otherwise the default persona.
+        const effectiveRole = dbRole ?? currentUser.role;
         if (loggedRef.current !== email) {
           loggedRef.current = email;
           recordLoginAudit(
             currentUser.name,
-            currentUser.role,
+            effectiveRole,
             email,
-            `Authenticated user ${email} has no linked IMS persona yet — using default workspace.`,
+            `Authenticated user ${email} resolved to role ${effectiveRole}.`,
           );
         }
-        const tab = defaultTabForRole(currentUser.role);
+        const tab = defaultTabForRole(effectiveRole);
         setResolved(tab);
         onResolved?.(tab);
       }
