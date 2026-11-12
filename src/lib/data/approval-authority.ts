@@ -1,4 +1,8 @@
-import { ApprovalAuthorityRule, RequiredEvidenceChecklist, DelegationRecord } from "../types/master-workflow";
+import {
+  ApprovalAuthorityRule,
+  RequiredEvidenceChecklist,
+  DelegationRecord,
+} from "../types/master-workflow";
 
 export const INITIAL_APPROVAL_RULES: ApprovalAuthorityRule[] = [
   {
@@ -104,31 +108,81 @@ export const INITIAL_EVIDENCE_CHECKLISTS: RequiredEvidenceChecklist[] = [
   {
     formCode: "F01",
     requiredAttachments: [
-      { id: "f01-1", label: "Signed Invoice or Payment Request", description: "Original supplier invoice with matching bank details", mandatory: true },
-      { id: "f01-2", label: "Goods Received Note or Certificate of Service", description: "Proof of delivery or completion signed by receiver", mandatory: true },
-      { id: "f01-3", label: "Budget Allocation Code", description: "Approved grant code & ledger line sign-off", mandatory: true },
+      {
+        id: "f01-1",
+        label: "Signed Invoice or Payment Request",
+        description: "Original supplier invoice with matching bank details",
+        mandatory: true,
+      },
+      {
+        id: "f01-2",
+        label: "Goods Received Note or Certificate of Service",
+        description: "Proof of delivery or completion signed by receiver",
+        mandatory: true,
+      },
+      {
+        id: "f01-3",
+        label: "Budget Allocation Code",
+        description: "Approved grant code & ledger line sign-off",
+        mandatory: true,
+      },
     ],
   },
   {
     formCode: "F04",
     requiredAttachments: [
-      { id: "f04-1", label: "Activity Budget / Travel Itinerary", description: "Detailed cost breakdown for field trip or event", mandatory: true },
-      { id: "f04-2", label: "Prior Advance Retirement Status", description: "Evidence that all previous advances are fully retired", mandatory: true },
+      {
+        id: "f04-1",
+        label: "Activity Budget / Travel Itinerary",
+        description: "Detailed cost breakdown for field trip or event",
+        mandatory: true,
+      },
+      {
+        id: "f04-2",
+        label: "Prior Advance Retirement Status",
+        description: "Evidence that all previous advances are fully retired",
+        mandatory: true,
+      },
     ],
   },
   {
     formCode: "F08",
     requiredAttachments: [
-      { id: "f08-1", label: "3 Competitive Quotations", description: "Minimum three formal vendor bids with date and validity", mandatory: true },
-      { id: "f08-2", label: "Bid Evaluation Matrix", description: "Comparative score sheet justifying selected supplier", mandatory: true },
-      { id: "f08-3", label: "Conflict of Interest Declaration", description: "Signed declaration by all procurement committee members", mandatory: true },
+      {
+        id: "f08-1",
+        label: "3 Competitive Quotations",
+        description: "Minimum three formal vendor bids with date and validity",
+        mandatory: true,
+      },
+      {
+        id: "f08-2",
+        label: "Bid Evaluation Matrix",
+        description: "Comparative score sheet justifying selected supplier",
+        mandatory: true,
+      },
+      {
+        id: "f08-3",
+        label: "Conflict of Interest Declaration",
+        description: "Signed declaration by all procurement committee members",
+        mandatory: true,
+      },
     ],
   },
   {
     formCode: "LV",
     requiredAttachments: [
-      { id: "lv-1", label: "Handover Notes / Colleague Cover Confirmation", description: "Handover tasks signed by covering staff", mandatory: true },
-      { id: "lv-2", label: "Medical Certificate (if Sick Leave > 2 days)", description: "Certified doctor note for sick absence", mandatory: false },
+      {
+        id: "lv-1",
+        label: "Handover Notes / Colleague Cover Confirmation",
+        description: "Handover tasks signed by covering staff",
+        mandatory: true,
+      },
+      {
+        id: "lv-2",
+        label: "Medical Certificate (if Sick Leave > 2 days)",
+        description: "Certified doctor note for sick absence",
+        mandatory: false,
+      },
     ],
   },
 ];

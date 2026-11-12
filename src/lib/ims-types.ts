@@ -1,26 +1,26 @@
 // Edunite2Serve Integrated Management System (IMS) - Unified Types & Mock Database Architecture
 
 export type UserRole =
-  | "platform_admin"       // Platform Admin (manages users and settings only, cannot approve anything)
-  | "board"                // Board Member
-  | "executive_director"   // Executive Director (ED)
-  | "lead_admin"           // Lead Admin (operations administrator)
-  | "finance_admin"        // Finance Admin (finance setup, releases payments, posts journals)
-  | "management_finance"   // Finance Management (reviews and approves finance records)
-  | "staff_finance"        // Finance Staff (prepares finance records)
+  | "platform_admin" // Platform Admin (manages users and settings only, cannot approve anything)
+  | "board" // Board Member
+  | "executive_director" // Executive Director (ED)
+  | "lead_admin" // Lead Admin (operations administrator)
+  | "finance_admin" // Finance Admin (finance setup, releases payments, posts journals)
+  | "management_finance" // Finance Management (reviews and approves finance records)
+  | "staff_finance" // Finance Staff (prepares finance records)
   | "independent_reviewer" // Independent Reviewer
-  | "hr_admin"             // HR Admin
-  | "line_manager"         // Line Manager (Department Head / Supervisor)
-  | "employee"             // Employee (staff and interns)
-  | "grant_owner"          // Project or Grant Owner
-  | "procurement_officer"  // Procurement Officer
-  | "asset_custodian"      // Asset Custodian
-  | "compliance_officer"   // Compliance Officer
-  | "auditor"              // External Auditor (read-only, time-limited access)
-  | "partner"              // Partner (external, can only submit grant reports)
-  | "system_admin"         // Legacy compatibility alias for Platform Admin
-  | "admin_finance"        // Legacy compatibility alias
-  | "supervisor";          // Legacy compatibility alias for Line Manager
+  | "hr_admin" // HR Admin
+  | "line_manager" // Line Manager (Department Head / Supervisor)
+  | "employee" // Employee (staff and interns)
+  | "grant_owner" // Project or Grant Owner
+  | "procurement_officer" // Procurement Officer
+  | "asset_custodian" // Asset Custodian
+  | "compliance_officer" // Compliance Officer
+  | "auditor" // External Auditor (read-only, time-limited access)
+  | "partner" // Partner (external, can only submit grant reports)
+  | "system_admin" // Legacy compatibility alias for Platform Admin
+  | "admin_finance" // Legacy compatibility alias
+  | "supervisor"; // Legacy compatibility alias for Line Manager
 
 export interface UserAccount {
   id: string;
@@ -180,8 +180,21 @@ export interface LeaveRequest {
     | "Returned for Correction";
   signOff?: {
     preparedBy?: { name: string; role: string; signedAt: string; userId: string };
-    reviewedBy?: { name: string; role: string; signedAt: string; userId: string; comments?: string };
-    decidedBy?: { name: string; role: string; signedAt: string; decision: string; userId: string; comments?: string };
+    reviewedBy?: {
+      name: string;
+      role: string;
+      signedAt: string;
+      userId: string;
+      comments?: string;
+    };
+    decidedBy?: {
+      name: string;
+      role: string;
+      signedAt: string;
+      decision: string;
+      userId: string;
+      comments?: string;
+    };
   };
   approvalFlow: {
     stage: "Supervisor" | "HR" | "Management" | "Completed";
@@ -257,9 +270,28 @@ export interface FinancialRequest {
   createdAt: string;
   signOff?: {
     preparedBy?: { name: string; role: string; signedAt: string; userId: string };
-    reviewedBy?: { name: string; role: string; signedAt: string; userId: string; comments?: string };
-    decidedBy?: { name: string; role: string; signedAt: string; decision: string; userId: string; comments?: string };
-    executedBy?: { name: string; role: string; signedAt: string; userId: string; voucherNo?: string };
+    reviewedBy?: {
+      name: string;
+      role: string;
+      signedAt: string;
+      userId: string;
+      comments?: string;
+    };
+    decidedBy?: {
+      name: string;
+      role: string;
+      signedAt: string;
+      decision: string;
+      userId: string;
+      comments?: string;
+    };
+    executedBy?: {
+      name: string;
+      role: string;
+      signedAt: string;
+      userId: string;
+      voucherNo?: string;
+    };
   };
   approvalHistory: {
     stepName: string;
@@ -311,8 +343,21 @@ export interface ProcurementRequisition {
     | "Invoice Matched & Sent to Finance";
   signOff?: {
     preparedBy?: { name: string; role: string; signedAt: string; userId: string };
-    reviewedBy?: { name: string; role: string; signedAt: string; userId: string; comments?: string };
-    decidedBy?: { name: string; role: string; signedAt: string; decision: string; userId: string; comments?: string };
+    reviewedBy?: {
+      name: string;
+      role: string;
+      signedAt: string;
+      userId: string;
+      comments?: string;
+    };
+    decidedBy?: {
+      name: string;
+      role: string;
+      signedAt: string;
+      decision: string;
+      userId: string;
+      comments?: string;
+    };
   };
   conflictOfInterestDeclared: boolean;
   createdAt: string;

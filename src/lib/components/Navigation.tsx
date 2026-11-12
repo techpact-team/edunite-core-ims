@@ -54,6 +54,7 @@ export function RoleSwitcherBar() {
 const ALL_NAV: { id: string; label: string; icon: React.ComponentType<{ className?: string }> }[] =
   [
     { id: "dashboard", label: "Dashboard", icon: DashboardIcon },
+    { id: "my-tasks", label: "My Tasks", icon: TasksIcon },
     { id: "self-service", label: "My Profile & Self-Service", icon: ProfileIcon },
     { id: "policies", label: "Policies Library", icon: PolicyIcon },
     { id: "hr-module", label: "HR & People", icon: HRIcon },
@@ -245,6 +246,22 @@ export function IMSNavbar({
 }
 
 /* ---- inline icons (avoid extra imports churn) ---- */
+function TasksIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M9 11l3 3L22 4" />
+      <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+    </svg>
+  );
+}
 function DashboardIcon({ className }: { className?: string }) {
   return (
     <svg

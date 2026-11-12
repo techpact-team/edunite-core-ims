@@ -20,6 +20,7 @@ export const SETTINGS_TABS: SubTab[] = [
   { id: "users", label: "User Accounts" },
   { id: "departments", label: "Departments" },
   { id: "roles", label: "Roles & Permissions" },
+  { id: "workflow", label: "Master Workflow" },
   { id: "email-templates", label: "Email Templates" },
   { id: "email-log", label: "Email Delivery" },
   { id: "admin-audit", label: "Admin Audit Trail" },

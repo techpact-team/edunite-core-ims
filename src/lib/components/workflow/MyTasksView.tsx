@@ -40,9 +40,21 @@ export function MyTasksView({
     if (selectedEntity !== "ALL" && f.entityId && f.entityId !== selectedEntity) return false;
     // Creator cannot review or approve their own record
     if (f.requesterId === currentUser.employeeId) return false;
-    if (f.status === "Submitted to Staff Finance" && (currentUser.role === "staff_finance" || currentUser.role === "finance_admin")) return true;
-    if (f.status === "Admin Finance Review" && (currentUser.role === "admin_finance" || currentUser.role === "management_finance")) return true;
-    if (f.status === "Awaiting Executive Director Approval" && currentUser.role === "executive_director") return true;
+    if (
+      f.status === "Submitted to Staff Finance" &&
+      (currentUser.role === "staff_finance" || currentUser.role === "finance_admin")
+    )
+      return true;
+    if (
+      f.status === "Admin Finance Review" &&
+      (currentUser.role === "admin_finance" || currentUser.role === "management_finance")
+    )
+      return true;
+    if (
+      f.status === "Awaiting Executive Director Approval" &&
+      currentUser.role === "executive_director"
+    )
+      return true;
     if (f.status === "In Review") return true;
     return false;
   });
@@ -50,8 +62,16 @@ export function MyTasksView({
   const pendingLeave = state.leaveRequests.filter((l: LeaveRequest) => {
     if (selectedEntity !== "ALL" && l.entityId && l.entityId !== selectedEntity) return false;
     if (l.employeeId === currentUser.employeeId) return false; // creator check
-    if (l.status === "Submitted" && (currentUser.role === "line_manager" || currentUser.role === "supervisor")) return true;
-    if (l.status === "Supervisor Approved" && (currentUser.role === "hr_admin" || currentUser.role === "lead_admin")) return true;
+    if (
+      l.status === "Submitted" &&
+      (currentUser.role === "line_manager" || currentUser.role === "supervisor")
+    )
+      return true;
+    if (
+      l.status === "Supervisor Approved" &&
+      (currentUser.role === "hr_admin" || currentUser.role === "lead_admin")
+    )
+      return true;
     return false;
   });
 
@@ -68,9 +88,10 @@ export function MyTasksView({
       return;
     }
 
-    const entityName = selectedEntity === "E2S-US" 
-      ? "Edunite2Serve International Inc. (US 501(c)(3))" 
-      : "Edunite2Serve Malawi (Trust) - Registration TR/MW/2021/0488";
+    const entityName =
+      selectedEntity === "E2S-US"
+        ? "Edunite2Serve International Inc. (US 501(c)(3))"
+        : "Edunite2Serve Malawi (Trust) - Registration TR/MW/2021/0488";
 
     const html = `
       <!DOCTYPE html>
@@ -168,7 +189,8 @@ export function MyTasksView({
             </span>
           </div>
           <p className="text-sm text-muted-foreground mt-1">
-            Standard master workflow: creator cannot review or approve own records; sign-off blocks and approval rules strictly enforced.
+            Standard master workflow: creator cannot review or approve own records; sign-off blocks
+            and approval rules strictly enforced.
           </p>
         </div>
 
@@ -176,7 +198,9 @@ export function MyTasksView({
           <button
             onClick={() => setFilterType("all")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              filterType === "all" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"
+              filterType === "all"
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground hover:bg-muted/80"
             }`}
           >
             All ({totalTasks})
@@ -184,7 +208,9 @@ export function MyTasksView({
           <button
             onClick={() => setFilterType("finance")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              filterType === "finance" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"
+              filterType === "finance"
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground hover:bg-muted/80"
             }`}
           >
             Finance ({pendingFinance.length})
@@ -192,7 +218,9 @@ export function MyTasksView({
           <button
             onClick={() => setFilterType("leave")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              filterType === "leave" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"
+              filterType === "leave"
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground hover:bg-muted/80"
             }`}
           >
             Leave & HR ({pendingLeave.length})
@@ -200,7 +228,9 @@ export function MyTasksView({
           <button
             onClick={() => setFilterType("procurement")}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
-              filterType === "procurement" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/80"
+              filterType === "procurement"
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted text-muted-foreground hover:bg-muted/80"
             }`}
           >
             Procurement ({pendingProcurement.length})
@@ -215,7 +245,9 @@ export function MyTasksView({
           </div>
           <h3 className="text-base font-semibold text-foreground">Queue is Clear!</h3>
           <p className="text-sm text-muted-foreground max-w-md mx-auto mt-1">
-            You have no pending approval decisions or reviews assigned to your role ({currentUser.role}) for {selectedEntity === "ALL" ? "all legal entities" : selectedEntity}.
+            You have no pending approval decisions or reviews assigned to your role (
+            {currentUser.role}) for{" "}
+            {selectedEntity === "ALL" ? "all legal entities" : selectedEntity}.
           </p>
         </div>
       ) : (
@@ -244,16 +276,18 @@ export function MyTasksView({
                         Entity: {f.entityId || "E2S-MW"}
                       </span>
                     </div>
-                    <h4 className="text-base font-semibold text-foreground mt-1">
-                      {f.purpose}
-                    </h4>
+                    <h4 className="text-base font-semibold text-foreground mt-1">{f.purpose}</h4>
                     <p className="text-xs text-muted-foreground">
-                      Requested by <strong className="text-foreground">{f.requesterName}</strong> for Payee <strong className="text-foreground">{f.payee}</strong> on Budget Line <strong className="text-foreground">{f.budgetLine}</strong>
+                      Requested by <strong className="text-foreground">{f.requesterName}</strong>{" "}
+                      for Payee <strong className="text-foreground">{f.payee}</strong> on Budget
+                      Line <strong className="text-foreground">{f.budgetLine}</strong>
                     </p>
                   </div>
 
                   <div className="text-right">
-                    <div className="text-xs uppercase text-muted-foreground font-semibold">Amount</div>
+                    <div className="text-xs uppercase text-muted-foreground font-semibold">
+                      Amount
+                    </div>
                     <div className="text-lg font-bold text-foreground font-mono">
                       {f.currency} {f.amount.toLocaleString()}
                     </div>
@@ -281,7 +315,13 @@ export function MyTasksView({
 
                     {currentUser.role === "executive_director" ? (
                       <button
-                        onClick={() => advanceFinancialRequest(f.id, "ED Approved", "Approved under Master Authority Matrix.")}
+                        onClick={() =>
+                          advanceFinancialRequest(
+                            f.id,
+                            "ED Approved",
+                            "Approved under Master Authority Matrix.",
+                          )
+                        }
                         className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors"
                       >
                         <Check className="w-3.5 h-3.5" />
@@ -289,7 +329,13 @@ export function MyTasksView({
                       </button>
                     ) : (
                       <button
-                        onClick={() => advanceFinancialRequest(f.id, "Admin Recommended", "Recommended following documentation check.")}
+                        onClick={() =>
+                          advanceFinancialRequest(
+                            f.id,
+                            "Admin Recommended",
+                            "Recommended following documentation check.",
+                          )
+                        }
                         className="px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors"
                       >
                         <Check className="w-3.5 h-3.5" />
@@ -298,7 +344,13 @@ export function MyTasksView({
                     )}
 
                     <button
-                      onClick={() => advanceFinancialRequest(f.id, "Returned", "Returned for clarification / missing documentation.")}
+                      onClick={() =>
+                        advanceFinancialRequest(
+                          f.id,
+                          "Returned",
+                          "Returned for clarification / missing documentation.",
+                        )
+                      }
                       className="px-3 py-1.5 rounded-lg border border-border text-xs font-medium text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/20 flex items-center gap-1.5 transition-colors"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
@@ -306,7 +358,9 @@ export function MyTasksView({
                     </button>
 
                     <button
-                      onClick={() => advanceFinancialRequest(f.id, "Rejected", "Declined by reviewer.")}
+                      onClick={() =>
+                        advanceFinancialRequest(f.id, "Rejected", "Declined by reviewer.")
+                      }
                       className="px-3 py-1.5 rounded-lg border border-border text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20 flex items-center gap-1.5 transition-colors"
                     >
                       <X className="w-3.5 h-3.5" />
@@ -341,7 +395,8 @@ export function MyTasksView({
                       {l.daysRequested} Days ({l.startDate} to {l.endDate})
                     </h4>
                     <p className="text-xs text-muted-foreground">
-                      Requested by <strong className="text-foreground">{l.employeeName}</strong> · Handover to <strong className="text-foreground">{l.coveringColleague}</strong>
+                      Requested by <strong className="text-foreground">{l.employeeName}</strong> ·
+                      Handover to <strong className="text-foreground">{l.coveringColleague}</strong>
                     </p>
                   </div>
 
@@ -355,7 +410,13 @@ export function MyTasksView({
                     </button>
 
                     <button
-                      onClick={() => reviewLeaveRequest(l.id, "Supervisor Approved", "Recommended by Line Manager.")}
+                      onClick={() =>
+                        reviewLeaveRequest(
+                          l.id,
+                          "Supervisor Approved",
+                          "Recommended by Line Manager.",
+                        )
+                      }
                       className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-colors"
                     >
                       <Check className="w-3.5 h-3.5" />
@@ -363,7 +424,13 @@ export function MyTasksView({
                     </button>
 
                     <button
-                      onClick={() => reviewLeaveRequest(l.id, "Returned for Correction", "Please adjust dates or handover notes.")}
+                      onClick={() =>
+                        reviewLeaveRequest(
+                          l.id,
+                          "Returned for Correction",
+                          "Please adjust dates or handover notes.",
+                        )
+                      }
                       className="px-3 py-1.5 rounded-lg border border-border text-xs font-medium text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/20 flex items-center gap-1.5 transition-colors"
                     >
                       <RotateCcw className="w-3.5 h-3.5" />
@@ -394,16 +461,18 @@ export function MyTasksView({
                         {p.status}
                       </span>
                     </div>
-                    <h4 className="text-base font-semibold text-foreground mt-1">
-                      {p.title}
-                    </h4>
+                    <h4 className="text-base font-semibold text-foreground mt-1">{p.title}</h4>
                     <p className="text-xs text-muted-foreground">
-                      Department: <strong className="text-foreground">{p.department}</strong> · Quotations Received: <strong className="text-foreground">{p.quotationsReceived}</strong>
+                      Department: <strong className="text-foreground">{p.department}</strong> ·
+                      Quotations Received:{" "}
+                      <strong className="text-foreground">{p.quotationsReceived}</strong>
                     </p>
                   </div>
 
                   <div className="text-right">
-                    <div className="text-xs uppercase text-muted-foreground font-semibold">Estimate</div>
+                    <div className="text-xs uppercase text-muted-foreground font-semibold">
+                      Estimate
+                    </div>
                     <div className="text-lg font-bold text-foreground font-mono">
                       {p.currency} {p.estimatedCost.toLocaleString()}
                     </div>
@@ -412,7 +481,8 @@ export function MyTasksView({
 
                 <div className="mt-4 pt-3 border-t border-border flex items-center justify-between">
                   <span className="text-xs text-muted-foreground">
-                    Conflict of Interest declared: {p.conflictOfInterestDeclared ? "Yes" : "Pending"}
+                    Conflict of Interest declared:{" "}
+                    {p.conflictOfInterestDeclared ? "Yes" : "Pending"}
                   </span>
                   <button
                     onClick={() => handlePrintPDF(p.reference, "Purchase Requisition", p)}

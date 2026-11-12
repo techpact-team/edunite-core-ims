@@ -66,7 +66,9 @@ export function MasterWorkflowSettingsPanel({
       reason: newDelegation.reason,
     };
     setDelegations([created, ...delegations]);
-    toast.success(`Approval authority delegated to ${newDelegation.delegateeName} up to ${newDelegation.currency} ${Number(newDelegation.maxAmount).toLocaleString()}.`);
+    toast.success(
+      `Approval authority delegated to ${newDelegation.delegateeName} up to ${newDelegation.currency} ${Number(newDelegation.maxAmount).toLocaleString()}.`,
+    );
     setNewDelegation({
       delegateeName: "",
       delegateeRole: "Chief Operating Officer",
@@ -86,7 +88,9 @@ export function MasterWorkflowSettingsPanel({
         <button
           onClick={() => setActiveTab("authority")}
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
-            activeTab === "authority" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"
+            activeTab === "authority"
+              ? "bg-primary text-primary-foreground"
+              : "bg-card text-muted-foreground hover:bg-muted"
           }`}
         >
           <Sliders className="w-4 h-4" />
@@ -95,7 +99,9 @@ export function MasterWorkflowSettingsPanel({
         <button
           onClick={() => setActiveTab("evidence")}
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
-            activeTab === "evidence" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"
+            activeTab === "evidence"
+              ? "bg-primary text-primary-foreground"
+              : "bg-card text-muted-foreground hover:bg-muted"
           }`}
         >
           <FileCheck2 className="w-4 h-4" />
@@ -104,7 +110,9 @@ export function MasterWorkflowSettingsPanel({
         <button
           onClick={() => setActiveTab("delegations")}
           className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-colors ${
-            activeTab === "delegations" ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:bg-muted"
+            activeTab === "delegations"
+              ? "bg-primary text-primary-foreground"
+              : "bg-card text-muted-foreground hover:bg-muted"
           }`}
         >
           <UserCheck className="w-4 h-4" />
@@ -121,7 +129,8 @@ export function MasterWorkflowSettingsPanel({
                 Approval Authority Matrix (Enforced Rule Table)
               </h3>
               <p className="text-xs text-muted-foreground">
-                If no rule matches a record submission, the system blocks creation with &ldquo;No approval rule configured&rdquo;.
+                If no rule matches a record submission, the system blocks creation with &ldquo;No
+                approval rule configured&rdquo;.
               </p>
             </div>
             <div className="text-xs font-mono font-medium px-2 py-1 bg-muted rounded">
@@ -182,15 +191,21 @@ export function MasterWorkflowSettingsPanel({
               Required Evidence Checklist by Form Type
             </h3>
             <p className="text-xs text-muted-foreground">
-              Submission is blocked until each mandatory item is attached or an official justification is recorded.
+              Submission is blocked until each mandatory item is attached or an official
+              justification is recorded.
             </p>
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
             {evidenceList.map((chk) => (
-              <div key={chk.formCode} className="border border-border rounded-lg p-4 bg-muted/20 space-y-3">
+              <div
+                key={chk.formCode}
+                className="border border-border rounded-lg p-4 bg-muted/20 space-y-3"
+              >
                 <div className="flex items-center justify-between border-b border-border pb-2">
-                  <span className="font-mono font-bold text-primary text-sm">{chk.formCode} Required Attachments</span>
+                  <span className="font-mono font-bold text-primary text-sm">
+                    {chk.formCode} Required Attachments
+                  </span>
                   <span className="text-xs font-semibold px-2 py-0.5 rounded bg-muted">
                     {chk.requiredAttachments.length} Requirements
                   </span>
@@ -207,7 +222,9 @@ export function MasterWorkflowSettingsPanel({
                               MANDATORY
                             </span>
                           ) : (
-                            <span className="text-[10px] text-muted-foreground font-medium">Optional</span>
+                            <span className="text-[10px] text-muted-foreground font-medium">
+                              Optional
+                            </span>
                           )}
                         </div>
                         <p className="text-muted-foreground text-[11px]">{att.description}</p>
@@ -229,22 +246,32 @@ export function MasterWorkflowSettingsPanel({
               Active Authority Delegations
             </h3>
             <p className="text-xs text-muted-foreground mb-4">
-              When approval authority is delegated, both the delegator and delegatee names are permanently saved on decisions.
+              When approval authority is delegated, both the delegator and delegatee names are
+              permanently saved on decisions.
             </p>
 
             <div className="space-y-3">
               {delegations.map((d) => (
-                <div key={d.id} className="border border-border rounded-lg p-4 bg-muted/10 flex flex-wrap items-center justify-between gap-3">
+                <div
+                  key={d.id}
+                  className="border border-border rounded-lg p-4 bg-muted/10 flex flex-wrap items-center justify-between gap-3"
+                >
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-foreground text-sm">{d.delegateeName}</span>
-                      <span className="text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground font-medium">{d.delegateeRole}</span>
+                      <span className="text-xs px-2 py-0.5 rounded bg-muted text-muted-foreground font-medium">
+                        {d.delegateeRole}
+                      </span>
                       <span className="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
                         {d.status}
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Delegated by <strong className="text-foreground">{d.delegatorName}</strong> ({d.delegatorRole}) · Limit: <strong className="text-foreground font-mono">{d.currency} {d.maxAmount.toLocaleString()}</strong>
+                      Delegated by <strong className="text-foreground">{d.delegatorName}</strong> (
+                      {d.delegatorRole}) · Limit:{" "}
+                      <strong className="text-foreground font-mono">
+                        {d.currency} {d.maxAmount.toLocaleString()}
+                      </strong>
                     </p>
                     <p className="text-[11px] text-muted-foreground mt-0.5">
                       Period: {d.startDate} to {d.endDate} · Reason: {d.reason}
@@ -253,7 +280,11 @@ export function MasterWorkflowSettingsPanel({
 
                   <button
                     onClick={() => {
-                      setDelegations(delegations.map((item) => item.id === d.id ? { ...item, status: "Revoked" } : item));
+                      setDelegations(
+                        delegations.map((item) =>
+                          item.id === d.id ? { ...item, status: "Revoked" } : item,
+                        ),
+                      );
                       toast.info(`Delegation ${d.id} has been revoked.`);
                     }}
                     className="px-3 py-1.5 rounded-lg border border-border text-xs font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20"
@@ -266,7 +297,10 @@ export function MasterWorkflowSettingsPanel({
           </div>
 
           {/* New delegation creator */}
-          <form onSubmit={handleAddDelegation} className="bg-card border border-border rounded-xl p-5 shadow-xs space-y-4">
+          <form
+            onSubmit={handleAddDelegation}
+            className="bg-card border border-border rounded-xl p-5 shadow-xs space-y-4"
+          >
             <h4 className="text-sm font-bold text-foreground flex items-center gap-2">
               <Plus className="w-4 h-4 text-primary" />
               Delegate Approval Authority to Colleague
@@ -274,41 +308,55 @@ export function MasterWorkflowSettingsPanel({
 
             <div className="grid sm:grid-cols-2 gap-4 text-xs">
               <div>
-                <label className="font-semibold text-muted-foreground mb-1 block">Delegatee Colleague Name</label>
+                <label className="font-semibold text-muted-foreground mb-1 block">
+                  Delegatee Colleague Name
+                </label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Grace Phiri"
                   value={newDelegation.delegateeName}
-                  onChange={(e) => setNewDelegation({ ...newDelegation, delegateeName: e.target.value })}
+                  onChange={(e) =>
+                    setNewDelegation({ ...newDelegation, delegateeName: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-border rounded-lg bg-card text-foreground"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-muted-foreground mb-1 block">Delegatee Role</label>
+                <label className="font-semibold text-muted-foreground mb-1 block">
+                  Delegatee Role
+                </label>
                 <input
                   type="text"
                   required
                   value={newDelegation.delegateeRole}
-                  onChange={(e) => setNewDelegation({ ...newDelegation, delegateeRole: e.target.value })}
+                  onChange={(e) =>
+                    setNewDelegation({ ...newDelegation, delegateeRole: e.target.value })
+                  }
                   className="w-full px-3 py-2 border border-border rounded-lg bg-card text-foreground"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-muted-foreground mb-1 block">Maximum Approval Limit ({newDelegation.currency})</label>
+                <label className="font-semibold text-muted-foreground mb-1 block">
+                  Maximum Approval Limit ({newDelegation.currency})
+                </label>
                 <input
                   type="number"
                   required
                   value={newDelegation.maxAmount}
-                  onChange={(e) => setNewDelegation({ ...newDelegation, maxAmount: Number(e.target.value) })}
+                  onChange={(e) =>
+                    setNewDelegation({ ...newDelegation, maxAmount: Number(e.target.value) })
+                  }
                   className="w-full px-3 py-2 border border-border rounded-lg bg-card text-foreground font-mono"
                 />
               </div>
 
               <div>
-                <label className="font-semibold text-muted-foreground mb-1 block">Expiry End Date</label>
+                <label className="font-semibold text-muted-foreground mb-1 block">
+                  Expiry End Date
+                </label>
                 <input
                   type="date"
                   required
@@ -319,7 +367,9 @@ export function MasterWorkflowSettingsPanel({
               </div>
 
               <div className="sm:col-span-2">
-                <label className="font-semibold text-muted-foreground mb-1 block">Business Reason / Justification</label>
+                <label className="font-semibold text-muted-foreground mb-1 block">
+                  Business Reason / Justification
+                </label>
                 <input
                   type="text"
                   required

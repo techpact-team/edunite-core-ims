@@ -11,7 +11,9 @@ import { OperationsModule } from "./OperationsModule";
 import { GovernanceAndReports } from "./GovernanceAndReports";
 import { ExecutiveDashboard } from "./ExecutiveDashboard";
 import { AdminSettingsModule } from "./AdminSettingsModule";
-import { LogOut } from "lucide-react";
+import { MyTasksView } from "./workflow/MyTasksView";
+import { LEGAL_ENTITIES, type LegalEntityId } from "../types/master-workflow";
+import { LogOut, Building2 } from "lucide-react";
 
 function SignOutButton() {
   const navigate = useNavigate();
@@ -34,6 +36,7 @@ function SignOutButton() {
 
 function Shell() {
   const [activeTab, setActiveTab] = useState<string>("dashboard");
+  const [selectedEntity, setSelectedEntity] = useState<LegalEntityId | "ALL">("ALL");
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -42,10 +45,36 @@ function Shell() {
 
       <main className="flex-1 w-full lg:pl-60">
         <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 space-y-5">
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* Legal entity selector — multi-entity support (Malawi + US) */}
+            <div className="flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-muted-foreground" />
+              <label
+                htmlFor="entity-select"
+                className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide"
+              >
+                Legal Entity
+              </label>
+              <select
+                id="entity-select"
+                value={selectedEntity}
+                onChange={(e) => setSelectedEntity(e.target.value as LegalEntityId | "ALL")}
+                className="text-xs border border-border rounded-md bg-card px-2.5 py-1.5 text-foreground focus:ring-1 focus:ring-ring focus:outline-none cursor-pointer"
+              >
+                <option value="ALL">All Entities</option>
+                {LEGAL_ENTITIES.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.name} ({e.defaultCurrency})
+                  </option>
+                ))}
+              </select>
+            </div>
             <SignOutButton />
           </div>
           {activeTab === "dashboard" && <ExecutiveDashboard onNavigate={(t) => setActiveTab(t)} />}
+          {activeTab === "my-tasks" && (
+            <MyTasksView selectedEntity={selectedEntity} onNavigate={(t) => setActiveTab(t)} />
+          )}
           {activeTab === "self-service" && <EmployeeSelfService />}
           {activeTab === "policies" && <GovernanceAndReports view="policies" />}
           {activeTab === "hr-module" && <HRModule />}

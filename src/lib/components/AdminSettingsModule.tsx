@@ -10,6 +10,7 @@ import { DepartmentPanel } from "./admin/DepartmentPanel";
 import { RolesPanel } from "./admin/RolesPanel";
 import { EmailTemplatesPanel, EmailLogPanel } from "./admin/EmailPanels";
 import { AdminAuditPanel } from "./admin/AdminAuditPanel";
+import { MasterWorkflowSettingsPanel } from "./admin/MasterWorkflowSettingsPanel";
 
 export function AdminSettingsModule() {
   const { currentUser } = useIMS();
@@ -45,6 +46,7 @@ export function AdminSettingsModule() {
       {tab === "users" && <UserManagementPanel />}
       {tab === "departments" && <DepartmentPanel />}
       {tab === "roles" && <RolesPanel />}
+      {tab === "workflow" && <MasterWorkflowSettingsPanel selectedEntity="ALL" />}
       {tab === "email-templates" && <EmailTemplatesPanel />}
       {tab === "email-log" && <EmailLogPanel />}
       {tab === "admin-audit" && <AdminAuditPanel />}
