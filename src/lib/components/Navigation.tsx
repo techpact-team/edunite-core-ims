@@ -319,7 +319,7 @@ export function IMSNavbar({
                 <div
                   role="dialog"
                   aria-label="Notifications"
-                  className="absolute right-0 mt-2 w-[22rem] max-w-[calc(100vw-1.5rem)] bg-popover border border-border rounded-xl shadow-lg overflow-hidden animate-in fade-in-0 zoom-in-95 origin-top-right"
+                  className="absolute right-0 mt-2 w-[20rem] sm:w-[22rem] max-w-[calc(100vw-1rem)] bg-popover border border-border rounded-xl shadow-lg overflow-hidden animate-in fade-in-0 zoom-in-95 origin-top-right"
                 >
                   <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-muted/40">
                     <span className="text-sm font-bold text-foreground">Notifications</span>
@@ -411,7 +411,7 @@ export function IMSNavbar({
                 <div
                   role="dialog"
                   aria-label="Application launcher"
-                  className="absolute right-0 mt-2 w-[26rem] max-w-[calc(100vw-1.5rem)] bg-popover border border-border rounded-xl shadow-lg p-4 animate-in fade-in-0 zoom-in-95 origin-top-right"
+                  className="absolute right-0 mt-2 w-[20rem] sm:w-[26rem] max-w-[calc(100vw-1rem)] bg-popover border border-border rounded-xl shadow-lg p-3 sm:p-4 animate-in fade-in-0 zoom-in-95 origin-top-right"
                 >
                   <div className="flex items-center justify-between mb-3">
                     <span className="text-sm font-bold text-foreground">Applications</span>
@@ -423,7 +423,7 @@ export function IMSNavbar({
                       <X className="w-4 h-4" />
                     </button>
                   </div>
-                  <div className="grid grid-cols-3 sm:grid-cols-4 gap-2.5 max-h-[60vh] overflow-y-auto pr-1">
+                  <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-2.5 max-h-[60vh] overflow-y-auto pr-1">
                     {modules.map((m) => {
                       const Icon = m.icon;
                       const isActive = activeTab === m.id;
@@ -444,11 +444,11 @@ export function IMSNavbar({
                             }`}
                           >
                             <span
-                              className={`w-11 h-11 rounded-xl flex items-center justify-center shadow-sm ${m.tile}`}
+                              className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shadow-sm ${m.tile}`}
                             >
-                              <Icon className="w-5 h-5" />
+                              <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
                             </span>
-                            <span className="text-[11px] font-medium text-foreground text-center leading-tight line-clamp-2">
+                            <span className="text-[11px] sm:text-[12px] font-medium text-foreground text-center leading-tight line-clamp-2">
                               {m.label}
                             </span>
                           </button>

@@ -35,8 +35,8 @@ function Shell() {
     <div className="min-h-screen bg-background text-foreground flex flex-col">
       <IMSNavbar activeTab={activeTab} setActiveTab={setActiveTab} />
 
-      <main className="flex-1 w-full">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 space-y-5">
+      <main className="flex-1 w-full min-w-0">
+        <div className="max-w-[1280px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
           {activeTab === "dashboard" && <ExecutiveDashboard onNavigate={(t) => setActiveTab(t)} />}
           {activeTab === "my-tasks" && (
             <MyTasksView selectedEntity={selectedEntity} onNavigate={(t) => setActiveTab(t)} />
@@ -62,8 +62,8 @@ function Shell() {
         </div>
       </main>
 
-      <footer className="border-t border-border bg-card py-4">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-muted-foreground">
+      <footer className="border-t border-border bg-card py-3 sm:py-4">
+        <div className="max-w-[1280px] mx-auto px-3 sm:px-6 flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-1.5 text-[11px] text-muted-foreground text-center">
           <span>© {new Date().getFullYear()} Edunite2Serve — Enterprise for Wholeness</span>
           <span>Integrated Management System</span>
         </div>

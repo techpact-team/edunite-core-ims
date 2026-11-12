@@ -2,6 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 
+@custom-variant xs (&:where(@media (min-width: 400px)));
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
@@ -256,4 +257,36 @@
   &::-webkit-scrollbar {
     display: none;
   }
+}
+
+/* Responsive table wrapper — horizontal scroll on small screens, no overflow */
+.ims-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Responsive form grid — single column on mobile, two on desktop */
+.ims-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+@media (min-width: 640px) {
+  .ims-form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Prevent layout shift / horizontal overflow on small screens */
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+/* Ensure long unbroken strings wrap on mobile */
+.ims-break {
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }

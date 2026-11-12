@@ -127,16 +127,20 @@ export function PageHeader({
 }) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
-      <div className="space-y-1.5">
-        <h1 className="text-[28px] font-bold text-foreground flex items-center gap-2.5 tracking-tight">
-          {Icon && <Icon className="w-6 h-6 text-primary" />}
-          {title}
+      <div className="space-y-1.5 min-w-0">
+        <h1 className="text-[22px] sm:text-[28px] font-bold text-foreground flex items-center gap-2 sm:gap-2.5 tracking-tight">
+          {Icon && <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-primary shrink-0" />}
+          <span className="truncate">{title}</span>
         </h1>
         {description && (
-          <p className="text-[15px] text-muted-foreground max-w-2xl">{description}</p>
+          <p className="text-[14px] sm:text-[15px] text-muted-foreground max-w-2xl">
+            {description}
+          </p>
         )}
       </div>
-      {actions && <div className="flex items-center gap-2">{actions}</div>}
+      {actions && (
+        <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">{actions}</div>
+      )}
     </div>
   );
 }
@@ -163,10 +167,10 @@ export function SectionCard({
   bodyClassName?: string;
 }) {
   return (
-    <div className={`bg-card border border-border rounded-xl ${className}`}>
+    <div className={`bg-card border border-border rounded-xl overflow-hidden ${className}`}>
       {(title || actions) && (
-        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-border">
-          <div className="space-y-1 min-w-0">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-border">
+          <div className="space-y-1 min-w-0 w-full sm:w-auto">
             {title && (
               <h3 className="font-bold text-[18px] text-foreground flex items-center gap-2">
                 {Icon && <Icon className="w-5 h-5 text-primary shrink-0" />}
@@ -177,10 +181,14 @@ export function SectionCard({
               <p className="text-[14px] text-muted-foreground truncate">{description}</p>
             )}
           </div>
-          {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
+          {actions && (
+            <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto flex-wrap">
+              {actions}
+            </div>
+          )}
         </div>
       )}
-      <div className={`p-5 ${bodyClassName}`}>{children}</div>
+      <div className={`p-4 sm:p-5 ${bodyClassName}`}>{children}</div>
     </div>
   );
 }
@@ -205,7 +213,7 @@ export function SubTabs({
   onChange: (id: string) => void;
 }) {
   return (
-    <div className="flex border-b border-border overflow-x-auto no-scrollbar">
+    <div className="flex border-b border-border overflow-x-auto no-scrollbar -mx-4 sm:mx-0 px-4 sm:px-0">
       <div className="flex gap-1">
         {tabs.map((t) => {
           const isActive = active === t.id;
@@ -213,7 +221,7 @@ export function SubTabs({
             <button
               key={t.id}
               onClick={() => onChange(t.id)}
-              className={`px-4 py-3 text-[15px] font-semibold whitespace-nowrap border-b-2 -mb-px transition-colors flex items-center gap-1.5 ${
+              className={`px-3 sm:px-4 py-3 text-[14px] sm:text-[15px] font-semibold whitespace-nowrap border-b-2 -mb-px transition-colors flex items-center gap-1.5 ${
                 isActive
                   ? "border-primary text-primary"
                   : "border-transparent text-muted-foreground hover:text-foreground"
@@ -301,7 +309,7 @@ export function PrimaryButton({
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
-      className={`px-4 py-2.5 rounded-md bg-primary text-primary-foreground text-[15px] font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 ${className}`}
+      className={`px-4 py-2.5 rounded-md bg-primary text-primary-foreground text-[15px] font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 w-full sm:w-auto ${className}`}
       {...props}
     >
       {children}
@@ -316,7 +324,7 @@ export function SecondaryButton({
 }: React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
-      className={`px-3.5 py-2 rounded-md bg-secondary text-secondary-foreground text-[15px] font-semibold hover:bg-secondary/80 transition-colors flex items-center justify-center gap-1.5 ${className}`}
+      className={`px-3.5 py-2 rounded-md bg-secondary text-secondary-foreground text-[15px] font-semibold hover:bg-secondary/80 transition-colors flex items-center justify-center gap-1.5 w-full sm:w-auto ${className}`}
       {...props}
     >
       {children}

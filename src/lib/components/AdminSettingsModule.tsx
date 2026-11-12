@@ -35,10 +35,7 @@ export function AdminSettingsModule() {
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        title="Settings & Administration"
-        icon={ShieldCheck}
-      />
+      <PageHeader title="Settings & Administration" icon={ShieldCheck} />
       <SubTabs tabs={SETTINGS_TABS} active={tab} onChange={setTab} />
       {tab === "org" && <OrgSettingsPanel />}
       {tab === "emp-id" && <EmployeeIdPanel />}
