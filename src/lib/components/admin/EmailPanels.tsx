@@ -239,9 +239,10 @@ export function EmailLogPanel() {
             </button>
           </div>
           <p>
-            One or more emails previously failed with <code>535 5.7.8 Authentication failed</code>. Hostinger's
-            SMTP server rejected the older password stored in the <strong>MAIL_API_KEY</strong> secret.
-            Now that the password has been updated, click <strong>Retry</strong> on any entry or send a test email from the Email Templates tab.
+            One or more emails previously failed with <code>535 5.7.8 Authentication failed</code>.
+            Hostinger's SMTP server rejected the older password stored in the{" "}
+            <strong>MAIL_API_KEY</strong> secret. Now that the password has been updated, click{" "}
+            <strong>Retry</strong> on any entry or send a test email from the Email Templates tab.
           </p>
         </div>
       )}
