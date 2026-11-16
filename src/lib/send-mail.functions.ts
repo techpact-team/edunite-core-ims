@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import nodemailer from "nodemailer";
 
 const sendEmailSchema = z.object({
   to: z.string().email(),

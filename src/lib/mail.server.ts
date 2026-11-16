@@ -25,7 +25,7 @@ export async function sendMail(opts: {
     return {
       success: false,
       error:
-        "MAIL_API_KEY secret is not set in Cloud secrets. Please add the Hostinger email password to the secrets manager.",
+        "The MAIL_API_KEY secret is not configured in the application environment. Please configure MAIL_API_KEY with the Hostinger mailbox password for info@edunite2serve.org.",
     };
   }
 

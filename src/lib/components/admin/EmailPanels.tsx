@@ -145,11 +145,15 @@ export function EmailTemplatesPanel() {
                   relatedRef: "TEST",
                 },
               });
-              if (res.success) toast.success(`Test email sent to ${testRecipient.trim()}.`);
-              else toast.error(`Test email failed: ${res.error}`);
+              if (res.success) {
+                toast.success(`Test email sent to ${testRecipient.trim()}.`);
+              } else {
+                toast.error(`Test email failed: ${res.error}`);
+              }
             } catch (err) {
               console.error("[TestEmail SMTP error]", err);
-              toast.error("Test email failed to send.");
+              const errMsg = err instanceof Error ? err.message : String(err);
+              toast.error(`Test email failed: ${errMsg}`);
             } finally {
               setSending(false);
             }
@@ -231,8 +235,8 @@ export function EmailLogPanel() {
             One or more emails failed with <code>535 5.7.8 Authentication failed</code>. Hostinger's
             SMTP server rejected the password stored in the <strong>MAIL_API_KEY</strong> secret.
             Please verify the exact password by logging into <code>mail.hostinger.com</code> with{" "}
-            <code>info@edunite2serve.org</code>, update the <strong>MAIL_API_KEY</strong> secret, and
-            then click the <strong>Retry</strong> icon on the failed entries below.
+            <code>info@edunite2serve.org</code>, update the <strong>MAIL_API_KEY</strong> secret,
+            and then click the <strong>Retry</strong> icon on the failed entries below.
           </p>
         </div>
       )}
@@ -261,7 +265,9 @@ export function EmailLogPanel() {
                 <tr key={e.id} className="border-b border-border/60">
                   <td className="py-2.5 pr-4 text-foreground">{e.recipient}</td>
                   <td className="py-2.5 pr-4 text-muted-foreground">{e.category}</td>
-                  <td className="py-2.5 pr-4 text-muted-foreground max-w-xs truncate">{e.subject}</td>
+                  <td className="py-2.5 pr-4 text-muted-foreground max-w-xs truncate">
+                    {e.subject}
+                  </td>
                   <td className="py-2.5 pr-4 text-[13px] text-muted-foreground">{e.sentAt}</td>
                   <td className="py-2.5 pr-4">
                     <RefChip>{e.relatedRef}</RefChip>
@@ -273,7 +279,9 @@ export function EmailLogPanel() {
                     )}
                   </td>
                   <td className="py-2.5 pr-4 text-right">
-                    {(e.status === "Failed" || e.status === "Bounced" || e.status === "Retrying") && (
+                    {(e.status === "Failed" ||
+                      e.status === "Bounced" ||
+                      e.status === "Retrying") && (
                       <IconAction title="Retry" icon={RotateCw} onClick={() => retryEmail(e.id)} />
                     )}
                   </td>
