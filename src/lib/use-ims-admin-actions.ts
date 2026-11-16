@@ -124,11 +124,20 @@ export function useIMSAdminActions(
           ),
         }));
       }
-      if (res.success) toast.success(`Account created for ${data.name}. Invitation email sent.`);
-      else toast.error(`Account created, but invitation email failed: ${res.error}`);
+      if (res.success) {
+        toast.success(`Account created for ${data.name}. Invitation email sent.`);
+      } else {
+        toast.warning(
+          `Account created for ${data.name}. Invitation email could not be sent: ${res.error}`,
+          { duration: 8000 },
+        );
+      }
     } catch (e) {
       const msg = e instanceof Error ? e.message : String(e);
-      toast.error(`Account created, but invitation email failed: ${msg}`);
+      toast.warning(
+        `Account created for ${data.name}. Invitation email could not be sent: ${msg}`,
+        { duration: 8000 },
+      );
     }
   };
 
