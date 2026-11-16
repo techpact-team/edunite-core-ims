@@ -19,7 +19,7 @@ export type SendMailResult = {
   error?: string | undefined;
 };
 
-const HOSTINGER_USER = "info@edunite2serve.org";
+const HOSTINGER_USER = "emis@edunite2serve.org";
 const HOSTINGER_HOST = "smtp.hostinger.com";
 
 function getPassword(): string | undefined {
@@ -107,7 +107,7 @@ export async function sendMail(opts: {
       return {
         success: false,
         error:
-          "Hostinger SMTP authentication failed (535). Please verify that the password stored in MAIL_API_KEY matches info@edunite2serve.org in Hostinger Webmail.",
+          "Hostinger SMTP authentication failed (535). Please verify that the password stored in the MAIL_API_KEY secret matches the configured sending mailbox in Hostinger Webmail.",
       };
     }
 

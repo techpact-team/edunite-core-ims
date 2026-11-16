@@ -33,8 +33,8 @@ export function EmailTemplatesPanel() {
         <p>
           Outgoing emails (invitations, notifications, password resets) are sent through{" "}
           <strong>Hostinger SMTP</strong> (<code>smtp.hostinger.com</code>, SSL port 465 / TLS port
-          587) using official account <code>info@edunite2serve.org</code>. The mailbox password is
-          read securely from the <code>MAIL_API_KEY</code> secret.
+          587) using the official Edunite2Serve mailbox. The sending address and mailbox password
+          are stored privately as server-side secrets and are not displayed here.
         </p>
       </div>
 
@@ -240,10 +240,10 @@ export function EmailLogPanel() {
           <p className="text-[13px] leading-relaxed text-destructive/90">
             One or more emails failed. Outgoing email is configured for{" "}
             <strong>Hostinger SMTP</strong> (<code>smtp.hostinger.com</code>, SSL port 465 / TLS
-            port 587) with username <code>info@edunite2serve.org</code>. Please verify that the
-            password stored in the <code>MAIL_API_KEY</code> secret matches your active password for{" "}
-            <code>info@edunite2serve.org</code> in Hostinger Webmail. Once verified, click{" "}
-            <strong>Retry</strong> or send a test email.
+            port 587) using the official Edunite2Serve mailbox. Please verify that the password
+            stored in the <code>MAIL_API_KEY</code> secret matches the active password for that
+            mailbox in Hostinger Webmail. Once verified, click <strong>Retry</strong> or send a test
+            email.
           </p>
         </div>
       )}
