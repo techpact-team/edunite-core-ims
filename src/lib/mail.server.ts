@@ -1,19 +1,17 @@
 /**
- * Resend HTTP email transport — server-only.
+ * Hostinger SMTP Email Transport — server-only.
  *
- * Cloudflare Workers cannot make raw TCP SMTP connections, so Nodemailer's
- * SMTP transport does not work in production. Resend exposes a simple HTTPS
- * API that is fully compatible with the edge runtime.
+ * Configured according to Edunite2Serve's official Hostinger Mail account:
+ *   SMTP outgoing server: smtp.hostinger.com
+ *   Port: 465 (SSL) / 587 (TLS/STARTTLS)
+ *   Username: info@edunite2serve.org
+ *   From address: info@edunite2serve.org
+ *   Password secret: MAIL_API_KEY (or HOSTINGER_SMTP_PASSWORD / RESEND_API_KEY if configured)
  *
- * Required environment secrets:
- *   RESEND_API_KEY  — Resend API key (secret)
- *   EMAIL_FROM      — Verified sender address (default: Edunite2Serve IMS <info@edunite2serve.org>)
- *   EMAIL_REPLY_TO  — Reply-to address (optional)
- *   APP_BASE_URL    — Public site URL used for branded links (optional)
- *
- * The API key is read inside the function body (call-time injection) and is
- * never returned, logged, or exposed to the client bundle.
+ * Uses nodemailer with automatic fallback between port 465 (secure SSL) and
+ * port 587 (TLS STARTTLS) to ensure reliable delivery.
  */
+import nodemailer from "nodemailer";
 
 export type SendMailResult = {
   success: boolean;
@@ -21,23 +19,55 @@ export type SendMailResult = {
   error?: string | undefined;
 };
 
-const RESEND_ENDPOINT = "https://api.resend.com/emails";
+const HOSTINGER_USER = "info@edunite2serve.org";
+const HOSTINGER_HOST = "smtp.hostinger.com";
 
-function fromAddress(): string {
-  const explicit = process.env["EMAIL_FROM"];
-  if (explicit && explicit.trim()) return explicit.trim();
-  return "Edunite2Serve IMS <info@edunite2serve.org>";
+function getPassword(): string | undefined {
+  return (
+    process.env["MAIL_API_KEY"] ||
+    process.env["HOSTINGER_SMTP_PASSWORD"] ||
+    process.env["SMTP_PASSWORD"] ||
+    process.env["RESEND_API_KEY"]
+  );
 }
 
-function replyTo(): string | undefined {
+function getFromAddress(): string {
+  const explicit = process.env["EMAIL_FROM"];
+  if (explicit && explicit.trim()) return explicit.trim();
+  return `"Edunite2Serve IMS" <${HOSTINGER_USER}>`;
+}
+
+function getReplyTo(): string | undefined {
   const rt = process.env["EMAIL_REPLY_TO"];
-  return rt && rt.trim() ? rt.trim() : undefined;
+  return rt && rt.trim() ? rt.trim() : HOSTINGER_USER;
 }
 
 /**
- * Send an email through Resend's HTTPS API.
- * Returns a structured result so callers can surface delivery status in
- * the UI and the email log without inspecting raw provider responses.
+ * Creates a nodemailer transporter for Hostinger SMTP.
+ * Defaults to port 465 (direct SSL), or port 587 (TLS).
+ */
+function createTransporter(port: 465 | 587, password: string) {
+  return nodemailer.createTransport({
+    host: HOSTINGER_HOST,
+    port,
+    secure: port === 465, // true for 465, false for 587
+    auth: {
+      user: HOSTINGER_USER,
+      pass: password,
+    },
+    tls: {
+      rejectUnauthorized: true,
+      minVersion: "TLSv1.2",
+    },
+    connectionTimeout: 15000,
+    greetingTimeout: 10000,
+    socketTimeout: 20000,
+  });
+}
+
+/**
+ * Send an email through Hostinger SMTP.
+ * Tries port 465 SSL first; if network/TLS handshake fails, attempts port 587 TLS.
  */
 export async function sendMail(opts: {
   to: string;
@@ -45,59 +75,54 @@ export async function sendMail(opts: {
   html: string;
   text?: string | undefined;
 }): Promise<SendMailResult> {
-  const apiKey = process.env["RESEND_API_KEY"];
-  if (!apiKey) {
+  const password = getPassword();
+  if (!password) {
     return {
       success: false,
       error:
-        "Email delivery is not configured. Set the RESEND_API_KEY secret to enable outgoing email.",
+        "Email delivery is not configured. Set the Hostinger mailbox password in the MAIL_API_KEY secret.",
     };
   }
 
-  const body: Record<string, unknown> = {
-    from: fromAddress(),
+  const mailOptions = {
+    from: getFromAddress(),
     to: opts.to,
+    replyTo: getReplyTo(),
     subject: opts.subject,
     html: opts.html,
     text: opts.text || opts.html.replace(/<[^>]+>/g, " ").trim(),
   };
-  const rt = replyTo();
-  if (rt) body["reply_to"] = rt;
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
-
+  // 1. Try port 465 SSL
   try {
-    const res = await fetch(RESEND_ENDPOINT, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
+    const transporter = createTransporter(465, password);
+    const info = await transporter.sendMail(mailOptions);
+    return { success: true, messageId: info.messageId };
+  } catch (err465: unknown) {
+    const msg465 = err465 instanceof Error ? err465.message : String(err465);
+    console.warn("[Hostinger SMTP 465] failed, attempting port 587:", msg465);
 
-    const data = (await res.json().catch(() => ({}))) as {
-      id?: string;
-      message?: string;
-    };
-
-    if (!res.ok) {
-      const msg = data?.message || `Resend API rejected the request (HTTP ${res.status}).`;
-      console.error("[Resend] send failed:", res.status, msg);
-      return { success: false, error: msg };
+    // If authentication error, don't retry port 587 with same bad credentials
+    if (msg465.includes("535") || msg465.toLowerCase().includes("authentication failed")) {
+      return {
+        success: false,
+        error:
+          "Hostinger SMTP authentication failed (535). Please verify that the password stored in MAIL_API_KEY matches info@edunite2serve.org in Hostinger Webmail.",
+      };
     }
 
-    return { success: true, messageId: data?.id };
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : String(err);
-    const friendly = message.includes("aborted")
-      ? "Email delivery timed out. Please retry."
-      : `Email delivery failed: ${message}`;
-    console.error("[Resend] send error:", message);
-    return { success: false, error: friendly };
-  } finally {
-    clearTimeout(timeout);
+    // 2. Fallback to port 587 STARTTLS
+    try {
+      const transporter587 = createTransporter(587, password);
+      const info587 = await transporter587.sendMail(mailOptions);
+      return { success: true, messageId: info587.messageId };
+    } catch (err587: unknown) {
+      const msg587 = err587 instanceof Error ? err587.message : String(err587);
+      console.error("[Hostinger SMTP 587] failed:", msg587);
+      return {
+        success: false,
+        error: `Hostinger SMTP delivery failed: ${msg587}`,
+      };
+    }
   }
 }

@@ -28,14 +28,13 @@ export function EmailTemplatesPanel() {
     <div className="space-y-5">
       <div className="p-4 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-[14px]">
         <div className="font-bold flex items-center gap-2 mb-1">
-          <span>Email Configuration Note:</span>
+          <span>Hostinger Mail Configuration:</span>
         </div>
         <p>
-          Outgoing emails (invitations, notifications, password resets) are sent through the{" "}
-          <strong>Resend</strong> HTTPS API, which is compatible with the deployed edge runtime. Set
-          the <code>RESEND_API_KEY</code> secret, plus <code>EMAIL_FROM</code> and{" "}
-          <code>APP_BASE_URL</code>, in Cloud secrets. Use a verified sending domain before enabling
-          production delivery.
+          Outgoing emails (invitations, notifications, password resets) are sent through{" "}
+          <strong>Hostinger SMTP</strong> (<code>smtp.hostinger.com</code>, SSL port 465 / TLS port 587)
+          using official account <code>info@edunite2serve.org</code>. The mailbox password is read securely
+          from the <code>MAIL_API_KEY</code> secret.
         </p>
       </div>
 
@@ -238,11 +237,8 @@ export function EmailLogPanel() {
               <Trash2 className="w-3 h-3" /> Dismiss / Clear Log
             </button>
           </div>
-          <p>
-            One or more emails previously failed with <code>535 5.7.8 Authentication failed</code>.
-            Hostinger's SMTP server rejected the older password stored in the{" "}
-            <strong>MAIL_API_KEY</strong> secret. Now that the password has been updated, click{" "}
-            <strong>Retry</strong> on any entry or send a test email from the Email Templates tab.
+          <p className="text-[13px] leading-relaxed text-destructive/90">
+            One or more emails failed. Outgoing email is configured for <strong>Hostinger SMTP</strong> (<code>smtp.hostinger.com</code>, SSL port 465 / TLS port 587) with username <code>info@edunite2serve.org</code>. Please verify that the password stored in the <code>MAIL_API_KEY</code> secret matches your active password for <code>info@edunite2serve.org</code> in Hostinger Webmail. Once verified, click <strong>Retry</strong> or send a test email.
           </p>
         </div>
       )}
