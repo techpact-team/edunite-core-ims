@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import nodemailer from "nodemailer";
 
 const resetRequestSchema = z.object({
   email: z.string().email(),
@@ -10,15 +9,6 @@ const resetRequestSchema = z.object({
 export const requestPasswordResetFn = createServerFn({ method: "POST" })
   .validator((data: unknown) => resetRequestSchema.parse(data))
   .handler(async ({ data }) => {
-    const smtpPass = process.env["MAIL_API_KEY"];
-    const smtpUser = "info@edunite2serve.org";
-    const smtpHost = "smtp.hostinger.com";
-
-    if (!smtpPass) {
-      console.error("[PasswordReset] MAIL_API_KEY secret is not set");
-      return { success: false, error: "Email service is not configured." };
-    }
-
     let resetUrl = data.redirectTo || "https://emis.edunite2serve.org/auth";
 
     try {
@@ -57,26 +47,10 @@ export const requestPasswordResetFn = createServerFn({ method: "POST" })
       </div>
     `;
 
-    const transporter = nodemailer.createTransport({
-      host: smtpHost,
-      port: 465,
-      secure: true,
-      auth: { user: smtpUser, pass: smtpPass },
+    const { sendMail } = await import("./mail.server");
+    return sendMail({
+      to: data.email,
+      subject: "Reset your Edunite2Serve IMS password",
+      html: htmlBody,
     });
-
-    try {
-      const info = await transporter.sendMail({
-        from: `"Edunite2Serve IMS" <${smtpUser}>`,
-        replyTo: smtpUser,
-        to: data.email,
-        subject: "Reset your Edunite2Serve IMS password",
-        html: htmlBody,
-      });
-
-      return { success: true, messageId: info.messageId };
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      console.error("[Hostinger Password Reset Error]", message);
-      return { success: false, error: message };
-    }
   });

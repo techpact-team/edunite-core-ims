@@ -26,6 +26,19 @@ export function EmailTemplatesPanel() {
 
   return (
     <div className="space-y-5">
+      <div className="p-4 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-[14px]">
+        <div className="font-bold flex items-center gap-2 mb-1">
+          <span>SMTP Configuration Note:</span>
+        </div>
+        <p>
+          Outgoing emails (invitations, notifications, password resets) use Hostinger SMTP (
+          <code>smtp.hostinger.com</code>, user <code>info@edunite2serve.org</code>). If you
+          encounter <strong>535 5.7.8 Authentication failed</strong>, please verify that the mailbox
+          password for <code>info@edunite2serve.org</code> in Hostinger Webmail matches the{" "}
+          <strong>MAIL_API_KEY</strong> secret in the Cloud secrets settings.
+        </p>
+      </div>
+
       <SectionCard
         title="Email Templates"
         description="Branded notification templates. Enable/disable categories and send test emails."
