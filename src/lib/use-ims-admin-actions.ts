@@ -242,11 +242,59 @@ export function useIMSAdminActions(
     toast.success(`Test email queued to ${recipient}.`);
   };
 
-  const retryEmail = (emailId: string) => {
+  const retryEmail = async (emailId: string) => {
+    const target = state.emailLogs.find((e) => e.id === emailId);
+    if (!target) return;
     const patch = handleRetryEmail(state, currentUser, emailId);
-    if (!patch.emailLogs) return;
     setState((prev) => ({ ...prev, ...patch }));
-    toast.success("Email retry queued.");
+    toast.info(`Retrying email to ${target.recipient}…`);
+
+    try {
+      let res: { success: boolean; error?: string };
+      if (target.category.toLowerCase().includes("invitation")) {
+        const user = state.managedUsers.find((u) => u.email === target.recipient);
+        const dept = state.departments.find((d) => d.id === user?.departmentId);
+        res = await sendInvitationEmailFnRpc({
+          data: {
+            name: user?.name ?? target.recipient.split("@")[0] ?? "Team member",
+            email: target.recipient,
+            role: (user?.role ?? "employee").replace(/_/g, " "),
+            department: dept?.name ?? "—",
+          },
+        });
+      } else if (target.category.toLowerCase().includes("reset")) {
+        res = await sendPasswordResetEmailFnRpc({ data: { email: target.recipient } });
+      } else {
+        res = await sendInvitationEmailFnRpc({
+          data: {
+            name: target.recipient.split("@")[0] ?? "Team member",
+            email: target.recipient,
+            role: "employee",
+            department: "Edunite2Serve",
+          },
+        });
+      }
+
+      setState((prev) => ({
+        ...prev,
+        emailLogs: setEmailLogStatus(
+          prev.emailLogs,
+          emailId,
+          res.success ? "Sent" : "Failed",
+          res.error,
+        ),
+      }));
+
+      if (res.success) toast.success(`Email delivered to ${target.recipient}.`);
+      else toast.error(`Email retry failed: ${res.error}`);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      setState((prev) => ({
+        ...prev,
+        emailLogs: setEmailLogStatus(prev.emailLogs, emailId, "Failed", msg),
+      }));
+      toast.error(`Email retry error: ${msg}`);
+    }
   };
 
   return {

@@ -214,54 +214,76 @@ function EditTemplateForm({
 
 export function EmailLogPanel() {
   const { state, retryEmail } = useIMS();
+  const hasFailedAuth = state.emailLogs.some(
+    (e) =>
+      e.status === "Failed" &&
+      (e.failureReason?.includes("535") || e.failureReason?.includes("Authentication failed")),
+  );
 
   return (
-    <SectionCard
-      title="Email Delivery Log"
-      description="Delivery status for system-generated notifications. 'Sent' is not the same as 'Delivered'."
-      icon={ScrollText}
-      bodyClassName="space-y-3"
-    >
-      <div className="overflow-x-auto -mx-5 px-5">
-        <table className="w-full text-[15px]">
-          <thead>
-            <tr className="text-left text-[13px] text-muted-foreground uppercase tracking-wide border-b border-border">
-              <th className="py-2.5 pr-4 font-semibold">Recipient</th>
-              <th className="py-2.5 pr-4 font-semibold">Category</th>
-              <th className="py-2.5 pr-4 font-semibold">Subject</th>
-              <th className="py-2.5 pr-4 font-semibold">Sent</th>
-              <th className="py-2.5 pr-4 font-semibold">Ref</th>
-              <th className="py-2.5 pr-4 font-semibold">Status</th>
-              <th className="py-2.5 pr-4 font-semibold text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {state.emailLogs.map((e) => (
-              <tr key={e.id} className="border-b border-border/60">
-                <td className="py-2.5 pr-4 text-foreground">{e.recipient}</td>
-                <td className="py-2.5 pr-4 text-muted-foreground">{e.category}</td>
-                <td className="py-2.5 pr-4 text-muted-foreground max-w-xs truncate">{e.subject}</td>
-                <td className="py-2.5 pr-4 text-[13px] text-muted-foreground">{e.sentAt}</td>
-                <td className="py-2.5 pr-4">
-                  <RefChip>{e.relatedRef}</RefChip>
-                </td>
-                <td className="py-2.5 pr-4">
-                  <StatusBadge status={e.status} />
-                  {e.failureReason && (
-                    <div className="text-[12px] text-destructive mt-0.5">{e.failureReason}</div>
-                  )}
-                </td>
-                <td className="py-2.5 pr-4 text-right">
-                  {(e.status === "Failed" || e.status === "Bounced") && (
-                    <IconAction title="Retry" icon={RotateCw} onClick={() => retryEmail(e.id)} />
-                  )}
-                </td>
+    <div className="space-y-4">
+      {hasFailedAuth && (
+        <div className="p-4 rounded-lg border border-destructive/40 bg-destructive/10 text-destructive text-[14px] space-y-1">
+          <div className="font-bold flex items-center gap-2">
+            <span>Action Required: Hostinger Mailbox Password Mismatch</span>
+          </div>
+          <p>
+            One or more emails failed with <code>535 5.7.8 Authentication failed</code>. Hostinger's
+            SMTP server rejected the password stored in the <strong>MAIL_API_KEY</strong> secret.
+            Please verify the exact password by logging into <code>mail.hostinger.com</code> with{" "}
+            <code>info@edunite2serve.org</code>, update the <strong>MAIL_API_KEY</strong> secret, and
+            then click the <strong>Retry</strong> icon on the failed entries below.
+          </p>
+        </div>
+      )}
+
+      <SectionCard
+        title="Email Delivery Log"
+        description="Delivery status for system-generated notifications. 'Sent' is not the same as 'Delivered'."
+        icon={ScrollText}
+        bodyClassName="space-y-3"
+      >
+        <div className="overflow-x-auto -mx-5 px-5">
+          <table className="w-full text-[15px]">
+            <thead>
+              <tr className="text-left text-[13px] text-muted-foreground uppercase tracking-wide border-b border-border">
+                <th className="py-2.5 pr-4 font-semibold">Recipient</th>
+                <th className="py-2.5 pr-4 font-semibold">Category</th>
+                <th className="py-2.5 pr-4 font-semibold">Subject</th>
+                <th className="py-2.5 pr-4 font-semibold">Sent</th>
+                <th className="py-2.5 pr-4 font-semibold">Ref</th>
+                <th className="py-2.5 pr-4 font-semibold">Status</th>
+                <th className="py-2.5 pr-4 font-semibold text-right">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {state.emailLogs.length === 0 && <EmptyState message="No email activity recorded yet." />}
-    </SectionCard>
+            </thead>
+            <tbody>
+              {state.emailLogs.map((e) => (
+                <tr key={e.id} className="border-b border-border/60">
+                  <td className="py-2.5 pr-4 text-foreground">{e.recipient}</td>
+                  <td className="py-2.5 pr-4 text-muted-foreground">{e.category}</td>
+                  <td className="py-2.5 pr-4 text-muted-foreground max-w-xs truncate">{e.subject}</td>
+                  <td className="py-2.5 pr-4 text-[13px] text-muted-foreground">{e.sentAt}</td>
+                  <td className="py-2.5 pr-4">
+                    <RefChip>{e.relatedRef}</RefChip>
+                  </td>
+                  <td className="py-2.5 pr-4">
+                    <StatusBadge status={e.status} />
+                    {e.failureReason && (
+                      <div className="text-[12px] text-destructive mt-0.5">{e.failureReason}</div>
+                    )}
+                  </td>
+                  <td className="py-2.5 pr-4 text-right">
+                    {(e.status === "Failed" || e.status === "Bounced" || e.status === "Retrying") && (
+                      <IconAction title="Retry" icon={RotateCw} onClick={() => retryEmail(e.id)} />
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {state.emailLogs.length === 0 && <EmptyState message="No email activity recorded yet." />}
+      </SectionCard>
+    </div>
   );
 }
