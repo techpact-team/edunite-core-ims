@@ -41,7 +41,9 @@ const provisionSchema = z.object({
 export type ProvisionResult = {
   ok: boolean;
   userId?: string;
-  error?: string;
+  emailSent?: boolean;
+  emailError?: string | undefined;
+  error?: string | undefined;
 };
 
 /**
@@ -123,11 +125,38 @@ export const provisionUser = createServerFn({ method: "POST" })
       leave_balance_maternity: 0,
     });
 
-    // 4. Send the branded invitation email to the new user.
-    //    Call the underlying mail helper + template directly (NOT the
-    //    sendInvitationEmailFn server-function stub — calling a server fn
-    //    from inside another server fn handler routes through an RPC stub
-    //    that is absent from the worker manifest in the published app).
+    // 4. Send the branded invitation email to the new user through Resend.
+    //    We generate a secure recovery link via the Supabase Admin API so the
+    //    user can set their own password — we never create or email a password.
+    //    The token in the link is never logged.
+    const appBaseUrl =
+      (typeof process !== "undefined" && process.env["APP_BASE_URL"]) ||
+      (typeof process !== "undefined" && process.env["PUBLIC_SITE_URL"]) ||
+      "https://emis.edunite2serve.org";
+    const redirectUrl = `${appBaseUrl.replace(/\/$/, "")}/auth`;
+
+    let setupLink = redirectUrl;
+    try {
+      const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+        type: "recovery",
+        email: data.email,
+        options: { redirectTo: redirectUrl },
+      });
+      if (!linkErr && linkData?.properties?.action_link) {
+        setupLink = linkData.properties.action_link;
+      } else if (linkErr) {
+        console.warn("[Provision] recovery link generation failed:", linkErr.message);
+      }
+    } catch (e) {
+      console.warn("[Provision] recovery link generation error:", e);
+    }
+
+    // Call the underlying mail helper + template directly (NOT the
+    // sendInvitationEmailFn server-function stub — calling a server fn
+    // from inside another server fn handler routes through an RPC stub
+    // that is absent from the worker manifest in the published app).
+    let emailSent = false;
+    let emailError: string | undefined;
     try {
       const { sendMail } = await import("./mail.server");
       const { invitationEmail } = await import("./mail-templates.server");
@@ -136,17 +165,22 @@ export const provisionUser = createServerFn({ method: "POST" })
         email: data.email,
         role: data.role.replace(/_/g, " "),
         department: dept?.name ?? "—",
-        loginUrl:
-          typeof process !== "undefined" && process.env["PUBLIC_SITE_URL"]
-            ? `${process.env["PUBLIC_SITE_URL"]}/auth`
-            : "https://emis.edunite2serve.org/auth",
+        loginUrl: setupLink,
       });
-      await sendMail({ to: data.email, subject, html });
+      const res = await sendMail({ to: data.email, subject, html });
+      emailSent = res.success;
+      if (!res.success) emailError = res.error;
     } catch (e) {
-      console.error("[Provision] invitation email failed:", e);
+      emailError = e instanceof Error ? e.message : String(e);
+      console.error("[Provision] invitation email failed:", emailError);
     }
 
-    return { ok: true, userId: newUserId } satisfies ProvisionResult;
+    return {
+      ok: true,
+      userId: newUserId,
+      emailSent,
+      emailError,
+    } satisfies ProvisionResult;
   });
 
 export type RoleResolution = {

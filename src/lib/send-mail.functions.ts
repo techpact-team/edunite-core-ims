@@ -14,10 +14,20 @@ export const sendMailFn = createServerFn({ method: "POST" })
   .validator((data: unknown) => sendEmailSchema.parse(data))
   .handler(async ({ data }) => {
     const { sendMail } = await import("./mail.server");
-    return sendMail({
+    const res = await sendMail({
       to: data.to,
       subject: data.subject,
       html: data.html,
-      text: data.text,
+      text: data.text ?? undefined,
     });
+    // Surface the category and related reference in the returned log shape so
+    // callers can persist them. The transport never logs recovery tokens or
+    // full password-reset URLs — only the opaque category/ref supplied here.
+    return {
+      success: res.success,
+      messageId: res.messageId,
+      error: res.error,
+      category: data.category,
+      relatedRef: data.relatedRef,
+    };
   });

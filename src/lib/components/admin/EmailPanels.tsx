@@ -28,14 +28,14 @@ export function EmailTemplatesPanel() {
     <div className="space-y-5">
       <div className="p-4 rounded-lg border border-amber-300 bg-amber-50 text-amber-900 text-[14px]">
         <div className="font-bold flex items-center gap-2 mb-1">
-          <span>SMTP Configuration Note:</span>
+          <span>Email Configuration Note:</span>
         </div>
         <p>
-          Outgoing emails (invitations, notifications, password resets) use Hostinger SMTP (
-          <code>smtp.hostinger.com</code>, user <code>info@edunite2serve.org</code>). If you
-          encounter <strong>535 5.7.8 Authentication failed</strong>, please verify that the mailbox
-          password for <code>info@edunite2serve.org</code> in Hostinger Webmail matches the{" "}
-          <strong>MAIL_API_KEY</strong> secret in the Cloud secrets settings.
+          Outgoing emails (invitations, notifications, password resets) are sent through the{" "}
+          <strong>Resend</strong> HTTPS API, which is compatible with the deployed edge runtime.
+          Set the <code>RESEND_API_KEY</code> secret, plus <code>EMAIL_FROM</code> and{" "}
+          <code>APP_BASE_URL</code>, in Cloud secrets. Use a verified sending domain before
+          enabling production delivery.
         </p>
       </div>
 

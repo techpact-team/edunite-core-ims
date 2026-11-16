@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { BRAND_LOGO_URL } from "@/lib/ims-context";
-import { Loader2, Eye, EyeOff, Mail, KeyRound, ArrowLeft } from "lucide-react";
+import { requestPasswordResetFn } from "@/lib/password-reset.functions";
+import { Loader2, Eye, EyeOff, Mail, KeyRound, ArrowBack } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -24,6 +26,7 @@ type Mode = "signin" | "forgot" | "reset-sent";
 
 function AuthPage() {
   const navigate = useNavigate();
+  const requestPasswordReset = useServerFn(requestPasswordResetFn);
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -73,12 +76,7 @@ function AuthPage() {
       } else if (mode === "forgot") {
         const redirectTo =
           typeof window !== "undefined" ? `${window.location.origin}/auth` : undefined;
-        const { requestPasswordResetFn } = await import("@/lib/password-reset.functions");
-        const res = await requestPasswordResetFn({ data: { email, redirectTo } });
-        if (!res.success) {
-          setError(res.error || "Failed to send reset email. Please try again.");
-          return;
-        }
+        await requestPasswordReset({ data: { email, redirectTo } });
         setMode("reset-sent");
       }
     } finally {
