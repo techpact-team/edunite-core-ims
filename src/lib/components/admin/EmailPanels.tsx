@@ -32,10 +32,10 @@ export function EmailTemplatesPanel() {
         </div>
         <p>
           Outgoing emails (invitations, notifications, password resets) are sent through the{" "}
-          <strong>Resend</strong> HTTPS API, which is compatible with the deployed edge runtime.
-          Set the <code>RESEND_API_KEY</code> secret, plus <code>EMAIL_FROM</code> and{" "}
-          <code>APP_BASE_URL</code>, in Cloud secrets. Use a verified sending domain before
-          enabling production delivery.
+          <strong>Resend</strong> HTTPS API, which is compatible with the deployed edge runtime. Set
+          the <code>RESEND_API_KEY</code> secret, plus <code>EMAIL_FROM</code> and{" "}
+          <code>APP_BASE_URL</code>, in Cloud secrets. Use a verified sending domain before enabling
+          production delivery.
         </p>
       </div>
 

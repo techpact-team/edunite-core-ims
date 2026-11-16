@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { BRAND_LOGO_URL } from "@/lib/ims-context";
 import { requestPasswordResetFn } from "@/lib/password-reset.functions";
-import { Loader2, Eye, EyeOff, Mail, KeyRound, ArrowBack } from "lucide-react";
+import { Loader2, Eye, EyeOff, Mail, KeyRound, ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
