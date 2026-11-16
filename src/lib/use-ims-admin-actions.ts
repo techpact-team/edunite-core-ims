@@ -311,6 +311,10 @@ export function useIMSAdminActions(
     saveEmailTemplate,
     sendTestEmail,
     retryEmail,
+    clearEmailLogs: () => {
+      setState((prev) => ({ ...prev, emailLogs: [] }));
+      toast.success("Email delivery log cleared.");
+    },
   };
 }
 

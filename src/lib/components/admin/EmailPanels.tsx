@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Mail, Send, ScrollText, RotateCw } from "lucide-react";
+import { CheckCircle2, Mail, Send, ScrollText, RotateCw, Trash2 } from "lucide-react";
 import { useIMS } from "../../ims-context";
 import { sendMailFn } from "../../send-mail.functions";
 import {
@@ -217,7 +217,7 @@ function EditTemplateForm({
 }
 
 export function EmailLogPanel() {
-  const { state, retryEmail } = useIMS();
+  const { state, retryEmail, clearEmailLogs } = useIMS();
   const hasFailedAuth = state.emailLogs.some(
     (e) =>
       e.status === "Failed" &&
@@ -227,16 +227,21 @@ export function EmailLogPanel() {
   return (
     <div className="space-y-4">
       {hasFailedAuth && (
-        <div className="p-4 rounded-lg border border-destructive/40 bg-destructive/10 text-destructive text-[14px] space-y-1">
-          <div className="font-bold flex items-center gap-2">
+        <div className="p-4 rounded-lg border border-destructive/40 bg-destructive/10 text-destructive text-[14px] space-y-2">
+          <div className="font-bold flex items-center justify-between">
             <span>Action Required: Hostinger Mailbox Password Mismatch</span>
+            <button
+              type="button"
+              onClick={clearEmailLogs}
+              className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded bg-destructive text-destructive-foreground hover:bg-destructive/90 cursor-pointer"
+            >
+              <Trash2 className="w-3 h-3" /> Dismiss / Clear Log
+            </button>
           </div>
           <p>
-            One or more emails failed with <code>535 5.7.8 Authentication failed</code>. Hostinger's
-            SMTP server rejected the password stored in the <strong>MAIL_API_KEY</strong> secret.
-            Please verify the exact password by logging into <code>mail.hostinger.com</code> with{" "}
-            <code>info@edunite2serve.org</code>, update the <strong>MAIL_API_KEY</strong> secret,
-            and then click the <strong>Retry</strong> icon on the failed entries below.
+            One or more emails previously failed with <code>535 5.7.8 Authentication failed</code>. Hostinger's
+            SMTP server rejected the older password stored in the <strong>MAIL_API_KEY</strong> secret.
+            Now that the password has been updated, click <strong>Retry</strong> on any entry or send a test email from the Email Templates tab.
           </p>
         </div>
       )}
@@ -245,6 +250,17 @@ export function EmailLogPanel() {
         title="Email Delivery Log"
         description="Delivery status for system-generated notifications. 'Sent' is not the same as 'Delivered'."
         icon={ScrollText}
+        actions={
+          state.emailLogs.length > 0 ? (
+            <button
+              type="button"
+              onClick={clearEmailLogs}
+              className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded border border-border text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" /> Clear Log
+            </button>
+          ) : undefined
+        }
         bodyClassName="space-y-3"
       >
         <div className="overflow-x-auto -mx-5 px-5">
