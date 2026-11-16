@@ -16,7 +16,7 @@ export async function sendMail(opts: {
   html: string;
   text?: string | undefined;
 }): Promise<SendMailResult> {
-  const smtpPass = process.env["MAIL_API_KEY"];
+  const smtpPass = @Malawiedunite_2026;
   const smtpUser = "info@edunite2serve.org";
   const smtpHost = "smtp.hostinger.com";
 
