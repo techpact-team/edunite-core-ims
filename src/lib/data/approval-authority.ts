@@ -4,17 +4,33 @@ import {
   DelegationRecord,
 } from "../types/master-workflow";
 
-/**
- * No approval authority rules are pre-seeded.
- *
- * The Superadmin (or a delegated Finance administrator) configures the
- * authority matrix from the Settings → Workflow Management screen. Per
- * the system rules, submitting a record for a form code that has no
- * configured authority rule is blocked with the message:
- *   "No approval rule configured"
- */
-export const INITIAL_APPROVAL_RULES: ApprovalAuthorityRule[] = [];
-export const INITIAL_EVIDENCE_CHECKLISTS: RequiredEvidenceChecklist[] = [
+export const INITIAL_APPROVAL_RULES: ApprovalAuthorityRule[] = [
+  {
+    id: "aar-01",
+    entityId: "ALL",
+    formCode: "F01",
+    formTitle: "F01 Financial Request & Payment Voucher",
+    currency: "MWK",
+    amountFrom: 0,
+    amountTo: 500000,
+    reviewerRole: "staff_finance",
+    approverRole: "management_finance",
+    requiresSecondApprover: false,
+  },
+  {
+    id: "aar-02",
+    entityId: "ALL",
+    formCode: "F01",
+    formTitle: "F01 Financial Request & Payment Voucher (High Value)",
+    currency: "MWK",
+    amountFrom: 500001,
+    amountTo: 50000000,
+    reviewerRole: "management_finance",
+    approverRole: "executive_director",
+    requiresSecondApprover: true,
+    secondApproverRole: "board",
+  },
+  {
     id: "aar-03",
     entityId: "ALL",
     formCode: "F01",
