@@ -290,6 +290,36 @@ export function handleResendInvitation(
   };
 }
 
+export function handleDeleteUser(
+  state: IMSState,
+  actor: UserAccount,
+  userId: string,
+): Partial<IMSState> {
+  const user = state.managedUsers.find((u) => u.id === userId);
+  if (!user) return {};
+
+  if (user.role === "system_admin" || user.email === "yohanechepe@gmail.com") {
+    return {};
+  }
+
+  const updatedManagedUsers = state.managedUsers.filter((u) => u.id !== userId);
+  const updatedUsers = state.users.filter((u) => u.id !== userId && u.email !== user.email);
+
+  const audit = createAuditLog(
+    actor,
+    "USER_ACCOUNT_DELETED",
+    "USER_MANAGEMENT",
+    user.staffId,
+    `Deleted account and credentials for ${user.name} (${user.email}).`,
+  );
+
+  return {
+    managedUsers: updatedManagedUsers,
+    users: updatedUsers,
+    auditLogs: [audit, ...state.auditLogs],
+  };
+}
+
 /* ---------- Department management ---------- */
 
 export function handleUpdateDepartment(

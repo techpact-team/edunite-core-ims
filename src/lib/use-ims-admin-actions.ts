@@ -20,6 +20,7 @@ import {
   handleUpdateUserRole,
   handleSendPasswordReset,
   handleResendInvitation,
+  handleDeleteUser,
   handleUpdateDepartment,
   handleSaveRole,
   handleToggleRoleActive,
@@ -207,6 +208,20 @@ export function useIMSAdminActions(
     }
   };
 
+  const deleteUser = (userId: string) => {
+    const user = state.managedUsers.find((u) => u.id === userId);
+    if (!user) return;
+    if (user.role === "system_admin" || user.email === "yohanechepe@gmail.com") {
+      toast.error("The Superadmin account cannot be deleted.");
+      return;
+    }
+    const patch = handleDeleteUser(state, currentUser, userId);
+    if (patch.managedUsers) {
+      setState((prev) => ({ ...prev, ...patch }));
+      toast.success(`User ${user.name} (${user.email}) deleted.`);
+    }
+  };
+
   const updateDepartment = (
     deptId: string,
     patch: { name: string; description: string; headEmployeeId: string; active: boolean },
@@ -305,6 +320,7 @@ export function useIMSAdminActions(
     updateUserRole,
     sendPasswordReset,
     resendInvitation,
+    deleteUser,
     updateDepartment,
     saveRole,
     toggleRoleActive,

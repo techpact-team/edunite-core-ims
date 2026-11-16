@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Users, Plus, Send, Ban, Power, KeyRound, Search } from "lucide-react";
+import { Users, Plus, Send, Ban, Power, KeyRound, Search, Trash2 } from "lucide-react";
 import { useIMS } from "../../ims-context";
 import {
   SectionCard,
@@ -21,6 +21,7 @@ export function UserManagementPanel() {
     updateUserRole,
     sendPasswordReset,
     resendInvitation,
+    deleteUser,
   } = useIMS();
   const [query, setQuery] = useState("");
   const [showCreate, setShowCreate] = useState(false);
@@ -152,6 +153,19 @@ export function UserManagementPanel() {
                       >
                         <Users className="w-4 h-4" />
                       </button>
+                      {u.role !== "system_admin" && u.email !== "yohanechepe@gmail.com" && (
+                        <button
+                          title="Delete user"
+                          onClick={() => {
+                            if (window.confirm(`Permanently remove ${u.name} (${u.email})?`)) {
+                              deleteUser(u.id);
+                            }
+                          }}
+                          className="p-1.5 rounded-md border border-destructive/30 bg-card text-destructive hover:bg-destructive/10 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

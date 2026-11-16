@@ -179,7 +179,20 @@ export function getInitialState(): IMSState {
       const admin = adminDefaults();
       if (!parsed.orgSettings) parsed.orgSettings = admin.orgSettings;
       if (!parsed.employeeIdConfig) parsed.employeeIdConfig = admin.employeeIdConfig;
-      if (!Array.isArray(parsed.managedUsers)) parsed.managedUsers = admin.managedUsers;
+      if (!Array.isArray(parsed.managedUsers)) {
+        parsed.managedUsers = admin.managedUsers;
+      } else {
+        // Strip out the test users Lusungu Mhango and John Chepe
+        parsed.managedUsers = parsed.managedUsers.filter(
+          (u: any) =>
+            u.email !== "luspermhango@gmail.com" &&
+            u.email !== "john.vlc@farmstew.org" &&
+            u.email !== "lusungu@edunite2serve.org" &&
+            u.staffId !== "E2S-0001" &&
+            u.staffId !== "E2S-0002" &&
+            u.staffId !== "E2S-0003",
+        );
+      }
       if (!Array.isArray(parsed.roleDefinitions)) parsed.roleDefinitions = admin.roleDefinitions;
       if (!Array.isArray(parsed.emailTemplates)) parsed.emailTemplates = admin.emailTemplates;
       if (!Array.isArray(parsed.emailLogs)) parsed.emailLogs = admin.emailLogs;
