@@ -105,8 +105,8 @@ export function EMISWorkflowsDashboard({
                 },
               ],
             }
-          : l
-      )
+          : l,
+      ),
     );
     setActionNotice(`Learner record ${id} verified and updated in shared dataset.`);
     setTimeout(() => setActionNotice(null), 4000);
@@ -132,8 +132,8 @@ export function EMISWorkflowsDashboard({
                 },
               ],
             }
-          : a
-      )
+          : a,
+      ),
     );
     setActionNotice(`FARM STEW activity ${id} signed off for MEAL reporting.`);
     setTimeout(() => setActionNotice(null), 4000);
@@ -147,8 +147,8 @@ export function EMISWorkflowsDashboard({
           o.fulfilmentStatus === "Stock Verified"
             ? "Dispatched"
             : o.fulfilmentStatus === "Dispatched"
-            ? "Delivered & Signed"
-            : o.fulfilmentStatus;
+              ? "Delivered & Signed"
+              : o.fulfilmentStatus;
         return {
           ...o,
           fulfilmentStatus: nextStatus,
@@ -164,7 +164,7 @@ export function EMISWorkflowsDashboard({
             },
           ],
         };
-      })
+      }),
     );
     setActionNotice(`Order ${id} advanced to next fulfilment stage.`);
     setTimeout(() => setActionNotice(null), 4000);
@@ -201,9 +201,7 @@ export function EMISWorkflowsDashboard({
               <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">
                 EMIS Staff Register
               </p>
-              <p className="text-sm font-extrabold text-foreground">
-                33 Staff • 8 Departments
-              </p>
+              <p className="text-sm font-extrabold text-foreground">33 Staff • 8 Departments</p>
             </div>
             <div className="h-8 w-px bg-border" />
             <div className="text-right">
@@ -323,7 +321,9 @@ export function EMISWorkflowsDashboard({
                 </h3>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Bridget (D28) captures enquiries → John (D30) recruitment review → Jane (D26) & Moses S. (D27) engagement → Tonneck (D23) technical support → Joyce (D22) overview → MEAL
+                Bridget (D28) captures enquiries → John (D30) recruitment review → Jane (D26) &
+                Moses S. (D27) engagement → Tonneck (D23) technical support → Joyce (D22) overview →
+                MEAL
               </p>
             </div>
             <span className="text-xs font-bold text-muted-foreground">
@@ -409,7 +409,9 @@ export function EMISWorkflowsDashboard({
                 </h3>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Peter (D12) / Dr. Mwale (D13) Regional delivery → Grey (D14) & Cecilia (D17) Capacity Building → Bertha (D11) National → Mollen (D15) Data Validation → Harry (D19) MEAL → Trina (D02) Operations
+                Peter (D12) / Dr. Mwale (D13) Regional delivery → Grey (D14) & Cecilia (D17)
+                Capacity Building → Bertha (D11) National → Mollen (D15) Data Validation → Harry
+                (D19) MEAL → Trina (D02) Operations
               </p>
             </div>
             <span className="text-xs font-bold text-muted-foreground">
@@ -490,7 +492,8 @@ export function EMISWorkflowsDashboard({
                 </h3>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Chrissy (D10) captures intake → Arnold (D09) Afripads lead verification → Wezie (D08) fulfilment coordination → Zinenani (D07) Enterprise overview & finance link
+                Chrissy (D10) captures intake → Arnold (D09) Afripads lead verification → Wezie
+                (D08) fulfilment coordination → Zinenani (D07) Enterprise overview & finance link
               </p>
             </div>
             <span className="text-xs font-bold text-muted-foreground">
@@ -530,12 +533,8 @@ export function EMISWorkflowsDashboard({
                         {order.fulfilmentStatus}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-xs font-semibold">
-                      {order.financialStatus}
-                    </td>
-                    <td className="py-3 px-3 text-xs">
-                      {order.currentAssigneeName}
-                    </td>
+                    <td className="py-3 px-3 text-xs font-semibold">{order.financialStatus}</td>
+                    <td className="py-3 px-3 text-xs">{order.currentAssigneeName}</td>
                     <td className="py-3 px-3 text-right">
                       {order.fulfilmentStatus !== "Delivered & Signed" && (
                         <button
@@ -568,7 +567,9 @@ export function EMISWorkflowsDashboard({
                 </h3>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Staff requester → Dept Lead endorsement → Alex (D05) completeness & F02 prep → Sharon (D06) document support → Yankho (D04) Finance review → Executive Director approval
+                Staff requester → Dept Lead endorsement → Alex (D05) completeness & F02 prep →
+                Sharon (D06) document support → Yankho (D04) Finance review → Executive Director
+                approval
               </p>
             </div>
             <span className="text-xs font-bold text-muted-foreground">
@@ -613,9 +614,7 @@ export function EMISWorkflowsDashboard({
                         {req.financeReviewStatus}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-xs font-medium">
-                      {req.paymentExecutionStatus}
-                    </td>
+                    <td className="py-3 px-3 text-xs font-medium">{req.paymentExecutionStatus}</td>
                     <td className="py-3 px-3 text-right">
                       <span className="px-2.5 py-1 rounded text-xs font-bold bg-primary/10 text-primary">
                         {req.status}
@@ -638,7 +637,8 @@ export function EMISWorkflowsDashboard({
                 EMIS Staff & Dashboard Register (All 33 Entries)
               </h3>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Exact roster mapping across Executive & Admin (3), Finance (3), Enterprise (4), FARM STEW (8), MEAL (3), VLC (8), Edunite (3), and Give-Hope (1)
+                Exact roster mapping across Executive & Admin (3), Finance (3), Enterprise (4), FARM
+                STEW (8), MEAL (3), VLC (8), Edunite (3), and Give-Hope (1)
               </p>
             </div>
             <span className="text-xs font-bold text-primary px-2.5 py-1 rounded-full bg-primary/10">

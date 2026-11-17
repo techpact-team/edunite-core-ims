@@ -45,7 +45,10 @@ function Shell() {
             <EMISWorkflowsDashboard onNavigate={(t: string) => setActiveTab(t)} />
           )}
           {activeTab === "my-tasks" && (
-            <MyTasksView selectedEntity={selectedEntity} onNavigate={(t: string) => setActiveTab(t)} />
+            <MyTasksView
+              selectedEntity={selectedEntity}
+              onNavigate={(t: string) => setActiveTab(t)}
+            />
           )}
           {activeTab === "self-service" && <EmployeeSelfService />}
           {activeTab === "policies" && <GovernanceAndReports view="policies" />}

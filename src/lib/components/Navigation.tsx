@@ -51,7 +51,12 @@ interface LauncherModule {
 
 const ALL_MODULES: LauncherModule[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, tile: "bg-brand text-white" },
-  { id: "emis-workflows", label: "Staff Roster (D01-D33)", icon: Users, tile: "bg-emerald-600 text-white" },
+  {
+    id: "emis-workflows",
+    label: "Staff Roster (D01-D33)",
+    icon: Users,
+    tile: "bg-emerald-600 text-white",
+  },
   { id: "my-tasks", label: "My Tasks", icon: ListTodo, tile: "bg-brand-cyan text-white" },
   { id: "self-service", label: "My Profile", icon: UserRound, tile: "bg-brand-green text-white" },
   { id: "policies", label: "Policies", icon: FileText, tile: "bg-brand-gold text-white" },

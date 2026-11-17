@@ -18,7 +18,8 @@ export interface EMISStaffRosterEntry {
     | "VLC"
     | "Edunite"
     | "Give-Hope";
-  departmentCode: "admin" | "finance" | "enterprise" | "farmstew" | "meal" | "vlc" | "edunite" | "givehope";
+  departmentCode:
+    "admin" | "finance" | "enterprise" | "farmstew" | "meal" | "vlc" | "edunite" | "givehope";
   dashboardId: string;
   dashboardTitle: string;
   keyFocus: string[];

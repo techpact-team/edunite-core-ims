@@ -1,6 +1,6 @@
 /**
  * EMIS Core Workflows (W01 - W08) Shared Records & State Engine
- * 
+ *
  * W01 — Learner Journey (Bridget -> John -> Jane -> Moses S. -> Tonneck/Tech -> Joyce -> MEAL)
  * W02 — FARM STEW Delivery (Peter/Dr. Mwale -> Grey/Tier 3 -> Mary -> Bertha -> Mollen -> Harry -> Trina)
  * W03 — Content Production (Emmanuel -> Anton/Aubrey -> John/Lusungu)
@@ -51,7 +51,14 @@ export interface W01LearnerRecord extends EMISBaseRecord {
   applicantPhone: string;
   courseRequested: string;
   intakeCohort: string;
-  enrollmentStatus: "Enquiry" | "Application Captured" | "Missing Info" | "Admitted" | "Active" | "Completed" | "Dropped";
+  enrollmentStatus:
+    | "Enquiry"
+    | "Application Captured"
+    | "Missing Info"
+    | "Admitted"
+    | "Active"
+    | "Completed"
+    | "Dropped";
   onboardingChecklistDone: boolean;
   engagementMentorStaffId?: string; // D27 Moses Supuni or D26 Jane Meja
   lastContactDate?: string;
@@ -65,7 +72,11 @@ export interface W02FarmStewActivityRecord extends EMISBaseRecord {
   workflow: "W02";
   region: "Northern Region" | "Central Region" | "Southern Region";
   communityName: string;
-  activityType: "Nutrition Training" | "Community Farming" | "Sanitation/Enterprise" | "Tier 3 Household Certification";
+  activityType:
+    | "Nutrition Training"
+    | "Community Farming"
+    | "Sanitation/Enterprise"
+    | "Tier 3 Household Certification";
   scheduledDate: string;
   deliveredDate?: string;
   attendeesCount?: number;
@@ -99,7 +110,8 @@ export interface W04EnterpriseOrderRecord extends EMISBaseRecord {
   productType: "Afripads Menstrual Kit" | "Afripads Extra Liner" | "Enterprise General Service";
   quantity: number;
   deliveryLocation: string;
-  fulfilmentStatus: "Order Captured" | "Stock Verified" | "Dispatched" | "Delivered & Signed" | "Delivery Blocker";
+  fulfilmentStatus:
+    "Order Captured" | "Stock Verified" | "Dispatched" | "Delivered & Signed" | "Delivery Blocker";
   financialStatus: "Awaiting Invoice" | "Invoiced" | "Paid" | "Waived / Sponsored";
   deliveryAcknowledgementRef?: string;
 }
