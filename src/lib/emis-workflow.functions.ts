@@ -38,7 +38,8 @@ export const listEmisRecords = createServerFn({ method: "GET" })
   .validator((raw: unknown) => listSchema.parse(raw))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    let query = supabaseAdmin
+    const admin = supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient<any>;
+    let query = admin
       .from("emis_workflow_records")
       .select("*")
       .eq("is_voided", false)
@@ -71,9 +72,10 @@ export const saveEmisRecord = createServerFn({ method: "POST" })
   .validator((raw: unknown) => saveSchema.parse(raw))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const admin = supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient<any>;
 
     if (data.id) {
-      const { data: updated, error } = await supabaseAdmin
+      const { data: updated, error } = await admin
         .from("emis_workflow_records")
         .update({
           status: data.status,
@@ -92,7 +94,7 @@ export const saveEmisRecord = createServerFn({ method: "POST" })
       return updated as unknown as EMISWorkflowRecord;
     }
 
-    const { data: created, error } = await supabaseAdmin
+    const { data: created, error } = await admin
       .from("emis_workflow_records")
       .insert({
         record_type: data.recordType,
@@ -122,7 +124,8 @@ export const voidEmisRecord = createServerFn({ method: "POST" })
   .validator((raw: unknown) => voidSchema.parse(raw))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: voided, error } = await supabaseAdmin
+    const admin = supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient<any>;
+    const { data: voided, error } = await admin
       .from("emis_workflow_records")
       .update({
         is_voided: true,

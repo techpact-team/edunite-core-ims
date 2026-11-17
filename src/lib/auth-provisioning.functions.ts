@@ -61,13 +61,16 @@ export const provisionUser = createServerFn({ method: "POST" })
   .validator((data) => provisionSchema.parse(data))
   .handler(async ({ data, context }) => {
     // Authorise: only system_admin / platform_admin may provision accounts.
-    const { supabase, userId } = context;
-    const { data: callerRoles } = await supabase
+    const { userId } = context;
+    // TEMP: schema was dropped pending re-creation; generated types are empty,
+    // so cast the client permissively until the migration regenerates types.ts.
+    const db = context.supabase as unknown as import("@supabase/supabase-js").SupabaseClient<any>;
+    const { data: callerRoles } = await db
       .from("user_roles")
       .select("role")
       .eq("user_id", userId);
     const isAdmin = (callerRoles ?? []).some(
-      (r) => r.role === "system_admin" || r.role === "platform_admin",
+      (r: { role: string }) => r.role === "system_admin" || r.role === "platform_admin",
     );
     if (!isAdmin) {
       return {
@@ -77,11 +80,13 @@ export const provisionUser = createServerFn({ method: "POST" })
     }
 
     // Load the admin client inside the handler (service-role, bypasses RLS).
+    // TEMP: schema was dropped pending re-creation; cast permissively.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const admin = supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient<any>;
 
     // 1. Create the auth user. Cloud sends the invitation email; the user
     //    sets their own password via the secure link. We never handle it.
-    const { data: created, error: createErr } = await supabaseAdmin.auth.admin.createUser({
+    const { data: created, error: createErr } = await admin.auth.admin.createUser({
       email: data.email,
       email_confirm: true,
       user_metadata: {
@@ -97,7 +102,7 @@ export const provisionUser = createServerFn({ method: "POST" })
     const newUserId = created.user.id;
 
     // 2. Assign the organisational role in user_roles.
-    const { error: roleErr } = await supabaseAdmin
+    const { error: roleErr } = await admin
       .from("user_roles")
       .insert({ user_id: newUserId, role: data.role, assigned_by: userId });
     if (roleErr) {
@@ -108,12 +113,12 @@ export const provisionUser = createServerFn({ method: "POST" })
     }
 
     // 3. Create the employee profile record.
-    const { data: dept } = await supabaseAdmin
+    const { data: dept } = await admin
       .from("departments")
       .select("name")
       .eq("id", data.departmentId)
       .maybeSingle();
-    await supabaseAdmin.from("employee_profiles").insert({
+    await admin.from("employee_profiles").insert({
       user_id: newUserId,
       employee_id: data.staffId,
       job_title: data.position,
