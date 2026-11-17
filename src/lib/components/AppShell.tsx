@@ -9,6 +9,7 @@ import { GovernanceAndReports } from "./GovernanceAndReports";
 import { ExecutiveDashboard } from "./ExecutiveDashboard";
 import { AdminSettingsModule } from "./AdminSettingsModule";
 import { MyTasksView } from "./workflow/MyTasksView";
+import { EMISWorkflowsDashboard } from "./EMISWorkflowsDashboard";
 import { ComplianceAuditView } from "./workflow/compliance/ComplianceAuditView";
 import { AuthSync, defaultTabForRole } from "./AuthSync";
 import type { LegalEntityId } from "../types/master-workflow";
@@ -37,9 +38,14 @@ function Shell() {
 
       <main className="flex-1 w-full min-w-0">
         <div className="max-w-[1280px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
-          {activeTab === "dashboard" && <ExecutiveDashboard onNavigate={(t) => setActiveTab(t)} />}
+          {activeTab === "dashboard" && (
+            <ExecutiveDashboard onNavigate={(t: string) => setActiveTab(t)} />
+          )}
+          {activeTab === "emis-workflows" && (
+            <EMISWorkflowsDashboard onNavigate={(t: string) => setActiveTab(t)} />
+          )}
           {activeTab === "my-tasks" && (
-            <MyTasksView selectedEntity={selectedEntity} onNavigate={(t) => setActiveTab(t)} />
+            <MyTasksView selectedEntity={selectedEntity} onNavigate={(t: string) => setActiveTab(t)} />
           )}
           {activeTab === "self-service" && <EmployeeSelfService />}
           {activeTab === "policies" && <GovernanceAndReports view="policies" />}

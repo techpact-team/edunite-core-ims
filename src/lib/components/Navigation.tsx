@@ -51,6 +51,7 @@ interface LauncherModule {
 
 const ALL_MODULES: LauncherModule[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, tile: "bg-brand text-white" },
+  { id: "emis-workflows", label: "Staff Roster (D01-D33)", icon: Users, tile: "bg-emerald-600 text-white" },
   { id: "my-tasks", label: "My Tasks", icon: ListTodo, tile: "bg-brand-cyan text-white" },
   { id: "self-service", label: "My Profile", icon: UserRound, tile: "bg-brand-green text-white" },
   { id: "policies", label: "Policies", icon: FileText, tile: "bg-brand-gold text-white" },
@@ -121,6 +122,12 @@ const ADMIN_MODULES: LauncherModule[] = [
     label: "System Maintenance",
     icon: Wrench,
     tile: "bg-brand-orange text-white",
+  },
+  {
+    id: "emis-workflows",
+    label: "EMIS Roles (D01–D33)",
+    icon: Network,
+    tile: "bg-emerald-600 text-white",
   },
 ];
 
@@ -198,6 +205,9 @@ function visibleModules(role: UserRole): LauncherModule[] {
 
   // Notifications — everyone.
   modules.push(ALL_MODULES[11]!);
+
+  const emisModule = ALL_MODULES.find((m) => m.id === "emis-workflows");
+  if (emisModule) modules.push(emisModule);
 
   return modules;
 }
