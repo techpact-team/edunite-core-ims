@@ -34,7 +34,9 @@ import {
   BadgeCheck,
   Briefcase,
   AlertCircle,
+  Info,
 } from "lucide-react";
+import { BlueprintOverviewModal } from "./BlueprintOverviewModal";
 
 export interface EMISWorkflowsDashboardProps {
   currentStaffId?: string;
@@ -62,6 +64,7 @@ export function EMISWorkflowsDashboard({
 
   // New action modal / feedback state
   const [actionNotice, setActionNotice] = useState<string | null>(null);
+  const [showBlueprintModal, setShowBlueprintModal] = useState(false);
 
   const fallbackStaff = EMIS_STAFF_ROSTER[0]!;
   const activeStaff: EMISStaffRosterEntry =
@@ -192,6 +195,13 @@ export function EMISWorkflowsDashboard({
               <p className="text-sm font-medium text-emerald-700 dark:text-emerald-400 mt-0.5">
                 {activeStaff.position} • {activeStaff.dashboardTitle}
               </p>
+              <button
+                onClick={() => setShowBlueprintModal(true)}
+                className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold bg-primary/10 hover:bg-primary/20 text-primary transition-colors cursor-pointer"
+              >
+                <Info className="w-3.5 h-3.5" />
+                View 12-Section Blueprint Overview &amp; Diagrams
+              </button>
             </div>
           </div>
 
@@ -676,6 +686,10 @@ export function EMISWorkflowsDashboard({
             ))}
           </div>
         </div>
+      )}
+
+      {showBlueprintModal && (
+        <BlueprintOverviewModal onClose={() => setShowBlueprintModal(false)} />
       )}
     </div>
   );
