@@ -2029,6 +2029,57 @@ export type Database = {
           },
         ]
       }
+      emis_workflow_records: {
+        Row: {
+          created_at: string
+          created_by_name: string | null
+          created_by_staff_id: string | null
+          current_assignee_name: string | null
+          current_assignee_staff_id: string | null
+          id: string
+          is_voided: boolean
+          payload: Json
+          record_type: string
+          reference: string
+          status: string
+          updated_at: string
+          void_reason: string | null
+          voided_at: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by_name?: string | null
+          created_by_staff_id?: string | null
+          current_assignee_name?: string | null
+          current_assignee_staff_id?: string | null
+          id?: string
+          is_voided?: boolean
+          payload?: Json
+          record_type: string
+          reference: string
+          status?: string
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by_name?: string | null
+          created_by_staff_id?: string | null
+          current_assignee_name?: string | null
+          current_assignee_staff_id?: string | null
+          id?: string
+          is_voided?: boolean
+          payload?: Json
+          record_type?: string
+          reference?: string
+          status?: string
+          updated_at?: string
+          void_reason?: string | null
+          voided_at?: string | null
+        }
+        Relationships: []
+      }
       employee_attendance: {
         Row: {
           absence_code: string | null
