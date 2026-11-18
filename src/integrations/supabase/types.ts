@@ -348,6 +348,47 @@ export type Database = {
           },
         ]
       }
+      emis_departments: {
+        Row: {
+          code: string
+          created_at: string
+          description: string
+          effective_date: string | null
+          lead_staff_id: string | null
+          name: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          description?: string
+          effective_date?: string | null
+          lead_staff_id?: string | null
+          name: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          description?: string
+          effective_date?: string | null
+          lead_staff_id?: string | null
+          name?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_departments_lead_staff_id_fkey"
+            columns: ["lead_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_enrollment_decisions: {
         Row: {
           application_id: string
@@ -995,6 +1036,36 @@ export type Database = {
           },
         ]
       }
+      emis_positions: {
+        Row: {
+          created_at: string
+          dashboard_key: string | null
+          department_code: string | null
+          position_id: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          dashboard_key?: string | null
+          department_code?: string | null
+          position_id?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          dashboard_key?: string | null
+          department_code?: string | null
+          position_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       emis_programme_activities: {
         Row: {
           activity_date: string
@@ -1166,7 +1237,15 @@ export type Database = {
           region?: string | null
           staff_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "emis_staff_department_code_fkey"
+            columns: ["department_code"]
+            isOneToOne: false
+            referencedRelation: "emis_departments"
+            referencedColumns: ["code"]
+          },
+        ]
       }
       emis_staff_auth_bindings: {
         Row: {
