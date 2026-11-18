@@ -1,0 +1,441 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+/**
+ * Super Admin Server Functions for EMIS
+ * Handles:
+ * 1. Live statistics from `emis_staff`, `emis_staff_auth_bindings`, `emis_invitations`, `emis_security_audit_logs`
+ * 2. Roster retrieval with binding & 2FA status
+ * 3. Account status updates (activate, suspend)
+ * 4. Staff invitation creation & logging
+ * 5. Security audit logging
+ */
+
+export interface SuperAdminStaffItem {
+  staffId: string;
+  fullName: string;
+  position: string;
+  departmentCode: string;
+  departmentName: string;
+  dashboardKey: string;
+  dashboardName: string;
+  region: string | null;
+  email: string | null;
+  phone: string | null;
+  // Binding / Auth state
+  authUserId: string | null;
+  isActive: boolean;
+  boundAt: string | null;
+  // 2FA status
+  twoFactorEnrolled: boolean;
+  // Invitation status
+  invitationStatus: "none" | "pending" | "delivered" | "failed" | "accepted";
+  invitationExpiresAt: string | null;
+}
+
+export interface SuperAdminInvitationItem {
+  id: string;
+  email: string;
+  staffId: string | null;
+  staffName?: string | null;
+  role: string;
+  departmentId: string | null;
+  deliveryStatus: "pending" | "delivered" | "failed";
+  activationStatus: "pending" | "accepted" | "expired" | "revoked";
+  deliveryError: string | null;
+  expiresAt: string;
+  createdAt: string;
+}
+
+export interface SuperAdminOverviewStats {
+  totalRosterStaff: number;
+  activeAccounts: number;
+  pendingInvitations: number;
+  departmentsCount: number;
+  twoFactorEnrolledCount: number;
+  totalAuditEvents: number;
+  departments: {
+    code: string;
+    name: string;
+    staffCount: number;
+    activeCount: number;
+  }[];
+}
+
+export const getSuperAdminOverviewFn = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Fetch staff
+    const { data: staffList, error: staffErr } = await (supabaseAdmin as any)
+      .from("emis_staff")
+      .select("*")
+      .order("staff_id", { ascending: true });
+
+    if (staffErr) {
+      console.error("[getSuperAdminOverviewFn] staff error:", staffErr);
+    }
+
+    // Fetch bindings
+    const { data: bindings } = await (supabaseAdmin as any)
+      .from("emis_staff_auth_bindings")
+      .select("*");
+
+    // Fetch invitations
+    const { data: invitations } = await (supabaseAdmin as any)
+      .from("emis_invitations")
+      .select("*");
+
+    // Fetch audit count
+    const { count: auditCount } = await (supabaseAdmin as any)
+      .from("emis_security_audit_logs")
+      .select("*", { count: "exact", head: true });
+
+    // Fetch auth users to inspect 2FA / factors
+    const { data: authData } = await supabaseAdmin.auth.admin.listUsers({
+      page: 1,
+      perPage: 100,
+    });
+    const authUsers = authData?.users ?? [];
+
+    const activeBindings = (bindings ?? []).filter((b: any) => b.is_active);
+    const activeStaffIds = new Set(activeBindings.map((b: any) => b.staff_id));
+
+    // Calculate 2FA per auth user
+    const usersWith2FA = new Set<string>();
+    for (const u of authUsers) {
+      const factors = (u as any).factors ?? [];
+      const hasVerifiedMFA = factors.some((f: any) => f.status === "verified");
+      if (hasVerifiedMFA) {
+        usersWith2FA.add(u.id);
+      }
+    }
+
+    const staff = staffList ?? [];
+
+    // Group by department
+    const deptMap = new Map<string, { code: string; name: string; staffCount: number; activeCount: number }>();
+    for (const s of staff) {
+      const code = s.department_code;
+      if (!deptMap.has(code)) {
+        deptMap.set(code, {
+          code,
+          name: s.department_name,
+          staffCount: 0,
+          activeCount: 0,
+        });
+      }
+      const item = deptMap.get(code)!;
+      item.staffCount++;
+      if (activeStaffIds.has(s.staff_id)) {
+        item.activeCount++;
+      }
+    }
+
+    let twoFactorCount = 0;
+    for (const b of activeBindings) {
+      if (usersWith2FA.has(b.auth_user_id)) {
+        twoFactorCount++;
+      }
+    }
+
+    const pendingInvs = (invitations ?? []).filter(
+      (inv: any) => inv.activation_status === "pending"
+    ).length;
+
+    const stats: SuperAdminOverviewStats = {
+      totalRosterStaff: staff.length,
+      activeAccounts: activeBindings.length,
+      pendingInvitations: pendingInvs,
+      departmentsCount: deptMap.size,
+      twoFactorEnrolledCount: twoFactorCount,
+      totalAuditEvents: auditCount ?? 0,
+      departments: Array.from(deptMap.values()),
+    };
+
+    return { ok: true, stats };
+  });
+
+export const getSuperAdminStaffListFn = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: staffList } = await (supabaseAdmin as any)
+      .from("emis_staff")
+      .select("*")
+      .order("staff_id", { ascending: true });
+
+    const { data: bindings } = await (supabaseAdmin as any)
+      .from("emis_staff_auth_bindings")
+      .select("*");
+
+    const { data: invitations } = await (supabaseAdmin as any)
+      .from("emis_invitations")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    const { data: authData } = await supabaseAdmin.auth.admin.listUsers({
+      page: 1,
+      perPage: 100,
+    });
+    const authUsers = authData?.users ?? [];
+
+    const bindingByStaff = new Map<string, any>();
+    for (const b of bindings ?? []) {
+      bindingByStaff.set(b.staff_id, b);
+    }
+
+    const invByStaff = new Map<string, any>();
+    for (const inv of invitations ?? []) {
+      if (inv.staff_id && !invByStaff.has(inv.staff_id)) {
+        invByStaff.set(inv.staff_id, inv);
+      }
+    }
+
+    const authMap = new Map<string, any>();
+    for (const u of authUsers) {
+      authMap.set(u.id, u);
+    }
+
+    const result: SuperAdminStaffItem[] = (staffList ?? []).map((s: any) => {
+      const binding = bindingByStaff.get(s.staff_id);
+      const inv = invByStaff.get(s.staff_id);
+      const authUser = binding ? authMap.get(binding.auth_user_id) : null;
+
+      const factors = authUser?.factors ?? [];
+      const has2FA = factors.some((f: any) => f.status === "verified");
+
+      return {
+        staffId: s.staff_id,
+        fullName: s.full_name,
+        position: s.position,
+        departmentCode: s.department_code,
+        departmentName: s.department_name,
+        dashboardKey: s.dashboard_key,
+        dashboardName: s.dashboard_name,
+        region: s.region ?? null,
+        email: s.email ?? authUser?.email ?? (inv ? inv.email : null),
+        phone: s.phone ?? null,
+        authUserId: binding?.auth_user_id ?? null,
+        isActive: binding?.is_active ?? false,
+        boundAt: binding?.bound_at ?? null,
+        twoFactorEnrolled: has2FA,
+        invitationStatus: inv ? (inv.activation_status as any) : "none",
+        invitationExpiresAt: inv ? inv.expires_at : null,
+      };
+    });
+
+    return { ok: true, staff: result };
+  });
+
+export const toggleStaffAccountStatusFn = createServerFn({ method: "POST" })
+  .validator((d) =>
+    z
+      .object({
+        staffId: z.string(),
+        setActive: z.boolean(),
+        actorId: z.string().default("D01"),
+      })
+      .parse(d)
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: binding } = await (supabaseAdmin as any)
+      .from("emis_staff_auth_bindings")
+      .select("*")
+      .eq("staff_id", data.staffId)
+      .single();
+
+    if (!binding) {
+      return { ok: false, error: `No active account bound to staff ${data.staffId}` };
+    }
+
+    const { error: updErr } = await (supabaseAdmin as any)
+      .from("emis_staff_auth_bindings")
+      .update({ is_active: data.setActive })
+      .eq("staff_id", data.staffId);
+
+    if (updErr) {
+      return { ok: false, error: updErr.message };
+    }
+
+    // Log in security audit
+    await (supabaseAdmin as any).from("emis_security_audit_logs").insert({
+      action: data.setActive ? "ACCOUNT_REACTIVATED" : "ACCOUNT_SUSPENDED",
+      actor_id: data.actorId,
+      record_ref: data.staffId,
+      record_type: "STAFF_ACCOUNT",
+      outcome: "SUCCESS",
+      details: `Account status for ${data.staffId} changed to ${data.setActive ? "active" : "suspended"} by ${data.actorId}`,
+    });
+
+    return { ok: true, isActive: data.setActive };
+  });
+
+export const sendStaffInvitationFn = createServerFn({ method: "POST" })
+  .validator((d) =>
+    z
+      .object({
+        staffId: z.string(),
+        email: z.string().email(),
+        actorId: z.string().default("D01"),
+      })
+      .parse(d)
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Check staff exists
+    const { data: staff } = await (supabaseAdmin as any)
+      .from("emis_staff")
+      .select("*")
+      .eq("staff_id", data.staffId)
+      .single();
+
+    if (!staff) {
+      return { ok: false, error: `Staff member ${data.staffId} not found` };
+    }
+
+    const token = crypto.randomUUID();
+
+    // Insert or update invitation
+    const { data: inv, error: invErr } = await (supabaseAdmin as any)
+      .from("emis_invitations")
+      .insert({
+        email: data.email,
+        staff_id: data.staffId,
+        role: staff.dashboard_key,
+        department_id: staff.department_code,
+        token,
+        delivery_status: "pending",
+        activation_status: "pending",
+        expires_at: new Date(Date.now() + 7 * 24 * 3600 * 1000).toISOString(),
+      })
+      .select()
+      .single();
+
+    if (invErr) {
+      return { ok: false, error: invErr.message };
+    }
+
+    // Attempt sending email via sendMail server helper
+    let deliveryStatus = "pending";
+    let deliveryError: string | null = null;
+    try {
+      const { sendMail } = await import("@/lib/mail.server");
+      const { invitationEmail } = await import("@/lib/mail-templates.server");
+
+      const setupUrl = `https://emis.edunite2serve.org/auth?mode=setup&token=${token}&email=${encodeURIComponent(data.email)}`;
+      const template = invitationEmail({
+        name: staff.full_name,
+        email: data.email,
+        role: staff.position,
+        department: staff.department_name,
+        loginUrl: setupUrl,
+      });
+
+      const res = await sendMail({
+        to: data.email,
+        subject: template.subject,
+        html: template.html,
+      });
+
+      if (res.success) {
+        deliveryStatus = "delivered";
+      } else {
+        deliveryStatus = "failed";
+        deliveryError = res.error ?? "Mail send rejected";
+      }
+    } catch (err: any) {
+      deliveryStatus = "failed";
+      deliveryError = err?.message ?? "SMTP transport failure";
+    }
+
+    // Update invitation delivery status
+    await (supabaseAdmin as any)
+      .from("emis_invitations")
+      .update({
+        delivery_status: deliveryStatus,
+        delivery_error: deliveryError,
+      })
+      .eq("id", inv.id);
+
+    // Update staff email if not set
+    if (!staff.email) {
+      await (supabaseAdmin as any)
+        .from("emis_staff")
+        .update({ email: data.email })
+        .eq("staff_id", data.staffId);
+    }
+
+    // Security audit log
+    await (supabaseAdmin as any).from("emis_security_audit_logs").insert({
+      action: "STAFF_INVITATION_SENT",
+      actor_id: data.actorId,
+      record_ref: data.staffId,
+      record_type: "STAFF_INVITATION",
+      outcome: deliveryStatus === "delivered" ? "SUCCESS" : "FAILED",
+      details: `Invitation for ${staff.full_name} (${data.staffId}) to ${data.email}. Status: ${deliveryStatus}`,
+      metadata: { email: data.email, deliveryStatus, deliveryError },
+    });
+
+    return {
+      ok: true,
+      deliveryStatus,
+      deliveryError,
+      invitationId: inv.id,
+    };
+  });
+
+export const getSecurityAuditLogsFn = createServerFn({ method: "GET" })
+  .validator((d) =>
+    z
+      .object({
+        limit: z.number().default(50),
+      })
+      .parse(d || {})
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: logs, error } = await (supabaseAdmin as any)
+      .from("emis_security_audit_logs")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(data.limit);
+
+    if (error) {
+      return { ok: false, error: error.message, logs: [] };
+    }
+
+    return { ok: true, logs: logs ?? [] };
+  });
+
+export const getEmisAccessGrantsFn = createServerFn({ method: "GET" })
+  .validator((d) =>
+    z
+      .object({
+        staffId: z.string().optional(),
+      })
+      .parse(d || {})
+  )
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    let query = (supabaseAdmin as any)
+      .from("emis_access_grants")
+      .select("*, emis_staff(full_name, position, department_code)");
+
+    if (data.staffId) {
+      query = query.eq("staff_id", data.staffId);
+    }
+
+    const { data: grants, error } = await query.order("created_at", { ascending: false }).limit(100);
+
+    if (error) {
+      return { ok: false, error: error.message, grants: [] };
+    }
+
+    return { ok: true, grants: grants ?? [] };
+  });
