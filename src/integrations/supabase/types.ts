@@ -1246,6 +1246,57 @@ export type Database = {
           },
         ]
       }
+      emis_work_evidence: {
+        Row: {
+          byte_size: number
+          content_type: string
+          created_at: string
+          evidence_id: string
+          file_name: string
+          storage_path: string
+          uploaded_by_staff_id: string
+          version: number
+          work_id: string
+        }
+        Insert: {
+          byte_size: number
+          content_type: string
+          created_at?: string
+          evidence_id?: string
+          file_name: string
+          storage_path: string
+          uploaded_by_staff_id: string
+          version: number
+          work_id: string
+        }
+        Update: {
+          byte_size?: number
+          content_type?: string
+          created_at?: string
+          evidence_id?: string
+          file_name?: string
+          storage_path?: string
+          uploaded_by_staff_id?: string
+          version?: number
+          work_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_work_evidence_uploaded_by_staff_id_fkey"
+            columns: ["uploaded_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_work_evidence_work_id_fkey"
+            columns: ["work_id"]
+            isOneToOne: false
+            referencedRelation: "emis_work_items"
+            referencedColumns: ["work_id"]
+          },
+        ]
+      }
       emis_work_history: {
         Row: {
           actor_staff_id: string | null

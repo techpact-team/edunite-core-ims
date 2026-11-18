@@ -1,0 +1,1 @@
+revoke all on function public.emis_guard_meal_check() from public, anon, authenticated;
