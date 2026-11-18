@@ -127,9 +127,11 @@ export const provisionUser = createServerFn({ method: "POST" })
       leave_balance_maternity: 0,
     });
 
-    // 4. Send the branded invitation email to the new user through Resend.
-    //    We generate a secure recovery link via the Supabase Admin API so the
-    //    user can set their own password — we never create or email a password.
+    // 4. Send the branded invitation email to the new user.
+    //    We generate a genuine INVITATION link (type "invite") via the
+    //    Supabase Admin API — NOT a "recovery" link. "invite" is the correct
+    //    credential for a brand-new user setting their password for the first
+    //    time; "recovery" is for existing users who forgot their password.
     //    The token in the link is never logged.
     const appBaseUrl =
       (typeof process !== "undefined" && process.env["APP_BASE_URL"]) ||
@@ -140,17 +142,17 @@ export const provisionUser = createServerFn({ method: "POST" })
     let setupLink = redirectUrl;
     try {
       const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
-        type: "recovery",
+        type: "invite",
         email: data.email,
         options: { redirectTo: redirectUrl },
       });
       if (!linkErr && linkData?.properties?.action_link) {
         setupLink = linkData.properties.action_link;
       } else if (linkErr) {
-        console.warn("[Provision] recovery link generation failed:", linkErr.message);
+        console.warn("[Provision] invite link generation failed:", linkErr.message);
       }
     } catch (e) {
-      console.warn("[Provision] recovery link generation error:", e);
+      console.warn("[Provision] invite link generation error:", e);
     }
 
     // Call the underlying mail helper + template directly (NOT the

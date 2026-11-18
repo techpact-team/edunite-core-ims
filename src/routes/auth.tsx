@@ -5,7 +5,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { BRAND_LOGO_URL } from "@/lib/ims-context";
 import { requestPasswordResetFn } from "@/lib/password-reset.functions";
-import { Loader2, Eye, EyeOff, Mail, KeyRound, ArrowLeft } from "lucide-react";
+import { sendPasswordChangedEmailFn } from "@/lib/account-emails.functions";
+import { Loader2, Eye, EyeOff, Mail, KeyRound, ArrowLeft, CheckCircle2 } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -22,14 +23,16 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type Mode = "signin" | "forgot" | "reset-sent";
+type Mode = "signin" | "forgot" | "reset-sent" | "reset" | "reset-done";
 
 function AuthPage() {
   const navigate = useNavigate();
   const requestPasswordReset = useServerFn(requestPasswordResetFn);
+  const sendPasswordChangedEmail = useServerFn(sendPasswordChangedEmailFn);
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,35 +41,102 @@ function AuthPage() {
     if (error) setError(null);
   }
 
-  // Detect a password-recovery token in the URL hash (Cloud appends
-  // #access_token=...&type=recovery when the user clicks the reset link).
-  // Completing the session here lets the user set a new password and land
-  // in the app instead of seeing a blank/proxy error page.
+  // Detect a password-recovery or invitation token in the URL hash.
+  // Cloud appends #access_token=...&type=recovery (or type=invite) when the
+  // user clicks the link. Instead of redirecting to /app, we switch to the
+  // "reset" mode so the user can set a new password using the verified session.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const hash = window.location.hash;
-    if (!hash || !hash.includes("type=recovery")) return;
-    supabase.auth
-      .getSession()
-      .then(({ data }) => {
-        if (data.session) {
-          // The recovery session is established. Update the user's password
-          // using the verified recovery session — not a browser-supplied email.
-          // We prompt the user to enter a new password, then redirect to /app.
-          setMode("signin");
-          toast.success(
-            "Your identity has been verified. Please sign in with your new password, or use the password update flow.",
-          );
-          // Clear the hash so this doesn't re-trigger on refresh.
-          if (window.history && window.history.replaceState) {
-            window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    if (!hash) return;
+
+    const params = new URLSearchParams(hash.replace(/^#/, ""));
+    const tokenType = params.get("type");
+    const hasAccessToken = params.has("access_token") || params.has("refresh_token");
+
+    if (!hasAccessToken) return;
+
+    if (tokenType === "recovery" || tokenType === "invite") {
+      // The link established a session. Verify it's usable, then show the
+      // password-setup form. If the token is expired/invalid, show an error.
+      supabase.auth
+        .getSession()
+        .then(({ data, error: sessionErr }) => {
+          if (sessionErr || !data.session) {
+            setError(
+              "This link has expired or is no longer valid. Please request a new one below.",
+            );
+            setMode("forgot");
+            // Clean the stale hash so it doesn't loop.
+            if (typeof window !== "undefined") {
+              window.history.replaceState(null, "", window.location.pathname);
+            }
+            return;
           }
+          setMode("reset");
+        })
+        .catch(() => {
+          setError("We couldn't verify this link. Please request a new one below.");
+          setMode("forgot");
+        });
+    }
+  }, []);
+
+  async function handleResetSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    clearError();
+
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("The passwords you entered don't match.");
+      return;
+    }
+
+    setBusy(true);
+    try {
+      // Update the password for the identity established by the verified
+      // recovery/invite session — not an email submitted by the browser.
+      const { error: updateErr } = await supabase.auth.updateUser({ password });
+      if (updateErr) {
+        setError(
+          updateErr.message === "Invalid login credentials"
+            ? "We couldn't update your password. Please request a new link."
+            : updateErr.message,
+        );
+        return;
+      }
+
+      // Send a security notification (no password in the email).
+      try {
+        const { data: userData } = await supabase.auth.getUser();
+        const userEmail = userData.user?.email ?? "";
+        if (userEmail) {
+          await sendPasswordChangedEmail({ data: { email: userEmail } });
         }
-      })
-      .catch(() => {
-        /* ignore — fall through to normal sign-in */
-      });
-  }, [navigate]);
+      } catch {
+        // Notification failure must not undo a successful password change.
+      }
+
+      // Sign out so the user re-authenticates with the new password.
+      await supabase.auth.signOut();
+
+      // Clean the hash.
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+
+      setPassword("");
+      setConfirmPassword("");
+      setMode("reset-done");
+    } catch (unexpectedErr: any) {
+      setError(unexpectedErr?.message || "We couldn't update your password. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -102,6 +172,8 @@ function AuthPage() {
     }
   }
 
+  const showPasswordFields = mode === "signin" || mode === "reset";
+
   return (
     <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4 sm:p-6">
       <div className="w-full max-w-md bg-card border border-border rounded-xl shadow-xs p-6 sm:p-8 space-y-6">
@@ -129,13 +201,19 @@ function AuthPage() {
             {mode === "signin" && "Sign in to your account"}
             {mode === "forgot" && "Reset your password"}
             {mode === "reset-sent" && "Check your email"}
+            {mode === "reset" && "Set your new password"}
+            {mode === "reset-done" && "Password updated"}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            {mode === "signin"}
+            {mode === "signin" && "Enter your credentials to access your workspace."}
             {mode === "forgot" &&
               "Enter your registered email and we'll send a secure recovery link."}
             {mode === "reset-sent" &&
               "If an account exists for that email, a password reset link is on its way."}
+            {mode === "reset" &&
+              "Choose a new password for your account. This secure link expires shortly."}
+            {mode === "reset-done" &&
+              "Your password has been changed successfully. You can now sign in with your new password."}
           </p>
         </div>
 
@@ -148,7 +226,23 @@ function AuthPage() {
           </div>
         )}
 
-        {mode === "reset-sent" ? (
+        {/* Password successfully changed */}
+        {mode === "reset-done" ? (
+          <div className="space-y-4">
+            <div className="flex items-center justify-center">
+              <CheckCircle2 className="w-12 h-12 text-primary" />
+            </div>
+            <button
+              onClick={() => {
+                setMode("signin");
+                clearError();
+              }}
+              className="w-full h-10 rounded-md bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors cursor-pointer"
+            >
+              Continue to sign in
+            </button>
+          </div>
+        ) : mode === "reset-sent" ? (
           <button
             onClick={() => {
               setMode("signin");
@@ -158,6 +252,64 @@ function AuthPage() {
           >
             <ArrowLeft className="w-4 h-4" /> Back to sign in
           </button>
+        ) : mode === "reset" ? (
+          <form onSubmit={handleResetSubmit} className="space-y-4" onChange={clearError}>
+            <div className="space-y-1.5">
+              <label className="ims-field-label text-sm flex items-center gap-1">
+                New password
+              </label>
+              <div className="relative">
+                <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  className="w-full h-10 rounded-md border border-input bg-background pl-9 pr-10 text-sm focus:ring-1 focus:ring-ring focus:outline-none"
+                  placeholder="••••••••"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((s) => !s)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  tabIndex={-1}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="ims-field-label text-sm flex items-center gap-1">
+                Confirm new password
+              </label>
+              <div className="relative">
+                <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                  minLength={8}
+                  autoComplete="new-password"
+                  className="w-full h-10 rounded-md border border-input bg-background pl-9 pr-3 text-sm focus:ring-1 focus:ring-ring focus:outline-none"
+                  placeholder="••••••••"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={busy}
+              className="w-full h-10 rounded-md bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 disabled:opacity-60 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              {busy && <Loader2 className="w-4 h-4 animate-spin" />}
+              Save new password
+            </button>
+          </form>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4" onChange={clearError}>
             <div className="space-y-1.5">
@@ -178,7 +330,7 @@ function AuthPage() {
               </div>
             </div>
 
-            {mode !== "forgot" && (
+            {showPasswordFields && (
               <div className="space-y-1.5">
                 <label className="ims-field-label text-sm flex items-center gap-1">Password</label>
                 <div className="relative">

@@ -102,6 +102,24 @@ export function passwordResetEmail(opts: { email: string; resetUrl: string }): {
   };
 }
 
+export function passwordChangedEmail(opts: { email: string }): {
+  subject: string;
+  html: string;
+} {
+  const subject = "Your Edunite2Serve IMS password was changed";
+  const body = `
+    <p>Your Edunite2Serve IMS account password was recently changed.</p>
+    <p>If you made this change, no further action is needed.</p>
+    <p style="font-size:14px;color:#64748b;">If you did <strong>not</strong> change your password, please contact Edunite2Serve immediately to secure your account.</p>`;
+  return {
+    subject,
+    html: shell({
+      greeting: "Security notification",
+      bodyHtml: body,
+    }),
+  };
+}
+
 export function notificationEmail(opts: {
   name: string;
   title: string;

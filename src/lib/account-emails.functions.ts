@@ -1,7 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { sendMail } from "./mail.server";
-import { invitationEmail, passwordResetEmail, notificationEmail } from "./mail-templates.server";
+import {
+  invitationEmail,
+  passwordResetEmail,
+  passwordChangedEmail,
+  notificationEmail,
+} from "./mail-templates.server";
 
 const appBaseUrl = () =>
   (typeof process !== "undefined" && process.env["APP_BASE_URL"]) ||
@@ -22,20 +27,23 @@ const inviteSchema = z.object({
 export const sendInvitationEmailFn = createServerFn({ method: "POST" })
   .validator((data: unknown) => inviteSchema.parse(data))
   .handler(async ({ data }) => {
-    // Generate a real recovery/setup link via the Supabase Admin API so the
-    // email contains a token that completes the session on click.
+    // Generate a genuine invitation link via the Supabase Admin API.
+    // type "invite" is the correct credential for inviting an existing user
+    // to set their password — NOT "recovery" (which is for password resets).
     let setupLink = loginUrl();
     try {
       const { getSafeAdmin } = await import("@/lib/safe-admin.server");
       const admin = await getSafeAdmin();
       if (admin) {
         const { data: linkData, error: linkErr } = await admin.auth.admin.generateLink({
-          type: "recovery",
+          type: "invite",
           email: data.email,
           options: { redirectTo: loginUrl() },
         });
         if (!linkErr && linkData?.properties?.action_link) {
           setupLink = linkData.properties.action_link;
+        } else if (linkErr) {
+          console.warn("[Invitation] invite link generation failed:", linkErr.message);
         }
       }
     } catch (e) {
@@ -75,12 +83,28 @@ export const sendPasswordResetEmailFn = createServerFn({ method: "POST" })
         });
         if (!linkErr && linkData?.properties?.action_link) {
           resetUrl = linkData.properties.action_link;
+        } else if (linkErr) {
+          console.warn("[AdminReset] recovery link generation failed:", linkErr.message);
         }
       }
     } catch (e) {
       console.warn("[AdminReset] link generation fallback:", e);
     }
     const { subject, html } = passwordResetEmail({ email: data.email, resetUrl });
+    const res = await sendMail({ to: data.email, subject, html });
+    return res;
+  });
+
+/* ---------- Password-changed security notification ---------- */
+
+const passwordChangedSchema = z.object({
+  email: z.string().email(),
+});
+
+export const sendPasswordChangedEmailFn = createServerFn({ method: "POST" })
+  .validator((data: unknown) => passwordChangedSchema.parse(data))
+  .handler(async ({ data }) => {
+    const { subject, html } = passwordChangedEmail({ email: data.email });
     const res = await sendMail({ to: data.email, subject, html });
     return res;
   });

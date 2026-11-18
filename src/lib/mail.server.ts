@@ -1,13 +1,18 @@
 /**
  * Email Transport — server-only.
  *
- * Primary: Resend HTTP API (works on Cloudflare Workers edge runtime,
- * no TCP socket dependency). Falls back to Hostinger SMTP (nodemailer)
- * only in local Node.js development where TCP is available.
+ * Two independent, clearly-separated transports:
  *
- * Secrets (Cloud Secrets manager):
- *   RESEND_API_KEY  — Resend API key (production HTTP transport)
- *   MAIL_API_KEY    — Hostinger SMTP password (local dev fallback)
+ *   1. Resend HTTP API  — production path on Cloudflare Workers edge runtime.
+ *      Activated ONLY when RESEND_API_KEY is set. Uses fetch(); no TCP.
+ *
+ *   2. Hostinger SMTP   — local Node.js development fallback.
+ *      Activated ONLY when MAIL_API_KEY (the SMTP password) is set and
+ *      RESEND_API_KEY is absent. Requires TCP sockets (not available on edge).
+ *
+ * The two secrets are NEVER interchangeable: RESEND_API_KEY is an API token,
+ * MAIL_API_KEY is a mailbox password. Mixing them is the root cause of the
+ * "535 Authentication failed" / Resend rejection errors.
  *
  * From address: emis@edunite2serve.org (or EMAIL_FROM if set)
  * Reply-to:     emis@edunite2serve.org (or EMAIL_REPLY_TO if set)
@@ -35,17 +40,17 @@ function getReplyTo(): string | undefined {
   return rt && rt.trim() ? rt.trim() : DEFAULT_FROM;
 }
 
-/**
- * Resend HTTP API transport — the production path on Cloudflare Workers.
- * Uses fetch() only; no TCP sockets required.
- */
+/* ------------------------------------------------------------------ */
+/* 1. Resend HTTP API (production)                                      */
+/* ------------------------------------------------------------------ */
+
 async function sendViaResend(opts: {
   to: string;
   subject: string;
   html: string;
   text?: string | undefined;
 }): Promise<SendMailResult> {
-  const apiKey = process.env["RESEND_API_KEY"] || process.env["MAIL_API_KEY"];
+  const apiKey = process.env["RESEND_API_KEY"];
   if (!apiKey) {
     return {
       success: false,
@@ -76,52 +81,51 @@ async function sendViaResend(opts: {
       signal: controller.signal,
     });
 
-    clearTimeout(timeout);
-
-    if (!res.ok) {
-      let errDetail = `HTTP ${res.status}`;
-      try {
-        const errBody = await res.text();
-        // Sanitize — never expose the API key, only the provider's error message
-        errDetail = errBody || errDetail;
-      } catch {
-        /* response body not readable */
-      }
-      return { success: false, error: `Email service rejected the request: ${errDetail}` };
-    }
-
-    let messageId: string | undefined;
+    const text = await res.text();
+    let parsed: any = null;
     try {
-      const data = await res.json();
-      messageId = (data as { id?: string }).id;
+      parsed = text ? JSON.parse(text) : null;
     } catch {
-      /* non-JSON success response — still accepted */
+      /* non-JSON response — handle below */
     }
-    return { success: true, messageId };
+
+    if (res.ok) {
+      const messageId = parsed?.id || parsed?.messageId || undefined;
+      return { success: true, messageId };
+    }
+
+    // Resend rejected the request.
+    const message =
+      parsed?.message ||
+      parsed?.error ||
+      text ||
+      `Resend API rejected the request (HTTP ${res.status}).`;
+    return { success: false, error: message };
   } catch (err: unknown) {
-    clearTimeout(timeout);
-    if (err instanceof DOMException && err.name === "AbortError") {
-      return { success: false, error: "The email request timed out. Please try again." };
+    if (err instanceof Error && err.name === "AbortError") {
+      return {
+        success: false,
+        error: "The email service took too long to respond. Please try again.",
+      };
     }
     const msg = err instanceof Error ? err.message : String(err);
-    return { success: false, error: `We couldn't send the email. Please try again. (${msg})` };
+    return { success: false, error: `We couldn't reach the email service: ${msg}` };
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
-/**
- * Hostinger SMTP transport — local development fallback only.
- * Not used on the Cloudflare Workers edge runtime (no TCP sockets).
- */
-function createSmtpTransporter(port: 465 | 587, password: string) {
+/* ------------------------------------------------------------------ */
+/* 2. Hostinger SMTP (local dev fallback)                              */
+/* ------------------------------------------------------------------ */
+
+function createSmtpTransporter(port: number, password: string) {
   return nodemailer.createTransport({
     host: HOSTINGER_HOST,
     port,
     secure: port === 465,
     auth: { user: HOSTINGER_USER, pass: password },
-    tls: { rejectUnauthorized: true, minVersion: "TLSv1.2" },
-    connectionTimeout: 15000,
-    greetingTimeout: 10000,
-    socketTimeout: 20000,
+    tls: { rejectUnauthorized: true },
   });
 }
 
@@ -131,12 +135,12 @@ async function sendViaSmtp(opts: {
   html: string;
   text?: string | undefined;
 }): Promise<SendMailResult> {
-  const password =
-    process.env["MAIL_API_KEY"] ||
-    process.env["HOSTINGER_SMTP_PASSWORD"] ||
-    process.env["SMTP_PASSWORD"];
+  const password = process.env["MAIL_API_KEY"];
   if (!password) {
-    return { success: false, error: "Email delivery is not configured for local development." };
+    return {
+      success: false,
+      error: "Email delivery is not configured. Add MAIL_API_KEY (SMTP password) to Cloud Secrets.",
+    };
   }
 
   const mailOptions = {
@@ -171,9 +175,18 @@ async function sendViaSmtp(opts: {
   }
 }
 
+/* ------------------------------------------------------------------ */
+/* Public entry point                                                   */
+/* ------------------------------------------------------------------ */
+
 /**
- * Send an email. Uses Resend HTTP API in production (edge runtime),
- * falls back to Hostinger SMTP in local Node.js development.
+ * Send an email.
+ *
+ * - If RESEND_API_KEY is set → Resend HTTP API (production, edge-safe).
+ * - Else if MAIL_API_KEY is set → Hostinger SMTP (local dev).
+ * - Else → clear "not configured" error.
+ *
+ * The two secrets are never mixed.
  */
 export async function sendMail(opts: {
   to: string;
@@ -181,22 +194,15 @@ export async function sendMail(opts: {
   html: string;
   text?: string | undefined;
 }): Promise<SendMailResult> {
-  // Prefer Resend HTTP API (works on Cloudflare Workers)
-  const hasResend = process.env["RESEND_API_KEY"] || process.env["MAIL_API_KEY"];
-  if (hasResend) {
-    // Try Resend first. If the key is actually an SMTP password (not a Resend key),
-    // the API will reject it and we fall through to SMTP for local dev.
-    const res = await sendViaResend(opts);
-    if (res.success) return res;
-    // If Resend rejected with a clear auth/config error, don't retry SMTP in prod.
-    // In local dev (where SMTP password is in MAIL_API_KEY), fall through to SMTP.
-    if (
-      res.error?.includes("not configured") ||
-      (res.error?.includes("rejected") && !process.env["RESEND_API_KEY"])
-    ) {
-      return sendViaSmtp(opts);
-    }
-    return res;
+  if (process.env["RESEND_API_KEY"]) {
+    return sendViaResend(opts);
   }
-  return sendViaSmtp(opts);
+  if (process.env["MAIL_API_KEY"]) {
+    return sendViaSmtp(opts);
+  }
+  return {
+    success: false,
+    error:
+      "Email delivery is not configured. Add RESEND_API_KEY (or MAIL_API_KEY for local dev) to Cloud Secrets.",
+  };
 }
