@@ -133,15 +133,24 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
       // 2. Match a local IMS persona by email so the shell's currentUser
       //    (which drives the in-app UI) reflects the signed-in identity.
       // Handle suspended/unassigned status from database-level binding
-      if (dbRole === ("suspended" as any) || dbRole === ("unassigned" as any)) {
-        const msg =
-          dbRole === ("suspended" as any)
-            ? "Your account has been suspended. Please contact the administrator."
-            : "No active staff assignment found for this account. Please contact your administrator.";
-        toast.error(msg);
+      if (dbRole === ("suspended" as any)) {
+        toast.error("Your account has been suspended. Please contact the administrator.");
         await supabase.auth.signOut();
         navigate({ to: "/auth" });
         return;
+      }
+      if (dbRole === ("unassigned" as any)) {
+        // Double-check if the local persona is an administrator before denying access
+        const localMatch = state.users.find((u) => u.email.toLowerCase() === email);
+        if (!localMatch || localMatch.role !== "system_admin") {
+          toast.error(
+            "No active staff assignment found for this account. Please contact your administrator.",
+          );
+          await supabase.auth.signOut();
+          navigate({ to: "/auth" });
+          return;
+        }
+        dbRole = "system_admin" as UserRole;
       }
 
       const match = state.users.find((u) => u.email.toLowerCase() === email);
