@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useIMS, BRAND_LOGO_URL } from "../ims-context";
 import { SystemNotification, LeaveRequest, FinancialRequest, UserRole } from "../ims-types";
 import { isHRAdmin, isComplianceAdmin, isFinanceRole, isSupervisorRole } from "../data/roles";
+import { displayNameFromEmail, initialsFromDisplayName } from "../display-name";
 import {
   Bell,
   Boxes,
@@ -92,18 +93,18 @@ const ALL_MODULES: LauncherModule[] = [
  */
 const SUPER_ADMIN_APPS: LauncherModule[] = [
   { id: "super-admin", label: "Overview", icon: LayoutDashboard, tile: "bg-brand text-white" },
-  { id: "admin-users", label: "User Management", icon: Users, tile: "bg-brand-cyan text-white" },
+  { id: "admin-users", label: "User Management", icon: Users, tile: "bg-brand-teal text-white" },
   {
     id: "admin-departments",
     label: "Departments & Roles",
     icon: Building2,
-    tile: "bg-brand-green text-white",
+    tile: "bg-brand-sky text-white",
   },
   {
     id: "admin-org",
     label: "Organisation & Access",
     icon: ShieldCheck,
-    tile: "bg-brand-magenta text-white",
+    tile: "bg-brand-deepgreen text-white",
   },
   {
     id: "admin-invitations",
@@ -115,7 +116,7 @@ const SUPER_ADMIN_APPS: LauncherModule[] = [
     id: "admin-security",
     label: "Security & Auditing",
     icon: Lock,
-    tile: "bg-brand-orange text-white",
+    tile: "bg-brand-magenta text-white",
   },
   {
     id: "admin-settings",
@@ -127,13 +128,13 @@ const SUPER_ADMIN_APPS: LauncherModule[] = [
     id: "admin-workflows",
     label: "Workflow Management",
     icon: FolderKanban,
-    tile: "bg-brand-cyan text-white",
+    tile: "bg-brand-orange text-white",
   },
   {
     id: "admin-maintenance",
     label: "System Maintenance",
     icon: Wrench,
-    tile: "bg-brand-green text-white",
+    tile: "bg-brand-teal text-white",
   },
 ];
 
@@ -234,9 +235,34 @@ export function IMSNavbar({
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [expandedAdmin, setExpandedAdmin] = useState<string | null>(null);
+  const [authEmail, setAuthEmail] = useState<string | null>(null);
 
   const launcherRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
+
+  // Resolve the authoritative authenticated email from the session so the
+  // header identity always reflects the signed-in account (not a stale persona).
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (!active) return;
+      const email = data.user?.email ?? null;
+      if (email) setAuthEmail(email);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      const email = session?.user?.email ?? null;
+      if (email) setAuthEmail(email);
+      else setAuthEmail(null);
+    });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  const effectiveEmail = authEmail ?? currentUser.email;
+  const displayName = displayNameFromEmail(effectiveEmail);
+  const initials = initialsFromDisplayName(displayName);
 
   const modules = visibleModules(currentUser.role);
 
@@ -285,12 +311,6 @@ export function IMSNavbar({
     toast.info("Signed out.");
     navigate({ to: "/auth" });
   };
-
-  const initials = currentUser.name
-    .split(" ")
-    .map((n: string) => n[0])
-    .join("")
-    .substring(0, 2);
 
   return (
     <header className="bg-card border-b border-border sticky top-0 z-40">
@@ -496,23 +516,19 @@ export function IMSNavbar({
               onClick={handleSignOut}
               className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
               aria-label="Sign out"
-              title={`Sign out ${currentUser.name}`}
+              title={`Sign out ${displayName}`}
             >
               <LogOut className="w-5 h-5" />
             </button>
 
-            {/* User avatar chip (compact) */}
+            {/* User avatar chip (compact) — dynamic identity from session email */}
             <div className="hidden sm:flex items-center gap-2 pl-2 ml-1 border-l border-border">
               <div className="w-8 h-8 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center font-bold text-primary text-xs shrink-0">
                 {initials}
               </div>
               <div className="leading-tight max-w-[9rem]">
-                <div className="text-xs font-semibold text-foreground truncate">
-                  {currentUser.name}
-                </div>
-                <div className="text-[10px] text-muted-foreground truncate">
-                  {currentUser.jobTitle}
-                </div>
+                <div className="text-xs font-semibold text-foreground truncate">{displayName}</div>
+                <div className="text-[10px] text-muted-foreground truncate">{effectiveEmail}</div>
               </div>
             </div>
           </div>

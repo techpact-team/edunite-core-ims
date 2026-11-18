@@ -1,19 +1,18 @@
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import {
   LayoutDashboard,
   Users,
   Building2,
   ShieldCheck,
-  Shield,
   Mail,
   Lock,
   ScrollText,
   Settings,
   RefreshCw,
   Loader2,
-  ShieldAlert,
   Activity,
   GitFork,
   Wrench,
@@ -29,6 +28,7 @@ import {
 } from "@/lib/superadmin.functions";
 import { requestPasswordResetFn } from "@/lib/password-reset.functions";
 import { useIMS } from "@/lib/ims-context";
+import { displayNameFromEmail, initialsFromDisplayName } from "@/lib/display-name";
 import { OverviewTab } from "./OverviewTab";
 import { UserManagementTab } from "./UserManagementTab";
 import { DepartmentManagementTab } from "./DepartmentManagementTab";
@@ -37,6 +37,19 @@ import { OrgAndAccessTab } from "./OrgAndAccessTab";
 import { SuperAdminWorkflowTab } from "./SuperAdminWorkflowTab";
 import { SystemMaintenanceTab } from "./SystemMaintenanceTab";
 import type { SuperAdminTab, SuperAdminState } from "./types";
+
+/** Tile colour classes for the nine Super Admin applications (coordinated palette). */
+export const APP_TILE_COLORS: Record<SuperAdminTab, string> = {
+  overview: "bg-brand text-white",
+  users: "bg-brand-teal text-white",
+  departments: "bg-brand-sky text-white",
+  rbac: "bg-brand-deepgreen text-white",
+  invitations: "bg-brand-gold text-white",
+  audit: "bg-brand-magenta text-white",
+  settings: "bg-brand text-white",
+  workflows: "bg-brand-orange text-white",
+  maintenance: "bg-brand-teal text-white",
+};
 
 export const SUPERADMIN_TABS: {
   id: SuperAdminTab;
@@ -71,8 +84,29 @@ export function SuperAdminDashboard({
 }: SuperAdminDashboardProps = {}) {
   const { currentUser } = useIMS();
   const adminEmail = currentUser?.email ?? "system administrator";
-  const adminName = currentUser?.name ?? adminEmail;
+  // Derive display name dynamically from the authenticated email — never hard-coded.
+  const adminName = displayNameFromEmail(adminEmail);
+  const adminInitials = initialsFromDisplayName(adminName);
+  const [authEmail, setAuthEmail] = useState<string | null>(adminEmail);
   const [internalTab, setInternalTab] = useState<SuperAdminTab>("overview");
+
+  // Resolve the authoritative authenticated email from the session so the
+  // header always reflects the signed-in account (not a stale persona).
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (!active) return;
+      const email = data.user?.email ?? null;
+      if (email) setAuthEmail(email);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const effectiveEmail = authEmail ?? adminEmail;
+  const effectiveName = displayNameFromEmail(effectiveEmail);
+  const effectiveInitials = initialsFromDisplayName(effectiveName);
 
   const tab = activeModuleTab ?? internalTab;
   const setTab = (newTab: SuperAdminTab) => {
@@ -270,15 +304,14 @@ export function SuperAdminDashboard({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <ShieldAlert className="w-6 h-6 text-emerald-500" />
+            <ShieldCheck className="w-6 h-6 text-emerald-500" />
             Super Admin Control Centre
           </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
-            Lead System Administrator & Super Admin — Edunite2Serve EMIS
-          </p>
+          <p className="text-sm font-semibold text-foreground mt-0.5">{effectiveName}</p>
+          <p className="text-sm text-muted-foreground mt-0.5">Super Admin</p>
           <p className="text-xs text-muted-foreground mt-1">
-            Signed in as {adminName} ({adminEmail}). Role and permissions are enforced by the
-            backend — not by this display.
+            Signed in as {effectiveEmail}. Role and permissions are enforced by the backend — not by
+            this display.
           </p>
         </div>
         <button
@@ -374,7 +407,7 @@ function Auth2FATab({ staffList }: { staffList: any[] }) {
           label="Bound, No 2FA"
           value={notEnrolled.length}
           tone="amber"
-          icon={ShieldAlert}
+          icon={ShieldCheck}
         />
         <StatCard label="Not Bound" value={unbound.length} tone="muted" icon={Users} />
       </div>
@@ -417,7 +450,7 @@ function Auth2FATab({ staffList }: { staffList: any[] }) {
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-600">
-                          <ShieldAlert className="w-3.5 h-3.5" /> Not enrolled
+                          <ShieldCheck className="w-3.5 h-3.5" /> Not enrolled
                         </span>
                       )}
                     </td>

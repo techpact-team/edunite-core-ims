@@ -50,6 +50,13 @@
   /* Edunite2Serve standard brand colour (teal-green) */
   --color-brand: var(--brand);
 
+  /* Edunite2Serve coordinated palette tokens */
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-sky: var(--brand-sky);
+  --color-brand-deepgreen: var(--brand-deepgreen);
+  --color-brand-navy: var(--brand-navy);
+  --color-brand-supporting: var(--brand-supporting);
+
   /* Status accents */
   --color-brand-green: var(--brand-green);
   --color-brand-cyan: var(--brand-cyan);
@@ -89,12 +96,23 @@
   --input: oklch(0.9 0.005 250);
   --ring: var(--brand);
 
+  /* Edunite2Serve coordinated palette (oklch approximations) */
+  --brand: oklch(0.52 0.1 178); /* Primary Green #008A65 */
+  --brand-teal: oklch(0.5 0.09 210); /* Teal #007F86 */
+  --brand-sky: oklch(0.62 0.1 230); /* Sky Blue #2696C2 */
+  --brand-gold: oklch(0.78 0.15 85); /* Golden Yellow #E9AD22 */
+  --brand-orange: oklch(0.68 0.16 55); /* Orange #EA751B */
+  --brand-magenta: oklch(0.58 0.2 340); /* Magenta #BE3797 */
+  --brand-deepgreen: oklch(0.42 0.09 175); /* Deep Green for Org & Access */
+  --brand-navy: oklch(0.34 0.06 250); /* Navy text #172B3A */
+  --brand-supporting: oklch(0.6 0.02 255); /* Supporting text #64748B */
+
   /* Status accents */
   --brand-green: oklch(0.55 0.13 150);
   --brand-cyan: oklch(0.62 0.1 220);
+  --brand-gold: oklch(0.78 0.15 85);
   --brand-orange: oklch(0.68 0.16 55);
   --brand-magenta: oklch(0.58 0.2 340);
-  --brand-gold: oklch(0.78 0.15 85);
 
   --chart-1: var(--brand);
   --chart-2: oklch(0.55 0.13 150);
