@@ -21,7 +21,7 @@ import {
   ShieldCheck,
   Settings,
   FolderKanban,
-  Network,
+  Mail,
   Lock,
   Wrench,
   CheckCheck,
@@ -85,54 +85,55 @@ const ALL_MODULES: LauncherModule[] = [
   { id: "notifications", label: "Notifications", icon: Bell, tile: "bg-brand-orange text-white" },
 ];
 
-/** Superadmin-only administration modules. */
-const ADMIN_MODULES: LauncherModule[] = [
+/**
+ * The nine approved Super Admin applications. These are the ONLY tiles shown in
+ * the Super Admin launcher. Each maps to an existing working module rendered
+ * inside the Super Admin Control Centre (see AppShell tab routing).
+ */
+const SUPER_ADMIN_APPS: LauncherModule[] = [
+  { id: "super-admin", label: "Overview", icon: LayoutDashboard, tile: "bg-brand text-white" },
+  { id: "admin-users", label: "User Management", icon: Users, tile: "bg-brand-cyan text-white" },
   {
-    id: "admin-users",
-    label: "User Management",
-    icon: Users,
-    tile: "bg-brand text-white",
-  },
-  {
-    id: "admin-org-access",
-    label: "Organisation & Access",
-    icon: Network,
-    tile: "bg-brand-cyan text-white",
-    children: [
-      { id: "departments", label: "Departments" },
-      { id: "admin-roles", label: "Roles" },
-      { id: "admin-permissions", label: "Permissions" },
-    ],
-  },
-  {
-    id: "admin-settings",
-    label: "System Settings",
-    icon: Settings,
+    id: "admin-departments",
+    label: "Departments & Roles",
+    icon: Building2,
     tile: "bg-brand-green text-white",
   },
   {
-    id: "admin-workflow",
-    label: "Workflow Management",
-    icon: FolderKanban,
+    id: "admin-org",
+    label: "Organisation & Access",
+    icon: ShieldCheck,
+    tile: "bg-brand-magenta text-white",
+  },
+  {
+    id: "admin-invitations",
+    label: "Invitations & Notifications",
+    icon: Mail,
     tile: "bg-brand-gold text-white",
   },
   {
     id: "admin-security",
     label: "Security & Auditing",
     icon: Lock,
-    tile: "bg-brand-magenta text-white",
+    tile: "bg-brand-orange text-white",
+  },
+  {
+    id: "admin-settings",
+    label: "System Settings",
+    icon: Settings,
+    tile: "bg-brand text-white",
+  },
+  {
+    id: "admin-workflows",
+    label: "Workflow Management",
+    icon: FolderKanban,
+    tile: "bg-brand-cyan text-white",
   },
   {
     id: "admin-maintenance",
     label: "System Maintenance",
     icon: Wrench,
-    tile: "bg-brand-orange text-white",
-  },
-  {
-    id: "emis-workflows",
-    label: "EMIS Roles (D01–D33)",
-    icon: Network,
-    tile: "bg-emerald-600 text-white",
+    tile: "bg-brand-green text-white",
   },
 ];
 
@@ -144,17 +145,9 @@ function visibleModules(role: UserRole): LauncherModule[] {
   const isSuperAdmin = role === "system_admin" || role === "platform_admin";
 
   if (isSuperAdmin) {
-    // Superadmin: Super Admin Centre + full operational modules + administration centre.
-    return [
-      {
-        id: "super-admin",
-        label: "Super Admin Centre",
-        icon: ShieldCheck,
-        tile: "bg-emerald-600 text-white",
-      },
-      ...ALL_MODULES,
-      ...ADMIN_MODULES,
-    ];
+    // Super Admin sees exactly the nine approved administrative applications.
+    // No operational/departmental tiles, no legacy duplicates.
+    return SUPER_ADMIN_APPS;
   }
 
   const modules: LauncherModule[] = [ALL_MODULES[0]!]; // dashboard always

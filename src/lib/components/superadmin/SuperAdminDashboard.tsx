@@ -17,6 +17,7 @@ import {
   Activity,
   GitFork,
   Wrench,
+  ChevronRight,
 } from "lucide-react";
 import {
   getSuperAdminOverviewFn,
@@ -273,8 +274,11 @@ export function SuperAdminDashboard({
             Super Admin Control Centre
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Signed in as {adminName} ({adminEmail}) — system administration, user management, and
-            organisational configuration.
+            Lead System Administrator & Super Admin — Edunite2Serve EMIS
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            Signed in as {adminName} ({adminEmail}). Role and permissions are enforced by the
+            backend — not by this display.
           </p>
         </div>
         <button
@@ -293,26 +297,22 @@ export function SuperAdminDashboard({
         </div>
       )}
 
-      {/* Tab navigation */}
-      <div className="flex flex-wrap gap-1.5 border-b border-border pb-px">
-        {SUPERADMIN_TABS.map((t) => {
-          const active = tab === t.id;
-          return (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-t-lg border-b-2 transition-colors ${
-                active
-                  ? "border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20"
-                  : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/40"
-              }`}
-            >
-              <t.icon className="w-4 h-4" />
-              <span className="hidden sm:inline">{t.label}</span>
-              <span className="sm:hidden">{t.label.split(" ")[0]}</span>
-            </button>
-          );
-        })}
+      {/* Active application breadcrumb — the nine apps live in the launcher */}
+      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <button
+          onClick={() => setTab("overview")}
+          className="font-medium text-emerald-600 dark:text-emerald-400 hover:underline"
+        >
+          Overview
+        </button>
+        {tab !== "overview" && (
+          <>
+            <ChevronRight className="w-4 h-4" />
+            <span className="font-semibold text-foreground">
+              {SUPERADMIN_TABS.find((t) => t.id === tab)?.label ?? tab}
+            </span>
+          </>
+        )}
       </div>
 
       {/* Tab content */}
