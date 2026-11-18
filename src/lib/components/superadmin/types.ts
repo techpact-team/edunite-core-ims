@@ -3,15 +3,13 @@ import type { SuperAdminOverviewStats, SuperAdminStaffItem } from "@/lib/superad
 export type SuperAdminTab =
   | "overview"
   | "users"
-  | "roster"
   | "departments"
   | "rbac"
   | "invitations"
-  | "workflows"
   | "audit"
   | "settings"
-  | "maintenance"
-  | "auth2fa";
+  | "workflows"
+  | "maintenance";
 
 export interface SuperAdminState {
   stats: SuperAdminOverviewStats | null;

@@ -35,16 +35,26 @@ import { SuperAdminWorkflowTab } from "./SuperAdminWorkflowTab";
 import { SystemMaintenanceTab } from "./SystemMaintenanceTab";
 import type { SuperAdminTab, SuperAdminState } from "./types";
 
-const TABS: { id: SuperAdminTab; label: string; icon: typeof LayoutDashboard }[] = [
+export const SUPERADMIN_TABS: {
+  id: SuperAdminTab;
+  label: string;
+  sublabel?: string;
+  icon: typeof LayoutDashboard;
+}[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "users", label: "User Management", icon: Users },
+  {
+    id: "users",
+    label: "User Management",
+    sublabel: "includes Staff Directory",
+    icon: Users,
+  },
   { id: "departments", label: "Departments & Roles", icon: Building2 },
   { id: "rbac", label: "Organisation & Access", icon: ShieldCheck },
   { id: "invitations", label: "Invitations & Notifications", icon: Mail },
-  { id: "workflows", label: "Workflow Management", icon: Shield },
   { id: "audit", label: "Security & Auditing", icon: ScrollText },
   { id: "settings", label: "System Settings", icon: Settings },
-  { id: "maintenance", label: "System Maintenance", icon: Activity },
+  { id: "workflows", label: "Workflow Management", icon: GitFork },
+  { id: "maintenance", label: "System Maintenance", icon: Wrench },
 ];
 
 export function SuperAdminDashboard() {
