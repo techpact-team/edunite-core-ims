@@ -589,7 +589,7 @@ export interface ComplianceObligation {
   id: string;
   reference: string;
   obligation: string;
-  authority: string; // e.g. "Kenya Revenue Authority", "Donor Agreement"
+  authority: string; // e.g. statutory authority, Donor Agreement
   category: "Statutory" | "Donor" | "Employment" | "Contractual" | "Regulatory";
   dueDate: string;
   evidenceRef: string;

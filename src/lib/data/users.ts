@@ -22,7 +22,7 @@ export const INITIAL_USERS: UserAccount[] = [
     contractStartDate: "2022-01-15",
     contractEndDate: "2027-01-14",
     phone: "+254 700 999 888",
-    address: "Upper Hill, Nairobi, Kenya",
+    address: "", // personal address not yet confirmed — left blank for verification
     leaveBalance: { annual: 21, sick: 10, compassionate: 5, maternityPaternity: 0 },
     acknowledgedPolicyIds: [],
   },

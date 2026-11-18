@@ -8,6 +8,7 @@ import { OperationsModule } from "./OperationsModule";
 import { GovernanceAndReports } from "./GovernanceAndReports";
 import { ExecutiveDashboard } from "./ExecutiveDashboard";
 import { AdminSettingsModule } from "./AdminSettingsModule";
+import { SuperAdminDashboard } from "./superadmin/SuperAdminDashboard";
 import { MyTasksView } from "./workflow/MyTasksView";
 import { EMISWorkflowsDashboard } from "./EMISWorkflowsDashboard";
 import { ComplianceAuditView } from "./workflow/compliance/ComplianceAuditView";

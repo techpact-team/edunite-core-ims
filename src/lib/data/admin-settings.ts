@@ -14,15 +14,20 @@ export const INITIAL_ORG_SETTINGS: OrgSettings = {
   tagline: "Enterprise for Wholeness",
   logoUrl:
     "https://vibe.filesafe.space/1794402760003288526/attachments/e77fc155-ec50-48a8-9745-7e57155f01f8.jpg",
-  address: "Nairobi, Kenya",
+  // Physical address is not yet confirmed — left blank for the administrator to verify.
+  address: "",
   officialEmail: "info@edunite2serve.org",
-  phone: "+254 700 000 000",
+  // Telephone number is not yet confirmed — left blank for the administrator to verify.
+  phone: "",
   website: "https://edunite2serve.org",
-  registrationNo: "NGO/REG/0001",
-  country: "Kenya",
-  timezone: "Africa/Nairobi (EAT, UTC+3)",
+  // Registration number is not yet confirmed — left blank for the administrator to verify.
+  registrationNo: "",
+  // Operating country is not yet confirmed — left blank for the administrator to verify.
+  country: "",
+  timezone: "Africa/Blantyre",
   dateFormat: "DD MMM YYYY",
-  currency: "USD",
+  // Reporting currency is not yet confirmed — left blank for the administrator to verify.
+  currency: "",
   emailSignature:
     "Edunite2Serve — Enterprise for Wholeness\nThis message is confidential and intended solely for the addressee.",
 };

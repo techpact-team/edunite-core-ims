@@ -50,10 +50,19 @@ export interface SuperAdminInvitationItem {
 export interface SuperAdminOverviewStats {
   totalRosterStaff: number;
   activeAccounts: number;
+  suspendedAccounts: number;
   pendingInvitations: number;
   departmentsCount: number;
   twoFactorEnrolledCount: number;
   totalAuditEvents: number;
+  recentAuditEvents: {
+    id: string;
+    action: string;
+    actor_id: string;
+    outcome: string;
+    details: string;
+    created_at: string;
+  }[];
   departments: {
     code: string;
     name: string;
@@ -88,6 +97,13 @@ export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler
     .from("emis_security_audit_logs")
     .select("*", { count: "exact", head: true });
 
+  // Fetch recent audit events (latest 8)
+  const { data: recentAudit } = await (supabaseAdmin as any)
+    .from("emis_security_audit_logs")
+    .select("id, action, actor_id, outcome, details, created_at")
+    .order("created_at", { ascending: false })
+    .limit(8);
+
   // Fetch auth users to inspect 2FA / factors
   const { data: authData } = await supabaseAdmin.auth.admin.listUsers({
     page: 1,
@@ -96,6 +112,7 @@ export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler
   const authUsers = authData?.users ?? [];
 
   const activeBindings = (bindings ?? []).filter((b: any) => b.is_active);
+  const suspendedBindings = (bindings ?? []).filter((b: any) => !b.is_active);
   const activeStaffIds = new Set(activeBindings.map((b: any) => b.staff_id));
 
   // Calculate 2FA per auth user
@@ -146,10 +163,19 @@ export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler
   const stats: SuperAdminOverviewStats = {
     totalRosterStaff: staff.length,
     activeAccounts: activeBindings.length,
+    suspendedAccounts: suspendedBindings.length,
     pendingInvitations: pendingInvs,
     departmentsCount: deptMap.size,
     twoFactorEnrolledCount: twoFactorCount,
     totalAuditEvents: auditCount ?? 0,
+    recentAuditEvents: (recentAudit ?? []).map((r: any) => ({
+      id: r.id,
+      action: r.action,
+      actor_id: r.actor_id,
+      outcome: r.outcome,
+      details: r.details,
+      created_at: r.created_at,
+    })),
     departments: Array.from(deptMap.values()),
   };
 
