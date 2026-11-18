@@ -108,12 +108,17 @@ export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler
     .order("created_at", { ascending: false })
     .limit(8);
 
-  // Fetch auth users to inspect 2FA / factors
-  const { data: authData } = await supabaseAdmin.auth.admin.listUsers({
-    page: 1,
-    perPage: 100,
-  });
-  const authUsers = authData?.users ?? [];
+  // Fetch auth users to inspect 2FA / factors — degrade gracefully if unavailable
+  let authUsers: any[] = [];
+  try {
+    const { data: authData } = await supabaseAdmin.auth.admin.listUsers({
+      page: 1,
+      perPage: 100,
+    });
+    authUsers = authData?.users ?? [];
+  } catch {
+    authUsers = [];
+  }
 
   const activeBindings = (bindings ?? []).filter((b: any) => b.is_active);
   const suspendedBindings = (bindings ?? []).filter((b: any) => !b.is_active);
@@ -224,11 +229,16 @@ export const getSuperAdminStaffListFn = createServerFn({ method: "GET" }).handle
     .select("*")
     .order("created_at", { ascending: false });
 
-  const { data: authData } = await supabaseAdmin.auth.admin.listUsers({
-    page: 1,
-    perPage: 100,
-  });
-  const authUsers = authData?.users ?? [];
+  let authUsers: any[] = [];
+  try {
+    const { data: authData } = await supabaseAdmin.auth.admin.listUsers({
+      page: 1,
+      perPage: 100,
+    });
+    authUsers = authData?.users ?? [];
+  } catch {
+    authUsers = [];
+  }
 
   const bindingByStaff = new Map<string, any>();
   for (const b of bindings ?? []) {

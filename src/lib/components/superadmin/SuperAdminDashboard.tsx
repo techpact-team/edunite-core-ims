@@ -100,12 +100,17 @@ export function SuperAdminDashboard({
   const loadAll = useCallback(async () => {
     setState((s) => ({ ...s, refreshing: true, error: null }));
     try {
-      const [overviewRes, staffRes, auditRes, grantsRes] = await Promise.all([
+      const [overviewR, staffR, auditR, grantsR] = await Promise.allSettled([
         getOverview(),
         getStaffList(),
         getAuditLogs({ data: { limit: 100 } }),
         getAccessGrants({ data: {} }),
       ]);
+
+      const overviewRes = overviewR.status === "fulfilled" ? overviewR.value : null;
+      const staffRes = staffR.status === "fulfilled" ? staffR.value : null;
+      const auditRes = auditR.status === "fulfilled" ? auditR.value : null;
+      const grantsRes = grantsR.status === "fulfilled" ? grantsR.value : null;
 
       const staffList = (staffRes as any)?.staff ?? [];
       // Derive invitations from staff list invitation status for the Invitations tab
@@ -125,6 +130,10 @@ export function SuperAdminDashboard({
           createdAt: s.boundAt ?? new Date().toISOString(),
         }));
 
+      const failed = [overviewR, staffR, auditR, grantsR].filter(
+        (r) => r.status === "rejected",
+      ) as PromiseRejectedResult[];
+
       setState({
         stats: (overviewRes as any)?.stats ?? null,
         staffList,
@@ -132,7 +141,10 @@ export function SuperAdminDashboard({
         accessGrants: (grantsRes as any)?.grants ?? [],
         loading: false,
         refreshing: false,
-        error: null,
+        error:
+          failed.length > 0
+            ? "Some data could not be loaded. Click Refresh to retry, or check your connection."
+            : null,
       });
       setInvitations(invList);
     } catch (err: any) {
@@ -140,7 +152,7 @@ export function SuperAdminDashboard({
         ...s,
         loading: false,
         refreshing: false,
-        error: err?.message ?? "Failed to load super admin data.",
+        error: "Unable to load dashboard data. Please refresh or try again.",
       }));
     }
   }, [getOverview, getStaffList, getAuditLogs, getAccessGrants]);
