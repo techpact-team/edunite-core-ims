@@ -59,11 +59,22 @@ export const SUPERADMIN_TABS: {
   { id: "maintenance", label: "System Maintenance", icon: Wrench },
 ];
 
-export function SuperAdminDashboard() {
+interface SuperAdminDashboardProps {
+  activeModuleTab?: SuperAdminTab;
+  onNavigateModule?: (tab: SuperAdminTab) => void;
+}
+
+export function SuperAdminDashboard({ activeModuleTab, onNavigateModule }: SuperAdminDashboardProps = {}) {
   const { currentUser } = useIMS();
   const adminEmail = currentUser?.email ?? "system administrator";
   const adminName = currentUser?.name ?? adminEmail;
-  const [tab, setTab] = useState<SuperAdminTab>("overview");
+  const [internalTab, setInternalTab] = useState<SuperAdminTab>("overview");
+  
+  const tab = activeModuleTab ?? internalTab;
+  const setTab = (newTab: SuperAdminTab) => {
+    setInternalTab(newTab);
+    onNavigateModule?.(newTab);
+  };
   const [state, setState] = useState<SuperAdminState>({
     stats: null,
     staffList: [],

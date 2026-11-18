@@ -45,37 +45,52 @@ function ShellWithAuth() {
 
         <main className="flex-1 w-full min-w-0">
           <div className="max-w-[1280px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
-            {activeTab === "super-admin" && <SuperAdminDashboard />}
-            {activeTab === "dashboard" && (
-              <ExecutiveDashboard onNavigate={(t: string) => setActiveTab(t)} />
-            )}
-            {activeTab === "emis-workflows" && (
-              <EMISWorkflowsDashboard onNavigate={(t: string) => setActiveTab(t)} />
-            )}
-            {activeTab === "my-tasks" && (
-              <MyTasksView
-                selectedEntity={selectedEntity}
-                onNavigate={(t: string) => setActiveTab(t)}
+            {/* Super Admin & Administrative Applications */}
+            {(activeTab === "super-admin" ||
+              activeTab === "admin-users" ||
+              activeTab === "admin-org" ||
+              activeTab === "admin-invitations" ||
+              activeTab === "admin-workflows" ||
+              activeTab === "admin-security" ||
+              activeTab === "admin-maintenance" ||
+              activeTab === "admin-settings" ||
+              activeTab === "admin-departments") && (
+              <SuperAdminDashboard
+                activeModuleTab={
+                  activeTab === "admin-users"
+                    ? "users"
+                    : activeTab === "admin-org"
+                      ? "rbac"
+                      : activeTab === "admin-invitations"
+                        ? "invitations"
+                        : activeTab === "admin-workflows"
+                          ? "workflows"
+                          : activeTab === "admin-security"
+                            ? "audit"
+                            : activeTab === "admin-maintenance"
+                              ? "maintenance"
+                              : activeTab === "admin-settings"
+                                ? "settings"
+                                : activeTab === "admin-departments"
+                                  ? "departments"
+                                  : undefined
+                }
+                onNavigateModule={(tabId) => {
+                  const map: Record<string, string> = {
+                    overview: "super-admin",
+                    users: "admin-users",
+                    departments: "admin-departments",
+                    rbac: "admin-org",
+                    invitations: "admin-invitations",
+                    audit: "admin-security",
+                    settings: "admin-settings",
+                    workflows: "admin-workflows",
+                    maintenance: "admin-maintenance",
+                  };
+                  setActiveTab(map[tabId] ?? "super-admin");
+                }}
               />
             )}
-            {activeTab === "self-service" && <EmployeeSelfService />}
-            {activeTab === "policies" && <GovernanceAndReports view="policies" />}
-            {activeTab === "hr-module" && <HRModule />}
-            {activeTab === "finance-module" && <FinanceModule selectedEntity={selectedEntity} />}
-            {activeTab === "procurement" && (
-              <OperationsModule defaultSection="procurement" selectedEntity={selectedEntity} />
-            )}
-            {activeTab === "grants-assets" && <OperationsModule defaultSection="grants-assets" />}
-            {activeTab === "departments" && <GovernanceAndReports view="departments" />}
-            {activeTab === "forms" && <GovernanceAndReports view="forms" />}
-            {activeTab === "audit-logs" && (
-              <div className="space-y-6">
-                <ComplianceAuditView selectedEntity={selectedEntity} />
-                <GovernanceAndReports view="audit" />
-              </div>
-            )}
-            {activeTab === "notifications" && <GovernanceAndReports view="notifications" />}
-            {activeTab === "admin-settings" && <AdminSettingsModule />}
           </div>
         </main>
 
