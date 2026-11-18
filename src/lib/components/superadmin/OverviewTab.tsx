@@ -334,11 +334,7 @@ function AttentionCard({
     >
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-foreground">{label}</span>
-        <span
-          className={`px-2.5 py-1 rounded-full text-sm font-bold ${toneClass}`}
-        >
-          {count}
-        </span>
+        <span className={`px-2.5 py-1 rounded-full text-sm font-bold ${toneClass}`}>{count}</span>
       </div>
     </button>
   );

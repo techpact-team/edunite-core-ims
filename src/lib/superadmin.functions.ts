@@ -170,14 +170,11 @@ export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler
   // Accounts awaiting configuration: bound staff with missing email or dashboard assignment
   const accountsAwaitingConfig = (staff ?? []).filter(
     (s: any) =>
-      activeStaffIds.has(s.staff_id) &&
-      (!s.email || !s.dashboard_key || !s.dashboard_name),
+      activeStaffIds.has(s.staff_id) && (!s.email || !s.dashboard_key || !s.dashboard_name),
   ).length;
 
   // Missing dashboard assignments: all staff without a dashboard_key
-  const missingDashboardAssignments = (staff ?? []).filter(
-    (s: any) => !s.dashboard_key,
-  ).length;
+  const missingDashboardAssignments = (staff ?? []).filter((s: any) => !s.dashboard_key).length;
 
   // Security warnings: failed audit events in the recent window
   const securityWarnings = (recentAudit ?? []).filter(

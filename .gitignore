@@ -17,6 +17,12 @@ dist-ssr
 *.local
 src/tailwind.config.vibe.json
 
+# Environment files — never commit secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars
