@@ -8,7 +8,6 @@ import {
   Building2,
   ShieldCheck,
   Mail,
-  Lock,
   ScrollText,
   Settings,
   RefreshCw,
@@ -29,6 +28,7 @@ import {
 import { requestPasswordResetFn } from "@/lib/password-reset.functions";
 import { useIMS } from "@/lib/ims-context";
 import { displayNameFromEmail, initialsFromDisplayName } from "@/lib/display-name";
+import { OrgSettingsPanel } from "../admin/OrgSettingsPanel";
 import { OverviewTab } from "./OverviewTab";
 import { UserManagementTab } from "./UserManagementTab";
 import { DepartmentManagementTab } from "./DepartmentManagementTab";
@@ -392,79 +392,6 @@ export function SuperAdminDashboard({
 }
 
 /* ------------------------------------------------------------------ */
-/* Authentication & 2FA tab — shows enrollment status per bound user.  */
-/* ------------------------------------------------------------------ */
-function Auth2FATab({ staffList }: { staffList: any[] }) {
-  const enrolled = staffList.filter((s) => s.twoFactorEnrolled);
-  const notEnrolled = staffList.filter((s) => s.authUserId && !s.twoFactorEnrolled);
-  const unbound = staffList.filter((s) => !s.authUserId);
-
-  return (
-    <div className="space-y-6">
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard label="2FA Enrolled" value={enrolled.length} tone="brand" icon={Lock} />
-        <StatCard
-          label="Bound, No 2FA"
-          value={notEnrolled.length}
-          tone="amber"
-          icon={ShieldCheck}
-        />
-        <StatCard label="Not Bound" value={unbound.length} tone="muted" icon={Users} />
-      </div>
-
-      <div className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-3">
-        <h3 className="font-semibold text-foreground text-base flex items-center gap-2">
-          <Lock className="w-4 h-4 text-primary" />
-          Two-Factor Authentication Status
-        </h3>
-        <p className="text-sm text-muted-foreground">
-          2FA is enforced at the authentication-provider level. Users without a verified second
-          factor cannot access EMIS records (RLS requires <code>aal2</code>).
-        </p>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead>
-              <tr className="border-b border-border text-xs font-semibold text-muted-foreground uppercase">
-                <th className="py-2.5 px-3">Staff</th>
-                <th className="py-2.5 px-3">Email</th>
-                <th className="py-2.5 px-3">2FA Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60">
-              {staffList
-                .filter((s) => s.authUserId)
-                .map((s) => (
-                  <tr key={s.staffId} className="hover:bg-muted/30">
-                    <td className="py-2.5 px-3">
-                      <span className="font-mono text-xs font-bold text-primary mr-1.5">
-                        {s.staffId}
-                      </span>
-                      <span className="font-medium text-foreground">{s.fullName}</span>
-                    </td>
-                    <td className="py-2.5 px-3 text-muted-foreground">{s.email ?? "—"}</td>
-                    <td className="py-2.5 px-3">
-                      {s.twoFactorEnrolled ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
-                          <Lock className="w-3.5 h-3.5" /> Enrolled
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-gold">
-                          <ShieldCheck className="w-3.5 h-3.5" /> Not enrolled
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* Audit logs tab                                                      */
 /* ------------------------------------------------------------------ */
 function AuditLogsTab({ logs }: { logs: any[] }) {
@@ -542,66 +469,59 @@ function AuditLogsTab({ logs }: { logs: any[] }) {
 /* System settings tab — essential configuration status.              */
 /* ------------------------------------------------------------------ */
 function SystemSettingsTab() {
-  const settings = [
-    {
-      label: "Email Delivery",
-      value: "Hostinger SMTP (emis@edunite2serve.org)",
-      status: "configured",
-    },
-    {
-      label: "Application Domain",
-      value: "emis.edunite2serve.org",
-      status: "configured",
-    },
-    {
-      label: "Authentication Provider",
-      value: "Cloud Auth (email + password + 2FA)",
-      status: "configured",
-    },
-    {
-      label: "Database",
-      value: "Cloud Postgres (RLS enforced)",
-      status: "configured",
-    },
-    {
-      label: "File Storage",
-      value: "Private bucket: emis-evidence",
-      status: "configured",
-    },
-    {
-      label: "Staff Roster",
-      value: "33 entries across 8 departments",
-      status: "configured",
-    },
+  const { state } = useIMS();
+  const org = state.orgSettings;
+
+  const integrationSettings = [
+    { label: "Email Delivery", value: "Hostinger SMTP (emis@edunite2serve.org)" },
+    { label: "Application Domain", value: "emis.edunite2serve.org" },
+    { label: "Authentication Provider", value: "Cloud Auth (email + password + 2FA)" },
+    { label: "Database", value: "Cloud Postgres (RLS enforced)" },
+    { label: "File Storage", value: "Private bucket: emis-evidence" },
+    { label: "Staff Roster", value: "33 entries across 8 departments" },
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div className="p-4 rounded-xl border border-border bg-card shadow-sm">
         <h3 className="font-semibold text-foreground text-base flex items-center gap-2">
           <Settings className="w-4 h-4 text-primary" />
-          Essential System Settings
+          Organisation Profile & Branding
         </h3>
         <p className="text-sm text-muted-foreground mt-0.5">
-          Current configuration status for core platform integrations.
+          Editable organisation settings — saved to persistent storage and reflected across the
+          application. Timezone: {org.timezone}. Unconfirmed fields are left blank for the
+          administrator to verify.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        {settings.map((s) => (
-          <div
-            key={s.label}
-            className="p-4 rounded-xl border border-border bg-card shadow-sm flex items-center justify-between"
-          >
-            <div>
-              <div className="text-sm font-semibold text-foreground">{s.label}</div>
-              <div className="text-xs text-muted-foreground mt-0.5">{s.value}</div>
+      <OrgSettingsPanel />
+
+      <div className="p-5 rounded-xl border border-border bg-card shadow-sm space-y-4">
+        <h4 className="font-semibold text-foreground text-sm flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-primary" />
+          Integration & Service Status
+        </h4>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {integrationSettings.map((s) => (
+            <div
+              key={s.label}
+              className="p-3 rounded-lg border border-border/60 bg-muted/30 flex items-center justify-between"
+            >
+              <div>
+                <div className="text-sm font-semibold text-foreground">{s.label}</div>
+                <div className="text-xs text-muted-foreground mt-0.5">{s.value}</div>
+              </div>
+              <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-primary/10 text-primary">
+                configured
+              </span>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
-              {s.status}
-            </span>
-          </div>
-        ))}
+          ))}
+        </div>
+        <p className="text-xs text-muted-foreground">
+          Integration status reflects configuration only — not independently verified delivery. Run
+          diagnostics from System Maintenance to check live connectivity.
+        </p>
       </div>
     </div>
   );
