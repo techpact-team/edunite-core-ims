@@ -19,7 +19,7 @@ export function defaultTabForRole(role: UserRole): string {
   switch (role) {
     case "system_admin":
     case "platform_admin":
-      return "admin-settings";
+      return "super-admin";
     case "executive_director":
     case "board":
       return "dashboard";

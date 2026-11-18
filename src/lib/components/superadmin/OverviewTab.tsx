@@ -43,9 +43,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
             <UserCheck className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight">
-              {stats?.activeAccounts ?? 0}
-            </span>
+            <span className="text-3xl font-bold tracking-tight">{stats?.activeAccounts ?? 0}</span>
             <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
               bound & active
             </span>
@@ -95,7 +93,9 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
             </span>
             <span className="text-xs text-muted-foreground">enrolled factors</span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">TOTP Authenticator app enforced (AAL2)</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            TOTP Authenticator app enforced (AAL2)
+          </p>
         </div>
 
         <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
@@ -179,7 +179,9 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Activity className="w-5 h-5 text-emerald-500" />
-            <h3 className="font-semibold text-foreground text-lg">Recent Administrative Activity</h3>
+            <h3 className="font-semibold text-foreground text-lg">
+              Recent Administrative Activity
+            </h3>
           </div>
           <button
             onClick={() => onSelectTab("audit")}

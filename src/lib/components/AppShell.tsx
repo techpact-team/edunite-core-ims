@@ -39,6 +39,7 @@ function Shell() {
 
       <main className="flex-1 w-full min-w-0">
         <div className="max-w-[1280px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+          {activeTab === "super-admin" && <SuperAdminDashboard />}
           {activeTab === "dashboard" && (
             <ExecutiveDashboard onNavigate={(t: string) => setActiveTab(t)} />
           )}

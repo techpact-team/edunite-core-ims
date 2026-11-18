@@ -144,8 +144,17 @@ function visibleModules(role: UserRole): LauncherModule[] {
   const isSuperAdmin = role === "system_admin" || role === "platform_admin";
 
   if (isSuperAdmin) {
-    // Superadmin: full operational modules + administration centre.
-    return [...ALL_MODULES, ...ADMIN_MODULES];
+    // Superadmin: Super Admin Centre + full operational modules + administration centre.
+    return [
+      {
+        id: "super-admin",
+        label: "Super Admin Centre",
+        icon: ShieldCheck,
+        tile: "bg-emerald-600 text-white",
+      },
+      ...ALL_MODULES,
+      ...ADMIN_MODULES,
+    ];
   }
 
   const modules: LauncherModule[] = [ALL_MODULES[0]!]; // dashboard always
