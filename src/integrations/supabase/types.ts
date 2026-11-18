@@ -1436,6 +1436,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      emis_link_enterprise_financial_request: {
+        Args: {
+          p_enterprise_request_id: string
+          p_expected_version: number
+          p_financial_request_id: string
+        }
+        Returns: Json
+      }
       emis_mark_notification_read: {
         Args: { p_notification_id: string }
         Returns: boolean
