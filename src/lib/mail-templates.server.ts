@@ -60,22 +60,23 @@ export function invitationEmail(opts: {
   role: string;
   department: string;
 }): { subject: string; html: string } {
-  const subject = "Welcome to Edunite2Serve IMS — set up your access";
+  const subject = "You're invited to Edunite2Serve EMIS";
   const body = `
-    <p>Your Edunite2Serve Integrated Management System account has been created. To sign in for the first time, you'll need to set up your password using a secure recovery link.</p>
+    <p>You have been invited to join the Edunite2Serve Integrated Management System (EMIS).</p>
     <table role="presentation" cellpadding="0" cellspacing="0" style="margin:18px 0;font-size:15px;color:#334155;">
       <tr><td style="padding:4px 16px 4px 0;font-weight:600;">Name:</td><td>${opts.name}</td></tr>
       <tr><td style="padding:4px 16px 4px 0;font-weight:600;">Email:</td><td>${opts.email}</td></tr>
       <tr><td style="padding:4px 16px 4px 0;font-weight:600;">Role:</td><td>${opts.role}</td></tr>
       <tr><td style="padding:4px 16px 4px 0;font-weight:600;">Department:</td><td>${opts.department}</td></tr>
     </table>
-    <p>Click the button below to open the sign-in page, then use the <strong>“Forgot password?”</strong> link to set your password securely. A recovery link will be emailed to you.</p>`;
+    <p>Select the button below to complete your account setup. Once your account is ready, you can sign in to EMIS and access your assigned workspace.</p>
+    <p style="font-size:14px;color:#64748b;">If you were not expecting this invitation, please contact Edunite2Serve.</p>`;
   return {
     subject,
     html: shell({
-      greeting: `Welcome, ${opts.name.split(" ")[0]}!`,
+      greeting: `Hello, ${opts.name.split(" ")[0]}!`,
       bodyHtml: body,
-      actionLabel: "Sign in to IMS",
+      actionLabel: "Accept Invitation",
       actionUrl: opts.loginUrl,
     }),
   };

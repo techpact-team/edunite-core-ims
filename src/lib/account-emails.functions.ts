@@ -3,10 +3,12 @@ import { z } from "zod";
 import { sendMail } from "./mail.server";
 import { invitationEmail, passwordResetEmail, notificationEmail } from "./mail-templates.server";
 
-const loginUrl = () =>
-  typeof process !== "undefined" && process.env["PUBLIC_SITE_URL"]
-    ? `${process.env["PUBLIC_SITE_URL"]}/auth`
-    : "https://emis.edunite2serve.org/auth";
+const appBaseUrl = () =>
+  (typeof process !== "undefined" && process.env["APP_BASE_URL"]) ||
+  (typeof process !== "undefined" && process.env["PUBLIC_SITE_URL"]) ||
+  "https://emis.edunite2serve.org";
+
+const loginUrl = () => `${appBaseUrl().replace(/\/$/, "")}/auth`;
 
 /* ---------- Account invitation ---------- */
 
@@ -20,12 +22,32 @@ const inviteSchema = z.object({
 export const sendInvitationEmailFn = createServerFn({ method: "POST" })
   .validator((data: unknown) => inviteSchema.parse(data))
   .handler(async ({ data }) => {
+    // Generate a real recovery/setup link via the Supabase Admin API so the
+    // email contains a token that completes the session on click.
+    let setupLink = loginUrl();
+    try {
+      const { getSafeAdmin } = await import("@/lib/safe-admin.server");
+      const admin = await getSafeAdmin();
+      if (admin) {
+        const { data: linkData, error: linkErr } = await admin.auth.admin.generateLink({
+          type: "recovery",
+          email: data.email,
+          options: { redirectTo: loginUrl() },
+        });
+        if (!linkErr && linkData?.properties?.action_link) {
+          setupLink = linkData.properties.action_link;
+        }
+      }
+    } catch (e) {
+      console.warn("[Invitation] link generation fallback:", e);
+    }
+
     const { subject, html } = invitationEmail({
       name: data.name,
       email: data.email,
       role: data.role,
       department: data.department,
-      loginUrl: loginUrl(),
+      loginUrl: setupLink,
     });
     const res = await sendMail({ to: data.email, subject, html });
     return res;
@@ -41,16 +63,19 @@ const resetSchema = z.object({
 export const sendPasswordResetEmailFn = createServerFn({ method: "POST" })
   .validator((data: unknown) => resetSchema.parse(data))
   .handler(async ({ data }) => {
-    let resetUrl = data.resetUrl || `${loginUrl()}`;
+    let resetUrl = data.resetUrl || loginUrl();
     try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
-        type: "recovery",
-        email: data.email,
-        options: { redirectTo: resetUrl },
-      });
-      if (!linkErr && linkData?.properties?.action_link) {
-        resetUrl = linkData.properties.action_link;
+      const { getSafeAdmin } = await import("@/lib/safe-admin.server");
+      const admin = await getSafeAdmin();
+      if (admin) {
+        const { data: linkData, error: linkErr } = await admin.auth.admin.generateLink({
+          type: "recovery",
+          email: data.email,
+          options: { redirectTo: resetUrl },
+        });
+        if (!linkErr && linkData?.properties?.action_link) {
+          resetUrl = linkData.properties.action_link;
+        }
       }
     } catch (e) {
       console.warn("[AdminReset] link generation fallback:", e);

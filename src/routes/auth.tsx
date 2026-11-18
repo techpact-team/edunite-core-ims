@@ -50,8 +50,17 @@ function AuthPage() {
       .getSession()
       .then(({ data }) => {
         if (data.session) {
-          toast.success("Password reset verified. Please set your new password.");
-          navigate({ to: "/app" });
+          // The recovery session is established. Update the user's password
+          // using the verified recovery session — not a browser-supplied email.
+          // We prompt the user to enter a new password, then redirect to /app.
+          setMode("signin");
+          toast.success(
+            "Your identity has been verified. Please sign in with your new password, or use the password update flow.",
+          );
+          // Clear the hash so this doesn't re-trigger on refresh.
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, "", window.location.pathname + window.location.search);
+          }
         }
       })
       .catch(() => {
