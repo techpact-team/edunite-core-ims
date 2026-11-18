@@ -7,6 +7,8 @@ import {
   Smartphone,
   Shield,
   ShieldCheck,
+  ShieldAlert,
+  Building2,
   ChevronRight,
   Activity,
   ScrollText as ScrollTextIcon,
@@ -114,12 +116,16 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
       </div>
 
       {/* Quick navigation */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         {[
           { id: "users", label: "User Management", icon: Users },
           { id: "invitations", label: "Invitations", icon: Mail },
           { id: "rbac", label: "Roles & Permissions", icon: ShieldCheck },
-          { id: "audit", label: "Audit Logs", icon: ScrollTextIcon },
+          { id: "departments", label: "Departments", icon: Building2 },
+          { id: "workflows", label: "Workflow Management", icon: Activity },
+          { id: "audit", label: "Security & Audit", icon: ScrollTextIcon },
+          { id: "settings", label: "System Settings", icon: Shield },
+          { id: "maintenance", label: "System Maintenance", icon: ShieldAlert },
         ].map((q) => (
           <button
             key={q.id}
@@ -171,6 +177,56 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
               </div>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* Administrative Attention Queue */}
+      <div className="p-5 rounded-xl border border-border bg-card shadow-sm space-y-4">
+        <div className="flex items-center gap-2">
+          <ShieldAlert className="w-5 h-5 text-amber-500" />
+          <h3 className="font-semibold text-foreground text-lg">Administrative Attention Queue</h3>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Actionable system administration items requiring attention. No confidential records are
+          exposed here.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <AttentionCard
+            label="Failed Invitations"
+            count={stats?.failedInvitations ?? 0}
+            tone="rose"
+            onClick={() => onSelectTab("invitations")}
+          />
+          <AttentionCard
+            label="Accounts Awaiting Configuration"
+            count={stats?.accountsAwaitingConfig ?? 0}
+            tone="amber"
+            onClick={() => onSelectTab("users")}
+          />
+          <AttentionCard
+            label="Missing Dashboard Assignments"
+            count={stats?.missingDashboardAssignments ?? 0}
+            tone="amber"
+            onClick={() => onSelectTab("rbac")}
+          />
+          <AttentionCard
+            label="Suspended Accounts"
+            count={stats?.suspendedAccounts ?? 0}
+            tone="muted"
+            onClick={() => onSelectTab("users")}
+          />
+          <AttentionCard
+            label="Pending Invitations"
+            count={stats?.pendingInvitations ?? 0}
+            tone="blue"
+            onClick={() => onSelectTab("invitations")}
+          />
+          <AttentionCard
+            label="Security Warnings"
+            count={stats?.securityWarnings ?? 0}
+            tone="rose"
+            onClick={() => onSelectTab("audit")}
+          />
         </div>
       </div>
 
@@ -246,5 +302,44 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
         </div>
       </div>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Attention queue card helper.                                        */
+/* ------------------------------------------------------------------ */
+function AttentionCard({
+  label,
+  count,
+  tone,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  tone: "rose" | "amber" | "muted" | "blue";
+  onClick: () => void;
+}) {
+  const toneClass =
+    tone === "rose"
+      ? "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30"
+      : tone === "amber"
+        ? "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30"
+        : tone === "blue"
+          ? "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30"
+          : "text-muted-foreground bg-muted/40";
+  return (
+    <button
+      onClick={onClick}
+      className="p-4 rounded-xl border border-border bg-card shadow-sm hover:shadow-md hover:border-emerald-400 transition-all text-left"
+    >
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium text-foreground">{label}</span>
+        <span
+          className={`px-2.5 py-1 rounded-full text-sm font-bold ${toneClass}`}
+        >
+          {count}
+        </span>
+      </div>
+    </button>
   );
 }

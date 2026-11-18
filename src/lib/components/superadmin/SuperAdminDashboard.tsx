@@ -27,10 +27,10 @@ import {
   sendStaffInvitationFn,
 } from "@/lib/superadmin.functions";
 import { requestPasswordResetFn } from "@/lib/password-reset.functions";
+import { useIMS } from "@/lib/ims-context";
 import { OverviewTab } from "./OverviewTab";
 import { UserManagementTab } from "./UserManagementTab";
 import { DepartmentManagementTab } from "./DepartmentManagementTab";
-import { RolesTab } from "./RolesTab";
 import { InvitationsTab } from "./InvitationsTab";
 import { OrgAndAccessTab } from "./OrgAndAccessTab";
 import { SuperAdminWorkflowTab } from "./SuperAdminWorkflowTab";
@@ -60,6 +60,9 @@ export const SUPERADMIN_TABS: {
 ];
 
 export function SuperAdminDashboard() {
+  const { currentUser } = useIMS();
+  const adminEmail = currentUser?.email ?? "system administrator";
+  const adminName = currentUser?.name ?? adminEmail;
   const [tab, setTab] = useState<SuperAdminTab>("overview");
   const [state, setState] = useState<SuperAdminState>({
     stats: null,
@@ -135,7 +138,7 @@ export function SuperAdminDashboard() {
   const handleSendInvitation = useCallback(
     async (staffId: string, email: string) => {
       try {
-        const res: any = await sendInvitation({ data: { staffId, email, actorId: "D01" } });
+        const res: any = await sendInvitation({ data: { staffId, email, actorId: adminEmail } });
         if (res?.ok) {
           toast.success(
             res.deliveryStatus === "delivered"
@@ -159,7 +162,7 @@ export function SuperAdminDashboard() {
     async (staffId: string, currentActive: boolean) => {
       try {
         const res: any = await toggleStatus({
-          data: { staffId, setActive: !currentActive, actorId: "D01" },
+          data: { staffId, setActive: !currentActive, actorId: adminEmail },
         });
         if (res?.ok) {
           toast.success(`Account ${!currentActive ? "reactivated" : "suspended"}.`);
@@ -198,7 +201,7 @@ export function SuperAdminDashboard() {
       // For roster-derived invitations, we mark the staff binding inactive.
       try {
         const res: any = await toggleStatus({
-          data: { staffId: invitationId, setActive: false, actorId: "D01" },
+          data: { staffId: invitationId, setActive: false, actorId: adminEmail },
         });
         if (res?.ok) {
           toast.success("Invitation access revoked.");
@@ -244,7 +247,8 @@ export function SuperAdminDashboard() {
             Super Admin Control Centre
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
-            System administration, user management, and organisational configuration.
+            Signed in as {adminName} ({adminEmail}) — system administration, user management, and
+            organisational configuration.
           </p>
         </div>
         <button
@@ -303,7 +307,9 @@ export function SuperAdminDashboard() {
 
         {tab === "departments" && <DepartmentManagementTab staffList={state.staffList} />}
 
-        {tab === "rbac" && <RolesTab staffList={state.staffList} />}
+        {tab === "rbac" && (
+          <OrgAndAccessTab staffList={state.staffList} accessGrants={state.accessGrants} />
+        )}
 
         {tab === "invitations" && (
           <InvitationsTab
@@ -314,9 +320,13 @@ export function SuperAdminDashboard() {
           />
         )}
 
+        {tab === "workflows" && <SuperAdminWorkflowTab />}
+
         {tab === "audit" && <AuditLogsTab logs={state.auditLogs} />}
 
         {tab === "settings" && <SystemSettingsTab />}
+
+        {tab === "maintenance" && <SystemMaintenanceTab />}
       </div>
     </div>
   );

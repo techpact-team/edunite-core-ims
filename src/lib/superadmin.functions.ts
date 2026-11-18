@@ -52,6 +52,10 @@ export interface SuperAdminOverviewStats {
   activeAccounts: number;
   suspendedAccounts: number;
   pendingInvitations: number;
+  failedInvitations: number;
+  accountsAwaitingConfig: number;
+  missingDashboardAssignments: number;
+  securityWarnings: number;
   departmentsCount: number;
   twoFactorEnrolledCount: number;
   totalAuditEvents: number;
@@ -159,12 +163,36 @@ export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler
   const pendingInvs = (invitations ?? []).filter(
     (inv: any) => inv.activation_status === "pending",
   ).length;
+  const failedInvs = (invitations ?? []).filter(
+    (inv: any) => inv.delivery_status === "failed",
+  ).length;
+
+  // Accounts awaiting configuration: bound staff with missing email or dashboard assignment
+  const accountsAwaitingConfig = (staff ?? []).filter(
+    (s: any) =>
+      activeStaffIds.has(s.staff_id) &&
+      (!s.email || !s.dashboard_key || !s.dashboard_name),
+  ).length;
+
+  // Missing dashboard assignments: all staff without a dashboard_key
+  const missingDashboardAssignments = (staff ?? []).filter(
+    (s: any) => !s.dashboard_key,
+  ).length;
+
+  // Security warnings: failed audit events in the recent window
+  const securityWarnings = (recentAudit ?? []).filter(
+    (e: any) => e.outcome === "DENIED" || e.outcome === "FAILED",
+  ).length;
 
   const stats: SuperAdminOverviewStats = {
     totalRosterStaff: staff.length,
     activeAccounts: activeBindings.length,
     suspendedAccounts: suspendedBindings.length,
     pendingInvitations: pendingInvs,
+    failedInvitations: failedInvs,
+    accountsAwaitingConfig,
+    missingDashboardAssignments,
+    securityWarnings,
     departmentsCount: deptMap.size,
     twoFactorEnrolledCount: twoFactorCount,
     totalAuditEvents: auditCount ?? 0,
