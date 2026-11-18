@@ -622,6 +622,62 @@ export type Database = {
           },
         ]
       }
+      emis_invitations: {
+        Row: {
+          activation_status: string
+          created_at: string
+          delivery_error: string | null
+          delivery_status: string
+          department_id: string | null
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string | null
+          role: string
+          staff_id: string | null
+          token: string
+          updated_at: string
+        }
+        Insert: {
+          activation_status?: string
+          created_at?: string
+          delivery_error?: string | null
+          delivery_status?: string
+          department_id?: string | null
+          email: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          role: string
+          staff_id?: string | null
+          token: string
+          updated_at?: string
+        }
+        Update: {
+          activation_status?: string
+          created_at?: string
+          delivery_error?: string | null
+          delivery_status?: string
+          department_id?: string | null
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string | null
+          role?: string
+          staff_id?: string | null
+          token?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_invitations_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_learner_case_history: {
         Row: {
           actor_staff_id: string | null
@@ -1030,6 +1086,45 @@ export type Database = {
             referencedColumns: ["referral_id"]
           },
         ]
+      }
+      emis_security_audit_logs: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          details: string
+          id: string
+          ip_address: string | null
+          metadata: Json | null
+          outcome: string
+          record_ref: string
+          record_type: string
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          details: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          outcome?: string
+          record_ref: string
+          record_type: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          details?: string
+          id?: string
+          ip_address?: string | null
+          metadata?: Json | null
+          outcome?: string
+          record_ref?: string
+          record_type?: string
+        }
+        Relationships: []
       }
       emis_staff: {
         Row: {
@@ -1487,6 +1582,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      emis_is_system_admin: { Args: never; Returns: boolean }
       emis_link_enterprise_financial_request: {
         Args: {
           p_enterprise_request_id: string
