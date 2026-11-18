@@ -28,7 +28,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
         <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-sm font-medium">Total Roster Staff</span>
-            <Users className="w-4 h-4 text-emerald-500" />
+            <Users className="w-4 h-4 text-primary" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-bold tracking-tight">
@@ -42,13 +42,11 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
         <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-sm font-medium">Active Accounts</span>
-            <UserCheck className="w-4 h-4 text-emerald-500" />
+            <UserCheck className="w-4 h-4 text-primary" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-bold tracking-tight">{stats?.activeAccounts ?? 0}</span>
-            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-              bound & active
-            </span>
+            <span className="text-xs text-primary font-medium">bound & active</span>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">Linked via emis_staff_auth_bindings</p>
         </div>
@@ -56,7 +54,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
         <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-sm font-medium">Suspended Accounts</span>
-            <UserX className="w-4 h-4 text-amber-500" />
+            <UserX className="w-4 h-4 text-brand-gold" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-bold tracking-tight">
@@ -70,7 +68,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
         <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-sm font-medium">Pending Invitations</span>
-            <Mail className="w-4 h-4 text-blue-500" />
+            <Mail className="w-4 h-4 text-brand-sky" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-bold tracking-tight">
@@ -87,7 +85,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
         <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-sm font-medium">2FA Enrollment</span>
-            <Smartphone className="w-4 h-4 text-emerald-500" />
+            <Smartphone className="w-4 h-4 text-primary" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-bold tracking-tight">
@@ -103,7 +101,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
         <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
           <div className="flex items-center justify-between text-muted-foreground">
             <span className="text-sm font-medium">Security Audit Events</span>
-            <Shield className="w-4 h-4 text-purple-500" />
+            <Shield className="w-4 h-4 text-brand-magenta" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-bold tracking-tight">
@@ -126,19 +124,22 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
           { id: "audit", label: "Security & Audit", icon: ScrollTextIcon },
           { id: "settings", label: "System Settings", icon: Shield },
           { id: "maintenance", label: "System Maintenance", icon: ShieldAlert },
-        ].map((q) => (
-          <button
-            key={q.id}
-            onClick={() => onSelectTab(q.id)}
-            className="p-4 rounded-xl border border-border bg-card shadow-sm hover:border-emerald-400 hover:shadow-md transition-all text-left group"
-          >
-            <div className="flex items-center justify-between">
-              <q.icon className="w-5 h-5 text-emerald-500" />
-              <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-emerald-500 transition-colors" />
-            </div>
-            <div className="mt-2 text-sm font-semibold text-foreground">{q.label}</div>
-          </button>
-        ))}
+        ].map((q) => {
+          const QIcon = q.icon;
+          return (
+            <button
+              key={q.id}
+              onClick={() => onSelectTab(q.id)}
+              className="p-4 rounded-xl border border-border bg-card shadow-sm hover:border-primary/40 hover:shadow-md transition-all text-left group"
+            >
+              <div className="flex items-center justify-between">
+                <QIcon className="w-5 h-5 text-primary" />
+                <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
+              </div>
+              <div className="mt-2 text-sm font-semibold text-foreground">{q.label}</div>
+            </button>
+          );
+        })}
       </div>
 
       {/* Department Breakdown */}
@@ -152,7 +153,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
           </div>
           <button
             onClick={() => onSelectTab("departments")}
-            className="text-xs text-emerald-600 hover:text-emerald-700 font-medium inline-flex items-center gap-1"
+            className="text-xs text-primary hover:text-primary font-medium inline-flex items-center gap-1"
           >
             View all departments <ChevronRight className="w-3.5 h-3.5" />
           </button>
@@ -183,7 +184,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
       {/* Administrative Attention Queue */}
       <div className="p-5 rounded-xl border border-border bg-card shadow-sm space-y-4">
         <div className="flex items-center gap-2">
-          <ShieldAlert className="w-5 h-5 text-amber-500" />
+          <ShieldAlert className="w-5 h-5 text-brand-gold" />
           <h3 className="font-semibold text-foreground text-lg">Administrative Attention Queue</h3>
         </div>
         <p className="text-sm text-muted-foreground">
@@ -234,14 +235,14 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
       <div className="p-5 rounded-xl border border-border bg-card shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Activity className="w-5 h-5 text-emerald-500" />
+            <Activity className="w-5 h-5 text-primary" />
             <h3 className="font-semibold text-foreground text-lg">
               Recent Administrative Activity
             </h3>
           </div>
           <button
             onClick={() => onSelectTab("audit")}
-            className="text-xs text-emerald-600 hover:text-emerald-700 font-medium inline-flex items-center gap-1"
+            className="text-xs text-primary hover:text-primary font-medium inline-flex items-center gap-1"
           >
             View all <ChevronRight className="w-3.5 h-3.5" />
           </button>
@@ -257,7 +258,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
               <div key={e.id} className="py-3 flex items-start gap-3">
                 <div
                   className={`mt-0.5 w-2 h-2 rounded-full flex-shrink-0 ${
-                    e.outcome === "SUCCESS" ? "bg-emerald-500" : "bg-rose-500"
+                    e.outcome === "SUCCESS" ? "bg-primary" : "bg-rose-500"
                   }`}
                 />
                 <div className="flex-1 min-w-0">
@@ -280,7 +281,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
       {/* Architecture & RBAC Integrity Card */}
       <div className="p-5 rounded-xl border border-border bg-card shadow-sm space-y-3">
         <h3 className="font-semibold text-foreground text-lg flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-emerald-500" />
+          <ShieldCheck className="w-5 h-5 text-primary" />
           <span>EMIS Security & Governance Rules</span>
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-muted-foreground">
@@ -323,14 +324,14 @@ function AttentionCard({
     tone === "rose"
       ? "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30"
       : tone === "amber"
-        ? "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30"
+        ? "text-brand-gold bg-brand-gold/10"
         : tone === "blue"
-          ? "text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/30"
+          ? "text-brand-sky bg-brand-sky/10"
           : "text-muted-foreground bg-muted/40";
   return (
     <button
       onClick={onClick}
-      className="p-4 rounded-xl border border-border bg-card shadow-sm hover:shadow-md hover:border-emerald-400 transition-all text-left"
+      className="p-4 rounded-xl border border-border bg-card shadow-sm hover:shadow-md hover:border-primary/40 transition-all text-left"
     >
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium text-foreground">{label}</span>

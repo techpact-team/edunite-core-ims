@@ -304,7 +304,7 @@ export function SuperAdminDashboard({
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-emerald-500" />
+            <ShieldCheck className="w-6 h-6 text-primary" />
             Super Admin Control Centre
           </h1>
           <p className="text-sm font-semibold text-foreground mt-0.5">{effectiveName}</p>
@@ -334,7 +334,7 @@ export function SuperAdminDashboard({
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <button
           onClick={() => setTab("overview")}
-          className="font-medium text-emerald-600 dark:text-emerald-400 hover:underline"
+          className="font-medium text-primary hover:underline"
         >
           Overview
         </button>
@@ -402,7 +402,7 @@ function Auth2FATab({ staffList }: { staffList: any[] }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard label="2FA Enrolled" value={enrolled.length} tone="emerald" icon={Lock} />
+        <StatCard label="2FA Enrolled" value={enrolled.length} tone="brand" icon={Lock} />
         <StatCard
           label="Bound, No 2FA"
           value={notEnrolled.length}
@@ -414,7 +414,7 @@ function Auth2FATab({ staffList }: { staffList: any[] }) {
 
       <div className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-3">
         <h3 className="font-semibold text-foreground text-base flex items-center gap-2">
-          <Lock className="w-4 h-4 text-emerald-500" />
+          <Lock className="w-4 h-4 text-primary" />
           Two-Factor Authentication Status
         </h3>
         <p className="text-sm text-muted-foreground">
@@ -437,7 +437,7 @@ function Auth2FATab({ staffList }: { staffList: any[] }) {
                 .map((s) => (
                   <tr key={s.staffId} className="hover:bg-muted/30">
                     <td className="py-2.5 px-3">
-                      <span className="font-mono text-xs font-bold text-emerald-600 mr-1.5">
+                      <span className="font-mono text-xs font-bold text-primary mr-1.5">
                         {s.staffId}
                       </span>
                       <span className="font-medium text-foreground">{s.fullName}</span>
@@ -445,11 +445,11 @@ function Auth2FATab({ staffList }: { staffList: any[] }) {
                     <td className="py-2.5 px-3 text-muted-foreground">{s.email ?? "—"}</td>
                     <td className="py-2.5 px-3">
                       {s.twoFactorEnrolled ? (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-primary">
                           <Lock className="w-3.5 h-3.5" /> Enrolled
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-600">
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-brand-gold">
                           <ShieldCheck className="w-3.5 h-3.5" /> Not enrolled
                         </span>
                       )}
@@ -472,7 +472,7 @@ function AuditLogsTab({ logs }: { logs: any[] }) {
     <div className="space-y-4">
       <div className="p-4 rounded-xl border border-border bg-card shadow-sm">
         <h3 className="font-semibold text-foreground text-base flex items-center gap-2">
-          <ScrollText className="w-4 h-4 text-emerald-500" />
+          <ScrollText className="w-4 h-4 text-primary" />
           Security Audit Trail
         </h3>
         <p className="text-sm text-muted-foreground mt-0.5">
@@ -514,7 +514,7 @@ function AuditLogsTab({ logs }: { logs: any[] }) {
                       <span
                         className={`px-2 py-0.5 rounded text-xs font-medium ${
                           l.outcome === "SUCCESS"
-                            ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300"
+                            ? "bg-primary/10 text-primary"
                             : "bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300"
                         }`}
                       >
@@ -579,7 +579,7 @@ function SystemSettingsTab() {
     <div className="space-y-4">
       <div className="p-4 rounded-xl border border-border bg-card shadow-sm">
         <h3 className="font-semibold text-foreground text-base flex items-center gap-2">
-          <Settings className="w-4 h-4 text-emerald-500" />
+          <Settings className="w-4 h-4 text-primary" />
           Essential System Settings
         </h3>
         <p className="text-sm text-muted-foreground mt-0.5">
@@ -597,7 +597,7 @@ function SystemSettingsTab() {
               <div className="text-sm font-semibold text-foreground">{s.label}</div>
               <div className="text-xs text-muted-foreground mt-0.5">{s.value}</div>
             </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+            <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">
               {s.status}
             </span>
           </div>
@@ -618,14 +618,14 @@ function StatCard({
 }: {
   label: string;
   value: number;
-  tone: "emerald" | "amber" | "muted";
+  tone: "brand" | "amber" | "muted";
   icon: typeof Users;
 }) {
   const toneClass =
-    tone === "emerald"
-      ? "text-emerald-600 dark:text-emerald-400"
+    tone === "brand"
+      ? "text-primary"
       : tone === "amber"
-        ? "text-amber-600 dark:text-amber-400"
+        ? "text-brand-gold"
         : "text-muted-foreground";
   return (
     <div className="p-4 rounded-xl border border-border bg-card shadow-sm">
