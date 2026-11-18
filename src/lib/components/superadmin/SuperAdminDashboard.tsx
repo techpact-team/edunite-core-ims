@@ -30,7 +30,6 @@ import { UserManagementTab } from "./UserManagementTab";
 import { DepartmentManagementTab } from "./DepartmentManagementTab";
 import { RolesTab } from "./RolesTab";
 import { InvitationsTab } from "./InvitationsTab";
-import { StaffRosterTab } from "./StaffRosterTab";
 import { OrgAndAccessTab } from "./OrgAndAccessTab";
 import { SuperAdminWorkflowTab } from "./SuperAdminWorkflowTab";
 import { SystemMaintenanceTab } from "./SystemMaintenanceTab";
@@ -39,7 +38,6 @@ import type { SuperAdminTab, SuperAdminState } from "./types";
 const TABS: { id: SuperAdminTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "users", label: "User Management", icon: Users },
-  { id: "roster", label: "Staff Roster", icon: Users },
   { id: "departments", label: "Departments & Roles", icon: Building2 },
   { id: "rbac", label: "Organisation & Access", icon: ShieldCheck },
   { id: "invitations", label: "Invitations & Notifications", icon: Mail },

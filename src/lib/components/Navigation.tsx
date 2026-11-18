@@ -53,7 +53,7 @@ const ALL_MODULES: LauncherModule[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, tile: "bg-brand text-white" },
   {
     id: "emis-workflows",
-    label: "Staff Roster (D01-D33)",
+    label: "EMIS Workflows",
     icon: Users,
     tile: "bg-emerald-600 text-white",
   },
