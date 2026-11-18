@@ -40,9 +40,15 @@ async function audit(
   details: string,
   metadata?: any,
 ) {
-  await supabaseAdmin
-    .from("emis_security_audit_logs")
-    .insert({ action, actor_id: actorId, record_ref: recordRef, record_type: recordType, outcome: "SUCCESS", details, metadata });
+  await supabaseAdmin.from("emis_security_audit_logs").insert({
+    action,
+    actor_id: actorId,
+    record_ref: recordRef,
+    record_type: recordType,
+    outcome: "SUCCESS",
+    details,
+    metadata,
+  });
 }
 
 /* ------------------------------------------------------------------ */
@@ -76,7 +82,11 @@ export const saveDepartmentFn = createServerFn({ method: "POST" })
   .validator((d) =>
     z
       .object({
-        code: z.string().min(2).max(40).regex(/^[A-Z0-9_]+$/),
+        code: z
+          .string()
+          .min(2)
+          .max(40)
+          .regex(/^[A-Z0-9_]+$/),
         name: z.string().min(2).max(120),
         description: z.string().max(2000).default(""),
         status: z.enum(["active", "archived"]).default("active"),
@@ -159,7 +169,14 @@ export const archiveDepartmentFn = createServerFn({ method: "POST" })
       .eq("code", data.code);
     if (error) return { ok: false, error: error.message };
 
-    await audit(supabaseAdmin, "DEPARTMENT_ARCHIVED", data.actorId, data.code, "DEPARTMENT", `Archived department ${data.code}.`);
+    await audit(
+      supabaseAdmin,
+      "DEPARTMENT_ARCHIVED",
+      data.actorId,
+      data.code,
+      "DEPARTMENT",
+      `Archived department ${data.code}.`,
+    );
     return { ok: true };
   });
 
@@ -369,7 +386,10 @@ export const updateStaffFn = createServerFn({ method: "POST" })
       .eq("staff_id", staffId)
       .single();
 
-    const { error } = await supabaseAdmin.from("emis_staff").update(payload).eq("staff_id", staffId);
+    const { error } = await supabaseAdmin
+      .from("emis_staff")
+      .update(payload)
+      .eq("staff_id", staffId);
     if (error) return { ok: false, error: error.message };
 
     const changedFields = Object.keys(payload).join(", ");
