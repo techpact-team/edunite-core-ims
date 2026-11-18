@@ -28,17 +28,23 @@ import { UserManagementTab } from "./UserManagementTab";
 import { DepartmentManagementTab } from "./DepartmentManagementTab";
 import { RolesTab } from "./RolesTab";
 import { InvitationsTab } from "./InvitationsTab";
+import { StaffRosterTab } from "./StaffRosterTab";
+import { OrgAndAccessTab } from "./OrgAndAccessTab";
+import { SuperAdminWorkflowTab } from "./SuperAdminWorkflowTab";
+import { SystemMaintenanceTab } from "./SystemMaintenanceTab";
 import type { SuperAdminTab, SuperAdminState } from "./types";
 
 const TABS: { id: SuperAdminTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "users", label: "User Management", icon: Users },
-  { id: "departments", label: "Departments", icon: Building2 },
-  { id: "rbac", label: "Roles & Permissions", icon: ShieldCheck },
-  { id: "invitations", label: "Staff Invitations", icon: Mail },
-  { id: "auth2fa", label: "Authentication & 2FA", icon: Lock },
-  { id: "audit", label: "Security Audit Logs", icon: ScrollText },
+  { id: "roster", label: "Staff Roster", icon: Users },
+  { id: "departments", label: "Departments & Roles", icon: Building2 },
+  { id: "rbac", label: "Organisation & Access", icon: ShieldCheck },
+  { id: "invitations", label: "Invitations & Notifications", icon: Mail },
+  { id: "workflows", label: "Workflow Management", icon: Shield },
+  { id: "audit", label: "Security & Auditing", icon: ScrollText },
   { id: "settings", label: "System Settings", icon: Settings },
+  { id: "maintenance", label: "System Maintenance", icon: Activity },
 ];
 
 export function SuperAdminDashboard() {
