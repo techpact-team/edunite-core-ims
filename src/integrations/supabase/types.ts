@@ -186,6 +186,168 @@ export type Database = {
           },
         ]
       }
+      emis_attendance_records: {
+        Row: {
+          attendance_date: string
+          attendance_id: string
+          created_at: string
+          record_type: string
+          recorded_by_staff_id: string
+          source_note: string
+          staff_id: string
+        }
+        Insert: {
+          attendance_date: string
+          attendance_id?: string
+          created_at?: string
+          record_type: string
+          recorded_by_staff_id: string
+          source_note?: string
+          staff_id: string
+        }
+        Update: {
+          attendance_date?: string
+          attendance_id?: string
+          created_at?: string
+          record_type?: string
+          recorded_by_staff_id?: string
+          source_note?: string
+          staff_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_attendance_records_recorded_by_staff_id_fkey"
+            columns: ["recorded_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_attendance_records_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_content_deliverables: {
+        Row: {
+          assigned_to_staff_id: string
+          client_request_id: string
+          content_id: string
+          created_at: string
+          deliverable_id: string
+          deliverable_type: string
+          language: string | null
+          output_version: number | null
+          source_version: number
+          status: string
+          updated_at: string
+          work_id: string
+        }
+        Insert: {
+          assigned_to_staff_id: string
+          client_request_id: string
+          content_id: string
+          created_at?: string
+          deliverable_id?: string
+          deliverable_type: string
+          language?: string | null
+          output_version?: number | null
+          source_version: number
+          status?: string
+          updated_at?: string
+          work_id: string
+        }
+        Update: {
+          assigned_to_staff_id?: string
+          client_request_id?: string
+          content_id?: string
+          created_at?: string
+          deliverable_id?: string
+          deliverable_type?: string
+          language?: string | null
+          output_version?: number | null
+          source_version?: number
+          status?: string
+          updated_at?: string
+          work_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_content_deliverables_assigned_to_staff_id_fkey"
+            columns: ["assigned_to_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_content_deliverables_content_id_fkey"
+            columns: ["content_id"]
+            isOneToOne: false
+            referencedRelation: "emis_content_items"
+            referencedColumns: ["content_id"]
+          },
+          {
+            foreignKeyName: "emis_content_deliverables_work_id_fkey"
+            columns: ["work_id"]
+            isOneToOne: true
+            referencedRelation: "emis_work_items"
+            referencedColumns: ["work_id"]
+          },
+        ]
+      }
+      emis_content_items: {
+        Row: {
+          client_request_id: string
+          content_id: string
+          content_type: string
+          created_at: string
+          release_evidence: string | null
+          requested_by_staff_id: string
+          source_description: string
+          source_version: number
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          client_request_id: string
+          content_id?: string
+          content_type: string
+          created_at?: string
+          release_evidence?: string | null
+          requested_by_staff_id: string
+          source_description?: string
+          source_version?: number
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          client_request_id?: string
+          content_id?: string
+          content_type?: string
+          created_at?: string
+          release_evidence?: string | null
+          requested_by_staff_id?: string
+          source_description?: string
+          source_version?: number
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_content_items_requested_by_staff_id_fkey"
+            columns: ["requested_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_enrollment_decisions: {
         Row: {
           application_id: string
@@ -228,6 +390,127 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "emis_staff"
             referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_enterprise_history: {
+        Row: {
+          actor_staff_id: string | null
+          after_record: Json | null
+          before_record: Json | null
+          created_at: string
+          history_id: string
+          request_id: string
+        }
+        Insert: {
+          actor_staff_id?: string | null
+          after_record?: Json | null
+          before_record?: Json | null
+          created_at?: string
+          history_id?: string
+          request_id: string
+        }
+        Update: {
+          actor_staff_id?: string | null
+          after_record?: Json | null
+          before_record?: Json | null
+          created_at?: string
+          history_id?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_enterprise_history_actor_staff_id_fkey"
+            columns: ["actor_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_enterprise_history_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "emis_enterprise_requests"
+            referencedColumns: ["request_id"]
+          },
+        ]
+      }
+      emis_enterprise_requests: {
+        Row: {
+          assigned_to_staff_id: string | null
+          client_request_id: string
+          created_at: string
+          created_by_staff_id: string
+          delivery_acknowledged_at: string | null
+          delivery_evidence_ref: string | null
+          financial_status: string
+          fulfilment_status: string
+          linked_financial_request_id: string | null
+          request_details: string
+          request_id: string
+          request_source: string
+          request_title: string
+          request_type: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          assigned_to_staff_id?: string | null
+          client_request_id: string
+          created_at?: string
+          created_by_staff_id: string
+          delivery_acknowledged_at?: string | null
+          delivery_evidence_ref?: string | null
+          financial_status?: string
+          fulfilment_status?: string
+          linked_financial_request_id?: string | null
+          request_details?: string
+          request_id?: string
+          request_source: string
+          request_title: string
+          request_type?: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          assigned_to_staff_id?: string | null
+          client_request_id?: string
+          created_at?: string
+          created_by_staff_id?: string
+          delivery_acknowledged_at?: string | null
+          delivery_evidence_ref?: string | null
+          financial_status?: string
+          fulfilment_status?: string
+          linked_financial_request_id?: string | null
+          request_details?: string
+          request_id?: string
+          request_source?: string
+          request_title?: string
+          request_type?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_enterprise_requests_assigned_to_staff_id_fkey"
+            columns: ["assigned_to_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_enterprise_requests_created_by_staff_id_fkey"
+            columns: ["created_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_enterprise_requests_linked_financial_request_id_fkey"
+            columns: ["linked_financial_request_id"]
+            isOneToOne: false
+            referencedRelation: "emis_financial_requests"
+            referencedColumns: ["request_id"]
           },
         ]
       }
@@ -336,6 +619,48 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "emis_staff"
             referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_learner_case_history: {
+        Row: {
+          actor_staff_id: string | null
+          after_record: Json | null
+          before_record: Json | null
+          case_id: string
+          created_at: string
+          history_id: string
+        }
+        Insert: {
+          actor_staff_id?: string | null
+          after_record?: Json | null
+          before_record?: Json | null
+          case_id: string
+          created_at?: string
+          history_id?: string
+        }
+        Update: {
+          actor_staff_id?: string | null
+          after_record?: Json | null
+          before_record?: Json | null
+          case_id?: string
+          created_at?: string
+          history_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_learner_case_history_actor_staff_id_fkey"
+            columns: ["actor_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_learner_case_history_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "emis_learner_cases"
+            referencedColumns: ["case_id"]
           },
         ]
       }
@@ -480,6 +805,95 @@ export type Database = {
           },
         ]
       }
+      emis_leave_requests: {
+        Row: {
+          category: string
+          client_request_id: string
+          created_at: string
+          employee_note: string
+          end_date: string
+          leave_id: string
+          staff_id: string
+          start_date: string
+          status: string
+        }
+        Insert: {
+          category: string
+          client_request_id: string
+          created_at?: string
+          employee_note?: string
+          end_date: string
+          leave_id?: string
+          staff_id: string
+          start_date: string
+          status?: string
+        }
+        Update: {
+          category?: string
+          client_request_id?: string
+          created_at?: string
+          employee_note?: string
+          end_date?: string
+          leave_id?: string
+          staff_id?: string
+          start_date?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_leave_requests_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_meal_checks: {
+        Row: {
+          activity_id: string
+          check_id: string
+          checked_by_staff_id: string
+          created_at: string
+          idempotency_key: string
+          query_text: string
+          result: string
+        }
+        Insert: {
+          activity_id: string
+          check_id?: string
+          checked_by_staff_id: string
+          created_at?: string
+          idempotency_key: string
+          query_text: string
+          result: string
+        }
+        Update: {
+          activity_id?: string
+          check_id?: string
+          checked_by_staff_id?: string
+          created_at?: string
+          idempotency_key?: string
+          query_text?: string
+          result?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_meal_checks_activity_id_fkey"
+            columns: ["activity_id"]
+            isOneToOne: false
+            referencedRelation: "emis_programme_activities"
+            referencedColumns: ["activity_id"]
+          },
+          {
+            foreignKeyName: "emis_meal_checks_checked_by_staff_id_fkey"
+            columns: ["checked_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_notifications: {
         Row: {
           created_at: string
@@ -522,6 +936,98 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "emis_work_items"
             referencedColumns: ["work_id"]
+          },
+        ]
+      }
+      emis_programme_activities: {
+        Row: {
+          activity_date: string
+          activity_id: string
+          client_request_id: string
+          created_at: string
+          department_code: string
+          description: string
+          region: string | null
+          status: string
+          submitted_by_staff_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          activity_date: string
+          activity_id?: string
+          client_request_id: string
+          created_at?: string
+          department_code: string
+          description?: string
+          region?: string | null
+          status?: string
+          submitted_by_staff_id: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          activity_date?: string
+          activity_id?: string
+          client_request_id?: string
+          created_at?: string
+          department_code?: string
+          description?: string
+          region?: string | null
+          status?: string
+          submitted_by_staff_id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_programme_activities_submitted_by_staff_id_fkey"
+            columns: ["submitted_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_referral_history: {
+        Row: {
+          actor_staff_id: string | null
+          after_record: Json | null
+          before_record: Json | null
+          created_at: string
+          history_id: string
+          referral_id: string
+        }
+        Insert: {
+          actor_staff_id?: string | null
+          after_record?: Json | null
+          before_record?: Json | null
+          created_at?: string
+          history_id?: string
+          referral_id: string
+        }
+        Update: {
+          actor_staff_id?: string | null
+          after_record?: Json | null
+          before_record?: Json | null
+          created_at?: string
+          history_id?: string
+          referral_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_referral_history_actor_staff_id_fkey"
+            columns: ["actor_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_referral_history_referral_id_fkey"
+            columns: ["referral_id"]
+            isOneToOne: false
+            referencedRelation: "emis_technical_referrals"
+            referencedColumns: ["referral_id"]
           },
         ]
       }
@@ -909,6 +1415,16 @@ export type Database = {
         Returns: boolean
       }
       emis_can_read_work_id: { Args: { p_work_id: string }; Returns: boolean }
+      emis_create_content_deliverable: {
+        Args: {
+          p_assigned_to_staff_id: string
+          p_client_request_id: string
+          p_content_id: string
+          p_deliverable_type: string
+          p_language: string
+        }
+        Returns: Json
+      }
       emis_current_dashboard_key: { Args: never; Returns: string }
       emis_current_staff_id: { Args: never; Returns: string }
       emis_has_permission: {

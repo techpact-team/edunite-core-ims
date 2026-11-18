@@ -1,0 +1,2 @@
+revoke execute on function public.emis_create_content_deliverable(uuid,uuid,text,text,text) from public, anon, authenticated;
+revoke execute on function public.emis_sync_content_deliverable() from public, anon, authenticated;
