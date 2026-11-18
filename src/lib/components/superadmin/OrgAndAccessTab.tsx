@@ -29,9 +29,7 @@ export function OrgAndAccessTab({ staffList, accessGrants }: OrgAndAccessTabProp
   const orgGrants = staffGrants.filter((g) => g.scope_type === "organization");
   const categoryGrants = staffGrants.filter((g) => g.scope_type === "category");
 
-  const isSuperAdminGrant = staffGrants.some(
-    (g) => g.permission === "system.super_admin.access"
-  );
+  const isSuperAdminGrant = staffGrants.some((g) => g.permission === "system.super_admin.access");
 
   return (
     <div className="space-y-6">
@@ -65,7 +63,11 @@ export function OrgAndAccessTab({ staffList, accessGrants }: OrgAndAccessTabProp
           <span>Strict Separation of Duties & Anti-Self-Approval</span>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          In EMIS, Super Admin provides system-wide technical administration access. It does <strong>not</strong> grant business approval authority for financial requests, procurement orders, or confidential HR documents. Financial and workflow approval must be executed by designated role authorities (e.g. Finance Lead, Operations Lead, Executive Director) via the authority matrix.
+          In EMIS, Super Admin provides system-wide technical administration access. It does{" "}
+          <strong>not</strong> grant business approval authority for financial requests, procurement
+          orders, or confidential HR documents. Financial and workflow approval must be executed by
+          designated role authorities (e.g. Finance Lead, Operations Lead, Executive Director) via
+          the authority matrix.
         </p>
       </div>
 
@@ -142,7 +144,9 @@ export function OrgAndAccessTab({ staffList, accessGrants }: OrgAndAccessTabProp
             <div className="p-3 rounded-lg border border-purple-500/30 bg-purple-50/40 dark:bg-purple-950/20 text-xs text-purple-800 dark:text-purple-300 flex items-center gap-2">
               <ShieldAlert className="w-4 h-4 flex-shrink-0" />
               <span>
-                <strong>Super Admin Technical Access:</strong> Holds <code>system.super_admin.access</code>. Can administer users, departments, and system configuration.
+                <strong>Super Admin Technical Access:</strong> Holds{" "}
+                <code>system.super_admin.access</code>. Can administer users, departments, and
+                system configuration.
               </span>
             </div>
           )}
@@ -153,7 +157,9 @@ export function OrgAndAccessTab({ staffList, accessGrants }: OrgAndAccessTabProp
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 <span>Self-Scoped Permissions ({selfGrants.length})</span>
-                <span className="text-[10px] text-muted-foreground lowercase">scope: own records</span>
+                <span className="text-[10px] text-muted-foreground lowercase">
+                  scope: own records
+                </span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {selfGrants.map((g, i) => (
@@ -173,7 +179,9 @@ export function OrgAndAccessTab({ staffList, accessGrants }: OrgAndAccessTabProp
               <div className="space-y-2 pt-2 border-t border-border/60">
                 <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   <span>Department-Scoped Permissions ({deptGrants.length})</span>
-                  <span className="text-[10px] text-muted-foreground lowercase">scope: {selectedStaff?.departmentCode}</span>
+                  <span className="text-[10px] text-muted-foreground lowercase">
+                    scope: {selectedStaff?.departmentCode}
+                  </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {deptGrants.map((g, i) => (
@@ -196,7 +204,9 @@ export function OrgAndAccessTab({ staffList, accessGrants }: OrgAndAccessTabProp
               <div className="space-y-2 pt-2 border-t border-border/60">
                 <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   <span>Region-Scoped Permissions ({regionGrants.length})</span>
-                  <span className="text-[10px] text-muted-foreground lowercase">scope: regional operations</span>
+                  <span className="text-[10px] text-muted-foreground lowercase">
+                    scope: regional operations
+                  </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {regionGrants.map((g, i) => (
@@ -219,7 +229,9 @@ export function OrgAndAccessTab({ staffList, accessGrants }: OrgAndAccessTabProp
               <div className="space-y-2 pt-2 border-t border-border/60">
                 <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   <span>Organization-Wide Permissions ({orgGrants.length})</span>
-                  <span className="text-[10px] text-muted-foreground lowercase">scope: cross-departmental</span>
+                  <span className="text-[10px] text-muted-foreground lowercase">
+                    scope: cross-departmental
+                  </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {orgGrants.map((g, i) => (
@@ -242,7 +254,9 @@ export function OrgAndAccessTab({ staffList, accessGrants }: OrgAndAccessTabProp
               <div className="space-y-2 pt-2 border-t border-border/60">
                 <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                   <span>Category-Scoped Permissions ({categoryGrants.length})</span>
-                  <span className="text-[10px] text-muted-foreground lowercase">scope: work category</span>
+                  <span className="text-[10px] text-muted-foreground lowercase">
+                    scope: work category
+                  </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {categoryGrants.map((g, i) => (

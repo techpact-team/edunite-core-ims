@@ -75,7 +75,8 @@ export function SystemMaintenanceTab() {
       event: "Security Audit Logging",
       date: "Active",
       result: "SUCCESS",
-      details: "Recording privileged administrative and account status changes to emis_security_audit_logs",
+      details:
+        "Recording privileged administrative and account status changes to emis_security_audit_logs",
     },
   ];
 
@@ -89,7 +90,8 @@ export function SystemMaintenanceTab() {
             System Maintenance & Service Connectivity
           </h3>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Operational status of database connections, email gateway, file storage, and audit systems.
+            Operational status of database connections, email gateway, file storage, and audit
+            systems.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -140,15 +142,20 @@ export function SystemMaintenanceTab() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs text-muted-foreground">
           <div className="p-3 rounded-lg bg-muted/30 border border-border/50">
             <span className="font-semibold text-foreground block mb-1">Point-In-Time Recovery</span>
-            Cloud Postgres automated daily snapshots with continuous WAL archiving for zero data-loss restore capability.
+            Cloud Postgres automated daily snapshots with continuous WAL archiving for zero
+            data-loss restore capability.
           </div>
           <div className="p-3 rounded-lg bg-muted/30 border border-border/50">
-            <span className="font-semibold text-foreground block mb-1">Audit Trail Immutability</span>
-            Security logs in <code>emis_security_audit_logs</code> and version tables cannot be altered or pruned by regular users.
+            <span className="font-semibold text-foreground block mb-1">
+              Audit Trail Immutability
+            </span>
+            Security logs in <code>emis_security_audit_logs</code> and version tables cannot be
+            altered or pruned by regular users.
           </div>
           <div className="p-3 rounded-lg bg-muted/30 border border-border/50">
             <span className="font-semibold text-foreground block mb-1">Schema Version Control</span>
-            All database migrations are stored and versioned through repeatable, tracked migration scripts.
+            All database migrations are stored and versioned through repeatable, tracked migration
+            scripts.
           </div>
         </div>
       </div>

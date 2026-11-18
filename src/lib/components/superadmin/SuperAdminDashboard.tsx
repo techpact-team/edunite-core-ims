@@ -6,6 +6,7 @@ import {
   Users,
   Building2,
   ShieldCheck,
+  Shield,
   Mail,
   Lock,
   ScrollText,
@@ -13,6 +14,7 @@ import {
   RefreshCw,
   Loader2,
   ShieldAlert,
+  Activity,
 } from "lucide-react";
 import {
   getSuperAdminOverviewFn,

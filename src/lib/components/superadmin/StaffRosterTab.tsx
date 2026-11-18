@@ -69,7 +69,8 @@ export function StaffRosterTab({ staffList, onSelectDepartment }: StaffRosterTab
             Official EMIS Staff Roster (D01–D33)
           </h3>
           <p className="text-sm text-muted-foreground mt-0.5">
-            The immutable 33 staff register across 8 departments. Names, positions, and staff IDs are permanent records.
+            The immutable 33 staff register across 8 departments. Names, positions, and staff IDs
+            are permanent records.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -170,12 +171,8 @@ export function StaffRosterTab({ staffList, onSelectDepartment }: StaffRosterTab
                     <td className="py-3 px-4 font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400">
                       {staff.staffId}
                     </td>
-                    <td className="py-3 px-4 font-medium text-foreground">
-                      {staff.fullName}
-                    </td>
-                    <td className="py-3 px-4 text-muted-foreground text-xs">
-                      {staff.position}
-                    </td>
+                    <td className="py-3 px-4 font-medium text-foreground">{staff.fullName}</td>
+                    <td className="py-3 px-4 text-muted-foreground text-xs">{staff.position}</td>
                     <td className="py-3 px-4">
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-muted text-foreground">
                         <Building2 className="w-3 h-3 text-muted-foreground" />
@@ -220,9 +217,11 @@ export function StaffRosterTab({ staffList, onSelectDepartment }: StaffRosterTab
       <div className="p-4 rounded-xl border border-border/80 bg-muted/20 text-xs text-muted-foreground space-y-1">
         <p className="font-semibold text-foreground">EMIS Staff Identity Policy:</p>
         <p>
-          Staff records D01 through D33 are immutable references stored in <code>emis_staff</code>. 
-          When an employee account is created, it binds to their existing Staff ID via <code>emis_staff_auth_bindings</code>. 
-          Permissions and role assignments are linked to this permanent ID, ensuring historical work items, financial requests, and approvals remain intact regardless of position changes.
+          Staff records D01 through D33 are immutable references stored in <code>emis_staff</code>.
+          When an employee account is created, it binds to their existing Staff ID via{" "}
+          <code>emis_staff_auth_bindings</code>. Permissions and role assignments are linked to this
+          permanent ID, ensuring historical work items, financial requests, and approvals remain
+          intact regardless of position changes.
         </p>
       </div>
     </div>

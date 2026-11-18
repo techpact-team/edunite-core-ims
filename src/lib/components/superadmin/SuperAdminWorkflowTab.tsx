@@ -19,64 +19,157 @@ export function SuperAdminWorkflowTab() {
       title: "W01 — Learner Journey & Enrollment",
       category: "VLC & Recruitment",
       steps: [
-        { role: "Bridget Chibambo (D28)", action: "Captures recruitment application", status: "Active" },
-        { role: "John Chepe (D30)", action: "Reviews shared recruitment pipeline", status: "Active" },
-        { role: "VLC Authority", action: "Records idempotent enrollment decision", status: "Active" },
-        { role: "Jane Meja (D26)", action: "Coordinates learner onboarding case", status: "Active" },
-        { role: "Technical Referral", action: "Routes issues to Tonneck Makhongo (D23)", status: "Active" },
-        { role: "MEAL Handover", action: "Validated figures reach Harry Soko (D19)", status: "Active" },
+        {
+          role: "Bridget Chibambo (D28)",
+          action: "Captures recruitment application",
+          status: "Active",
+        },
+        {
+          role: "John Chepe (D30)",
+          action: "Reviews shared recruitment pipeline",
+          status: "Active",
+        },
+        {
+          role: "VLC Authority",
+          action: "Records idempotent enrollment decision",
+          status: "Active",
+        },
+        {
+          role: "Jane Meja (D26)",
+          action: "Coordinates learner onboarding case",
+          status: "Active",
+        },
+        {
+          role: "Technical Referral",
+          action: "Routes issues to Tonneck Makhongo (D23)",
+          status: "Active",
+        },
+        {
+          role: "MEAL Handover",
+          action: "Validated figures reach Harry Soko (D19)",
+          status: "Active",
+        },
       ],
-      description: "Application capture to enrollment decision to engagement onboarding. Anti-duplicate learner logic enforced.",
+      description:
+        "Application capture to enrollment decision to engagement onboarding. Anti-duplicate learner logic enforced.",
     },
     {
       id: "W02",
       title: "W02 — FARM STEW Community Delivery",
       category: "FARM STEW & MEAL",
       steps: [
-        { role: "Peter Kaniye / Dr. Mwale (D12/D13)", action: "Submits regional activity report", status: "Active" },
+        {
+          role: "Peter Kaniye / Dr. Mwale (D12/D13)",
+          action: "Submits regional activity report",
+          status: "Active",
+        },
         { role: "Grey Sagawa (D14)", action: "Executes capacity building work", status: "Active" },
-        { role: "Bertha Malonda (D11)", action: "Reviews national programme progress", status: "Active" },
-        { role: "Mollen Sinthani (D15)", action: "Validates data completeness & queries", status: "Active" },
-        { role: "Harry Soko (D19)", action: "Consolidates verified MEAL indicators", status: "Active" },
+        {
+          role: "Bertha Malonda (D11)",
+          action: "Reviews national programme progress",
+          status: "Active",
+        },
+        {
+          role: "Mollen Sinthani (D15)",
+          action: "Validates data completeness & queries",
+          status: "Active",
+        },
+        {
+          role: "Harry Soko (D19)",
+          action: "Consolidates verified MEAL indicators",
+          status: "Active",
+        },
       ],
-      description: "Community programme tracking from regional coordinators through technical review to MEAL reporting.",
+      description:
+        "Community programme tracking from regional coordinators through technical review to MEAL reporting.",
     },
     {
       id: "W03",
       title: "W03 — Content Production & Localization",
       category: "FARM STEW & Edunite",
       steps: [
-        { role: "Emmanuel Mkombezi (D18)", action: "Drafts podcast episode or content brief", status: "Active" },
-        { role: "Anton Salijen (D32)", action: "Designs linked graphics & media assets", status: "Active" },
-        { role: "Aubrey Misolo (D29)", action: "Translates & localizes into target languages", status: "Active" },
-        { role: "John / Lusungu (D30/D31)", action: "Executes marketing & release pipeline", status: "Active" },
+        {
+          role: "Emmanuel Mkombezi (D18)",
+          action: "Drafts podcast episode or content brief",
+          status: "Active",
+        },
+        {
+          role: "Anton Salijen (D32)",
+          action: "Designs linked graphics & media assets",
+          status: "Active",
+        },
+        {
+          role: "Aubrey Misolo (D29)",
+          action: "Translates & localizes into target languages",
+          status: "Active",
+        },
+        {
+          role: "John / Lusungu (D30/D31)",
+          action: "Executes marketing & release pipeline",
+          status: "Active",
+        },
       ],
-      description: "Multi-disciplinary content creation. Design and translation handoffs with version-locked source briefs.",
+      description:
+        "Multi-disciplinary content creation. Design and translation handoffs with version-locked source briefs.",
     },
     {
       id: "W04",
       title: "W04 — Enterprise & Afripads Orders",
       category: "Edunite2serve Enterprise",
       steps: [
-        { role: "Chrissy Gondwe (D10)", action: "Captures customer order / request", status: "Active" },
-        { role: "Arnold Banda (D09)", action: "Coordinates Afripads operations & stock", status: "Active" },
-        { role: "Wezie Basikolo (D08)", action: "Manages delivery & fulfilment logistics", status: "Active" },
-        { role: "Zinenani Chirwa (D07)", action: "Reviews enterprise overview & revenue", status: "Active" },
+        {
+          role: "Chrissy Gondwe (D10)",
+          action: "Captures customer order / request",
+          status: "Active",
+        },
+        {
+          role: "Arnold Banda (D09)",
+          action: "Coordinates Afripads operations & stock",
+          status: "Active",
+        },
+        {
+          role: "Wezie Basikolo (D08)",
+          action: "Manages delivery & fulfilment logistics",
+          status: "Active",
+        },
+        {
+          role: "Zinenani Chirwa (D07)",
+          action: "Reviews enterprise overview & revenue",
+          status: "Active",
+        },
       ],
-      description: "Enterprise order fulfillment with separate fulfillment and financial statuses to prevent premature revenue recognition.",
+      description:
+        "Enterprise order fulfillment with separate fulfillment and financial statuses to prevent premature revenue recognition.",
     },
     {
       id: "W05",
       title: "W05 — Financial Request & Payment",
       category: "Finance & Admin",
       steps: [
-        { role: "Requesting Staff", action: "Submits request with linked work item", status: "Active" },
-        { role: "Alex Kamwendo (D05)", action: "Performs completeness & document check", status: "Active" },
+        {
+          role: "Requesting Staff",
+          action: "Submits request with linked work item",
+          status: "Active",
+        },
+        {
+          role: "Alex Kamwendo (D05)",
+          action: "Performs completeness & document check",
+          status: "Active",
+        },
         { role: "Yankho Chimala (D04)", action: "Reviews and endorses request", status: "Active" },
-        { role: "Authorized Approver", action: "Grants business approval per matrix", status: "Active" },
-        { role: "Payment Releaser", action: "Records external payment evidence reference", status: "Active" },
+        {
+          role: "Authorized Approver",
+          action: "Grants business approval per matrix",
+          status: "Active",
+        },
+        {
+          role: "Payment Releaser",
+          action: "Records external payment evidence reference",
+          status: "Active",
+        },
       ],
-      description: "Four-eye separation of duties. Preparer, reviewer, approver, and payment recorder must be distinct individuals.",
+      description:
+        "Four-eye separation of duties. Preparer, reviewer, approver, and payment recorder must be distinct individuals.",
     },
     {
       id: "W06",
@@ -84,11 +177,20 @@ export function SuperAdminWorkflowTab() {
       category: "Human Resources",
       steps: [
         { role: "Employee", action: "Submits leave dates and category note", status: "Active" },
-        { role: "Configured Supervisor", action: "Reviews coverage and operational impact", status: "Active" },
-        { role: "HR / Operations", action: "Verifies leave entitlement & balance rules", status: "Active" },
+        {
+          role: "Configured Supervisor",
+          action: "Reviews coverage and operational impact",
+          status: "Active",
+        },
+        {
+          role: "HR / Operations",
+          action: "Verifies leave entitlement & balance rules",
+          status: "Active",
+        },
         { role: "Records Update", action: "Updates official leave register", status: "Active" },
       ],
-      description: "Automated leave tracking with medical privacy safeguards. Absence does not disclose confidential health details.",
+      description:
+        "Automated leave tracking with medical privacy safeguards. Absence does not disclose confidential health details.",
     },
   ];
 
@@ -182,9 +284,10 @@ export function SuperAdminWorkflowTab() {
             <span>Workflow Integrity Rule:</span>
           </div>
           <p>
-            Super Admin cannot bypass workflow stages or mark steps complete on behalf of designated role owners. 
-            All state transitions are validated by database trigger guards (e.g. <code>emis_guard_work_change</code>) 
-            ensuring audit compliance and true separation of duties.
+            Super Admin cannot bypass workflow stages or mark steps complete on behalf of designated
+            role owners. All state transitions are validated by database trigger guards (e.g.{" "}
+            <code>emis_guard_work_change</code>) ensuring audit compliance and true separation of
+            duties.
           </p>
         </div>
       </div>
