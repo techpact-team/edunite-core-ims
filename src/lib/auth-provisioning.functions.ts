@@ -207,8 +207,23 @@ export const resolveMyRole = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { userId } = context;
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const admin = supabaseAdmin as any;
+    const { getSafeAdmin } = await import("@/lib/safe-admin.server");
+    const admin = await getSafeAdmin();
+    if (!admin) {
+      // Backend not configured (e.g. local dev without the service role key).
+      // Fall back to a safe unassigned state rather than crashing.
+      return {
+        role: "unassigned",
+        departmentId: null,
+        position: null,
+        employeeId: null,
+        name: null,
+        accountStatus: "Unassigned",
+        staffId: null,
+        isSuperAdmin: false,
+        dashboardKey: null,
+      } satisfies RoleResolution;
+    }
 
     // 1. Look up EMIS staff binding
     const { data: binding } = await admin

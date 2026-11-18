@@ -28,16 +28,19 @@ export const requestPasswordResetFn = createServerFn({ method: "POST" })
     // email contains a token that completes the session on click. The token is
     // never logged.
     try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
-        type: "recovery",
-        email: data.email,
-        options: { redirectTo: resetUrl },
-      });
-      if (!linkErr && linkData?.properties?.action_link) {
-        resetUrl = linkData.properties.action_link;
-      } else if (linkErr) {
-        console.warn("[PasswordReset] link generation failed:", linkErr.message);
+      const { getSafeAdmin } = await import("@/lib/safe-admin.server");
+      const supabaseAdmin = await getSafeAdmin();
+      if (supabaseAdmin) {
+        const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
+          type: "recovery",
+          email: data.email,
+          options: { redirectTo: resetUrl },
+        });
+        if (!linkErr && linkData?.properties?.action_link) {
+          resetUrl = linkData.properties.action_link;
+        } else if (linkErr) {
+          console.warn("[PasswordReset] link generation failed:", linkErr.message);
+        }
       }
     } catch (e) {
       console.warn("[PasswordReset] link generation error:", e);

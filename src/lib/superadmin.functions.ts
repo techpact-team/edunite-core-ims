@@ -76,7 +76,11 @@ export interface SuperAdminOverviewStats {
 }
 
 export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler(async () => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { getSafeAdmin } = await import("@/lib/safe-admin.server");
+  const supabaseAdmin = await getSafeAdmin();
+  if (!supabaseAdmin) {
+    return { ok: false, stats: null, error: "Cloud backend not configured in this environment." };
+  }
 
   // Fetch staff
   const { data: staffList, error: staffErr } = await (supabaseAdmin as any)
@@ -111,7 +115,7 @@ export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler
   // Fetch auth users to inspect 2FA / factors — degrade gracefully if unavailable
   let authUsers: any[] = [];
   try {
-    const { data: authData } = await supabaseAdmin.auth.admin.listUsers({
+    const { data: authData } = await (supabaseAdmin as any).auth.admin.listUsers({
       page: 1,
       perPage: 100,
     });
@@ -213,7 +217,11 @@ export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler
 });
 
 export const getSuperAdminStaffListFn = createServerFn({ method: "GET" }).handler(async () => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { getSafeAdmin } = await import("@/lib/safe-admin.server");
+  const supabaseAdmin = await getSafeAdmin();
+  if (!supabaseAdmin) {
+    return { ok: false, staff: [], error: "Cloud backend not configured in this environment." };
+  }
 
   const { data: staffList } = await (supabaseAdmin as any)
     .from("emis_staff")
@@ -231,7 +239,7 @@ export const getSuperAdminStaffListFn = createServerFn({ method: "GET" }).handle
 
   let authUsers: any[] = [];
   try {
-    const { data: authData } = await supabaseAdmin.auth.admin.listUsers({
+    const { data: authData } = await (supabaseAdmin as any).auth.admin.listUsers({
       page: 1,
       perPage: 100,
     });
@@ -299,7 +307,11 @@ export const toggleStaffAccountStatusFn = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { getSafeAdmin } = await import("@/lib/safe-admin.server");
+    const supabaseAdmin = await getSafeAdmin();
+    if (!supabaseAdmin) {
+      return { ok: false, error: "Cloud backend not configured in this environment." };
+    }
 
     const { data: binding } = await (supabaseAdmin as any)
       .from("emis_staff_auth_bindings")
@@ -344,7 +356,11 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { getSafeAdmin } = await import("@/lib/safe-admin.server");
+    const supabaseAdmin = await getSafeAdmin();
+    if (!supabaseAdmin) {
+      return { ok: false, error: "Cloud backend not configured in this environment." };
+    }
 
     // Check staff exists
     const { data: staff } = await (supabaseAdmin as any)
@@ -457,7 +473,11 @@ export const getSecurityAuditLogsFn = createServerFn({ method: "GET" })
       .parse(d || {}),
   )
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { getSafeAdmin } = await import("@/lib/safe-admin.server");
+    const supabaseAdmin = await getSafeAdmin();
+    if (!supabaseAdmin) {
+      return { ok: false, error: "Cloud backend not configured in this environment.", logs: [] };
+    }
 
     const { data: logs, error } = await (supabaseAdmin as any)
       .from("emis_security_audit_logs")
@@ -481,7 +501,11 @@ export const getEmisAccessGrantsFn = createServerFn({ method: "GET" })
       .parse(d || {}),
   )
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { getSafeAdmin } = await import("@/lib/safe-admin.server");
+    const supabaseAdmin = await getSafeAdmin();
+    if (!supabaseAdmin) {
+      return { ok: false, error: "Cloud backend not configured in this environment.", grants: [] };
+    }
 
     let query = (supabaseAdmin as any)
       .from("emis_access_grants")
