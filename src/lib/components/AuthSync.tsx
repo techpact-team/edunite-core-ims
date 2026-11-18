@@ -15,13 +15,14 @@ import { toast } from "sonner";
  * chunk 03. The mapping is intentionally conservative — every role lands on a
  * view it is permitted to see; no role is granted a higher-privilege landing.
  */
-export function defaultTabForRole(role: UserRole): string {
+export function defaultTabForRole(role: UserRole | string): string {
   switch (role) {
     case "system_admin":
     case "platform_admin":
       return "super-admin";
     case "executive_director":
     case "board":
+    case "executive_support":
       return "dashboard";
     case "hr_admin":
       return "hr-module";
@@ -29,12 +30,14 @@ export function defaultTabForRole(role: UserRole): string {
     case "management_finance":
     case "staff_finance":
     case "independent_reviewer":
+    case "finance_overview_review":
+    case "finance_processing":
+    case "finance_support":
       return "finance-module";
     case "procurement_officer":
       return "procurement";
     case "grant_owner":
     case "partner":
-      return "grants-assets";
     case "asset_custodian":
       return "grants-assets";
     case "compliance_officer":
@@ -42,10 +45,15 @@ export function defaultTabForRole(role: UserRole): string {
       return "audit-logs";
     case "supervisor":
     case "line_manager":
+    case "operations_overview":
+    case "farm_stew_national_overview":
       return "dashboard";
+    case "unassigned":
+    case "suspended":
+      return "unassigned";
     case "employee":
     default:
-      return "self-service";
+      return "emis-workflows";
   }
 }
 
@@ -124,10 +132,22 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
 
       // 2. Match a local IMS persona by email so the shell's currentUser
       //    (which drives the in-app UI) reflects the signed-in identity.
+      // Handle suspended/unassigned status from database-level binding
+      if (dbRole === ("suspended" as any) || dbRole === ("unassigned" as any)) {
+        const msg =
+          dbRole === ("suspended" as any)
+            ? "Your account has been suspended. Please contact the administrator."
+            : "No active staff assignment found for this account. Please contact your administrator.";
+        toast.error(msg);
+        await supabase.auth.signOut();
+        navigate({ to: "/auth" });
+        return;
+      }
+
       const match = state.users.find((u) => u.email.toLowerCase() === email);
 
       if (match) {
-        // 3. Enforce account status from the managed-user roster.
+        // Enforce account status from the managed-user roster
         const managed = state.managedUsers.find(
           (m) => m.id === match.id || m.email.toLowerCase() === email,
         );
@@ -141,12 +161,11 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
           return;
         }
 
-        // 4. Switch persona if the current persona is not the match.
+        // Switch persona if the current persona is not the match
         if (currentUser.id !== match.id) {
           switchUser(match.id);
         }
 
-        // 5. Record login activity once per session.
         if (loggedRef.current !== match.id) {
           loggedRef.current = match.id;
           recordLoginAudit(
@@ -157,15 +176,11 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
           );
         }
 
-        // 6. Prefer the database role for routing when available.
         const effectiveRole = dbRole ?? match.role;
         const tab = defaultTabForRole(effectiveRole);
         setResolved(tab);
         onResolved?.(tab);
       } else {
-        // No local IMS persona linked yet (e.g. a freshly invited staff
-        // account that has not been added to the local roster). Use the
-        // database role if we resolved one, otherwise the default persona.
         const effectiveRole = dbRole ?? currentUser.role;
         if (loggedRef.current !== email) {
           loggedRef.current = email;

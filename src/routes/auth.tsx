@@ -66,19 +66,28 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "signin") {
-        const { error: err } = await supabase.auth.signInWithPassword({ email, password });
+        const { error: err } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
         if (err) {
-          setError(err.message);
+          setError(
+            err.message === "Invalid login credentials"
+              ? "Invalid email or password. Please verify your credentials."
+              : err.message,
+          );
           return;
         }
-        toast.success("Signed in.");
+        toast.success("Authentication successful. Redirecting to your dashboard...");
         navigate({ to: "/app" });
       } else if (mode === "forgot") {
         const redirectTo =
           typeof window !== "undefined" ? `${window.location.origin}/auth` : undefined;
-        await requestPasswordReset({ data: { email, redirectTo } });
+        await requestPasswordReset({ data: { email: email.trim(), redirectTo } });
         setMode("reset-sent");
       }
+    } catch (unexpectedErr: any) {
+      setError(unexpectedErr?.message || "An unexpected sign-in error occurred.");
     } finally {
       setBusy(false);
     }

@@ -192,50 +192,96 @@ export type RoleResolution = {
   employeeId: string | null;
   name: string | null;
   accountStatus: string;
+  staffId: string | null;
+  isSuperAdmin: boolean;
+  dashboardKey: string | null;
 };
 
 /**
- * Resolve the authenticated Cloud user's organisational role, department and
- * profile from the database. Used by AuthSync to drive role-based dashboard
- * routing and permission enforcement from real database records rather than
- * the local persona roster.
+ * Resolve the authenticated Cloud user's organisational role, department,
+ * staff binding, and Super Admin authorization from the database.
+ * Matches the flowchart in the prompt:
+ * Credentials Valid -> Account Active? -> Load User Role and Permissions -> Super Admin Authorized?
  */
 export const resolveMyRole = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { userId } = context;
-    // TEMP: schema was dropped pending re-creation; generated types are empty,
-    // so cast the client permissively until the migration regenerates types.ts.
-    const db = context.supabase as unknown as import("@supabase/supabase-js").SupabaseClient<any>;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const admin = supabaseAdmin as any;
 
-    // Primary role (first assigned row). A user may hold multiple roles; we
-    // take the highest-privilege one for dashboard routing.
-    const { data: roles } = await db.from("user_roles").select("role").eq("user_id", userId);
-
-    const roleList = (roles ?? []).map((r: { role: string }) => r.role as string);
-    const primaryRole = pickPrimaryRole(roleList);
-
-    // Employee profile for department / position / staff id.
-    const { data: profile } = await db
-      .from("employee_profiles")
-      .select("employee_id, job_title, department_id, employment_status")
-      .eq("user_id", userId)
+    // 1. Look up EMIS staff binding
+    const { data: binding } = await admin
+      .from("emis_staff_auth_bindings")
+      .select("staff_id, is_active, bound_at")
+      .eq("auth_user_id", userId)
       .maybeSingle();
 
-    // Auth user record for display name / email confirmation status.
-    const { data: authUser } = await db.auth.getUser();
+    if (!binding) {
+      return {
+        role: "unassigned",
+        departmentId: null,
+        position: null,
+        employeeId: null,
+        name: null,
+        accountStatus: "Unassigned",
+        staffId: null,
+        isSuperAdmin: false,
+        dashboardKey: null,
+      } satisfies RoleResolution;
+    }
+
+    if (!binding.is_active) {
+      return {
+        role: "suspended",
+        departmentId: null,
+        position: null,
+        employeeId: binding.staff_id,
+        name: null,
+        accountStatus: "Suspended",
+        staffId: binding.staff_id,
+        isSuperAdmin: false,
+        dashboardKey: null,
+      } satisfies RoleResolution;
+    }
+
+    // 2. Fetch staff details
+    const { data: staff } = await admin
+      .from("emis_staff")
+      .select("*")
+      .eq("staff_id", binding.staff_id)
+      .maybeSingle();
+
+    // 3. Check explicit super admin permission: 'system.super_admin.access'
+    const { data: superAdminGrant } = await admin
+      .from("emis_access_grants")
+      .select("grant_id")
+      .eq("staff_id", binding.staff_id)
+      .eq("permission", "system.super_admin.access")
+      .maybeSingle();
+
+    const isSuperAdmin = Boolean(superAdminGrant);
+
+    // Auth user metadata for display name
+    const { data: authUser } = await admin.auth.admin.getUserById(userId);
     const fullName =
+      staff?.full_name ??
       (authUser.user?.user_metadata as { full_name?: string } | null)?.full_name ??
       authUser.user?.email ??
       null;
 
+    const assignedRole = isSuperAdmin ? "system_admin" : (staff?.dashboard_key ?? "employee");
+
     return {
-      role: primaryRole,
-      departmentId: profile?.department_id ?? null,
-      position: profile?.job_title ?? null,
-      employeeId: profile?.employee_id ?? null,
+      role: assignedRole,
+      departmentId: staff?.department_code ?? null,
+      position: staff?.position ?? null,
+      employeeId: staff?.staff_id ?? null,
       name: fullName,
-      accountStatus: profile?.employment_status ?? "Active",
+      accountStatus: "Active",
+      staffId: staff?.staff_id ?? null,
+      isSuperAdmin,
+      dashboardKey: staff?.dashboard_key ?? null,
     } satisfies RoleResolution;
   });
 
