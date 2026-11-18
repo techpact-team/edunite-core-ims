@@ -277,31 +277,6 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
           </div>
         )}
       </div>
-
-      {/* Architecture & RBAC Integrity Card */}
-      <div className="p-5 rounded-xl border border-border bg-card shadow-sm space-y-3">
-        <h3 className="font-semibold text-foreground text-lg flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-primary" />
-          <span>EMIS Security & Governance Rules</span>
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-muted-foreground">
-          <div className="p-3 rounded-lg bg-muted/40 border border-border/50">
-            <span className="font-semibold text-foreground block mb-1">Roster Immutability</span>
-            All 33 staff records (D01–D33) are permanent and tied to immutable Staff IDs. Personal
-            names are never used in authorization logic.
-          </div>
-          <div className="p-3 rounded-lg bg-muted/40 border border-border/50">
-            <span className="font-semibold text-foreground block mb-1">Separation of Duties</span>
-            Super Admin has technical administration access but does not automatically approve
-            financial requests or view private medical/disciplinary records.
-          </div>
-          <div className="p-3 rounded-lg bg-muted/40 border border-border/50">
-            <span className="font-semibold text-foreground block mb-1">Mandatory 2FA (AAL2)</span>
-            Access to the administrative control centre requires full authentication challenge
-            completion and active staff binding verification.
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
