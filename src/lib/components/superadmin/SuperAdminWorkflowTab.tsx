@@ -277,17 +277,16 @@ export function SuperAdminWorkflowTab() {
           </div>
         </div>
 
-        {/* Anti-Bypass Policy Notice */}
+        {/* Workflow Protection Notice */}
         <div className="p-3.5 rounded-lg border border-border/80 bg-muted/30 text-xs text-muted-foreground space-y-1">
           <div className="flex items-center gap-1.5 font-semibold text-foreground">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Workflow Integrity Rule:</span>
+            <span>Workflow Integrity:</span>
           </div>
           <p>
-            Super Admin cannot bypass workflow stages or mark steps complete on behalf of designated
-            role owners. All state transitions are validated by database trigger guards (e.g.{" "}
-            <code>emis_guard_work_change</code>) ensuring audit compliance and true separation of
-            duties.
+            Workflow stages must be completed by their designated departmental reviewers and
+            approvers. This ensures every review, sign-off, and financial decision is handled fairly
+            and transparently.
           </p>
         </div>
       </div>

@@ -437,15 +437,13 @@ export function UserManagementTab({
         </div>
       </div>
 
-      {/* Identity policy note */}
+      {/* Staff directory guidelines */}
       <div className="p-4 rounded-xl border border-border/80 bg-muted/20 text-xs text-muted-foreground space-y-1">
-        <p className="font-semibold text-foreground">Staff Identity Policy:</p>
+        <p className="font-semibold text-foreground">Staff Directory Guidelines</p>
         <p>
-          Staff records D01–D33 are immutable references stored in <code>emis_staff</code>. Account
-          creation binds an authentication account to a permanent Staff ID via{" "}
-          <code>emis_staff_auth_bindings</code>. Permissions and dashboard assignments are linked to
-          this permanent ID, so historical work, financial requests, and approvals remain intact
-          regardless of position changes.
+          Each employee is permanently linked to their designated staff record. Account permissions,
+          department assignments, and dashboard access stay safely connected, ensuring that past
+          work, requests, and approvals are always preserved even if an employee changes positions.
         </p>
       </div>
     </div>

@@ -191,11 +191,9 @@ export function SystemMaintenanceTab() {
             the platform and has not been independently tested this session.
           </div>
           <div className="p-3 rounded-lg bg-muted/30 border border-border/50">
-            <span className="font-semibold text-foreground block mb-1">
-              Audit Trail Immutability
-            </span>
-            Security logs in <code>emis_security_audit_logs</code> and version tables are protected
-            by RLS and cannot be altered by regular users.
+            <span className="font-semibold text-foreground block mb-1">Protected Activity Log</span>
+            System activity and change records are safely preserved and cannot be modified or
+            deleted by regular users.
           </div>
           <div className="p-3 rounded-lg bg-muted/30 border border-border/50">
             <span className="font-semibold text-foreground block mb-1">Schema Version Control</span>

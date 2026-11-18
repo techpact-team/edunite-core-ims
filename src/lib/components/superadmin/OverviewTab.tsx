@@ -34,9 +34,9 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
             <span className="text-3xl font-bold tracking-tight">
               {stats?.totalRosterStaff ?? 33}
             </span>
-            <span className="text-xs text-muted-foreground">immutable records</span>
+            <span className="text-xs text-muted-foreground">registered staff</span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">D01 to D33 across 8 departments</p>
+          <p className="mt-1 text-xs text-muted-foreground">Across all 8 departments</p>
         </div>
 
         <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
@@ -46,9 +46,9 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-bold tracking-tight">{stats?.activeAccounts ?? 0}</span>
-            <span className="text-xs text-primary font-medium">bound & active</span>
+            <span className="text-xs text-primary font-medium">ready to use</span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">Linked via emis_staff_auth_bindings</p>
+          <p className="mt-1 text-xs text-muted-foreground">Staff accounts with active access</p>
         </div>
 
         <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
@@ -60,9 +60,9 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
             <span className="text-3xl font-bold tracking-tight">
               {stats?.suspendedAccounts ?? 0}
             </span>
-            <span className="text-xs text-muted-foreground">disabled bindings</span>
+            <span className="text-xs text-muted-foreground">temporarily paused</span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">Access revoked, awaiting action</p>
+          <p className="mt-1 text-xs text-muted-foreground">Accounts currently paused</p>
         </div>
 
         <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
@@ -91,10 +91,10 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
             <span className="text-3xl font-bold tracking-tight">
               {stats?.twoFactorEnrolledCount ?? 0}
             </span>
-            <span className="text-xs text-muted-foreground">enrolled factors</span>
+            <span className="text-xs text-muted-foreground">protected accounts</span>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            TOTP Authenticator app enforced (AAL2)
+            Extra verification enabled for security
           </p>
         </div>
 
@@ -109,7 +109,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
             </span>
             <span className="text-xs text-muted-foreground">logged actions</span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">Immutable security audit trail</p>
+          <p className="mt-1 text-xs text-muted-foreground">Record of important system activity</p>
         </div>
       </div>
 
