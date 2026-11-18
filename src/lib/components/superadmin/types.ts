@@ -1,14 +1,7 @@
 import type { SuperAdminOverviewStats, SuperAdminStaffItem } from "@/lib/superadmin.functions";
 
 export type SuperAdminTab =
-  | "overview"
-  | "users"
-  | "departments"
-  | "rbac"
-  | "invitations"
-  | "auth2fa"
-  | "audit"
-  | "settings";
+  "overview" | "users" | "departments" | "rbac" | "invitations" | "auth2fa" | "audit" | "settings";
 
 export interface SuperAdminState {
   stats: SuperAdminOverviewStats | null;

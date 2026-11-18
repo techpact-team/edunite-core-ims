@@ -62,171 +62,170 @@ export interface SuperAdminOverviewStats {
   }[];
 }
 
-export const getSuperAdminOverviewFn = createServerFn({ method: "GET" })
-  .handler(async () => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    // Fetch staff
-    const { data: staffList, error: staffErr } = await (supabaseAdmin as any)
-      .from("emis_staff")
-      .select("*")
-      .order("staff_id", { ascending: true });
+  // Fetch staff
+  const { data: staffList, error: staffErr } = await (supabaseAdmin as any)
+    .from("emis_staff")
+    .select("*")
+    .order("staff_id", { ascending: true });
 
-    if (staffErr) {
-      console.error("[getSuperAdminOverviewFn] staff error:", staffErr);
+  if (staffErr) {
+    console.error("[getSuperAdminOverviewFn] staff error:", staffErr);
+  }
+
+  // Fetch bindings
+  const { data: bindings } = await (supabaseAdmin as any)
+    .from("emis_staff_auth_bindings")
+    .select("*");
+
+  // Fetch invitations
+  const { data: invitations } = await (supabaseAdmin as any).from("emis_invitations").select("*");
+
+  // Fetch audit count
+  const { count: auditCount } = await (supabaseAdmin as any)
+    .from("emis_security_audit_logs")
+    .select("*", { count: "exact", head: true });
+
+  // Fetch auth users to inspect 2FA / factors
+  const { data: authData } = await supabaseAdmin.auth.admin.listUsers({
+    page: 1,
+    perPage: 100,
+  });
+  const authUsers = authData?.users ?? [];
+
+  const activeBindings = (bindings ?? []).filter((b: any) => b.is_active);
+  const activeStaffIds = new Set(activeBindings.map((b: any) => b.staff_id));
+
+  // Calculate 2FA per auth user
+  const usersWith2FA = new Set<string>();
+  for (const u of authUsers) {
+    const factors = (u as any).factors ?? [];
+    const hasVerifiedMFA = factors.some((f: any) => f.status === "verified");
+    if (hasVerifiedMFA) {
+      usersWith2FA.add(u.id);
     }
+  }
 
-    // Fetch bindings
-    const { data: bindings } = await (supabaseAdmin as any)
-      .from("emis_staff_auth_bindings")
-      .select("*");
+  const staff = staffList ?? [];
 
-    // Fetch invitations
-    const { data: invitations } = await (supabaseAdmin as any)
-      .from("emis_invitations")
-      .select("*");
-
-    // Fetch audit count
-    const { count: auditCount } = await (supabaseAdmin as any)
-      .from("emis_security_audit_logs")
-      .select("*", { count: "exact", head: true });
-
-    // Fetch auth users to inspect 2FA / factors
-    const { data: authData } = await supabaseAdmin.auth.admin.listUsers({
-      page: 1,
-      perPage: 100,
-    });
-    const authUsers = authData?.users ?? [];
-
-    const activeBindings = (bindings ?? []).filter((b: any) => b.is_active);
-    const activeStaffIds = new Set(activeBindings.map((b: any) => b.staff_id));
-
-    // Calculate 2FA per auth user
-    const usersWith2FA = new Set<string>();
-    for (const u of authUsers) {
-      const factors = (u as any).factors ?? [];
-      const hasVerifiedMFA = factors.some((f: any) => f.status === "verified");
-      if (hasVerifiedMFA) {
-        usersWith2FA.add(u.id);
-      }
+  // Group by department
+  const deptMap = new Map<
+    string,
+    { code: string; name: string; staffCount: number; activeCount: number }
+  >();
+  for (const s of staff) {
+    const code = s.department_code;
+    if (!deptMap.has(code)) {
+      deptMap.set(code, {
+        code,
+        name: s.department_name,
+        staffCount: 0,
+        activeCount: 0,
+      });
     }
-
-    const staff = staffList ?? [];
-
-    // Group by department
-    const deptMap = new Map<string, { code: string; name: string; staffCount: number; activeCount: number }>();
-    for (const s of staff) {
-      const code = s.department_code;
-      if (!deptMap.has(code)) {
-        deptMap.set(code, {
-          code,
-          name: s.department_name,
-          staffCount: 0,
-          activeCount: 0,
-        });
-      }
-      const item = deptMap.get(code)!;
-      item.staffCount++;
-      if (activeStaffIds.has(s.staff_id)) {
-        item.activeCount++;
-      }
+    const item = deptMap.get(code)!;
+    item.staffCount++;
+    if (activeStaffIds.has(s.staff_id)) {
+      item.activeCount++;
     }
+  }
 
-    let twoFactorCount = 0;
-    for (const b of activeBindings) {
-      if (usersWith2FA.has(b.auth_user_id)) {
-        twoFactorCount++;
-      }
+  let twoFactorCount = 0;
+  for (const b of activeBindings) {
+    if (usersWith2FA.has(b.auth_user_id)) {
+      twoFactorCount++;
     }
+  }
 
-    const pendingInvs = (invitations ?? []).filter(
-      (inv: any) => inv.activation_status === "pending"
-    ).length;
+  const pendingInvs = (invitations ?? []).filter(
+    (inv: any) => inv.activation_status === "pending",
+  ).length;
 
-    const stats: SuperAdminOverviewStats = {
-      totalRosterStaff: staff.length,
-      activeAccounts: activeBindings.length,
-      pendingInvitations: pendingInvs,
-      departmentsCount: deptMap.size,
-      twoFactorEnrolledCount: twoFactorCount,
-      totalAuditEvents: auditCount ?? 0,
-      departments: Array.from(deptMap.values()),
+  const stats: SuperAdminOverviewStats = {
+    totalRosterStaff: staff.length,
+    activeAccounts: activeBindings.length,
+    pendingInvitations: pendingInvs,
+    departmentsCount: deptMap.size,
+    twoFactorEnrolledCount: twoFactorCount,
+    totalAuditEvents: auditCount ?? 0,
+    departments: Array.from(deptMap.values()),
+  };
+
+  return { ok: true, stats };
+});
+
+export const getSuperAdminStaffListFn = createServerFn({ method: "GET" }).handler(async () => {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+  const { data: staffList } = await (supabaseAdmin as any)
+    .from("emis_staff")
+    .select("*")
+    .order("staff_id", { ascending: true });
+
+  const { data: bindings } = await (supabaseAdmin as any)
+    .from("emis_staff_auth_bindings")
+    .select("*");
+
+  const { data: invitations } = await (supabaseAdmin as any)
+    .from("emis_invitations")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  const { data: authData } = await supabaseAdmin.auth.admin.listUsers({
+    page: 1,
+    perPage: 100,
+  });
+  const authUsers = authData?.users ?? [];
+
+  const bindingByStaff = new Map<string, any>();
+  for (const b of bindings ?? []) {
+    bindingByStaff.set(b.staff_id, b);
+  }
+
+  const invByStaff = new Map<string, any>();
+  for (const inv of invitations ?? []) {
+    if (inv.staff_id && !invByStaff.has(inv.staff_id)) {
+      invByStaff.set(inv.staff_id, inv);
+    }
+  }
+
+  const authMap = new Map<string, any>();
+  for (const u of authUsers) {
+    authMap.set(u.id, u);
+  }
+
+  const result: SuperAdminStaffItem[] = (staffList ?? []).map((s: any) => {
+    const binding = bindingByStaff.get(s.staff_id);
+    const inv = invByStaff.get(s.staff_id);
+    const authUser = binding ? authMap.get(binding.auth_user_id) : null;
+
+    const factors = authUser?.factors ?? [];
+    const has2FA = factors.some((f: any) => f.status === "verified");
+
+    return {
+      staffId: s.staff_id,
+      fullName: s.full_name,
+      position: s.position,
+      departmentCode: s.department_code,
+      departmentName: s.department_name,
+      dashboardKey: s.dashboard_key,
+      dashboardName: s.dashboard_name,
+      region: s.region ?? null,
+      email: s.email ?? authUser?.email ?? (inv ? inv.email : null),
+      phone: s.phone ?? null,
+      authUserId: binding?.auth_user_id ?? null,
+      isActive: binding?.is_active ?? false,
+      boundAt: binding?.bound_at ?? null,
+      twoFactorEnrolled: has2FA,
+      invitationStatus: inv ? (inv.activation_status as any) : "none",
+      invitationExpiresAt: inv ? inv.expires_at : null,
     };
-
-    return { ok: true, stats };
   });
 
-export const getSuperAdminStaffListFn = createServerFn({ method: "GET" })
-  .handler(async () => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    const { data: staffList } = await (supabaseAdmin as any)
-      .from("emis_staff")
-      .select("*")
-      .order("staff_id", { ascending: true });
-
-    const { data: bindings } = await (supabaseAdmin as any)
-      .from("emis_staff_auth_bindings")
-      .select("*");
-
-    const { data: invitations } = await (supabaseAdmin as any)
-      .from("emis_invitations")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    const { data: authData } = await supabaseAdmin.auth.admin.listUsers({
-      page: 1,
-      perPage: 100,
-    });
-    const authUsers = authData?.users ?? [];
-
-    const bindingByStaff = new Map<string, any>();
-    for (const b of bindings ?? []) {
-      bindingByStaff.set(b.staff_id, b);
-    }
-
-    const invByStaff = new Map<string, any>();
-    for (const inv of invitations ?? []) {
-      if (inv.staff_id && !invByStaff.has(inv.staff_id)) {
-        invByStaff.set(inv.staff_id, inv);
-      }
-    }
-
-    const authMap = new Map<string, any>();
-    for (const u of authUsers) {
-      authMap.set(u.id, u);
-    }
-
-    const result: SuperAdminStaffItem[] = (staffList ?? []).map((s: any) => {
-      const binding = bindingByStaff.get(s.staff_id);
-      const inv = invByStaff.get(s.staff_id);
-      const authUser = binding ? authMap.get(binding.auth_user_id) : null;
-
-      const factors = authUser?.factors ?? [];
-      const has2FA = factors.some((f: any) => f.status === "verified");
-
-      return {
-        staffId: s.staff_id,
-        fullName: s.full_name,
-        position: s.position,
-        departmentCode: s.department_code,
-        departmentName: s.department_name,
-        dashboardKey: s.dashboard_key,
-        dashboardName: s.dashboard_name,
-        region: s.region ?? null,
-        email: s.email ?? authUser?.email ?? (inv ? inv.email : null),
-        phone: s.phone ?? null,
-        authUserId: binding?.auth_user_id ?? null,
-        isActive: binding?.is_active ?? false,
-        boundAt: binding?.bound_at ?? null,
-        twoFactorEnrolled: has2FA,
-        invitationStatus: inv ? (inv.activation_status as any) : "none",
-        invitationExpiresAt: inv ? inv.expires_at : null,
-      };
-    });
-
-    return { ok: true, staff: result };
-  });
+  return { ok: true, staff: result };
+});
 
 export const toggleStaffAccountStatusFn = createServerFn({ method: "POST" })
   .validator((d) =>
@@ -236,7 +235,7 @@ export const toggleStaffAccountStatusFn = createServerFn({ method: "POST" })
         setActive: z.boolean(),
         actorId: z.string().default("D01"),
       })
-      .parse(d)
+      .parse(d),
   )
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -281,7 +280,7 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
         email: z.string().email(),
         actorId: z.string().default("D01"),
       })
-      .parse(d)
+      .parse(d),
   )
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -394,7 +393,7 @@ export const getSecurityAuditLogsFn = createServerFn({ method: "GET" })
       .object({
         limit: z.number().default(50),
       })
-      .parse(d || {})
+      .parse(d || {}),
   )
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -418,7 +417,7 @@ export const getEmisAccessGrantsFn = createServerFn({ method: "GET" })
       .object({
         staffId: z.string().optional(),
       })
-      .parse(d || {})
+      .parse(d || {}),
   )
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -431,7 +430,9 @@ export const getEmisAccessGrantsFn = createServerFn({ method: "GET" })
       query = query.eq("staff_id", data.staffId);
     }
 
-    const { data: grants, error } = await query.order("created_at", { ascending: false }).limit(100);
+    const { data: grants, error } = await query
+      .order("created_at", { ascending: false })
+      .limit(100);
 
     if (error) {
       return { ok: false, error: error.message, grants: [] };

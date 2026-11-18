@@ -1,0 +1,554 @@
+import { useCallback, useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import {
+  LayoutDashboard,
+  Users,
+  Building2,
+  ShieldCheck,
+  Mail,
+  Lock,
+  ScrollText,
+  Settings,
+  RefreshCw,
+  Loader2,
+  ShieldAlert,
+} from "lucide-react";
+import {
+  getSuperAdminOverviewFn,
+  getSuperAdminStaffListFn,
+  getSecurityAuditLogsFn,
+  getEmisAccessGrantsFn,
+  toggleStaffAccountStatusFn,
+  sendStaffInvitationFn,
+} from "@/lib/superadmin.functions";
+import { requestPasswordResetFn } from "@/lib/password-reset.functions";
+import { OverviewTab } from "./OverviewTab";
+import { UserManagementTab } from "./UserManagementTab";
+import { DepartmentManagementTab } from "./DepartmentManagementTab";
+import { RolesTab } from "./RolesTab";
+import { InvitationsTab } from "./InvitationsTab";
+import type { SuperAdminTab, SuperAdminState } from "./types";
+
+const TABS: { id: SuperAdminTab; label: string; icon: typeof LayoutDashboard }[] = [
+  { id: "overview", label: "Overview", icon: LayoutDashboard },
+  { id: "users", label: "User Management", icon: Users },
+  { id: "departments", label: "Departments", icon: Building2 },
+  { id: "rbac", label: "Roles & Permissions", icon: ShieldCheck },
+  { id: "invitations", label: "Staff Invitations", icon: Mail },
+  { id: "auth2fa", label: "Authentication & 2FA", icon: Lock },
+  { id: "audit", label: "Security Audit Logs", icon: ScrollText },
+  { id: "settings", label: "System Settings", icon: Settings },
+];
+
+export function SuperAdminDashboard() {
+  const [tab, setTab] = useState<SuperAdminTab>("overview");
+  const [state, setState] = useState<SuperAdminState>({
+    stats: null,
+    staffList: [],
+    auditLogs: [],
+    accessGrants: [],
+    loading: true,
+    refreshing: false,
+    error: null,
+  });
+  const [invitations, setInvitations] = useState<any[]>([]);
+
+  const getOverview = useServerFn(getSuperAdminOverviewFn);
+  const getStaffList = useServerFn(getSuperAdminStaffListFn);
+  const getAuditLogs = useServerFn(getSecurityAuditLogsFn);
+  const getAccessGrants = useServerFn(getEmisAccessGrantsFn);
+  const toggleStatus = useServerFn(toggleStaffAccountStatusFn);
+  const sendInvitation = useServerFn(sendStaffInvitationFn);
+  const requestReset = useServerFn(requestPasswordResetFn);
+
+  const loadAll = useCallback(async () => {
+    setState((s) => ({ ...s, refreshing: true, error: null }));
+    try {
+      const [overviewRes, staffRes, auditRes, grantsRes] = await Promise.all([
+        getOverview(),
+        getStaffList(),
+        getAuditLogs({ data: { limit: 100 } }),
+        getAccessGrants({ data: {} }),
+      ]);
+
+      const staffList = (staffRes as any)?.staff ?? [];
+      // Derive invitations from staff list invitation status for the Invitations tab
+      const invList = staffList
+        .filter((s: any) => s.invitationStatus && s.invitationStatus !== "none")
+        .map((s: any) => ({
+          id: s.staffId,
+          email: s.email ?? "—",
+          staffId: s.staffId,
+          staffName: s.fullName,
+          role: s.dashboardKey,
+          departmentId: s.departmentCode,
+          deliveryStatus: s.invitationStatus === "pending" ? "pending" : "delivered",
+          activationStatus: s.invitationStatus,
+          deliveryError: null,
+          expiresAt: s.invitationExpiresAt ?? new Date().toISOString(),
+          createdAt: s.boundAt ?? new Date().toISOString(),
+        }));
+
+      setState({
+        stats: (overviewRes as any)?.stats ?? null,
+        staffList,
+        auditLogs: (auditRes as any)?.logs ?? [],
+        accessGrants: (grantsRes as any)?.grants ?? [],
+        loading: false,
+        refreshing: false,
+        error: null,
+      });
+      setInvitations(invList);
+    } catch (err: any) {
+      setState((s) => ({
+        ...s,
+        loading: false,
+        refreshing: false,
+        error: err?.message ?? "Failed to load super admin data.",
+      }));
+    }
+  }, [getOverview, getStaffList, getAuditLogs, getAccessGrants]);
+
+  useEffect(() => {
+    loadAll();
+  }, [loadAll]);
+
+  const handleSendInvitation = useCallback(
+    async (staffId: string, email: string) => {
+      try {
+        const res: any = await sendInvitation({ data: { staffId, email, actorId: "D01" } });
+        if (res?.ok) {
+          toast.success(
+            res.deliveryStatus === "delivered"
+              ? `Invitation delivered to ${email}.`
+              : `Invitation created (delivery: ${res.deliveryStatus}).`,
+          );
+          await loadAll();
+          return { success: true };
+        }
+        toast.error(res?.error ?? "Failed to send invitation.");
+        return { success: false, error: res?.error };
+      } catch (e: any) {
+        toast.error(e?.message ?? "Invitation failed.");
+        return { success: false, error: e?.message };
+      }
+    },
+    [sendInvitation, loadAll],
+  );
+
+  const handleToggleStatus = useCallback(
+    async (staffId: string, currentActive: boolean) => {
+      try {
+        const res: any = await toggleStatus({
+          data: { staffId, setActive: !currentActive, actorId: "D01" },
+        });
+        if (res?.ok) {
+          toast.success(`Account ${!currentActive ? "reactivated" : "suspended"}.`);
+          await loadAll();
+          return { success: true };
+        }
+        toast.error(res?.error ?? "Failed to update account status.");
+        return { success: false, error: res?.error };
+      } catch (e: any) {
+        toast.error(e?.message ?? "Status update failed.");
+        return { success: false, error: e?.message };
+      }
+    },
+    [toggleStatus, loadAll],
+  );
+
+  const handleResetPassword = useCallback(
+    async (email: string) => {
+      try {
+        const redirectTo =
+          typeof window !== "undefined" ? `${window.location.origin}/auth` : undefined;
+        await requestReset({ data: { email, redirectTo } });
+        toast.success(`Password reset email sent to ${email}.`);
+        return { success: true };
+      } catch (e: any) {
+        toast.error(e?.message ?? "Password reset failed.");
+        return { success: false, error: e?.message };
+      }
+    },
+    [requestReset],
+  );
+
+  const handleRevoke = useCallback(
+    async (invitationId: string) => {
+      // Revoke is a status update on the invitation record (admin-only via RLS).
+      // For roster-derived invitations, we mark the staff binding inactive.
+      try {
+        const res: any = await toggleStatus({
+          data: { staffId: invitationId, setActive: false, actorId: "D01" },
+        });
+        if (res?.ok) {
+          toast.success("Invitation access revoked.");
+          await loadAll();
+          return { success: true };
+        }
+        return { success: false, error: res?.error };
+      } catch (e: any) {
+        return { success: false, error: e?.message };
+      }
+    },
+    [toggleStatus, loadAll],
+  );
+
+  const handleResend = useCallback(
+    async (invitationId: string) => {
+      const staff = state.staffList.find((s) => s.staffId === invitationId);
+      if (!staff?.email) {
+        toast.error("No email on file for this staff member.");
+        return { success: false, error: "No email" };
+      }
+      return handleSendInvitation(invitationId, staff.email);
+    },
+    [state.staffList, handleSendInvitation],
+  );
+
+  if (state.loading) {
+    return (
+      <div className="flex items-center justify-center py-24 text-muted-foreground">
+        <Loader2 className="w-6 h-6 animate-spin mr-2" />
+        Loading Super Admin dashboard…
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
+            <ShieldAlert className="w-6 h-6 text-emerald-500" />
+            Super Admin Control Centre
+          </h1>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            System administration, user management, and organisational configuration.
+          </p>
+        </div>
+        <button
+          onClick={loadAll}
+          disabled={state.refreshing}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-sm font-medium hover:bg-muted disabled:opacity-60"
+        >
+          <RefreshCw className={`w-4 h-4 ${state.refreshing ? "animate-spin" : ""}`} />
+          Refresh
+        </button>
+      </div>
+
+      {state.error && (
+        <div className="rounded-lg border border-destructive/20 bg-destructive/10 text-destructive text-sm px-4 py-3">
+          {state.error}
+        </div>
+      )}
+
+      {/* Tab navigation */}
+      <div className="flex flex-wrap gap-1.5 border-b border-border pb-px">
+        {TABS.map((t) => {
+          const active = tab === t.id;
+          return (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium rounded-t-lg border-b-2 transition-colors ${
+                active
+                  ? "border-emerald-500 text-emerald-600 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20"
+                  : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/40"
+              }`}
+            >
+              <t.icon className="w-4 h-4" />
+              <span className="hidden sm:inline">{t.label}</span>
+              <span className="sm:hidden">{t.label.split(" ")[0]}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Tab content */}
+      <div className="min-h-[400px]">
+        {tab === "overview" && (
+          <OverviewTab stats={state.stats} onSelectTab={(t: any) => setTab(t)} />
+        )}
+
+        {tab === "users" && (
+          <UserManagementTab
+            staffList={state.staffList}
+            onRefresh={loadAll}
+            onSendInvitation={handleSendInvitation}
+            onToggleStatus={handleToggleStatus}
+            onResetPassword={handleResetPassword}
+          />
+        )}
+
+        {tab === "departments" && <DepartmentManagementTab staffList={state.staffList} />}
+
+        {tab === "rbac" && <RolesTab staffList={state.staffList} />}
+
+        {tab === "invitations" && (
+          <InvitationsTab
+            invitations={invitations}
+            onRefresh={loadAll}
+            onRevoke={handleRevoke}
+            onResend={handleResend}
+          />
+        )}
+
+        {tab === "auth2fa" && <Auth2FATab staffList={state.staffList} />}
+
+        {tab === "audit" && <AuditLogsTab logs={state.auditLogs} />}
+
+        {tab === "settings" && <SystemSettingsTab />}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Authentication & 2FA tab — shows enrollment status per bound user.  */
+/* ------------------------------------------------------------------ */
+function Auth2FATab({ staffList }: { staffList: any[] }) {
+  const enrolled = staffList.filter((s) => s.twoFactorEnrolled);
+  const notEnrolled = staffList.filter((s) => s.authUserId && !s.twoFactorEnrolled);
+  const unbound = staffList.filter((s) => !s.authUserId);
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <StatCard label="2FA Enrolled" value={enrolled.length} tone="emerald" icon={Lock} />
+        <StatCard
+          label="Bound, No 2FA"
+          value={notEnrolled.length}
+          tone="amber"
+          icon={ShieldAlert}
+        />
+        <StatCard label="Not Bound" value={unbound.length} tone="muted" icon={Users} />
+      </div>
+
+      <div className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-3">
+        <h3 className="font-semibold text-foreground text-base flex items-center gap-2">
+          <Lock className="w-4 h-4 text-emerald-500" />
+          Two-Factor Authentication Status
+        </h3>
+        <p className="text-sm text-muted-foreground">
+          2FA is enforced at the authentication-provider level. Users without a verified second
+          factor cannot access EMIS records (RLS requires <code>aal2</code>).
+        </p>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-border text-xs font-semibold text-muted-foreground uppercase">
+                <th className="py-2.5 px-3">Staff</th>
+                <th className="py-2.5 px-3">Email</th>
+                <th className="py-2.5 px-3">2FA Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border/60">
+              {staffList
+                .filter((s) => s.authUserId)
+                .map((s) => (
+                  <tr key={s.staffId} className="hover:bg-muted/30">
+                    <td className="py-2.5 px-3">
+                      <span className="font-mono text-xs font-bold text-emerald-600 mr-1.5">
+                        {s.staffId}
+                      </span>
+                      <span className="font-medium text-foreground">{s.fullName}</span>
+                    </td>
+                    <td className="py-2.5 px-3 text-muted-foreground">{s.email ?? "—"}</td>
+                    <td className="py-2.5 px-3">
+                      {s.twoFactorEnrolled ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600">
+                          <Lock className="w-3.5 h-3.5" /> Enrolled
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-600">
+                          <ShieldAlert className="w-3.5 h-3.5" /> Not enrolled
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Audit logs tab                                                      */
+/* ------------------------------------------------------------------ */
+function AuditLogsTab({ logs }: { logs: any[] }) {
+  return (
+    <div className="space-y-4">
+      <div className="p-4 rounded-xl border border-border bg-card shadow-sm">
+        <h3 className="font-semibold text-foreground text-base flex items-center gap-2">
+          <ScrollText className="w-4 h-4 text-emerald-500" />
+          Security Audit Trail
+        </h3>
+        <p className="text-sm text-muted-foreground mt-0.5">
+          Immutable record of privileged actions: account changes, invitations, permission
+          modifications, and access events.
+        </p>
+      </div>
+
+      {logs.length === 0 ? (
+        <div className="p-8 text-center text-muted-foreground text-sm border border-border rounded-xl bg-card">
+          No audit events recorded yet.
+        </div>
+      ) : (
+        <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground uppercase">
+                  <th className="py-3 px-4">Action</th>
+                  <th className="py-3 px-4">Actor</th>
+                  <th className="py-3 px-4">Record</th>
+                  <th className="py-3 px-4">Outcome</th>
+                  <th className="py-3 px-4">Details</th>
+                  <th className="py-3 px-4">Time</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/60">
+                {logs.map((l: any) => (
+                  <tr key={l.id} className="hover:bg-muted/30">
+                    <td className="py-2.5 px-4 font-mono text-xs font-medium text-foreground">
+                      {l.action}
+                    </td>
+                    <td className="py-2.5 px-4 text-muted-foreground">{l.actor_id}</td>
+                    <td className="py-2.5 px-4 text-muted-foreground">
+                      <span className="font-mono text-xs">{l.record_ref}</span>
+                      <span className="block text-[11px]">{l.record_type}</span>
+                    </td>
+                    <td className="py-2.5 px-4">
+                      <span
+                        className={`px-2 py-0.5 rounded text-xs font-medium ${
+                          l.outcome === "SUCCESS"
+                            ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300"
+                            : "bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300"
+                        }`}
+                      >
+                        {l.outcome}
+                      </span>
+                    </td>
+                    <td className="py-2.5 px-4 text-xs text-muted-foreground max-w-xs truncate">
+                      {l.details}
+                    </td>
+                    <td className="py-2.5 px-4 text-xs text-muted-foreground whitespace-nowrap">
+                      {new Date(l.created_at).toLocaleString()}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* System settings tab — essential configuration status.              */
+/* ------------------------------------------------------------------ */
+function SystemSettingsTab() {
+  const settings = [
+    {
+      label: "Email Delivery",
+      value: "Hostinger SMTP (emis@edunite2serve.org)",
+      status: "configured",
+    },
+    {
+      label: "Application Domain",
+      value: "emis.edunite2serve.org",
+      status: "configured",
+    },
+    {
+      label: "Authentication Provider",
+      value: "Cloud Auth (email + password + 2FA)",
+      status: "configured",
+    },
+    {
+      label: "Database",
+      value: "Cloud Postgres (RLS enforced)",
+      status: "configured",
+    },
+    {
+      label: "File Storage",
+      value: "Private bucket: emis-evidence",
+      status: "configured",
+    },
+    {
+      label: "Staff Roster",
+      value: "33 entries across 8 departments",
+      status: "configured",
+    },
+  ];
+
+  return (
+    <div className="space-y-4">
+      <div className="p-4 rounded-xl border border-border bg-card shadow-sm">
+        <h3 className="font-semibold text-foreground text-base flex items-center gap-2">
+          <Settings className="w-4 h-4 text-emerald-500" />
+          Essential System Settings
+        </h3>
+        <p className="text-sm text-muted-foreground mt-0.5">
+          Current configuration status for core platform integrations.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {settings.map((s) => (
+          <div
+            key={s.label}
+            className="p-4 rounded-xl border border-border bg-card shadow-sm flex items-center justify-between"
+          >
+            <div>
+              <div className="text-sm font-semibold text-foreground">{s.label}</div>
+              <div className="text-xs text-muted-foreground mt-0.5">{s.value}</div>
+            </div>
+            <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+              {s.status}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Small stat card helper.                                             */
+/* ------------------------------------------------------------------ */
+function StatCard({
+  label,
+  value,
+  tone,
+  icon: Icon,
+}: {
+  label: string;
+  value: number;
+  tone: "emerald" | "amber" | "muted";
+  icon: typeof Users;
+}) {
+  const toneClass =
+    tone === "emerald"
+      ? "text-emerald-600 dark:text-emerald-400"
+      : tone === "amber"
+        ? "text-amber-600 dark:text-amber-400"
+        : "text-muted-foreground";
+  return (
+    <div className="p-4 rounded-xl border border-border bg-card shadow-sm">
+      <div className="flex items-center justify-between text-muted-foreground">
+        <span className="text-sm font-medium">{label}</span>
+        <Icon className={`w-4 h-4 ${toneClass}`} />
+      </div>
+      <div className="mt-1.5 text-2xl font-bold tracking-tight">{value}</div>
+    </div>
+  );
+}

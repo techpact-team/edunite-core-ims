@@ -60,8 +60,7 @@ export function UserManagementTab({
       s.position.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (s.email && s.email.toLowerCase().includes(searchTerm.toLowerCase()));
 
-    const matchesDept =
-      departmentFilter === "ALL" || s.departmentCode === departmentFilter;
+    const matchesDept = departmentFilter === "ALL" || s.departmentCode === departmentFilter;
 
     const matchesStatus =
       statusFilter === "ALL" ||
@@ -252,13 +251,8 @@ export function UserManagementTab({
                 </tr>
               ) : (
                 filteredStaff.map((s) => (
-                  <tr
-                    key={s.staffId}
-                    className="hover:bg-muted/30 transition-colors"
-                  >
-                    <td className="py-3 px-4 font-mono font-bold text-foreground">
-                      {s.staffId}
-                    </td>
+                  <tr key={s.staffId} className="hover:bg-muted/30 transition-colors">
+                    <td className="py-3 px-4 font-mono font-bold text-foreground">{s.staffId}</td>
                     <td className="py-3 px-4">
                       <div className="font-semibold text-foreground">{s.fullName}</div>
                       <div className="text-xs text-muted-foreground">{s.position}</div>
@@ -268,9 +262,7 @@ export function UserManagementTab({
                         {s.departmentName}
                       </span>
                       {s.region && (
-                        <span className="ml-1.5 text-xs text-muted-foreground">
-                          ({s.region})
-                        </span>
+                        <span className="ml-1.5 text-xs text-muted-foreground">({s.region})</span>
                       )}
                     </td>
                     <td className="py-3 px-4 text-xs font-mono">
@@ -351,13 +343,9 @@ export function UserManagementTab({
                           <>
                             {/* Suspend / Activate toggle */}
                             <button
-                              onClick={() =>
-                                handleToggleActive(s.staffId, s.isActive)
-                              }
+                              onClick={() => handleToggleActive(s.staffId, s.isActive)}
                               disabled={isSubmitting}
-                              title={
-                                s.isActive ? "Suspend account" : "Reactivate account"
-                              }
+                              title={s.isActive ? "Suspend account" : "Reactivate account"}
                               className={`p-1.5 rounded border text-xs font-medium transition-colors ${
                                 s.isActive
                                   ? "border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300"

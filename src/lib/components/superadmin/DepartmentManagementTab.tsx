@@ -35,19 +35,22 @@ const DEPARTMENTS: DeptDefinition[] = [
   {
     code: "FARM_STEW",
     name: "FARM STEW",
-    description: "Regional programme coordination (Central, Northern), capacity building, Tier 3, and data systems.",
+    description:
+      "Regional programme coordination (Central, Northern), capacity building, Tier 3, and data systems.",
     expectedStaffCount: 8,
   },
   {
     code: "MEAL",
     name: "MEAL",
-    description: "Monitoring, Evaluation, Accountability and Learning across all organizational results.",
+    description:
+      "Monitoring, Evaluation, Accountability and Learning across all organizational results.",
     expectedStaffCount: 3,
   },
   {
     code: "VLC",
     name: "VLC",
-    description: "Virtual Learning Centre: technical analysis, learner engagement, recruitment, and translation.",
+    description:
+      "Virtual Learning Centre: technical analysis, learner engagement, recruitment, and translation.",
     expectedStaffCount: 8,
   },
   {
@@ -81,7 +84,8 @@ export function DepartmentManagementTab({ staffList }: DepartmentManagementTabPr
             <span>The 8 Approved Organizational Departments</span>
           </h3>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Initialized strictly from the approved EMIS roster. All 33 staff members map to one of these 8 departments.
+            Initialized strictly from the approved EMIS roster. All 33 staff members map to one of
+            these 8 departments.
           </p>
         </div>
         <div className="px-3 py-1.5 rounded-lg border border-border bg-muted/50 text-xs font-semibold text-foreground">
@@ -111,9 +115,7 @@ export function DepartmentManagementTab({ staffList }: DepartmentManagementTabPr
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-foreground text-base">
-                        {dept.name}
-                      </span>
+                      <span className="font-semibold text-foreground text-base">{dept.name}</span>
                       <span className="text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-mono">
                         {dept.code}
                       </span>
@@ -193,15 +195,15 @@ export function DepartmentManagementTab({ staffList }: DepartmentManagementTabPr
                                 status === "active"
                                   ? "bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300"
                                   : status === "suspended"
-                                  ? "bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300"
-                                  : "bg-muted text-muted-foreground"
+                                    ? "bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300"
+                                    : "bg-muted text-muted-foreground"
                               }`}
                             >
                               {status === "active"
                                 ? "Active"
                                 : status === "suspended"
-                                ? "Suspended"
-                                : "Not Bound"}
+                                  ? "Suspended"
+                                  : "Not Bound"}
                             </span>
                           </div>
                         </div>

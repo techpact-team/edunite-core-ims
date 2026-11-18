@@ -1,12 +1,5 @@
 import React from "react";
-import {
-  Users,
-  UserCheck,
-  Smartphone,
-  Shield,
-  ShieldCheck,
-  ChevronRight,
-} from "lucide-react";
+import { Users, UserCheck, Smartphone, Shield, ShieldCheck, ChevronRight } from "lucide-react";
 import type { SuperAdminOverviewStats } from "@/lib/superadmin.functions";
 
 interface OverviewTabProps {
@@ -30,9 +23,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
             </span>
             <span className="text-xs text-muted-foreground">immutable records</span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            D01 to D33 across 8 departments
-          </p>
+          <p className="mt-1 text-xs text-muted-foreground">D01 to D33 across 8 departments</p>
         </div>
 
         <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
@@ -41,16 +32,12 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
             <UserCheck className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight">
-              {stats?.activeAccounts ?? 0}
-            </span>
+            <span className="text-3xl font-bold tracking-tight">{stats?.activeAccounts ?? 0}</span>
             <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
               bound & active
             </span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Linked via emis_staff_auth_bindings
-          </p>
+          <p className="mt-1 text-xs text-muted-foreground">Linked via emis_staff_auth_bindings</p>
         </div>
 
         <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
@@ -64,9 +51,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
             </span>
             <span className="text-xs text-muted-foreground">enrolled factors</span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            TOTP Authenticator app enforced
-          </p>
+          <p className="mt-1 text-xs text-muted-foreground">TOTP Authenticator app enforced</p>
         </div>
 
         <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
@@ -80,9 +65,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
             </span>
             <span className="text-xs text-muted-foreground">logged actions</span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Immutable security audit trail
-          </p>
+          <p className="mt-1 text-xs text-muted-foreground">Immutable security audit trail</p>
         </div>
       </div>
 
@@ -115,9 +98,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
                   {d.staffCount} Staff
                 </span>
               </div>
-              <div className="mt-1 font-semibold text-sm text-foreground truncate">
-                {d.name}
-              </div>
+              <div className="mt-1 font-semibold text-sm text-foreground truncate">{d.name}</div>
               <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                 <span>Active accounts:</span>
                 <span className="font-medium text-foreground">{d.activeCount}</span>
@@ -136,15 +117,18 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-muted-foreground">
           <div className="p-3 rounded-lg bg-muted/40 border border-border/50">
             <span className="font-semibold text-foreground block mb-1">Roster Immutability</span>
-            All 33 staff records (D01–D33) are permanent and tied to immutable Staff IDs. Personal names are never used in authorization logic.
+            All 33 staff records (D01–D33) are permanent and tied to immutable Staff IDs. Personal
+            names are never used in authorization logic.
           </div>
           <div className="p-3 rounded-lg bg-muted/40 border border-border/50">
             <span className="font-semibold text-foreground block mb-1">Separation of Duties</span>
-            Super Admin has technical administration access but does not automatically approve financial requests or view private medical/disciplinary records.
+            Super Admin has technical administration access but does not automatically approve
+            financial requests or view private medical/disciplinary records.
           </div>
           <div className="p-3 rounded-lg bg-muted/40 border border-border/50">
             <span className="font-semibold text-foreground block mb-1">Mandatory 2FA (AAL2)</span>
-            Access to the administrative control centre requires full authentication challenge completion and active staff binding verification.
+            Access to the administrative control centre requires full authentication challenge
+            completion and active staff binding verification.
           </div>
         </div>
       </div>

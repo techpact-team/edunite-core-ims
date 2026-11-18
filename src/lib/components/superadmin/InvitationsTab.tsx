@@ -1,5 +1,14 @@
 import React, { useState } from "react";
-import { Mail, Send, RefreshCw, XCircle, Clock, CheckCircle2, AlertCircle, ShieldAlert } from "lucide-react";
+import {
+  Mail,
+  Send,
+  RefreshCw,
+  XCircle,
+  Clock,
+  CheckCircle2,
+  AlertCircle,
+  ShieldAlert,
+} from "lucide-react";
 import type { SuperAdminInvitationItem } from "@/lib/superadmin.functions";
 
 interface InvitationsTabProps {
@@ -89,7 +98,9 @@ export function InvitationsTab({
             <span>Configured Invitation Sender:</span>
           </div>
           <p className="text-muted-foreground">
-            Invitations are dispatched from <code>invitations@notify.edunite2serve.org</code> via verified domain delivery when Resend is configured, or via primary Hostinger SMTP fallback. Passwords are never sent over email.
+            Invitations are dispatched from <code>invitations@notify.edunite2serve.org</code> via
+            verified domain delivery when Resend is configured, or via primary Hostinger SMTP
+            fallback. Passwords are never sent over email.
           </p>
         </div>
       </div>
@@ -128,21 +139,18 @@ export function InvitationsTab({
               {invitations.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-8 text-center text-muted-foreground text-sm">
-                    No active or historical staff invitations found. Invite staff from the User Management tab.
+                    No active or historical staff invitations found. Invite staff from the User
+                    Management tab.
                   </td>
                 </tr>
               ) : (
                 invitations.map((inv) => (
                   <tr key={inv.id} className="hover:bg-muted/30 transition-colors">
-                    <td className="py-3 px-4 font-mono font-medium text-foreground">
-                      {inv.email}
-                    </td>
+                    <td className="py-3 px-4 font-mono font-medium text-foreground">{inv.email}</td>
                     <td className="py-3 px-4 font-mono font-bold text-emerald-600 dark:text-emerald-400">
                       {inv.staffId || "Unlinked"}
                     </td>
-                    <td className="py-3 px-4 text-xs font-medium">
-                      {inv.role}
-                    </td>
+                    <td className="py-3 px-4 text-xs font-medium">{inv.role}</td>
                     <td className="py-3 px-4">
                       {inv.deliveryStatus === "delivered" && (
                         <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
@@ -155,7 +163,10 @@ export function InvitationsTab({
                         </span>
                       )}
                       {inv.deliveryStatus === "failed" && (
-                        <span className="inline-flex items-center gap-1 text-xs font-medium text-rose-600 dark:text-rose-400" title={inv.deliveryError || undefined}>
+                        <span
+                          className="inline-flex items-center gap-1 text-xs font-medium text-rose-600 dark:text-rose-400"
+                          title={inv.deliveryError || undefined}
+                        >
                           <XCircle className="w-3.5 h-3.5" /> Failed
                         </span>
                       )}

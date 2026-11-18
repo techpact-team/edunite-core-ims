@@ -14,18 +14,33 @@ export function RolesTab({ staffList }: RolesTabProps) {
       category: "Work & Tasks",
       permissions: [
         { key: "work.read", desc: "View work items within assigned scope (self/dept/region)" },
-        { key: "work.create", desc: "Create new work items in own department or assigned category" },
+        {
+          key: "work.create",
+          desc: "Create new work items in own department or assigned category",
+        },
         { key: "work.update", desc: "Update progress and self-notes on assigned work" },
         { key: "work.assign", desc: "Assign work items to team members (Supervisors/Leads only)" },
-        { key: "work.review", desc: "Review completed work items independently (Separation of duties)" },
+        {
+          key: "work.review",
+          desc: "Review completed work items independently (Separation of duties)",
+        },
       ],
     },
     {
       category: "Finance & Requests",
       permissions: [
-        { key: "finance.request.submit", desc: "Submit operational financial requests (all staff)" },
-        { key: "financial.process", desc: "Check completeness & prepare payment documents (Alex Kamwendo)" },
-        { key: "financial.review", desc: "Conduct independent financial review (Finance Lead - Yankho)" },
+        {
+          key: "finance.request.submit",
+          desc: "Submit operational financial requests (all staff)",
+        },
+        {
+          key: "financial.process",
+          desc: "Check completeness & prepare payment documents (Alex Kamwendo)",
+        },
+        {
+          key: "financial.review",
+          desc: "Conduct independent financial review (Finance Lead - Yankho)",
+        },
         { key: "financial.approve", desc: "Formal financial approval per authority table" },
         { key: "financial.payment.record", desc: "Record externally confirmed payment evidence" },
       ],
@@ -34,7 +49,10 @@ export function RolesTab({ staffList }: RolesTabProps) {
       category: "Learner & VLC",
       permissions: [
         { key: "recruitment.create", desc: "Capture learner applications (Bridget Chibambo)" },
-        { key: "enrollment.decide", desc: "Record formal admission decision (Configured VLC authority)" },
+        {
+          key: "enrollment.decide",
+          desc: "Record formal admission decision (Configured VLC authority)",
+        },
         { key: "engagement.create", desc: "Create learner case follow-up records" },
         { key: "technical.referral.create", desc: "Submit technical referrals to VLC tech queue" },
       ],
@@ -44,13 +62,19 @@ export function RolesTab({ staffList }: RolesTabProps) {
       permissions: [
         { key: "programme.create", desc: "Submit regional or national field activities" },
         { key: "meal.check", desc: "Perform data quality validation and raise query" },
-        { key: "meal.review", desc: "Approve validated programme data for organizational reporting" },
+        {
+          key: "meal.review",
+          desc: "Approve validated programme data for organizational reporting",
+        },
       ],
     },
     {
       category: "System Administration",
       permissions: [
-        { key: "system_admin", desc: "Manage staff accounts, invitations, bindings, and audit logs" },
+        {
+          key: "system_admin",
+          desc: "Manage staff accounts, invitations, bindings, and audit logs",
+        },
       ],
     },
   ];
@@ -68,7 +92,9 @@ export function RolesTab({ staffList }: RolesTabProps) {
               Role-Based Access Control (RBAC) Architecture
             </h3>
             <p className="text-sm text-muted-foreground mt-0.5">
-              Permissions are decoupled from personal names and job titles. Grants are scoped to <code>self</code>, <code>department</code>, <code>region</code>, or <code>organization</code>.
+              Permissions are decoupled from personal names and job titles. Grants are scoped to{" "}
+              <code>self</code>, <code>department</code>, <code>region</code>, or{" "}
+              <code>organization</code>.
             </p>
           </div>
         </div>
@@ -76,14 +102,18 @@ export function RolesTab({ staffList }: RolesTabProps) {
         <div className="mt-4 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200 flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 flex-shrink-0 text-amber-600 dark:text-amber-400" />
           <span>
-            <strong>Separation of Duties Principle:</strong> Super Admin technical access does not automatically grant authority to approve payments, inspect restricted medical files, or self-approve transactions.
+            <strong>Separation of Duties Principle:</strong> Super Admin technical access does not
+            automatically grant authority to approve payments, inspect restricted medical files, or
+            self-approve transactions.
           </span>
         </div>
       </div>
 
       {/* Permissions Matrix */}
       <div className="space-y-4">
-        <h4 className="font-semibold text-foreground text-base">Configured Permission Categories</h4>
+        <h4 className="font-semibold text-foreground text-base">
+          Configured Permission Categories
+        </h4>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {permissionMatrix.map((group) => (
@@ -140,9 +170,7 @@ export function RolesTab({ staffList }: RolesTabProps) {
                 <span className="px-2 py-0.5 rounded bg-muted text-foreground font-mono text-[11px]">
                   {s.dashboardName}
                 </span>
-                <span className="text-[11px] text-muted-foreground">
-                  Dept: {s.departmentCode}
-                </span>
+                <span className="text-[11px] text-muted-foreground">Dept: {s.departmentCode}</span>
               </div>
             </div>
           ))}
