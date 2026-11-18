@@ -60,16 +60,19 @@ export const SUPERADMIN_TABS: {
 ];
 
 interface SuperAdminDashboardProps {
-  activeModuleTab?: SuperAdminTab;
-  onNavigateModule?: (tab: SuperAdminTab) => void;
+  activeModuleTab?: SuperAdminTab | undefined;
+  onNavigateModule?: ((tab: SuperAdminTab) => void) | undefined;
 }
 
-export function SuperAdminDashboard({ activeModuleTab, onNavigateModule }: SuperAdminDashboardProps = {}) {
+export function SuperAdminDashboard({
+  activeModuleTab,
+  onNavigateModule,
+}: SuperAdminDashboardProps = {}) {
   const { currentUser } = useIMS();
   const adminEmail = currentUser?.email ?? "system administrator";
   const adminName = currentUser?.name ?? adminEmail;
   const [internalTab, setInternalTab] = useState<SuperAdminTab>("overview");
-  
+
   const tab = activeModuleTab ?? internalTab;
   const setTab = (newTab: SuperAdminTab) => {
     setInternalTab(newTab);
