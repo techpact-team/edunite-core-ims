@@ -65,10 +65,7 @@ export const provisionUser = createServerFn({ method: "POST" })
     // TEMP: schema was dropped pending re-creation; generated types are empty,
     // so cast the client permissively until the migration regenerates types.ts.
     const db = context.supabase as unknown as import("@supabase/supabase-js").SupabaseClient<any>;
-    const { data: callerRoles } = await db
-      .from("user_roles")
-      .select("role")
-      .eq("user_id", userId);
+    const { data: callerRoles } = await db.from("user_roles").select("role").eq("user_id", userId);
     const isAdmin = (callerRoles ?? []).some(
       (r: { role: string }) => r.role === "system_admin" || r.role === "platform_admin",
     );
@@ -206,24 +203,27 @@ export type RoleResolution = {
 export const resolveMyRole = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabase, userId } = context;
+    const { userId } = context;
+    // TEMP: schema was dropped pending re-creation; generated types are empty,
+    // so cast the client permissively until the migration regenerates types.ts.
+    const db = context.supabase as unknown as import("@supabase/supabase-js").SupabaseClient<any>;
 
     // Primary role (first assigned row). A user may hold multiple roles; we
     // take the highest-privilege one for dashboard routing.
-    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+    const { data: roles } = await db.from("user_roles").select("role").eq("user_id", userId);
 
-    const roleList = (roles ?? []).map((r) => r.role as string);
+    const roleList = (roles ?? []).map((r: { role: string }) => r.role as string);
     const primaryRole = pickPrimaryRole(roleList);
 
     // Employee profile for department / position / staff id.
-    const { data: profile } = await supabase
+    const { data: profile } = await db
       .from("employee_profiles")
       .select("employee_id, job_title, department_id, employment_status")
       .eq("user_id", userId)
       .maybeSingle();
 
     // Auth user record for display name / email confirmation status.
-    const { data: authUser } = await supabase.auth.getUser();
+    const { data: authUser } = await db.auth.getUser();
     const fullName =
       (authUser.user?.user_metadata as { full_name?: string } | null)?.full_name ??
       authUser.user?.email ??
