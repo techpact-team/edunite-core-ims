@@ -15,6 +15,8 @@ import {
   Loader2,
   ShieldAlert,
   Activity,
+  GitFork,
+  Wrench,
 } from "lucide-react";
 import {
   getSuperAdminOverviewFn,
@@ -263,7 +265,7 @@ export function SuperAdminDashboard() {
 
       {/* Tab navigation */}
       <div className="flex flex-wrap gap-1.5 border-b border-border pb-px">
-        {TABS.map((t) => {
+        {SUPERADMIN_TABS.map((t) => {
           const active = tab === t.id;
           return (
             <button
@@ -311,8 +313,6 @@ export function SuperAdminDashboard() {
             onResend={handleResend}
           />
         )}
-
-        {tab === "auth2fa" && <Auth2FATab staffList={state.staffList} />}
 
         {tab === "audit" && <AuditLogsTab logs={state.auditLogs} />}
 
