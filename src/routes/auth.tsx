@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -359,14 +359,20 @@ function AuthPage() {
             )}
 
             {mode === "signin" && (
-              <div className="flex justify-end">
+              <div className="flex items-center justify-between text-xs pt-1">
+                <Link
+                  to="/setup"
+                  className="font-medium text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
+                >
+                  Super Admin Setup
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
                     setMode("forgot");
                     clearError();
                   }}
-                  className="text-xs font-medium text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
+                  className="font-medium text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
                 >
                   Forgot password?
                 </button>

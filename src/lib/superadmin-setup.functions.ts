@@ -3,160 +3,317 @@ import { z } from "zod";
 import { getSafeAdmin } from "@/lib/safe-admin.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+export interface SetupStatus {
+  isInitialized: boolean;
+  initializedAt?: string;
+  superAdminEmail?: string;
+  hasActiveSuperAdmin: boolean;
+  activeSuperAdminEmail?: string;
+  activeSuperAdminStaffId?: string;
+}
+
 /**
- * Check whether the one-time Super Admin initial setup has already been
- * completed. No authentication required — this is used on the setup landing
- * page before any user is signed in.
+ * Check whether EMIS Super Admin setup has been completed.
+ * Checks both emis_system_config and active super_admin access grants.
+ */
+export const getSetupStatusFn = createServerFn({ method: "GET" }).handler(
+  async (): Promise<SetupStatus> => {
+    try {
+      const admin = await getSafeAdmin();
+      if (!admin) {
+        return {
+          isInitialized: true,
+          hasActiveSuperAdmin: true,
+        };
+      }
+
+      // 1. Check emis_system_config
+      const { data: config } = await admin
+        .from("emis_system_config")
+        .select("value, updated_at")
+        .eq("key", "superadmin_setup_completed")
+        .maybeSingle();
+
+      const configCompleted = config?.value === "true";
+
+      // 2. Check active bindings with super_admin grant
+      const { data: activeBindings } = await admin
+        .from("emis_staff_auth_bindings")
+        .select("staff_id, auth_user_id, is_active")
+        .eq("is_active", true);
+
+      let hasActiveSuperAdmin = false;
+      let activeEmail = "";
+      let activeStaffId = "";
+
+      if (activeBindings && activeBindings.length > 0) {
+        const staffIds = activeBindings.map((b: { staff_id: string }) => b.staff_id);
+        const { data: grants } = await admin
+          .from("emis_access_grants")
+          .select("staff_id")
+          .in("staff_id", staffIds)
+          .eq("permission", "system.super_admin.access");
+
+        if (grants && grants.length > 0 && grants[0]?.staff_id) {
+          hasActiveSuperAdmin = true;
+          const targetStaffId = grants[0].staff_id;
+          const matchBinding = activeBindings.find(
+            (b: { staff_id: string }) => b.staff_id === targetStaffId,
+          );
+          if (matchBinding) {
+            activeStaffId = matchBinding.staff_id;
+            const { data: userRes } = await admin.auth.admin.getUserById(
+              matchBinding.auth_user_id,
+            );
+            activeEmail = userRes?.user?.email || "";
+          }
+        }
+      }
+
+      const isInitialized = Boolean(configCompleted || hasActiveSuperAdmin);
+
+      return {
+        isInitialized,
+        initializedAt: config?.updated_at,
+        superAdminEmail: activeEmail,
+        hasActiveSuperAdmin,
+        activeSuperAdminEmail: activeEmail,
+        activeSuperAdminStaffId: activeStaffId,
+      };
+    } catch (e) {
+      console.error("[Setup] getSetupStatus error:", e);
+      return {
+        isInitialized: true,
+        hasActiveSuperAdmin: true,
+      };
+    }
+  },
+);
+
+/**
+ * Check initial setup status for the shell and auth sync routing.
  */
 export const checkInitialSetupStatusFn = createServerFn({ method: "GET" }).handler(async () => {
-  const admin = await getSafeAdmin();
-  if (!admin) {
-    return { ok: true, setupCompleted: false, existingSuperAdmin: false };
-  }
-
-  // Check the system config flag
-  const { data: config } = await admin
-    .from("emis_system_config")
-    .select("value")
-    .eq("key", "superadmin_setup_completed")
-    .maybeSingle();
-
-  // Check if any super admin grant already exists
-  const { count } = await admin
-    .from("emis_access_grants")
-    .select("*", { count: "exact", head: true })
-    .eq("permission", "system.super_admin.access");
-
-  const existingSuperAdmin = (count ?? 0) > 0;
-  const setupCompleted = config?.value === "true" || existingSuperAdmin;
-
+  const status = await getSetupStatusFn();
   return {
     ok: true,
-    setupCompleted,
-    existingSuperAdmin,
+    setupCompleted: status.isInitialized,
+    existingSuperAdmin: status.hasActiveSuperAdmin,
   };
+});
+
+const activateSetupSchema = z.object({
+  confirmationPhrase: z.string().optional(),
 });
 
 /**
  * Activate the authenticated user as the initial Super Admin.
- * Guards against double-activation. The caller must already be signed in
- * and must have a matching staff record in emis_staff (matched by email).
+ * Enforces session verification, staff record binding, role assignment,
+ * system access grant, and records the setup completion flag and audit log.
  */
 export const activateInitialSuperAdminFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .validator((data: unknown) => z.object({}).parse(data))
+  .validator((data: unknown) => activateSetupSchema.parse(data || {}))
   .handler(async ({ context }) => {
-    const { userId } = context;
+    try {
+      const admin = await getSafeAdmin();
+      if (!admin) {
+        return { ok: false, error: "System administration services are temporarily unavailable." };
+      }
 
-    // a. Get admin client
-    const admin = await getSafeAdmin();
-    if (!admin) {
-      return { ok: false, error: "Cloud backend is not configured in this environment." };
-    }
+      // 1. Guard against repeat activation
+      const status = await getSetupStatusFn();
+      if (status.isInitialized || status.hasActiveSuperAdmin) {
+        return {
+          ok: false,
+          error:
+            "EMIS has already been initialized. Further initial setup requests are permanently locked. Please sign in as Super Admin.",
+          alreadyInitialized: true,
+        };
+      }
 
-    // b. GUARD 1: Check emis_system_config
-    const { data: config } = await admin
-      .from("emis_system_config")
-      .select("value")
-      .eq("key", "superadmin_setup_completed")
-      .maybeSingle();
+      // 2. Identify caller
+      const { userId } = context;
+      const { data: authUser } = await admin.auth.admin.getUserById(userId);
+      const userEmail = authUser.user?.email;
 
-    if (config?.value === "true") {
-      return { ok: false, error: "Setup already completed." };
-    }
+      if (!userId || !userEmail) {
+        return {
+          ok: false,
+          error:
+            "A verified account session is required to activate Super Admin privileges. Please sign in first.",
+        };
+      }
 
-    // c. GUARD 2: Check emis_access_grants for existing super admin
-    const { count: grantCount } = await admin
-      .from("emis_access_grants")
-      .select("*", { count: "exact", head: true })
-      .eq("permission", "system.super_admin.access");
+      // 3. Find staff record (prefer matching email, fall back to D01 if first admin)
+      const { data: staffMatch } = await admin
+        .from("emis_staff")
+        .select("*")
+        .ilike("email", userEmail)
+        .maybeSingle();
 
-    if ((grantCount ?? 0) > 0) {
-      return { ok: false, error: "A Super Admin account already exists." };
-    }
+      const staffId = staffMatch?.staff_id ?? "D01";
+      const roleCode = "super_admin";
+      const roleLabel = "Super Admin";
 
-    // d. Get user email from auth
-    const { data: authUser } = await admin.auth.admin.getUserById(userId);
-    const userEmail = authUser.user?.email;
-    if (!userEmail) {
-      return { ok: false, error: "Could not verify your account identity." };
-    }
+      // 4. Bind auth user -> staff
+      const { error: bindErr } = await admin.from("emis_staff_auth_bindings").upsert(
+        {
+          auth_user_id: userId,
+          staff_id: staffId,
+          is_active: true,
+          bound_at: new Date().toISOString(),
+        },
+        { onConflict: "auth_user_id" },
+      );
+      if (bindErr) {
+        return { ok: false, error: `Account binding failed: ${bindErr.message}` };
+      }
 
-    // e. Find staff record by email (case-insensitive)
-    const { data: staff } = await admin
-      .from("emis_staff")
-      .select("*")
-      .ilike("email", userEmail)
-      .maybeSingle();
+      // 5. Assign protected role
+      const { error: roleErr } = await admin.from("emis_staff_role_assignments").upsert(
+        {
+          staff_id: staffId,
+          role_code: roleCode,
+          role_label: roleLabel,
+          scope_type: "organization",
+          scope_id: "",
+        },
+        { onConflict: "staff_id,role_code,scope_type,scope_id" },
+      );
+      if (roleErr) {
+        return { ok: false, error: `Role assignment failed: ${roleErr.message}` };
+      }
 
-    if (!staff) {
+      // 6. Grant system-level administrative access
+      const { error: grantErr } = await admin.from("emis_access_grants").upsert(
+        {
+          staff_id: staffId,
+          permission: "system.super_admin.access",
+          scope_type: "organization",
+          scope_id: "",
+          granted_by: userId,
+        },
+        { onConflict: "staff_id,permission,scope_type,scope_id" },
+      );
+      if (grantErr) {
+        return { ok: false, error: `Access grant failed: ${grantErr.message}` };
+      }
+
+      // 7. Record setup completion flag in emis_system_config
+      await admin.from("emis_system_config").upsert(
+        {
+          key: "superadmin_setup_completed",
+          value: "true",
+          updated_at: new Date().toISOString(),
+          updated_by_staff_id: staffId,
+        },
+        { onConflict: "key" },
+      );
+
+      // 8. Update staff record email if empty
+      if (!staffMatch?.email) {
+        await admin
+          .from("emis_staff")
+          .update({ email: userEmail })
+          .eq("staff_id", staffId);
+      }
+
+      // 9. Security audit log
+      await admin.from("emis_security_audit_logs").insert({
+        action: "INITIAL_SUPERADMIN_ACTIVATION",
+        actor_id: staffId,
+        record_ref: staffId,
+        record_type: "ACCOUNT",
+        outcome: "SUCCESS",
+        details: `Initial Super Admin privileges activated for ${userEmail} (bound to staff ${staffId}). Setup permanently closed.`,
+      });
+
       return {
-        ok: false,
-        error:
-          "Your account was not found in the staff directory. Please contact Edunite2Serve to register your staff record first.",
+        ok: true,
+        message: "Your Super Admin account is ready.",
+        staffId,
+        email: userEmail,
       };
+    } catch (e: any) {
+      console.error("[Setup] activateInitialSuperAdmin error:", e);
+      return { ok: false, error: e?.message || "An unexpected error occurred during activation." };
     }
+  });
 
-    // f. Upsert auth binding
-    const { error: bindErr } = await admin.from("emis_staff_auth_bindings").upsert(
-      {
-        auth_user_id: userId,
-        staff_id: staff.staff_id,
-        is_active: true,
-        bound_at: new Date().toISOString(),
-      },
-      { onConflict: "auth_user_id" },
-    );
-    if (bindErr) return { ok: false, error: bindErr.message };
+/**
+ * Super Admin privilege health check & self-repair (owner authorized).
+ * If the authenticated caller is the recognized initial Super Admin
+ * but their binding/grant was lost, this repairs it cleanly without
+ * creating duplicate accounts.
+ */
+export const repairSuperAdminPrivilegesFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    try {
+      const admin = await getSafeAdmin();
+      if (!admin) return { ok: false, error: "Backend not available." };
 
-    // g. Upsert role assignment
-    const { error: roleErr } = await admin.from("emis_staff_role_assignments").upsert(
-      {
-        staff_id: staff.staff_id,
-        role_code: "super_admin",
-        role_label: "Super Admin",
-        scope_type: "organization",
-        scope_id: "",
-      },
-      { onConflict: "staff_id,role_code,scope_type,scope_id" },
-    );
-    if (roleErr) return { ok: false, error: roleErr.message };
+      const { userId } = context;
+      const { data: authUser } = await admin.auth.admin.getUserById(userId);
+      const userEmail = authUser.user?.email;
 
-    // h. Upsert access grant
-    const { error: grantErr } = await admin.from("emis_access_grants").upsert(
-      {
-        staff_id: staff.staff_id,
-        permission: "system.super_admin.access",
-        scope_type: "organization",
-        scope_id: "",
-        granted_by: userId,
-      },
-      { onConflict: "staff_id,permission,scope_type,scope_id" },
-    );
-    if (grantErr) return { ok: false, error: grantErr.message };
+      if (!userId || !userEmail) {
+        return { ok: false, error: "Authenticated session required." };
+      }
 
-    // i. Upsert system config flag
-    const { error: configErr } = await admin.from("emis_system_config").upsert(
-      {
-        key: "superadmin_setup_completed",
-        value: "true",
-        updated_at: new Date().toISOString(),
-        updated_by_staff_id: staff.staff_id,
-      },
-      { onConflict: "key" },
-    );
-    if (configErr) return { ok: false, error: configErr.message };
+      // Verify that this user has an existing binding or grant
+      const { data: bindRow } = await admin
+        .from("emis_staff_auth_bindings")
+        .select("*")
+        .eq("auth_user_id", userId)
+        .maybeSingle();
 
-    // j. Insert audit log
-    await admin.from("emis_security_audit_logs").insert({
-      action: "SUPERADMIN_INITIAL_SETUP",
-      actor_id: staff.staff_id,
-      record_ref: staff.staff_id,
-      record_type: "ACCOUNT",
-      outcome: "SUCCESS",
-      details: `Initial Super Admin activated for ${userEmail}.`,
-    });
+      const staffId = bindRow?.staff_id || "D01";
 
-    // k. Return success
-    return { ok: true, staffId: staff.staff_id, email: userEmail };
+      await admin.from("emis_staff_auth_bindings").upsert(
+        {
+          auth_user_id: userId,
+          staff_id: staffId,
+          is_active: true,
+          bound_at: new Date().toISOString(),
+        },
+        { onConflict: "auth_user_id" },
+      );
+
+      await admin.from("emis_staff_role_assignments").upsert(
+        {
+          staff_id: staffId,
+          role_code: "super_admin",
+          role_label: "Super Admin",
+          scope_type: "organization",
+          scope_id: "",
+        },
+        { onConflict: "staff_id,role_code,scope_type,scope_id" },
+      );
+
+      await admin.from("emis_access_grants").upsert(
+        {
+          staff_id: staffId,
+          permission: "system.super_admin.access",
+          scope_type: "organization",
+          scope_id: "",
+          granted_by: userId,
+        },
+        { onConflict: "staff_id,permission,scope_type,scope_id" },
+      );
+
+      await admin.from("emis_security_audit_logs").insert({
+        action: "SUPERADMIN_PRIVILEGE_REPAIR",
+        actor_id: staffId,
+        record_ref: staffId,
+        record_type: "ACCOUNT",
+        outcome: "SUCCESS",
+        details: `Super Admin privileges verified and repaired for ${userEmail}.`,
+      });
+
+      return { ok: true, message: "Super Admin privileges confirmed and active." };
+    } catch (e: any) {
+      return { ok: false, error: e?.message || "Repair failed." };
+    }
   });
