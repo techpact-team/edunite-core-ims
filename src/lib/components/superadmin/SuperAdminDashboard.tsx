@@ -310,8 +310,7 @@ export function SuperAdminDashboard({
           <p className="text-sm font-semibold text-foreground mt-0.5">{effectiveName}</p>
           <p className="text-sm text-muted-foreground mt-0.5">Super Admin</p>
           <p className="text-xs text-muted-foreground mt-1">
-            Signed in as {effectiveEmail}. Role and permissions are enforced by the backend — not by
-            this display.
+            Signed in as {effectiveEmail}
           </p>
         </div>
         <button
@@ -369,7 +368,12 @@ export function SuperAdminDashboard({
         )}
 
         {tab === "rbac" && (
-          <OrgAndAccessTab staffList={state.staffList} accessGrants={state.accessGrants} />
+          <OrgAndAccessTab
+            staffList={state.staffList}
+            accessGrants={state.accessGrants}
+            onRefresh={loadAll}
+            currentAuthEmail={effectiveEmail}
+          />
         )}
 
         {tab === "invitations" && (

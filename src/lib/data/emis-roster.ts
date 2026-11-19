@@ -32,7 +32,7 @@ export const EMIS_STAFF_ROSTER: EMISStaffRosterEntry[] = [
   // ADMIN — 3 STAFF
   {
     staffId: "D01",
-    name: "Kumvana Kankuzi",
+    name: "Executive Support Lead",
     position: "Executive Assistant",
     department: "Executive & Admin",
     departmentCode: "admin",

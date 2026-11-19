@@ -20,33 +20,33 @@ export function SuperAdminWorkflowTab() {
       category: "VLC & Recruitment",
       steps: [
         {
-          role: "Bridget Chibambo (D28)",
+          role: "Recruitment Officer",
           action: "Captures recruitment application",
           status: "Active",
         },
         {
-          role: "John Chepe (D30)",
+          role: "Enrollment Coordinator",
           action: "Reviews shared recruitment pipeline",
           status: "Active",
         },
         {
-          role: "VLC Authority",
+          role: "VLC Department Authority",
           action: "Records idempotent enrollment decision",
           status: "Active",
         },
         {
-          role: "Jane Meja (D26)",
+          role: "Learner Onboarding Specialist",
           action: "Coordinates learner onboarding case",
           status: "Active",
         },
         {
-          role: "Technical Referral",
-          action: "Routes issues to Tonneck Makhongo (D23)",
+          role: "Technical Analyst",
+          action: "Routes and investigates technical issues",
           status: "Active",
         },
         {
-          role: "MEAL Handover",
-          action: "Validated figures reach Harry Soko (D19)",
+          role: "MEAL Officer",
+          action: "Consolidates and validates reporting metrics",
           status: "Active",
         },
       ],
@@ -59,23 +59,27 @@ export function SuperAdminWorkflowTab() {
       category: "FARM STEW & MEAL",
       steps: [
         {
-          role: "Peter Kaniye / Dr. Mwale (D12/D13)",
+          role: "Regional Operations Coordinator",
           action: "Submits regional activity report",
           status: "Active",
         },
-        { role: "Grey Sagawa (D14)", action: "Executes capacity building work", status: "Active" },
         {
-          role: "Bertha Malonda (D11)",
+          role: "Capacity Building Specialist",
+          action: "Executes community training sessions",
+          status: "Active",
+        },
+        {
+          role: "National Coordinator",
           action: "Reviews national programme progress",
           status: "Active",
         },
         {
-          role: "Mollen Sinthani (D15)",
+          role: "Data Systems Specialist",
           action: "Validates data completeness & queries",
           status: "Active",
         },
         {
-          role: "Harry Soko (D19)",
+          role: "MEAL Lead",
           action: "Consolidates verified MEAL indicators",
           status: "Active",
         },
@@ -89,23 +93,23 @@ export function SuperAdminWorkflowTab() {
       category: "FARM STEW & Edunite",
       steps: [
         {
-          role: "Emmanuel Mkombezi (D18)",
+          role: "Content Developer",
           action: "Drafts podcast episode or content brief",
           status: "Active",
         },
         {
-          role: "Anton Salijen (D32)",
+          role: "Graphic Designer",
           action: "Designs linked graphics & media assets",
           status: "Active",
         },
         {
-          role: "Aubrey Misolo (D29)",
+          role: "Translation Specialist",
           action: "Translates & localizes into target languages",
           status: "Active",
         },
         {
-          role: "John / Lusungu (D30/D31)",
-          action: "Executes marketing & release pipeline",
+          role: "Marketing & Release Lead",
+          action: "Executes distribution & campaign pipeline",
           status: "Active",
         },
       ],
@@ -118,23 +122,23 @@ export function SuperAdminWorkflowTab() {
       category: "Edunite2serve Enterprise",
       steps: [
         {
-          role: "Chrissy Gondwe (D10)",
+          role: "Sales & Orders Desk",
           action: "Captures customer order / request",
           status: "Active",
         },
         {
-          role: "Arnold Banda (D09)",
-          action: "Coordinates Afripads operations & stock",
+          role: "Operations Lead",
+          action: "Coordinates product inventory & stock",
           status: "Active",
         },
         {
-          role: "Wezie Basikolo (D08)",
-          action: "Manages delivery & fulfilment logistics",
+          role: "Fulfilment Specialist",
+          action: "Manages delivery & dispatch logistics",
           status: "Active",
         },
         {
-          role: "Zinenani Chirwa (D07)",
-          action: "Reviews enterprise overview & revenue",
+          role: "Enterprise Lead",
+          action: "Reviews enterprise performance & revenue",
           status: "Active",
         },
       ],
@@ -152,18 +156,22 @@ export function SuperAdminWorkflowTab() {
           status: "Active",
         },
         {
-          role: "Alex Kamwendo (D05)",
+          role: "Finance Officer",
           action: "Performs completeness & document check",
           status: "Active",
         },
-        { role: "Yankho Chimala (D04)", action: "Reviews and endorses request", status: "Active" },
+        {
+          role: "Finance Lead",
+          action: "Reviews and endorses expenditure request",
+          status: "Active",
+        },
         {
           role: "Authorized Approver",
           action: "Grants business approval per matrix",
           status: "Active",
         },
         {
-          role: "Payment Releaser",
+          role: "Disbursement Officer",
           action: "Records external payment evidence reference",
           status: "Active",
         },

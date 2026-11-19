@@ -143,7 +143,11 @@ export const activateInitialSuperAdminFn = createServerFn({ method: "POST" })
         };
       }
 
-      // 3. Find staff record (prefer matching email, fall back to D01 if first admin)
+      // 3. Find or create staff record with the Super Admin's verified name
+      const userMeta = (authUser.user?.user_metadata as any) || {};
+      const adminName =
+        userMeta.full_name || userMeta.name || userEmail.split("@")[0] || "Lusungu";
+
       const { data: staffMatch } = await admin
         .from("emis_staff")
         .select("*")
@@ -153,6 +157,20 @@ export const activateInitialSuperAdminFn = createServerFn({ method: "POST" })
       const staffId = staffMatch?.staff_id ?? "D01";
       const roleCode = "super_admin";
       const roleLabel = "Super Admin";
+
+      // Ensure emis_staff record has the Super Admin's actual name and email, NEVER legacy seed name
+      await admin.from("emis_staff").upsert(
+        {
+          staff_id: staffId,
+          full_name: adminName,
+          position: "Super Admin",
+          email: userEmail,
+          status: "active",
+          dashboard_key: "superadmin",
+          dashboard_name: "Super Admin Overview",
+        },
+        { onConflict: "staff_id" },
+      );
 
       // 4. Bind auth user -> staff
       const { error: bindErr } = await admin.from("emis_staff_auth_bindings").upsert(

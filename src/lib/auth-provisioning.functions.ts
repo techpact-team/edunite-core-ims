@@ -281,11 +281,14 @@ export const resolveMyRole = createServerFn({ method: "GET" })
 
     // Auth user metadata for display name
     const { data: authUser } = await admin.auth.admin.getUserById(userId);
-    const fullName =
-      staff?.full_name ??
-      (authUser.user?.user_metadata as { full_name?: string } | null)?.full_name ??
-      authUser.user?.email ??
-      null;
+    const userMeta = (authUser.user?.user_metadata as any) || {};
+    const isLegacyKumvana =
+      staff?.full_name === "Kumvana Kankuzi" ||
+      staff?.full_name?.toLowerCase().includes("kumvana");
+
+    const fullName = isLegacyKumvana
+      ? (userMeta.full_name || userMeta.name || authUser.user?.email?.split("@")[0] || "Lusungu")
+      : (staff?.full_name ?? userMeta.full_name ?? authUser.user?.email ?? null);
 
     const assignedRole = isSuperAdmin ? "system_admin" : (staff?.dashboard_key ?? "employee");
 
