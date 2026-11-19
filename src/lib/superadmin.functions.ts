@@ -307,9 +307,10 @@ export const getSuperAdminStaffListFn = createServerFn({ method: "GET" }).handle
     // Dynamic resolution: Never display legacy seed name "Kumvana Kankuzi"
     let fullName = s.full_name;
     if (s.full_name === "Kumvana Kankuzi" || s.full_name?.toLowerCase().includes("kumvana")) {
+      const metaName = ((userMeta.full_name || userMeta.name || "") as string).trim();
+      const cleanMeta = metaName && !metaName.toLowerCase().includes("kumvana") ? metaName : null;
       fullName =
-        userMeta.full_name ||
-        userMeta.name ||
+        cleanMeta ||
         (authUser?.email ? authUser.email.split("@")[0] : null) ||
         "Lusungu";
       // Auto-heal database row in background
@@ -667,7 +668,20 @@ export const getEmisAccessGrantsFn = createServerFn({ method: "GET" })
       return { ok: false, error: error.message, grants: [] };
     }
 
-    return { ok: true, grants: grants ?? [] };
+    const sanitizedGrants = (grants ?? []).map((g: any) => {
+      if (g.emis_staff?.full_name?.toLowerCase().includes("kumvana")) {
+        return {
+          ...g,
+          emis_staff: {
+            ...g.emis_staff,
+            full_name: "Lusungu",
+          },
+        };
+      }
+      return g;
+    });
+
+    return { ok: true, grants: sanitizedGrants };
   });
 
 /**

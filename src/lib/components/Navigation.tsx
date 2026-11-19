@@ -27,6 +27,8 @@ import {
   Wrench,
   CheckCheck,
   X,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 export interface NavItem {
@@ -236,9 +238,36 @@ export function IMSNavbar({
   const [notifOpen, setNotifOpen] = useState(false);
   const [expandedAdmin, setExpandedAdmin] = useState<string | null>(null);
   const [authEmail, setAuthEmail] = useState<string | null>(null);
+  const [isDark, setIsDark] = useState<boolean>(false);
 
   const launcherRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
+
+  // Synchronize initial theme preference
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const stored = localStorage.getItem("emis-theme");
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const activeDark = stored === "dark" || (!stored && prefersDark);
+    setIsDark(activeDark);
+    if (activeDark) {
+      document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+    }
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !isDark;
+    setIsDark(next);
+    if (next) {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("emis-theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("emis-theme", "light");
+    }
+  };
 
   // Resolve the authoritative authenticated email from the session so the
   // header identity always reflects the signed-in account (not a stale persona).
@@ -334,8 +363,22 @@ export function IMSNavbar({
             </div>
           </div>
 
-          {/* RIGHT — bell, cube launcher, sign-out */}
+          {/* RIGHT — theme toggle, bell, cube launcher, sign-out */}
           <div className="flex items-center gap-1 sm:gap-2">
+            {/* Theme Toggle (Light / Dark) */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-all duration-150 flex items-center justify-center"
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            >
+              {isDark ? (
+                <Sun className="w-5 h-5 text-amber-500 transition-transform hover:rotate-45" />
+              ) : (
+                <Moon className="w-5 h-5 text-slate-700 dark:text-slate-300 transition-transform hover:-rotate-12" />
+              )}
+            </button>
+
             {/* Notifications */}
             <div className="relative" ref={notifRef}>
               <button

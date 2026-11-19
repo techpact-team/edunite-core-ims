@@ -228,32 +228,47 @@
 }
 
 .dark {
-  --background: oklch(0.16 0.015 255);
-  --foreground: oklch(0.96 0.004 250);
-  --card: oklch(0.2 0.015 255);
-  --card-foreground: oklch(0.96 0.004 250);
-  --popover: oklch(0.2 0.015 255);
-  --popover-foreground: oklch(0.96 0.004 250);
+  /* Stitch / Material 3 Tokens in Dark Mode */
+  --surface: #0b131e;
+  --surface-dim: #080e16;
+  --surface-bright: #172435;
+  --surface-container-lowest: #0e1724;
+  --surface-container-low: #131e2e;
+  --surface-container: #182538;
+  --surface-container-high: #1e2e44;
+  --surface-container-highest: #253750;
+  --surface-variant: #1e2e44;
+  --on-surface: #f1f5f9;
+  --on-surface-variant: #cbd5e1;
+  --outline: #94a3b8;
+  --outline-variant: #475569;
+
+  --background: #0b131e;
+  --foreground: #f1f5f9;
+  --card: #131e2e;
+  --card-foreground: #f1f5f9;
+  --popover: #131e2e;
+  --popover-foreground: #f1f5f9;
 
   --brand: oklch(0.62 0.11 178);
-  --primary: var(--brand);
-  --primary-foreground: oklch(0.12 0.01 255);
+  --primary: #008a65;
+  --primary-foreground: #ffffff;
 
-  --secondary: oklch(0.26 0.02 255);
-  --secondary-foreground: oklch(0.96 0.004 250);
+  --secondary: #2dd4bf;
+  --secondary-foreground: #081d2c;
 
-  --muted: oklch(0.26 0.02 255);
-  --muted-foreground: oklch(0.7 0.01 250);
+  --muted: #182538;
+  --muted-foreground: #94a3b8;
 
-  --accent: oklch(0.3 0.04 178);
-  --accent-foreground: oklch(0.96 0.004 250);
+  --accent: #1e2e44;
+  --accent-foreground: #f1f5f9;
 
-  --destructive: oklch(0.62 0.2 25);
-  --destructive-foreground: oklch(0.99 0 0);
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
 
-  --border: oklch(0.3 0.015 255);
-  --input: oklch(0.3 0.015 255);
-  --ring: var(--brand);
+  --border: #243448;
+  --input: #334155;
+  --ring: #008a65;
 
   --brand-green: oklch(0.6 0.13 150);
   --brand-cyan: oklch(0.68 0.1 220);
@@ -283,7 +298,7 @@
   }
 
   html {
-    font-size: 100%;
+    font-size: 106.25%; /* Well-readable medium base text size (~17px) */
     font-family: "Mulish", sans-serif;
   }
 
@@ -292,15 +307,16 @@
     color: var(--color-foreground);
     font-family: "Mulish", sans-serif;
     font-size: var(--text-body);
-    font-weight: 400;
-    line-height: 1.5;
-    letter-spacing: 0;
+    font-weight: 500; /* High-legibility medium font weight */
+    line-height: 1.6;
+    letter-spacing: 0.005em;
   }
 
   p {
     font-family: "Mulish", sans-serif;
     font-weight: 400;
-    line-height: 1.5;
+    line-height: 1.6;
+    font-size: 1rem;
   }
 
   h1,
@@ -310,7 +326,7 @@
   h5,
   h6 {
     font-family: "Mulish", sans-serif;
-    font-weight: 700;
+    font-weight: 800;
     letter-spacing: -0.015em;
   }
 

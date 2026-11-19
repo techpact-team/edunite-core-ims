@@ -137,6 +137,11 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en" style={{ fontFamily: "'Mulish', sans-serif" }}>
       <head>
         <HeadContent />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var t=localStorage.getItem("emis-theme");if(t==="dark"||(!t&&window.matchMedia("(prefers-color-scheme:dark)").matches)){document.documentElement.classList.add("dark");}else{document.documentElement.classList.remove("dark");}}catch(e){}})();`,
+          }}
+        />
       </head>
       <body className="antialiased min-h-screen bg-background text-foreground">
         {children}
