@@ -298,7 +298,7 @@ export function handleDeleteUser(
   const user = state.managedUsers.find((u) => u.id === userId);
   if (!user) return {};
 
-  if (user.role === "system_admin" || user.email === "yohanechepe@gmail.com") {
+  if (user.role === "system_admin" || (user.role as string) === "super_admin") {
     return {};
   }
 

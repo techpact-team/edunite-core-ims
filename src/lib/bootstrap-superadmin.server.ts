@@ -1,16 +1,17 @@
 /**
- * ONE-TIME Super Admin bootstrap helper (plain server function, no Start context needed).
- * Creates the auth account, sets the password, and binds it to staff D01.
+ * Emergency / CLI recovery helper for Super Admin bootstrapping.
+ * Note: Normal initial setup is performed via the verified one-time Super Admin Setup
+ * interface (activateInitialSuperAdminFn in superadmin-setup.functions.ts).
  */
-export async function bootstrapSuperAdmin() {
+export async function bootstrapSuperAdmin(customEmail?: string, customStaffId?: string) {
   const { getSafeAdmin } = await import("@/lib/safe-admin.server");
   const admin = await getSafeAdmin();
   if (!admin) return { ok: false, error: "Cloud backend not configured." };
 
-  const email = "yohanechepe@gmail.com";
+  const email = customEmail ?? process.env["SUPERADMIN_BOOTSTRAP_EMAIL"] ?? "yohanechepe@gmail.com";
   const password = process.env["SUPERADMIN_BOOTSTRAP_PASSWORD"];
   if (!password) return { ok: false, error: "Bootstrap password not configured." };
-  const staffId = "D01";
+  const staffId = customStaffId ?? process.env["SUPERADMIN_BOOTSTRAP_STAFF_ID"] ?? "D01";
   const roleCode = "super_admin";
   const roleLabel = "Super Admin";
 
@@ -69,14 +70,29 @@ export async function bootstrapSuperAdmin() {
   );
   if (grantErr) return { ok: false, error: grantErr.message };
 
-  // 5. Audit log
+  // 5. Mark setup as completed in emis_system_config
+  try {
+    await admin.from("emis_system_config").upsert(
+      {
+        key: "superadmin_setup_completed",
+        value: "true",
+        updated_at: new Date().toISOString(),
+        updated_by_staff_id: staffId,
+      },
+      { onConflict: "key" },
+    );
+  } catch (err) {
+    console.warn("[bootstrapSuperAdmin] Could not record setup completion flag:", err);
+  }
+
+  // 6. Audit log
   await admin.from("emis_security_audit_logs").insert({
     action: "SUPERADMIN_BOOTSTRAP",
     actor_id: staffId,
     record_ref: staffId,
     record_type: "ACCOUNT",
     outcome: "SUCCESS",
-    details: "Super Admin account provisioned and bound to staff D01.",
+    details: `Super Admin account provisioned and bound to staff ${staffId}.`,
   });
 
   return { ok: true, userId, email, staffId, role: roleCode };

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import { IMSProvider, useIMS } from "../ims-context";
 import { IMSNavbar } from "./Navigation";
 import { EmployeeSelfService } from "./EmployeeSelfService";
@@ -9,6 +10,7 @@ import { GovernanceAndReports } from "./GovernanceAndReports";
 import { ExecutiveDashboard } from "./ExecutiveDashboard";
 import { AdminSettingsModule } from "./AdminSettingsModule";
 import { SuperAdminDashboard } from "./superadmin/SuperAdminDashboard";
+import { SuperAdminSetupPage } from "./SuperAdminSetupPage";
 import { MyTasksView } from "./workflow/MyTasksView";
 import { EMISWorkflowsDashboard } from "./EMISWorkflowsDashboard";
 import { ComplianceAuditView } from "./workflow/compliance/ComplianceAuditView";
@@ -27,6 +29,19 @@ function ShellWithAuth() {
   const { currentUser } = useIMS();
   const [activeTab, setActiveTab] = useState<string>(() => defaultTabForRole(currentUser.role));
   const [selectedEntity, setSelectedEntity] = useState<LegalEntityId | "ALL">("ALL");
+  const [authEmail, setAuthEmail] = useState<string>("");
+
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (active && data.user?.email) {
+        setAuthEmail(data.user.email);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     setActiveTab((prev) => {
@@ -36,6 +51,19 @@ function ShellWithAuth() {
       return prev;
     });
   }, [currentUser.id, currentUser.role]);
+
+  if (activeTab === "superadmin-setup") {
+    return (
+      <>
+        <AuthSync onResolved={(tab) => setActiveTab(tab)} />
+        <SuperAdminSetupPage
+          userEmail={authEmail || currentUser.email}
+          onActivated={() => setActiveTab("super-admin")}
+          onAlreadyDone={() => setActiveTab(defaultTabForRole(currentUser.role))}
+        />
+      </>
+    );
+  }
 
   return (
     <>

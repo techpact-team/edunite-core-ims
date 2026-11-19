@@ -153,7 +153,7 @@ export function UserManagementPanel() {
                       >
                         <Users className="w-4 h-4" />
                       </button>
-                      {u.role !== "system_admin" && u.email !== "yohanechepe@gmail.com" && (
+                      {u.role !== "system_admin" && (u.role as string) !== "super_admin" && (
                         <button
                           title="Delete user"
                           onClick={() => {

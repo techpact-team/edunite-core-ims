@@ -203,8 +203,8 @@ export function useIMSAdminActions(
   const deleteUser = (userId: string) => {
     const user = state.managedUsers.find((u) => u.id === userId);
     if (!user) return;
-    if (user.role === "system_admin" || user.email === "yohanechepe@gmail.com") {
-      toast.error("The Superadmin account cannot be deleted.");
+    if (user.role === "system_admin" || (user.role as string) === "super_admin") {
+      toast.error("Super Admin accounts cannot be deleted.");
       return;
     }
     const patch = handleDeleteUser(state, currentUser, userId);

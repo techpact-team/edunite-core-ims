@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useIMS } from "../ims-context";
 import { resolveMyRole } from "../auth-provisioning.functions";
+import { checkInitialSetupStatusFn } from "../superadmin-setup.functions";
 import { createAuditLog } from "../actions/profile-actions";
 import { getInitialState, saveState, type IMSState } from "../ims-store";
 import type { UserRole } from "../ims-types";
@@ -96,6 +97,7 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
   const { state, switchUser, currentUser } = useIMS();
   const navigate = useNavigate();
   const resolveMyRoleFn = useServerFn(resolveMyRole);
+  const checkInitialSetupStatus = useServerFn(checkInitialSetupStatusFn);
   const loggedRef = useRef<string | null>(null);
   const [, setResolved] = useState<string | null>(null);
 
@@ -119,16 +121,37 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
       //    permission enforcement. Falls back to the local persona roster
       //    only when the server call is unavailable (e.g. offline).
       let dbRole: UserRole | null = null;
+      let isSuperAdmin = false;
       try {
         const res = await resolveMyRoleFn();
-        if (active && res.role) {
-          dbRole = res.role as UserRole;
+        if (active) {
+          if (res.role) dbRole = res.role as UserRole;
+          isSuperAdmin = Boolean(res.isSuperAdmin);
         }
       } catch {
         // Server function may fail if Cloud is not reachable; fall through
         // to the local persona resolution below.
       }
       if (!active) return;
+
+      // Check whether initial Super Admin setup is required
+      if (!isSuperAdmin) {
+        try {
+          const setupStatus = await checkInitialSetupStatus();
+          if (
+            active &&
+            setupStatus.ok &&
+            !setupStatus.setupCompleted &&
+            !setupStatus.existingSuperAdmin
+          ) {
+            setResolved("superadmin-setup");
+            onResolved?.("superadmin-setup");
+            return;
+          }
+        } catch {
+          // If setup check fails, continue standard authentication flow
+        }
+      }
 
       // 2. Match a local IMS persona by email so the shell's currentUser
       //    (which drives the in-app UI) reflects the signed-in identity.
