@@ -7,8 +7,7 @@ export const Route = createFileRoute("/setup")({
       { title: "EMIS — Super Admin Setup | Edunite2Serve" },
       {
         name: "description",
-        content:
-          "Official Super Admin Setup and privilege activation for Edunite2Serve EMIS.",
+        content: "Official Super Admin Setup and privilege activation for Edunite2Serve EMIS.",
       },
       { property: "og:title", content: "EMIS — Super Admin Setup" },
       {

@@ -164,7 +164,7 @@ export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler
     string,
     { code: string; name: string; staffCount: number; activeCount: number }
   >();
-  for (const d of (dbDepartments ?? [])) {
+  for (const d of dbDepartments ?? []) {
     deptMap.set(d.code, {
       code: d.code,
       name: d.name,
@@ -406,7 +406,8 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
     if (!staff.department_code) {
       return {
         ok: false,
-        error: "Staff member must be enrolled in an active department before an invitation can be sent.",
+        error:
+          "Staff member must be enrolled in an active department before an invitation can be sent.",
       };
     }
 

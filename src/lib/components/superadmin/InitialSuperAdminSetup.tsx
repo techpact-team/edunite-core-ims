@@ -38,12 +38,14 @@ const SUPER_ADMIN_PRIVILEGES = [
   {
     icon: UserCheck,
     title: "Manage User Accounts",
-    description: "Link staff records to authentication accounts, review status, and manage sign-in access.",
+    description:
+      "Link staff records to authentication accounts, review status, and manage sign-in access.",
   },
   {
     icon: Building2,
     title: "Add & Edit Departments",
-    description: "Create new organizational units and configure department leads as Edunite2Serve grows.",
+    description:
+      "Create new organizational units and configure department leads as Edunite2Serve grows.",
   },
   {
     icon: FileText,
@@ -63,22 +65,26 @@ const SUPER_ADMIN_PRIVILEGES = [
   {
     icon: Mail,
     title: "Send & Manage Invitations",
-    description: "Dispatch secure account setup invitations and track delivery and activation status.",
+    description:
+      "Dispatch secure account setup invitations and track delivery and activation status.",
   },
   {
     icon: Lock,
     title: "Suspend & Reactivate Accounts",
-    description: "Safely control login access during staff transitions, departures, or security reviews.",
+    description:
+      "Safely control login access during staff transitions, departures, or security reviews.",
   },
   {
     icon: KeyRound,
     title: "Manage Organization Settings",
-    description: "Maintain branding, verified contact info, Africa/Blantyre timezone, and system preferences.",
+    description:
+      "Maintain branding, verified contact info, Africa/Blantyre timezone, and system preferences.",
   },
   {
     icon: Workflow,
     title: "Configure Workflow Routing",
-    description: "Manage W01–W08 organizational handoffs and monitor task progression across departments.",
+    description:
+      "Manage W01–W08 organizational handoffs and monitor task progression across departments.",
   },
   {
     icon: FileText,
@@ -129,7 +135,9 @@ export function InitialSuperAdminSetup() {
   }, []);
 
   const authenticatedEmail = sessionUser?.email || "";
-  const displayAdminName = authenticatedEmail ? displayNameFromEmail(authenticatedEmail) : "Administrator";
+  const displayAdminName = authenticatedEmail
+    ? displayNameFromEmail(authenticatedEmail)
+    : "Administrator";
 
   const isCurrentUserActiveSuperAdmin =
     Boolean(status?.hasActiveSuperAdmin) &&
@@ -138,7 +146,9 @@ export function InitialSuperAdminSetup() {
 
   const handleActivate = async () => {
     if (!confirmed) {
-      toast.error("Please confirm that you understand the Super Admin responsibilities before activating.");
+      toast.error(
+        "Please confirm that you understand the Super Admin responsibilities before activating.",
+      );
       return;
     }
 
@@ -150,7 +160,9 @@ export function InitialSuperAdminSetup() {
 
     setSubmitting(true);
     try {
-      const res = await activateInitialSuperAdmin({ data: { confirmationPhrase: "CONFIRM_SUPER_ADMIN" } });
+      const res = await activateInitialSuperAdmin({
+        data: { confirmationPhrase: "CONFIRM_SUPER_ADMIN" },
+      });
       if (res.ok) {
         setActivatedSuccess(true);
         toast.success("Your Super Admin account is ready.");
@@ -210,7 +222,8 @@ export function InitialSuperAdminSetup() {
               EMIS Initial Setup Completed
             </h1>
             <p className="text-sm text-slate-600 mt-2 max-w-lg mx-auto">
-              Edunite2Serve EMIS has already been initialized with an authorized Super Admin account. Initial setup is permanently locked.
+              Edunite2Serve EMIS has already been initialized with an authorized Super Admin
+              account. Initial setup is permanently locked.
             </p>
           </div>
 
@@ -220,18 +233,27 @@ export function InitialSuperAdminSetup() {
               <div className="space-y-1">
                 <p className="font-bold text-[#172B3A]">System Security Enforcement</p>
                 <p className="text-slate-600 text-xs leading-relaxed">
-                  To prevent unauthorized privilege takeover, the one-time setup interface cannot be accessed again once completed. All future staff, department, and access management is conducted from inside the Super Admin Overview.
+                  To prevent unauthorized privilege takeover, the one-time setup interface cannot be
+                  accessed again once completed. All future staff, department, and access management
+                  is conducted from inside the Super Admin Overview.
                 </p>
               </div>
             </div>
 
             {status.superAdminEmail && (
               <div className="p-4 rounded-xl bg-emerald-50/60 border border-emerald-100 text-sm space-y-1">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#008A65]">Active Super Admin on File</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#008A65]">
+                  Active Super Admin on File
+                </p>
                 <p className="font-semibold text-slate-900">{status.superAdminEmail}</p>
                 {status.initializedAt && (
                   <p className="text-xs text-slate-500">
-                    Initialized on {new Date(status.initializedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                    Initialized on{" "}
+                    {new Date(status.initializedAt).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
                   </p>
                 )}
               </div>
@@ -274,7 +296,8 @@ export function InitialSuperAdminSetup() {
               Your Super Admin account is ready.
             </h1>
             <p className="text-sm text-slate-600 mt-2 max-w-lg mx-auto">
-              Your account has full administrative access to manage staff, departments, dashboard assignments, and system settings.
+              Your account has full administrative access to manage staff, departments, dashboard
+              assignments, and system settings.
             </p>
           </div>
 
@@ -332,7 +355,8 @@ export function InitialSuperAdminSetup() {
             Welcome to EMIS — Super Admin Setup
           </h1>
           <p className="text-sm sm:text-base text-slate-600 mt-2 max-w-xl mx-auto">
-            Set up the administrator who will manage Edunite2Serve's staff accounts, departments, and system access.
+            Set up the administrator who will manage Edunite2Serve's staff accounts, departments,
+            and system access.
           </p>
         </div>
 
@@ -365,7 +389,8 @@ export function InitialSuperAdminSetup() {
                 <div>
                   <p className="font-bold">Sign-in Required Before Activation</p>
                   <p className="text-xs mt-0.5">
-                    To establish genuine ownership, sign in with the authorized account before proceeding with initial activation.
+                    To establish genuine ownership, sign in with the authorized account before
+                    proceeding with initial activation.
                   </p>
                   <Link
                     to="/auth"
@@ -382,9 +407,12 @@ export function InitialSuperAdminSetup() {
           <div className="p-6 sm:p-8 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-base font-bold text-[#172B3A]">Predefined Super Admin Privileges</h3>
+                <h3 className="text-base font-bold text-[#172B3A]">
+                  Predefined Super Admin Privileges
+                </h3>
                 <p className="text-xs text-slate-500">
-                  Activating this account grants system-administration authority. Departmental business-approval authority remains separate.
+                  Activating this account grants system-administration authority. Departmental
+                  business-approval authority remains separate.
                 </p>
               </div>
               <span className="text-xs px-2.5 py-1 rounded-full bg-slate-100 font-bold text-slate-600">
@@ -405,7 +433,9 @@ export function InitialSuperAdminSetup() {
                     </div>
                     <div>
                       <p className="text-xs font-bold text-[#172B3A]">{priv.title}</p>
-                      <p className="text-[11px] text-slate-600 leading-relaxed mt-0.5">{priv.description}</p>
+                      <p className="text-[11px] text-slate-600 leading-relaxed mt-0.5">
+                        {priv.description}
+                      </p>
                     </div>
                   </div>
                 );
@@ -421,7 +451,10 @@ export function InitialSuperAdminSetup() {
                 Segregation of Duties & Business Restrictions
               </div>
               <p>
-                The Super Admin manages accounts, permissions, departments, and system settings. To maintain strict governance, this role does <strong>not</strong> automatically grant financial transaction approvals, payment releases, confidential HR records access, or MEAL sign-off authority.
+                The Super Admin manages accounts, permissions, departments, and system settings. To
+                maintain strict governance, this role does <strong>not</strong> automatically grant
+                financial transaction approvals, payment releases, confidential HR records access,
+                or MEAL sign-off authority.
               </p>
             </div>
           </div>
@@ -436,7 +469,8 @@ export function InitialSuperAdminSetup() {
                 className="mt-1 h-4 w-4 rounded border-slate-300 text-[#008A65] focus:ring-[#008A65]"
               />
               <span className="text-xs sm:text-sm text-slate-700 leading-snug">
-                I confirm that I am the authorized organization owner. Once activated, this account will manage EMIS users, departments, and system access.
+                I confirm that I am the authorized organization owner. Once activated, this account
+                will manage EMIS users, departments, and system access.
               </span>
             </label>
 

@@ -48,18 +48,21 @@ export const OPERATIONAL_DASHBOARDS: OperationalDashboardOption[] = [
   {
     key: "emis-workflows",
     name: "EMIS Workflows & Task Dashboard",
-    description: "General operational workflows, daily work items, task tracking, and evidence submission.",
+    description:
+      "General operational workflows, daily work items, task tracking, and evidence submission.",
   },
   {
     key: "executive_support",
     name: "Executive Support Dashboard",
-    description: "Executive coordination, senior management reporting, and organizational oversight.",
+    description:
+      "Executive coordination, senior management reporting, and organizational oversight.",
     departmentCategory: "ADMIN",
   },
   {
     key: "operations_overview",
     name: "Operations Overview Dashboard",
-    description: "Cross-departmental operations tracking, activity monitoring, and logistics coordination.",
+    description:
+      "Cross-departmental operations tracking, activity monitoring, and logistics coordination.",
     departmentCategory: "ADMIN",
   },
   {
@@ -89,7 +92,8 @@ export const OPERATIONAL_DASHBOARDS: OperationalDashboardOption[] = [
   {
     key: "enterprise_overview",
     name: "Enterprise Operations",
-    description: "Commercial operations, Afripads inventory, demand coordination, and product delivery.",
+    description:
+      "Commercial operations, Afripads inventory, demand coordination, and product delivery.",
     departmentCategory: "ENTERPRISE",
   },
   {
@@ -119,19 +123,51 @@ export const OPERATIONAL_DASHBOARDS: OperationalDashboardOption[] = [
 ];
 
 export const PERMITTED_APPS_LIST = [
-  { id: "workflows", label: "Workflows & Tasks", description: "View and execute assigned operational workflows" },
-  { id: "hr", label: "Human Resources", description: "Access staff directory, contracts, and leave" },
-  { id: "finance", label: "Finance & Accounts", description: "Review and process financial transactions" },
-  { id: "procurement", label: "Procurement & Assets", description: "Manage procurement requests and organization assets" },
-  { id: "governance", label: "Governance & Policies", description: "View corporate governance docs and policies" },
-  { id: "audit", label: "Compliance & Auditing", description: "Review compliance reports and system audit events" },
+  {
+    id: "workflows",
+    label: "Workflows & Tasks",
+    description: "View and execute assigned operational workflows",
+  },
+  {
+    id: "hr",
+    label: "Human Resources",
+    description: "Access staff directory, contracts, and leave",
+  },
+  {
+    id: "finance",
+    label: "Finance & Accounts",
+    description: "Review and process financial transactions",
+  },
+  {
+    id: "procurement",
+    label: "Procurement & Assets",
+    description: "Manage procurement requests and organization assets",
+  },
+  {
+    id: "governance",
+    label: "Governance & Policies",
+    description: "View corporate governance docs and policies",
+  },
+  {
+    id: "audit",
+    label: "Compliance & Auditing",
+    description: "Review compliance reports and system audit events",
+  },
 ];
 
 export const ALLOWED_ACTIONS_LIST = [
   { id: "view", label: "View Records", description: "Read-only access to authorized records" },
   { id: "create", label: "Create Records", description: "Submit new requests and documents" },
-  { id: "edit", label: "Edit Records", description: "Modify existing owned or departmental records" },
-  { id: "approve", label: "Approve Transactions", description: "Sign off on authorized workflow requests" },
+  {
+    id: "edit",
+    label: "Edit Records",
+    description: "Modify existing owned or departmental records",
+  },
+  {
+    id: "approve",
+    label: "Approve Transactions",
+    description: "Sign off on authorized workflow requests",
+  },
   { id: "export", label: "Export Data", description: "Generate reports and export data files" },
 ];
 
@@ -193,7 +229,7 @@ export const getEmisDepartmentsFn = createServerFn({ method: "GET" }).handler(as
   const activeStaffSet = new Set((bindingRows ?? []).map((b: any) => b.staff_id));
 
   const countMap = new Map<string, { total: number; active: number }>();
-  for (const s of (staffRows ?? [])) {
+  for (const s of staffRows ?? []) {
     if (!s.department_code) continue;
     const current = countMap.get(s.department_code) ?? { total: 0, active: 0 };
     current.total += 1;
@@ -225,7 +261,10 @@ export const saveDepartmentFn = createServerFn({ method: "POST" })
           .string()
           .min(2, "Department code must be at least 2 characters")
           .max(40, "Department code must be at most 40 characters")
-          .regex(/^[A-Z0-9_]+$/, "Code must contain only uppercase letters, numbers, and underscores (e.g. FINANCE, FARM_STEW)"),
+          .regex(
+            /^[A-Z0-9_]+$/,
+            "Code must contain only uppercase letters, numbers, and underscores (e.g. FINANCE, FARM_STEW)",
+          ),
         name: z.string().min(2, "Department name must be at least 2 characters").max(120),
         description: z.string().max(2000).default(""),
         status: z.enum(["active", "inactive", "archived"]).default("active"),
@@ -297,7 +336,9 @@ export const saveDepartmentFn = createServerFn({ method: "POST" })
   });
 
 export const archiveDepartmentFn = createServerFn({ method: "POST" })
-  .validator((d) => z.object({ code: z.string(), actorId: z.string().default("Super Admin") }).parse(d))
+  .validator((d) =>
+    z.object({ code: z.string(), actorId: z.string().default("Super Admin") }).parse(d),
+  )
   .handler(async ({ data }) => {
     const supabaseAdmin = await getAdmin();
     if (!supabaseAdmin) return { ok: false, error: "Cloud backend not configured." };
@@ -356,12 +397,10 @@ export const addStaffFn = createServerFn({ method: "POST" })
     // Auto-generate Staff ID if not provided
     let finalStaffId = data.staffId?.trim();
     if (!finalStaffId) {
-      const { data: allStaff } = await supabaseAdmin
-        .from("emis_staff")
-        .select("staff_id");
+      const { data: allStaff } = await supabaseAdmin.from("emis_staff").select("staff_id");
 
       let maxNumber = 0;
-      for (const row of (allStaff ?? [])) {
+      for (const row of allStaff ?? []) {
         const match = (row.staff_id as string).match(/^(?:STF|D)-?(\d+)$/i);
         if (match && match[1]) {
           const num = parseInt(match[1], 10);
@@ -379,11 +418,15 @@ export const addStaffFn = createServerFn({ method: "POST" })
       .maybeSingle();
 
     if (idDup) {
-      return { ok: false, error: `Staff ID ${finalStaffId} is already in use. Please select a unique ID.` };
+      return {
+        ok: false,
+        error: `Staff ID ${finalStaffId} is already in use. Please select a unique ID.`,
+      };
     }
 
     // Check duplicate email if provided
-    const cleanEmail = data.email && data.email.trim().length > 0 ? data.email.trim().toLowerCase() : null;
+    const cleanEmail =
+      data.email && data.email.trim().length > 0 ? data.email.trim().toLowerCase() : null;
     if (cleanEmail) {
       const { data: emailDup } = await supabaseAdmin
         .from("emis_staff")
@@ -392,7 +435,10 @@ export const addStaffFn = createServerFn({ method: "POST" })
         .maybeSingle();
 
       if (emailDup) {
-        return { ok: false, error: `Email ${cleanEmail} is already assigned to staff record ${emailDup.staff_id}.` };
+        return {
+          ok: false,
+          error: `Email ${cleanEmail} is already assigned to staff record ${emailDup.staff_id}.`,
+        };
       }
     }
 
@@ -455,7 +501,8 @@ export const updateStaffFn = createServerFn({ method: "POST" })
     if (data.fullName !== undefined) payload.full_name = data.fullName.trim();
     if (data.position !== undefined) payload.position = data.position.trim();
     if (data.email !== undefined) {
-      payload.email = data.email && data.email.trim().length > 0 ? data.email.trim().toLowerCase() : null;
+      payload.email =
+        data.email && data.email.trim().length > 0 ? data.email.trim().toLowerCase() : null;
     }
     if (data.phone !== undefined) payload.phone = data.phone?.trim() || null;
     if (data.status !== undefined) payload.status = data.status;
@@ -537,15 +584,13 @@ export const enrollStaffInDepartmentFn = createServerFn({ method: "POST" })
 
     // 4. Insert new primary assignment record to preserve history
     try {
-      await supabaseAdmin
-        .from("emis_staff_department_assignments")
-        .insert({
-          staff_id: data.staffId,
-          department_code: dept.code,
-          effective_date: data.effectiveDate || new Date().toISOString().split("T")[0],
-          is_primary: true,
-          assigned_by: data.actorId,
-        });
+      await supabaseAdmin.from("emis_staff_department_assignments").insert({
+        staff_id: data.staffId,
+        department_code: dept.code,
+        effective_date: data.effectiveDate || new Date().toISOString().split("T")[0],
+        is_primary: true,
+        assigned_by: data.actorId,
+      });
     } catch (err) {
       console.warn("[enrollStaffInDepartmentFn] history insert:", err);
     }
@@ -603,9 +648,7 @@ export const getOrgRolesFn = createServerFn({ method: "GET" })
     if (error) return { ok: false, error: error.message, roles: [] };
 
     // Fetch department names for display
-    const { data: deptRows } = await supabaseAdmin
-      .from("emis_departments")
-      .select("code, name");
+    const { data: deptRows } = await supabaseAdmin.from("emis_departments").select("code, name");
     const deptNameMap = new Map((deptRows ?? []).map((d: any) => [d.code, d.name]));
 
     // Fetch role assignment counts
@@ -614,7 +657,7 @@ export const getOrgRolesFn = createServerFn({ method: "GET" })
       .select("org_role_id, role_code");
 
     const assignCountMap = new Map<string, number>();
-    for (const a of (assignRows ?? [])) {
+    for (const a of assignRows ?? []) {
       if (a.org_role_id) {
         assignCountMap.set(a.org_role_id, (assignCountMap.get(a.org_role_id) ?? 0) + 1);
       }
@@ -775,24 +818,20 @@ export const assignRoleToStaffFn = createServerFn({ method: "POST" })
     if (updErr) return { ok: false, error: updErr.message };
 
     // 5. Update or insert into emis_staff_role_assignments
-    const roleCode = role.dashboard_key || `role_${role.role_name.toLowerCase().replace(/[^a-z0-9]/g, "_")}`;
-    
-    // Remove existing role assignments for this staff
-    await supabaseAdmin
-      .from("emis_staff_role_assignments")
-      .delete()
-      .eq("staff_id", data.staffId);
+    const roleCode =
+      role.dashboard_key || `role_${role.role_name.toLowerCase().replace(/[^a-z0-9]/g, "_")}`;
 
-    const { error: assignErr } = await supabaseAdmin
-      .from("emis_staff_role_assignments")
-      .insert({
-        staff_id: data.staffId,
-        role_code: roleCode,
-        role_label: role.role_name,
-        scope_type: "department",
-        scope_id: role.department_code,
-        org_role_id: role.role_id,
-      });
+    // Remove existing role assignments for this staff
+    await supabaseAdmin.from("emis_staff_role_assignments").delete().eq("staff_id", data.staffId);
+
+    const { error: assignErr } = await supabaseAdmin.from("emis_staff_role_assignments").insert({
+      staff_id: data.staffId,
+      role_code: roleCode,
+      role_label: role.role_name,
+      scope_type: "department",
+      scope_id: role.department_code,
+      org_role_id: role.role_id,
+    });
 
     if (assignErr) {
       console.warn("[assignRoleToStaffFn] assignment insert error:", assignErr);
@@ -839,7 +878,8 @@ export const validateStaffForInvitationFn = createServerFn({ method: "POST" })
       return {
         ok: true,
         canInvite: false,
-        error: "Staff member must be enrolled in an active department before an invitation can be sent.",
+        error:
+          "Staff member must be enrolled in an active department before an invitation can be sent.",
       };
     }
 
@@ -848,7 +888,8 @@ export const validateStaffForInvitationFn = createServerFn({ method: "POST" })
       return {
         ok: true,
         canInvite: false,
-        error: "This role needs a dashboard before staff can be invited to use it. Please configure a dashboard.",
+        error:
+          "This role needs a dashboard before staff can be invited to use it. Please configure a dashboard.",
       };
     }
 

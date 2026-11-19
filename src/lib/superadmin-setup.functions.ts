@@ -62,9 +62,7 @@ export const getSetupStatusFn = createServerFn({ method: "GET" }).handler(
           );
           if (matchBinding) {
             activeStaffId = matchBinding.staff_id;
-            const { data: userRes } = await admin.auth.admin.getUserById(
-              matchBinding.auth_user_id,
-            );
+            const { data: userRes } = await admin.auth.admin.getUserById(matchBinding.auth_user_id);
             activeEmail = userRes?.user?.email || "";
           }
         }
@@ -213,10 +211,7 @@ export const activateInitialSuperAdminFn = createServerFn({ method: "POST" })
 
       // 8. Update staff record email if empty
       if (!staffMatch?.email) {
-        await admin
-          .from("emis_staff")
-          .update({ email: userEmail })
-          .eq("staff_id", staffId);
+        await admin.from("emis_staff").update({ email: userEmail }).eq("staff_id", staffId);
       }
 
       // 9. Security audit log

@@ -161,7 +161,9 @@ export function UserManagementTab({
       if (res.ok) {
         setActionMessage({
           type: "success",
-          text: res.message || "Staff member added successfully. You can now assign them to a department.",
+          text:
+            res.message ||
+            "Staff member added successfully. You can now assign them to a department.",
         });
         toast.success(res.message || "Staff member added successfully.");
         setShowAddStaffModal(false);
@@ -325,8 +327,8 @@ export function UserManagementTab({
             <span>Staff Directory &amp; User Accounts</span>
           </h3>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Register staff members into the central directory, enroll them in departments, assign roles,
-            and manage authentication accounts.
+            Register staff members into the central directory, enroll them in departments, assign
+            roles, and manage authentication accounts.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -393,7 +395,9 @@ export function UserManagementTab({
             className="text-xs rounded-lg border border-border bg-background px-2.5 py-2 font-medium focus:ring-2 focus:ring-primary"
           >
             <option value="ALL">All Staff ({staffList.length})</option>
-            <option value="UNASSIGNED">Unassigned ({staffList.filter((s) => !s.departmentCode).length})</option>
+            <option value="UNASSIGNED">
+              Unassigned ({staffList.filter((s) => !s.departmentCode).length})
+            </option>
             {departments.map((d) => {
               const count = staffList.filter((s) => s.departmentCode === d.code).length;
               return (
@@ -447,7 +451,9 @@ export function UserManagementTab({
                     {staffList.length === 0 ? (
                       <div className="space-y-2">
                         <Users className="w-8 h-8 mx-auto text-muted-foreground" />
-                        <p className="font-semibold text-foreground">Staff Directory is initially empty</p>
+                        <p className="font-semibold text-foreground">
+                          Staff Directory is initially empty
+                        </p>
                         <p className="text-xs text-muted-foreground">
                           Click &quot;Add Staff&quot; above to create the first staff record.
                         </p>
@@ -469,7 +475,9 @@ export function UserManagementTab({
                       </td>
                       <td className="py-3 px-4">
                         <div className="font-semibold text-foreground">{s.fullName}</div>
-                        <div className="text-xs text-muted-foreground">{s.position || "Staff Member"}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {s.position || "Staff Member"}
+                        </div>
                       </td>
                       <td className="py-3 px-4">
                         {hasDept ? (
@@ -646,7 +654,9 @@ export function UserManagementTab({
                   type="text"
                   placeholder="e.g. STF-001 (auto-assigned if empty)"
                   value={staffForm.staffId}
-                  onChange={(e) => setStaffForm({ ...staffForm, staffId: e.target.value.toUpperCase() })}
+                  onChange={(e) =>
+                    setStaffForm({ ...staffForm, staffId: e.target.value.toUpperCase() })
+                  }
                   className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background font-mono focus:ring-2 focus:ring-primary"
                 />
               </div>
@@ -696,9 +706,7 @@ export function UserManagementTab({
                 </label>
                 <select
                   value={staffForm.status}
-                  onChange={(e) =>
-                    setStaffForm({ ...staffForm, status: e.target.value as any })
-                  }
+                  onChange={(e) => setStaffForm({ ...staffForm, status: e.target.value as any })}
                   className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
                 >
                   <option value="active">Active</option>
@@ -743,7 +751,8 @@ export function UserManagementTab({
 
             <div className="p-3 rounded-lg border border-border bg-muted/30 text-xs">
               <div>
-                Staff Member: <strong>{assignDeptStaff.fullName}</strong> ({assignDeptStaff.staffId})
+                Staff Member: <strong>{assignDeptStaff.fullName}</strong> ({assignDeptStaff.staffId}
+                )
               </div>
               <div>
                 Current Department:{" "}
@@ -758,7 +767,8 @@ export function UserManagementTab({
                 </label>
                 {departments.length === 0 ? (
                   <p className="text-xs text-rose-600 p-2 border border-rose-200 rounded">
-                    No departments created yet. Please create a department in Departments &amp; Roles first.
+                    No departments created yet. Please create a department in Departments &amp;
+                    Roles first.
                   </p>
                 ) : (
                   <select
@@ -839,7 +849,8 @@ export function UserManagementTab({
                 Staff: <strong>{assignRoleStaff.fullName}</strong> ({assignRoleStaff.staffId})
               </div>
               <div>
-                Department: <strong>{assignRoleStaff.departmentName || assignRoleStaff.departmentCode}</strong>
+                Department:{" "}
+                <strong>{assignRoleStaff.departmentName || assignRoleStaff.departmentCode}</strong>
               </div>
             </div>
 
@@ -848,11 +859,11 @@ export function UserManagementTab({
                 <label className="block text-xs font-semibold text-foreground mb-1">
                   Select Role for {assignRoleStaff.departmentCode}
                 </label>
-                {roles.filter((r) => r.departmentCode === assignRoleStaff.departmentCode)
-                  .length === 0 ? (
+                {roles.filter((r) => r.departmentCode === assignRoleStaff.departmentCode).length ===
+                0 ? (
                   <p className="text-xs text-amber-600 p-2 border border-amber-200 rounded">
-                    No roles created for department {assignRoleStaff.departmentCode}. Please create a
-                    role in Departments &amp; Roles → Staff Roles first.
+                    No roles created for department {assignRoleStaff.departmentCode}. Please create
+                    a role in Departments &amp; Roles → Staff Roles first.
                   </p>
                 ) : (
                   <select

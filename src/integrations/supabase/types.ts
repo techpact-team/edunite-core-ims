@@ -1036,6 +1036,59 @@ export type Database = {
           },
         ]
       }
+      emis_org_roles: {
+        Row: {
+          allowed_actions: Json
+          created_at: string
+          created_by: string | null
+          dashboard_key: string | null
+          dashboard_name: string | null
+          department_code: string
+          description: string
+          permitted_apps: Json
+          role_id: string
+          role_name: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          allowed_actions?: Json
+          created_at?: string
+          created_by?: string | null
+          dashboard_key?: string | null
+          dashboard_name?: string | null
+          department_code: string
+          description?: string
+          permitted_apps?: Json
+          role_id?: string
+          role_name: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          allowed_actions?: Json
+          created_at?: string
+          created_by?: string | null
+          dashboard_key?: string | null
+          dashboard_name?: string | null
+          department_code?: string
+          description?: string
+          permitted_apps?: Json
+          role_id?: string
+          role_name?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_org_roles_department_code_fkey"
+            columns: ["department_code"]
+            isOneToOne: false
+            referencedRelation: "emis_departments"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
       emis_positions: {
         Row: {
           created_at: string
@@ -1200,42 +1253,45 @@ export type Database = {
       emis_staff: {
         Row: {
           created_at: string
-          dashboard_key: string
-          dashboard_name: string
-          department_code: string
-          department_name: string
+          dashboard_key: string | null
+          dashboard_name: string | null
+          department_code: string | null
+          department_name: string | null
           email: string | null
           full_name: string
           phone: string | null
           position: string
           region: string | null
           staff_id: string
+          status: string
         }
         Insert: {
           created_at?: string
-          dashboard_key: string
-          dashboard_name: string
-          department_code: string
-          department_name: string
+          dashboard_key?: string | null
+          dashboard_name?: string | null
+          department_code?: string | null
+          department_name?: string | null
           email?: string | null
           full_name: string
           phone?: string | null
           position: string
           region?: string | null
           staff_id: string
+          status?: string
         }
         Update: {
           created_at?: string
-          dashboard_key?: string
-          dashboard_name?: string
-          department_code?: string
-          department_name?: string
+          dashboard_key?: string | null
+          dashboard_name?: string | null
+          department_code?: string | null
+          department_name?: string | null
           email?: string | null
           full_name?: string
           phone?: string | null
           position?: string
           region?: string | null
           staff_id?: string
+          status?: string
         }
         Relationships: [
           {
@@ -1279,10 +1335,56 @@ export type Database = {
           },
         ]
       }
+      emis_staff_department_assignments: {
+        Row: {
+          assigned_by: string | null
+          created_at: string
+          department_code: string
+          effective_date: string
+          id: string
+          is_primary: boolean
+          staff_id: string
+        }
+        Insert: {
+          assigned_by?: string | null
+          created_at?: string
+          department_code: string
+          effective_date?: string
+          id?: string
+          is_primary?: boolean
+          staff_id: string
+        }
+        Update: {
+          assigned_by?: string | null
+          created_at?: string
+          department_code?: string
+          effective_date?: string
+          id?: string
+          is_primary?: boolean
+          staff_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_staff_department_assignments_department_code_fkey"
+            columns: ["department_code"]
+            isOneToOne: false
+            referencedRelation: "emis_departments"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "emis_staff_department_assignments_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_staff_role_assignments: {
         Row: {
           assigned_at: string
           assignment_id: string
+          org_role_id: string | null
           role_code: string
           role_label: string
           scope_id: string
@@ -1292,6 +1394,7 @@ export type Database = {
         Insert: {
           assigned_at?: string
           assignment_id?: string
+          org_role_id?: string | null
           role_code: string
           role_label: string
           scope_id?: string
@@ -1301,6 +1404,7 @@ export type Database = {
         Update: {
           assigned_at?: string
           assignment_id?: string
+          org_role_id?: string | null
           role_code?: string
           role_label?: string
           scope_id?: string
@@ -1309,8 +1413,82 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "emis_staff_role_assignments_org_role_id_fkey"
+            columns: ["org_role_id"]
+            isOneToOne: false
+            referencedRelation: "emis_org_roles"
+            referencedColumns: ["role_id"]
+          },
+          {
             foreignKeyName: "emis_staff_role_assignments_staff_id_fkey"
             columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_system_config: {
+        Row: {
+          key: string
+          updated_at: string
+          updated_by_staff_id: string | null
+          value: string
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          updated_by_staff_id?: string | null
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          updated_by_staff_id?: string | null
+          value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_system_config_updated_by_staff_id_fkey"
+            columns: ["updated_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_system_initialization: {
+        Row: {
+          auth_user_id: string
+          id: string
+          initial_super_admin_email: string
+          initial_super_admin_id: string
+          initialized_at: string
+          initialized_by: string
+          is_completed: boolean
+        }
+        Insert: {
+          auth_user_id: string
+          id?: string
+          initial_super_admin_email: string
+          initial_super_admin_id: string
+          initialized_at?: string
+          initialized_by: string
+          is_completed?: boolean
+        }
+        Update: {
+          auth_user_id?: string
+          id?: string
+          initial_super_admin_email?: string
+          initial_super_admin_id?: string
+          initialized_at?: string
+          initialized_by?: string
+          is_completed?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_system_initialization_initial_super_admin_id_fkey"
+            columns: ["initial_super_admin_id"]
             isOneToOne: false
             referencedRelation: "emis_staff"
             referencedColumns: ["staff_id"]

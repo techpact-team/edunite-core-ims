@@ -82,10 +82,7 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [deptRes, roleRes] = await Promise.all([
-        getDepartments(),
-        getRoles({ data: {} }),
-      ]);
+      const [deptRes, roleRes] = await Promise.all([getDepartments(), getRoles({ data: {} })]);
       if (deptRes?.ok) {
         setDepartments(deptRes.departments);
         if (deptRes.departments.length > 0 && !expandedDept && deptRes.departments[0]) {
@@ -348,8 +345,8 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
               <div>
                 <h4 className="font-semibold text-foreground text-base">No departments found</h4>
                 <p className="text-sm text-muted-foreground mt-1 max-w-md mx-auto">
-                  EMIS has no default organizational seeding. Click &quot;Add Department&quot; to establish
-                  your first department.
+                  EMIS has no default organizational seeding. Click &quot;Add Department&quot; to
+                  establish your first department.
                 </p>
               </div>
               <button
@@ -548,11 +545,14 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
           <div className="p-3.5 rounded-lg border border-primary/20 bg-primary/5 text-xs text-muted-foreground flex items-start gap-2.5">
             <Sparkles className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
             <div>
-              <p className="font-semibold text-foreground">Staff Roles &amp; Dashboard Design Rule</p>
+              <p className="font-semibold text-foreground">
+                Staff Roles &amp; Dashboard Design Rule
+              </p>
               <p className="mt-0.5">
-                Staff roles are distinguished from dashboard designs. Multiple roles may share the same
-                working dashboard (e.g. Finance Processing or EMIS Workflows) while retaining specific
-                permissions. Dashboard access is granted to staff through their assigned role.
+                Staff roles are distinguished from dashboard designs. Multiple roles may share the
+                same working dashboard (e.g. Finance Processing or EMIS Workflows) while retaining
+                specific permissions. Dashboard access is granted to staff through their assigned
+                role.
               </p>
             </div>
           </div>
@@ -566,7 +566,9 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
             <div className="p-12 text-center border border-dashed border-border rounded-xl space-y-3 bg-card">
               <Briefcase className="w-10 h-10 text-muted-foreground mx-auto" />
               <div>
-                <h4 className="font-semibold text-foreground text-base">No staff roles configured</h4>
+                <h4 className="font-semibold text-foreground text-base">
+                  No staff roles configured
+                </h4>
                 <p className="text-sm text-muted-foreground mt-1 max-w-md mx-auto">
                   Create roles for your departments to configure permitted applications and assign
                   working operational dashboards.
@@ -645,12 +647,16 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
                         {hasDashboard ? (
                           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs">
                             <LayoutDashboard className="w-3.5 h-3.5 text-emerald-600" />
-                            <span>Dashboard: <strong>{role.dashboardName}</strong></span>
+                            <span>
+                              Dashboard: <strong>{role.dashboardName}</strong>
+                            </span>
                           </div>
                         ) : (
                           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs">
                             <AlertCircle className="w-3.5 h-3.5 text-amber-600" />
-                            <span>This role needs a dashboard before staff can be invited to use it.</span>
+                            <span>
+                              This role needs a dashboard before staff can be invited to use it.
+                            </span>
                           </div>
                         )}
                       </div>
@@ -662,7 +668,9 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
                         </span>
                         <div className="flex flex-wrap gap-1">
                           {role.permittedApps.length === 0 ? (
-                            <span className="text-xs text-muted-foreground italic">None configured</span>
+                            <span className="text-xs text-muted-foreground italic">
+                              None configured
+                            </span>
                           ) : (
                             role.permittedApps.map((app) => (
                               <span
@@ -783,14 +791,10 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-foreground mb-1">
-                  Status
-                </label>
+                <label className="block text-xs font-semibold text-foreground mb-1">Status</label>
                 <select
                   value={deptForm.status}
-                  onChange={(e) =>
-                    setDeptForm({ ...deptForm, status: e.target.value as any })
-                  }
+                  onChange={(e) => setDeptForm({ ...deptForm, status: e.target.value as any })}
                   className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
                 >
                   <option value="active">Active</option>
@@ -917,7 +921,10 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
                   {PERMITTED_APPS_LIST.map((app) => {
                     const checked = roleForm.permittedApps.includes(app.id);
                     return (
-                      <label key={app.id} className="flex items-center gap-2 text-xs cursor-pointer">
+                      <label
+                        key={app.id}
+                        className="flex items-center gap-2 text-xs cursor-pointer"
+                      >
                         <input
                           type="checkbox"
                           checked={checked}
@@ -952,7 +959,10 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
                   {ALLOWED_ACTIONS_LIST.map((act) => {
                     const checked = roleForm.allowedActions.includes(act.id);
                     return (
-                      <label key={act.id} className="flex items-center gap-2 text-xs cursor-pointer">
+                      <label
+                        key={act.id}
+                        className="flex items-center gap-2 text-xs cursor-pointer"
+                      >
                         <input
                           type="checkbox"
                           checked={checked}
@@ -965,7 +975,9 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
                             } else {
                               setRoleForm({
                                 ...roleForm,
-                                allowedActions: roleForm.allowedActions.filter((id) => id !== act.id),
+                                allowedActions: roleForm.allowedActions.filter(
+                                  (id) => id !== act.id,
+                                ),
                               });
                             }
                           }}
@@ -1021,8 +1033,7 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
                 Department: <strong>{assignRoleTarget.departmentCode}</strong>
               </div>
               <div>
-                Configured Dashboard:{" "}
-                <strong>{assignRoleTarget.dashboardName || "None"}</strong>
+                Configured Dashboard: <strong>{assignRoleTarget.dashboardName || "None"}</strong>
               </div>
             </div>
 

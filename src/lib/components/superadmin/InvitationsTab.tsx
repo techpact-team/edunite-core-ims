@@ -171,7 +171,9 @@ export function InvitationsTab({
               <Mail className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground text-lg">Staff Invitations &amp; Access</h3>
+              <h3 className="font-semibold text-foreground text-lg">
+                Staff Invitations &amp; Access
+              </h3>
               <p className="text-sm text-muted-foreground mt-0.5">
                 Issue and track secure account activation invitations for enrolled staff members.
               </p>
@@ -251,8 +253,8 @@ export function InvitationsTab({
                     <Mail className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
                     <p className="font-semibold text-foreground">No invitations dispatched yet</p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      Click &quot;Invite Staff&quot; above to issue an account setup invitation to an enrolled
-                      staff member.
+                      Click &quot;Invite Staff&quot; above to issue an account setup invitation to
+                      an enrolled staff member.
                     </p>
                   </td>
                 </tr>

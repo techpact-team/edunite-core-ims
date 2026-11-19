@@ -127,9 +127,7 @@ export function SuperAdminSetupPage({
             alt="EMIS Logo"
             className="h-16 w-auto object-contain mx-auto"
           />
-          <h1 className="text-2xl font-bold text-center">
-            Welcome to EMIS — Super Admin Setup
-          </h1>
+          <h1 className="text-2xl font-bold text-center">Welcome to EMIS — Super Admin Setup</h1>
           <p className="text-sm text-muted-foreground text-center">
             Set up the administrator who will manage Edunite2Serve's staff accounts, departments,
             and system access.
@@ -214,10 +212,7 @@ export function SuperAdminSetupPage({
               <span>Activating your account…</span>
             </div>
           ) : (
-            <Button
-              className="w-full cursor-pointer"
-              onClick={() => setPageState("confirming")}
-            >
+            <Button className="w-full cursor-pointer" onClick={() => setPageState("confirming")}>
               <ShieldCheck className="w-4 h-4 mr-2" />
               Activate Super Admin
             </Button>

@@ -165,7 +165,9 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="text-3xl font-bold tracking-tight">{activeCount}</span>
-            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">authenticated</span>
+            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+              authenticated
+            </span>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">Staff accounts with active access</p>
         </div>
@@ -229,14 +231,54 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
       {/* Quick Navigation to the 9 Super Admin Applications */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
         {[
-          { id: "users", label: "User Management", desc: "Staff Directory & accounts", icon: Users },
-          { id: "departments", label: "Departments & Roles", desc: "Org structure & roles", icon: Building2 },
-          { id: "rbac", label: "Organisation & Access", desc: "Permissions & scopes", icon: Shield },
-          { id: "invitations", label: "Invitations & Alerts", desc: "Send & manage invites", icon: Mail },
-          { id: "workflows", label: "Workflow Management", desc: "Routing & operations", icon: Activity },
-          { id: "audit", label: "Security & Auditing", desc: "Administrative audit trail", icon: ScrollTextIcon },
-          { id: "settings", label: "System Settings", desc: "Organization profile & email", icon: Shield },
-          { id: "maintenance", label: "System Maintenance", desc: "Diagnostics & backups", icon: ShieldAlert },
+          {
+            id: "users",
+            label: "User Management",
+            desc: "Staff Directory & accounts",
+            icon: Users,
+          },
+          {
+            id: "departments",
+            label: "Departments & Roles",
+            desc: "Org structure & roles",
+            icon: Building2,
+          },
+          {
+            id: "rbac",
+            label: "Organisation & Access",
+            desc: "Permissions & scopes",
+            icon: Shield,
+          },
+          {
+            id: "invitations",
+            label: "Invitations & Alerts",
+            desc: "Send & manage invites",
+            icon: Mail,
+          },
+          {
+            id: "workflows",
+            label: "Workflow Management",
+            desc: "Routing & operations",
+            icon: Activity,
+          },
+          {
+            id: "audit",
+            label: "Security & Auditing",
+            desc: "Administrative audit trail",
+            icon: ScrollTextIcon,
+          },
+          {
+            id: "settings",
+            label: "System Settings",
+            desc: "Organization profile & email",
+            icon: Shield,
+          },
+          {
+            id: "maintenance",
+            label: "System Maintenance",
+            desc: "Diagnostics & backups",
+            icon: ShieldAlert,
+          },
         ].map((q) => {
           const QIcon = q.icon;
           return (

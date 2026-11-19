@@ -178,10 +178,11 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
       if (dbRole === ("unassigned" as any)) {
         // Double-check if the local persona is an administrator before denying access
         const localMatch = state.users.find((u) => u.email.toLowerCase() === email);
-        if (!localMatch || (localMatch.role !== "system_admin" && (localMatch.role as string) !== "super_admin")) {
-          toast.error(
-            "Your account setup is not complete. Please contact the Super Admin.",
-          );
+        if (
+          !localMatch ||
+          (localMatch.role !== "system_admin" && (localMatch.role as string) !== "super_admin")
+        ) {
+          toast.error("Your account setup is not complete. Please contact the Super Admin.");
           await supabase.auth.signOut();
           navigate({ to: "/auth" });
           return;
