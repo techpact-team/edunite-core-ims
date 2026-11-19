@@ -20,7 +20,6 @@ import {
   Check,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useIMS } from "@/lib/ims-context";
 import { supabase } from "@/integrations/supabase/client";
 import { displayNameFromEmail } from "@/lib/display-name";
 import {
@@ -95,7 +94,6 @@ const SUPER_ADMIN_PRIVILEGES = [
 
 export function InitialSuperAdminSetup() {
   const navigate = useNavigate();
-  const { currentUser } = useIMS();
   const getSetupStatus = useServerFn(getSetupStatusFn);
   const activateInitialSuperAdmin = useServerFn(activateInitialSuperAdminFn);
   const repairSuperAdminPrivileges = useServerFn(repairSuperAdminPrivilegesFn);
@@ -130,7 +128,7 @@ export function InitialSuperAdminSetup() {
     };
   }, []);
 
-  const authenticatedEmail = sessionUser?.email || currentUser?.email || "";
+  const authenticatedEmail = sessionUser?.email || "";
   const displayAdminName = authenticatedEmail ? displayNameFromEmail(authenticatedEmail) : "Administrator";
 
   const isCurrentUserActiveSuperAdmin =
