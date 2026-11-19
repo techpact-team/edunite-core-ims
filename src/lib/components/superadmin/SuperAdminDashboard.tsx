@@ -333,31 +333,6 @@ export function SuperAdminDashboard({
         </div>
       </div>
 
-      {/* Stitch Secondary Horizontal Tab-Pill Nav Strip */}
-      <nav
-        aria-label="EMIS Super Admin Modules"
-        className="flex items-center overflow-x-auto no-scrollbar gap-1.5 py-1 px-0.5"
-      >
-        {SUPERADMIN_TABS.map((t) => {
-          const isActive = tab === t.id;
-          const Icon = t.icon;
-          return (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              className={`flex items-center gap-1.5 px-3.5 h-8.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-                isActive
-                  ? "bg-[#d6ebff] dark:bg-primary/20 text-primary shadow-xs border border-primary/20"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-              }`}
-            >
-              <Icon className={`w-3.5 h-3.5 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
-              <span>{t.label}</span>
-            </button>
-          );
-        })}
-      </nav>
-
       {state.error && (
         <div className="rounded-lg border border-destructive/20 bg-destructive/10 text-destructive text-sm px-4 py-3">
           {state.error}

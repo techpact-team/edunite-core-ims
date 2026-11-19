@@ -16,6 +16,7 @@ import {
   GitFork,
   Wrench,
   Settings,
+  PieChart,
 } from "lucide-react";
 import type { SuperAdminOverviewStats } from "@/lib/superadmin.functions";
 
@@ -239,6 +240,97 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
             {stats?.totalAuditEvents ?? 0}
           </span>
           <span className="text-[11px] text-[#006384] font-medium">events</span>
+        </div>
+      </div>
+
+      {/* Staff Availability & Department Allocation Pie Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
+        {/* Pie Chart 1: Staff Availability & Account Readiness */}
+        <div className="bg-card rounded-xl p-4 sm:p-5 shadow-xs border border-border space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-border/60">
+            <div className="flex items-center gap-2">
+              <PieChart className="w-4 h-4 text-primary" />
+              <h3 className="font-bold text-sm text-foreground">Staff Availability &amp; Status</h3>
+            </div>
+            <span className="text-xs font-bold text-primary tabular-nums">
+              {staffCount} Total
+            </span>
+          </div>
+
+          <DonutPieChart
+            slices={[
+              {
+                label: "Active & Operational",
+                count: activeCount,
+                color: "#008A65",
+              },
+              {
+                label: "Pending Invitation",
+                count: pendingInvs,
+                color: "#E9AD22",
+              },
+              {
+                label: "Awaiting Dept / Role",
+                count: awaitingConfig,
+                color: "#006384",
+              },
+              {
+                label: "Suspended / Inactive",
+                count: stats?.suspendedAccounts ?? 0,
+                color: "#BA1A1A",
+              },
+            ]}
+            total={staffCount}
+            centerTitle={activeCount}
+            centerSubtitle="Available"
+            emptyMessage="No staff registered in directory yet. Add staff to view availability."
+          />
+        </div>
+
+        {/* Pie Chart 2: Department Staff Allocation */}
+        <div className="bg-card rounded-xl p-4 sm:p-5 shadow-xs border border-border space-y-3">
+          <div className="flex items-center justify-between pb-2 border-b border-border/60">
+            <div className="flex items-center gap-2">
+              <Building2 className="w-4 h-4 text-[#006384]" />
+              <h3 className="font-bold text-sm text-foreground">Department Staff Allocation</h3>
+            </div>
+            <span className="text-xs font-bold text-[#006384] tabular-nums">
+              {deptsCount} Units
+            </span>
+          </div>
+
+          {(() => {
+            const DEPT_COLORS = [
+              "#008A65",
+              "#006384",
+              "#00696f",
+              "#E9AD22",
+              "#BE3797",
+              "#EA751B",
+              "#004D40",
+              "#2696C2",
+            ];
+            const deptSlices = (stats?.departments ?? []).map((d, i) => ({
+              label: d.name,
+              count: d.staffCount,
+              color: DEPT_COLORS[i % DEPT_COLORS.length]!,
+            }));
+            const allocatedTotal = deptSlices.reduce((acc, curr) => acc + curr.count, 0);
+
+            return (
+              <DonutPieChart
+                slices={deptSlices}
+                total={allocatedTotal}
+                centerTitle={allocatedTotal}
+                centerSubtitle="Enrolled"
+                emptyMessage={
+                  deptsCount === 0
+                    ? "No departments created yet. Create a department to begin enrollment."
+                    : "Departments created, but no staff members enrolled yet."
+                }
+              />
+            );
+          })()}
         </div>
       </div>
 
@@ -484,5 +576,111 @@ function AttentionCard({
         {count}
       </span>
     </button>
+  );
+}
+
+interface DonutSlice {
+  label: string;
+  count: number;
+  color: string;
+}
+
+function DonutPieChart({
+  slices,
+  total,
+  centerTitle,
+  centerSubtitle,
+  emptyMessage,
+}: {
+  slices: DonutSlice[];
+  total: number;
+  centerTitle: string | number;
+  centerSubtitle: string;
+  emptyMessage?: string;
+}) {
+  const R = 52;
+  const C = 2 * Math.PI * R; // 326.7256
+  let accumulatedOffset = 0;
+
+  return (
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-6 py-2">
+      {/* SVG Donut */}
+      <div className="relative w-36 h-36 shrink-0 flex items-center justify-center">
+        <svg viewBox="0 0 140 140" className="w-full h-full transform -rotate-90">
+          {/* Base background track */}
+          <circle
+            cx="70"
+            cy="70"
+            r={R}
+            fill="transparent"
+            stroke="currentColor"
+            strokeWidth="15"
+            className="text-muted/40"
+          />
+          {total > 0 &&
+            slices.map((slice, i) => {
+              if (slice.count <= 0) return null;
+              const ratio = slice.count / total;
+              const strokeLength = ratio * C;
+              const dasharray = `${strokeLength} ${C - strokeLength}`;
+              const dashoffset = -accumulatedOffset;
+              accumulatedOffset += strokeLength;
+
+              return (
+                <circle
+                  key={i}
+                  cx="70"
+                  cy="70"
+                  r={R}
+                  fill="transparent"
+                  stroke={slice.color}
+                  strokeWidth="15"
+                  strokeDasharray={dasharray}
+                  strokeDashoffset={dashoffset}
+                  className="transition-all duration-500 hover:opacity-85"
+                />
+              );
+            })}
+        </svg>
+
+        {/* Center Metric */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+          <span className="text-2xl font-black text-foreground tabular-nums leading-none">
+            {centerTitle}
+          </span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground mt-1">
+            {centerSubtitle}
+          </span>
+        </div>
+      </div>
+
+      {/* Legend & Breakdown */}
+      <div className="flex-1 w-full space-y-2">
+        {total === 0 && emptyMessage ? (
+          <p className="text-xs text-muted-foreground italic text-center sm:text-left py-2">
+            {emptyMessage}
+          </p>
+        ) : (
+          slices.map((slice, idx) => {
+            const pct = total > 0 ? ((slice.count / total) * 100).toFixed(1) : "0.0";
+            return (
+              <div key={idx} className="flex items-center justify-between text-xs gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: slice.color }}
+                  />
+                  <span className="font-medium text-foreground truncate">{slice.label}</span>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0 font-mono text-[11px]">
+                  <span className="font-bold text-foreground tabular-nums">{slice.count}</span>
+                  <span className="text-muted-foreground w-12 text-right">({pct}%)</span>
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
   );
 }
