@@ -63,38 +63,125 @@
   --color-brand-orange: var(--brand-orange);
   --color-brand-magenta: var(--brand-magenta);
   --color-brand-gold: var(--brand-gold);
+
+  /* Material Design 3 / Stitch Design System Tokens */
+  --color-surface: var(--surface);
+  --color-surface-dim: var(--surface-dim);
+  --color-surface-bright: var(--surface-bright);
+  --color-surface-container-lowest: var(--surface-container-lowest);
+  --color-surface-container-low: var(--surface-container-low);
+  --color-surface-container: var(--surface-container);
+  --color-surface-container-high: var(--surface-container-high);
+  --color-surface-container-highest: var(--surface-container-highest);
+  --color-surface-variant: var(--surface-variant);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-variant: var(--on-surface-variant);
+  --color-inverse-surface: var(--inverse-surface);
+  --color-inverse-on-surface: var(--inverse-on-surface);
+  --color-outline: var(--outline);
+  --color-outline-variant: var(--outline-variant);
+  --color-surface-tint: var(--surface-tint);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-inverse-primary: var(--inverse-primary);
+  --color-secondary-container: var(--secondary-container);
+  --color-on-secondary-container: var(--on-secondary-container);
+  --color-tertiary: var(--tertiary);
+  --color-on-tertiary: var(--on-tertiary);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-on-tertiary-container: var(--on-tertiary-container);
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-error-container: var(--error-container);
+  --color-on-error-container: var(--on-error-container);
+  --color-primary-fixed: var(--primary-fixed);
+  --color-primary-fixed-dim: var(--primary-fixed-dim);
+  --color-on-primary-fixed: var(--on-primary-fixed);
+  --color-on-primary-fixed-variant: var(--on-primary-fixed-variant);
+  --color-secondary-fixed: var(--secondary-fixed);
+  --color-secondary-fixed-dim: var(--secondary-fixed-dim);
+  --color-on-secondary-fixed: var(--on-secondary-fixed);
+  --color-on-secondary-fixed-variant: var(--on-secondary-fixed-variant);
+  --color-tertiary-fixed: var(--tertiary-fixed);
+  --color-tertiary-fixed-dim: var(--tertiary-fixed-dim);
+  --color-on-tertiary-fixed: var(--on-tertiary-fixed);
+  --color-on-tertiary-fixed-variant: var(--on-tertiary-fixed-variant);
 }
 
 :root {
   --radius: 0.625rem;
+
+  /* Stitch / Material 3 Tokens */
+  --surface: #f6f9ff;
+  --surface-dim: #c8dcf0;
+  --surface-bright: #f6f9ff;
+  --surface-container-lowest: #ffffff;
+  --surface-container-low: #ecf5ff;
+  --surface-container: #e1f0ff;
+  --surface-container-high: #d6ebff;
+  --surface-container-highest: #d0e5f9;
+  --surface-variant: #d0e5f9;
+  --on-surface: #081d2c;
+  --on-surface-variant: #3e4943;
+  --inverse-surface: #1f3242;
+  --inverse-on-surface: #e6f2ff;
+  --outline: #6e7a73;
+  --outline-variant: #bdcac1;
+  --surface-tint: #006c4e;
+  --primary-container: #008561;
+  --on-primary-container: #f5fff7;
+  --inverse-primary: #6fdaaf;
+  --secondary-container: #91eff6;
+  --on-secondary-container: #006e74;
+  --tertiary: #006384;
+  --on-tertiary: #ffffff;
+  --tertiary-container: #007ea6;
+  --on-tertiary-container: #fbfcff;
+  --error: #ba1a1a;
+  --on-error: #ffffff;
+  --error-container: #ffdad6;
+  --on-error-container: #93000a;
+  --primary-fixed: #8cf7cb;
+  --primary-fixed-dim: #6fdaaf;
+  --on-primary-fixed: #002115;
+  --on-primary-fixed-variant: #00513a;
+  --secondary-fixed: #94f1f9;
+  --secondary-fixed-dim: #77d5dc;
+  --on-secondary-fixed: #002022;
+  --on-secondary-fixed-variant: #004f54;
+  --tertiary-fixed: #c1e8ff;
+  --tertiary-fixed-dim: #74d1ff;
+  --on-tertiary-fixed: #001e2b;
+  --on-tertiary-fixed-variant: #004d67;
+
   /* Clean neutral surfaces */
-  --background: oklch(0.985 0.003 250);
-  --foreground: oklch(0.24 0.02 255);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.24 0.02 255);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.02 255);
+  --background: #f6f9ff;
+  --foreground: #081d2c;
+  --card: #ffffff;
+  --card-foreground: #081d2c;
+  --popover: #ffffff;
+  --popover-foreground: #081d2c;
 
-  /* Edunite2Serve standard brand colour — teal-green (for Wholeness) */
-  --brand: oklch(0.52 0.1 178);
-  --primary: var(--brand);
-  --primary-foreground: oklch(0.99 0.003 250);
+  /* Edunite2Serve standard brand colour — teal-green (#00694c / #008A65) */
+  --brand: #00694c;
+  --primary: #00694c;
+  --primary-foreground: #ffffff;
 
-  --secondary: oklch(0.96 0.012 178);
-  --secondary-foreground: oklch(0.32 0.05 178);
+  --secondary: #00696f;
+  --secondary-foreground: #ffffff;
 
-  --muted: oklch(0.965 0.004 250);
-  --muted-foreground: oklch(0.46 0.02 255);
+  --muted: #ecf5ff;
+  --muted-foreground: #3e4943;
 
-  --accent: oklch(0.95 0.03 178);
-  --accent-foreground: oklch(0.3 0.06 178);
+  --accent: #e1f0ff;
+  --accent-foreground: #081d2c;
 
-  --destructive: oklch(0.55 0.2 25);
-  --destructive-foreground: oklch(0.99 0 0);
+  --destructive: #ba1a1a;
+  --destructive-foreground: #ffffff;
 
-  --border: oklch(0.91 0.005 250);
-  --input: oklch(0.9 0.005 250);
-  --ring: var(--brand);
+  --border: #e2e8f0;
+  --input: #cbd5e1;
+  --ring: #00694c;
 
   /* Edunite2Serve coordinated palette (oklch approximations) */
   --brand: oklch(0.52 0.1 178); /* Primary Green #008A65 */
@@ -196,24 +283,24 @@
   }
 
   html {
-    font-size: 110%;
-    font-family: "Mulish", sans-serif;
+    font-size: 100%;
+    font-family: "Hanken Grotesk", sans-serif;
   }
 
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: "Mulish", sans-serif;
+    font-family: "Hanken Grotesk", sans-serif;
     font-size: var(--text-body);
     font-weight: 400;
-    line-height: 1.6;
-    letter-spacing: 0.01em;
+    line-height: 1.5;
+    letter-spacing: 0;
   }
 
   p {
-    font-family: "Mulish", sans-serif;
+    font-family: "Hanken Grotesk", sans-serif;
     font-weight: 400;
-    line-height: 1.65;
+    line-height: 1.5;
   }
 
   h1,
@@ -222,8 +309,8 @@
   h4,
   h5,
   h6 {
-    font-family: "Mulish", sans-serif;
-    font-weight: 800;
+    font-family: "Hanken Grotesk", sans-serif;
+    font-weight: 700;
     letter-spacing: -0.015em;
   }
 

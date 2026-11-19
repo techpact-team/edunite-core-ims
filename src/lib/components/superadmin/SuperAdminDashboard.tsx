@@ -299,29 +299,64 @@ export function SuperAdminDashboard({
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground flex items-center gap-2">
-            <ShieldCheck className="w-6 h-6 text-primary" />
-            Super Admin Control Centre
-          </h1>
-          <p className="text-sm font-semibold text-foreground mt-0.5">{effectiveName}</p>
-          <p className="text-sm text-muted-foreground mt-0.5">Super Admin</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            Signed in as {effectiveEmail}
-          </p>
+    <div className="space-y-4">
+      {/* Stitch Super Admin Identity Strip */}
+      <div className="w-full bg-card rounded-xl p-4 shadow-xs border border-border">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="relative flex-shrink-0">
+              <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-lg tracking-tight shadow-xs">
+                {effectiveInitials}
+              </div>
+              <span className="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 rounded-full ring-2 ring-card"></span>
+            </div>
+            <div className="flex flex-col min-w-0">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <h2 className="font-bold text-lg text-foreground truncate">{effectiveName}</h2>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-semibold text-xs">
+                  <ShieldCheck className="w-3.5 h-3.5" />
+                  Super Admin
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground truncate">{effectiveEmail}</p>
+            </div>
+          </div>
+          <button
+            onClick={loadAll}
+            disabled={state.refreshing}
+            aria-label="Refresh Data"
+            title="Refresh Data"
+            className="w-9 h-9 rounded-lg flex items-center justify-center bg-muted text-primary hover:bg-muted/80 active:scale-95 transition-all disabled:opacity-60 shrink-0"
+          >
+            <RefreshCw className={`w-4 h-4 ${state.refreshing ? "animate-spin" : ""}`} />
+          </button>
         </div>
-        <button
-          onClick={loadAll}
-          disabled={state.refreshing}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-sm font-medium hover:bg-muted disabled:opacity-60"
-        >
-          <RefreshCw className={`w-4 h-4 ${state.refreshing ? "animate-spin" : ""}`} />
-          Refresh
-        </button>
       </div>
+
+      {/* Stitch Secondary Horizontal Tab-Pill Nav Strip */}
+      <nav
+        aria-label="EMIS Super Admin Modules"
+        className="flex items-center overflow-x-auto no-scrollbar gap-1.5 py-1 px-0.5"
+      >
+        {SUPERADMIN_TABS.map((t) => {
+          const isActive = tab === t.id;
+          const Icon = t.icon;
+          return (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={`flex items-center gap-1.5 px-3.5 h-8.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                isActive
+                  ? "bg-[#d6ebff] dark:bg-primary/20 text-primary shadow-xs border border-primary/20"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+              }`}
+            >
+              <Icon className={`w-3.5 h-3.5 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
+              <span>{t.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       {state.error && (
         <div className="rounded-lg border border-destructive/20 bg-destructive/10 text-destructive text-sm px-4 py-3">
@@ -329,8 +364,8 @@ export function SuperAdminDashboard({
         </div>
       )}
 
-      {/* Active application breadcrumb — the nine apps live in the launcher */}
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      {/* Active application breadcrumb */}
+      <div className="flex items-center gap-2 text-xs text-muted-foreground px-1">
         <button
           onClick={() => setTab("overview")}
           className="font-medium text-primary hover:underline"
@@ -339,7 +374,7 @@ export function SuperAdminDashboard({
         </button>
         {tab !== "overview" && (
           <>
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-3.5 h-3.5" />
             <span className="font-semibold text-foreground">
               {SUPERADMIN_TABS.find((t) => t.id === tab)?.label ?? tab}
             </span>

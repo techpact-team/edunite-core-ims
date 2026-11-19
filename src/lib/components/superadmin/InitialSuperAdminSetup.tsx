@@ -212,7 +212,7 @@ export function InitialSuperAdminSetup() {
   // State A: Already initialized, caller is NOT the active superadmin
   if (status?.isInitialized && !isCurrentUserActiveSuperAdmin && !activatedSuccess) {
     return (
-      <div className="min-h-screen bg-[#F7F9FC] text-[#172B3A] flex flex-col justify-between p-4 sm:p-8 font-sans">
+      <div className="min-h-screen bg-[#f6f9ff] text-[#172B3A] flex flex-col justify-between p-4 sm:p-8 font-sans">
         <div className="max-w-2xl mx-auto w-full pt-10">
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-50 text-[#008A65] shadow-sm mb-4 border border-emerald-100">
@@ -286,7 +286,7 @@ export function InitialSuperAdminSetup() {
   // State B: Caller is already the active Super Admin -> Offer immediate entrance or privilege check
   if (isCurrentUserActiveSuperAdmin || activatedSuccess) {
     return (
-      <div className="min-h-screen bg-[#F7F9FC] text-[#172B3A] flex flex-col justify-between p-4 sm:p-8 font-sans">
+      <div className="min-h-screen bg-[#f6f9ff] text-[#172B3A] flex flex-col justify-between p-4 sm:p-8 font-sans">
         <div className="max-w-2xl mx-auto w-full pt-10">
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-emerald-100 text-[#008A65] shadow-sm mb-4">
@@ -344,7 +344,7 @@ export function InitialSuperAdminSetup() {
 
   // State C: One-time Initial Setup flow (uninitialized system)
   return (
-    <div className="min-h-screen bg-[#F7F9FC] text-[#172B3A] flex flex-col justify-between p-4 sm:p-8 font-sans">
+    <div className="min-h-screen bg-[#f6f9ff] text-[#172B3A] flex flex-col justify-between p-4 sm:p-8 font-sans">
       <div className="max-w-4xl mx-auto w-full pt-6 pb-12">
         {/* Header */}
         <div className="text-center mb-8">

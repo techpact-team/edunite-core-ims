@@ -2,7 +2,6 @@ import React from "react";
 import {
   Users,
   UserCheck,
-  UserX,
   Mail,
   Smartphone,
   Shield,
@@ -14,6 +13,9 @@ import {
   Sparkles,
   ArrowRight,
   Briefcase,
+  GitFork,
+  Wrench,
+  Settings,
 } from "lucide-react";
 import type { SuperAdminOverviewStats } from "@/lib/superadmin.functions";
 
@@ -31,343 +33,388 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
   const missingDashboards = stats?.missingDashboardAssignments ?? 0;
   const pendingInvs = stats?.pendingInvitations ?? 0;
 
+  // Calculate setup progress percentage
+  let progressPercent = 20;
+  let currentStep = "Step 1 of 5: Active";
+  let stepTitle = "Organization Setup: Initial Stage";
+  let stepDesc = "Welcome to EMIS. Start by adding your first official department.";
+  let actionLabel = "Add Department";
+  let actionTarget = "departments";
+  let pendingCountText = "Organization uninitialized";
+
+  if (deptsCount === 0) {
+    progressPercent = 15;
+    currentStep = "Step 1 of 5: Active";
+    stepTitle = "Organization Setup: 15% Complete";
+    stepDesc = "Create your official departments to begin enrolling staff, configuring roles, and assigning dashboards.";
+    actionLabel = "Add Department";
+    actionTarget = "departments";
+    pendingCountText = "No departments created";
+  } else if (staffCount === 0) {
+    progressPercent = 35;
+    currentStep = "Step 2 of 5: Active";
+    stepTitle = "Staff Directory: 35% Complete";
+    stepDesc = "Departments created! Add staff members to the central Staff Directory before assigning roles.";
+    actionLabel = "Add Staff";
+    actionTarget = "users";
+    pendingCountText = `${deptsCount} dept(s) ready for staff`;
+  } else if (awaitingConfig > 0) {
+    progressPercent = 55;
+    currentStep = "Step 3 of 5: Active";
+    stepTitle = "Department Enrollment: 55% Complete";
+    stepDesc = `${awaitingConfig} registered staff member(s) await department enrollment and role configuration.`;
+    actionLabel = "Enroll Staff";
+    actionTarget = "users";
+    pendingCountText = `${awaitingConfig} staff awaiting dept`;
+  } else if (missingDashboards > 0) {
+    progressPercent = 75;
+    currentStep = "Step 4 of 5: Active";
+    stepTitle = "Role & Dashboard Setup: 75% Complete";
+    stepDesc = `${missingDashboards} staff member(s) need a working dashboard configured before invitations can be sent.`;
+    actionLabel = "Configure Roles";
+    actionTarget = "departments";
+    pendingCountText = `${missingDashboards} roles need dashboard`;
+  } else if (activeCount === 0 && pendingInvs === 0) {
+    progressPercent = 90;
+    currentStep = "Step 5 of 5: Active";
+    stepTitle = "Staff Invitations: 90% Complete";
+    stepDesc = "All staff are configured with departments and dashboards. Send invitations so staff can log in.";
+    actionLabel = "Send Invitations";
+    actionTarget = "invitations";
+    pendingCountText = "Ready to issue invitations";
+  } else {
+    progressPercent = 100;
+    currentStep = "All Steps Complete";
+    stepTitle = "Organization Structure: 100% Operational";
+    stepDesc = "Departments, staff directory, RBAC roles, and dashboards are established and operating securely.";
+    actionLabel = "Manage Staff";
+    actionTarget = "users";
+    pendingCountText = "All operational";
+  }
+
   return (
-    <div className="space-y-6">
-      {/* Dynamic Super Admin Setup Guidance Banner */}
-      <div className="p-5 rounded-xl border border-primary/20 bg-primary/5 shadow-sm">
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="p-2.5 rounded-lg bg-primary/10 text-primary mt-0.5">
-              <Sparkles className="w-5 h-5" />
+    <div className="space-y-4">
+      {/* Stitch Setup Guidance Banner with 6px teal left border stripe */}
+      <div className="w-full bg-card rounded-xl p-4 sm:p-5 shadow-xs border border-border relative overflow-hidden">
+        <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-primary"></div>
+        <div className="flex flex-col space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 text-primary">
+              <Sparkles className="w-4 h-4" />
+              <span className="font-semibold text-xs uppercase tracking-wider text-primary">
+                Priority Action
+              </span>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                  Super Admin Guidance
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/10 text-primary">
-                  {deptsCount === 0
-                    ? "Step 1: Organization"
-                    : staffCount === 0
-                      ? "Step 2: Staff Directory"
-                      : awaitingConfig > 0
-                        ? "Step 3: Department Enrollment"
-                        : missingDashboards > 0
-                          ? "Step 4: Role & Dashboard"
-                          : activeCount === 0 && pendingInvs === 0
-                            ? "Step 5: Staff Invitations"
-                            : "Organization Active"}
-                </span>
-              </div>
-              <h2 className="text-lg font-bold text-foreground mt-1">
-                {deptsCount === 0
-                  ? "Welcome to EMIS. Start by adding your first department."
-                  : staffCount === 0
-                    ? "Department created! Now add your first staff member to the directory."
-                    : awaitingConfig > 0
-                      ? `${awaitingConfig} registered staff member(s) await department enrollment or role setup.`
-                      : missingDashboards > 0
-                        ? `${missingDashboards} staff member(s) need a working dashboard configured before invitations can be sent.`
-                        : activeCount === 0 && pendingInvs === 0
-                          ? "Configuration complete! Send invitations to staff so they can activate accounts."
-                          : "Your organizational structure is established and operating."}
-              </h2>
-              <p className="text-xs text-muted-foreground mt-1 max-w-2xl">
-                {deptsCount === 0
-                  ? "EMIS begins with an empty organizational structure. Create your official departments to begin enrolling staff, configuring roles, and assigning dashboards."
-                  : staffCount === 0
-                    ? "Add staff members to the central Staff Directory. Staff records are created before department enrollment and account invitations."
-                    : awaitingConfig > 0
-                      ? "Enroll registered staff into their designated departments and assign working roles."
-                      : missingDashboards > 0
-                        ? "Each role must have an assigned working dashboard before the staff member can be invited to use EMIS."
-                        : "Staff accounts, department enrollments, and dashboard assignments are fully managed by the Super Admin."}
-              </p>
-            </div>
+            <span className="px-2.5 py-0.5 rounded-full bg-[#d6ebff] dark:bg-primary/20 text-[#006384] dark:text-primary font-semibold text-xs">
+              {currentStep}
+            </span>
           </div>
 
-          <div className="flex items-center gap-2 flex-shrink-0 w-full md:w-auto">
-            {deptsCount === 0 ? (
-              <button
-                onClick={() => onSelectTab("departments")}
-                className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 shadow transition-colors"
-              >
-                <Building2 className="w-4 h-4" />
-                Add Department
-              </button>
-            ) : staffCount === 0 ? (
-              <button
-                onClick={() => onSelectTab("users")}
-                className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 shadow transition-colors"
-              >
-                <Users className="w-4 h-4" />
-                Add Staff
-              </button>
-            ) : awaitingConfig > 0 ? (
-              <button
-                onClick={() => onSelectTab("users")}
-                className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 shadow transition-colors"
-              >
-                <Users className="w-4 h-4" />
-                Enroll Staff in Department
-              </button>
-            ) : missingDashboards > 0 ? (
-              <button
-                onClick={() => onSelectTab("departments")}
-                className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 shadow transition-colors"
-              >
-                <Briefcase className="w-4 h-4" />
-                Configure Staff Roles
-              </button>
-            ) : (
-              <button
-                onClick={() => onSelectTab("invitations")}
-                className="w-full md:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 shadow transition-colors"
-              >
-                <Mail className="w-4 h-4" />
-                Send Invitations
-              </button>
-            )}
+          <div className="space-y-1">
+            <h3 className="font-bold text-base text-foreground tracking-tight">{stepTitle}</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed">{stepDesc}</p>
+          </div>
+
+          {/* Linear visual track */}
+          <div className="w-full h-1.5 bg-[#d6ebff] dark:bg-muted rounded-full overflow-hidden">
+            <div
+              className="h-full bg-primary rounded-full transition-all duration-700"
+              style={{ width: `${progressPercent}%` }}
+            ></div>
+          </div>
+
+          <div className="flex items-center justify-between pt-1">
+            <span className="text-xs text-muted-foreground font-medium">{pendingCountText}</span>
+            <button
+              onClick={() => onSelectTab(actionTarget)}
+              className="px-3.5 py-1.5 rounded-lg bg-primary hover:bg-primary/90 active:scale-95 text-white font-semibold text-xs shadow-xs transition-all flex items-center gap-1"
+            >
+              <span>{actionLabel}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
       </div>
 
-      {/* Key KPI Cards — Live Database Values */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-sm font-medium">Departments</span>
+      {/* Stitch Primary Stats Grid (2 cols mobile, 4 cols desktop) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {/* Stat 1: Depts */}
+        <div className="bg-card rounded-xl p-3.5 sm:p-4 shadow-xs border border-border relative overflow-hidden flex flex-col justify-between">
+          <div className="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">Active Depts</span>
             <Building2 className="w-4 h-4 text-primary" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight">{deptsCount}</span>
-            <span className="text-xs text-muted-foreground">approved units</span>
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">Managed by Super Admin</p>
-        </div>
-
-        <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-sm font-medium">Registered Staff</span>
-            <Users className="w-4 h-4 text-primary" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight">{staffCount}</span>
-            <span className="text-xs text-muted-foreground">in directory</span>
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">Across all saved departments</p>
-        </div>
-
-        <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-sm font-medium">Active Staff Accounts</span>
-            <UserCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight">{activeCount}</span>
-            <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-              authenticated
+          <div className="my-2">
+            <span className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight tabular-nums">
+              {deptsCount}
             </span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">Staff accounts with active access</p>
+          <span className="text-xs text-primary font-semibold flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary inline-block"></span>
+            {deptsCount === 0 ? "Initial empty state" : "Operational units"}
+          </span>
         </div>
 
-        <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-sm font-medium">Pending Invitations</span>
-            <Mail className="w-4 h-4 text-brand-sky" />
+        {/* Stat 2: Registered Staff */}
+        <div className="bg-card rounded-xl p-3.5 sm:p-4 shadow-xs border border-border relative overflow-hidden flex flex-col justify-between">
+          <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#006384]"></div>
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">Enrolled Staff</span>
+            <Users className="w-4 h-4 text-[#006384]" />
           </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight">{pendingInvs}</span>
-            <span className="text-xs text-muted-foreground">awaiting activation</span>
+          <div className="my-2">
+            <span className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight tabular-nums">
+              {staffCount}
+            </span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">Invited staff completing setup</p>
+          <span className="text-xs text-[#006384] font-semibold flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#006384] inline-block"></span>
+            In central directory
+          </span>
+        </div>
+
+        {/* Stat 3: Active Accounts */}
+        <div className="bg-card rounded-xl p-3.5 sm:p-4 shadow-xs border border-border relative overflow-hidden flex flex-col justify-between">
+          <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#00696f]"></div>
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">Live Accounts</span>
+            <UserCheck className="w-4 h-4 text-[#00696f]" />
+          </div>
+          <div className="my-2">
+            <span className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight tabular-nums">
+              {activeCount}
+            </span>
+          </div>
+          <span className="text-xs text-[#00696f] font-semibold flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#00696f] inline-block"></span>
+            Authenticated
+          </span>
+        </div>
+
+        {/* Stat 4: Pending Invitations */}
+        <div className="bg-card rounded-xl p-3.5 sm:p-4 shadow-xs border border-border relative overflow-hidden flex flex-col justify-between">
+          <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#E9AD22]"></div>
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-muted-foreground">Awaiting Signup</span>
+            <Mail className="w-4 h-4 text-[#E9AD22]" />
+          </div>
+          <div className="my-2">
+            <span className="text-2xl sm:text-3xl font-extrabold text-foreground tracking-tight tabular-nums">
+              {pendingInvs}
+            </span>
+          </div>
+          <span className="text-xs text-[#9C4708] font-semibold flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#E9AD22] inline-block"></span>
+            Pending activation
+          </span>
         </div>
       </div>
 
-      {/* Secondary Stats Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-sm font-medium">Staff Roles</span>
-            <Briefcase className="w-4 h-4 text-primary" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight">{rolesCount}</span>
-            <span className="text-xs text-muted-foreground">defined roles</span>
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">Role definitions with dashboards</p>
+      {/* Stitch Secondary Stats Compact Row */}
+      <div className="grid grid-cols-3 gap-2.5">
+        <div className="bg-card rounded-xl p-3 shadow-xs border border-border text-center">
+          <span className="text-xs font-semibold text-muted-foreground block truncate">
+            Staff Roles
+          </span>
+          <span className="text-lg font-bold text-foreground mt-0.5 block tabular-nums">
+            {rolesCount}
+          </span>
+          <span className="text-[11px] text-primary font-medium">defined</span>
         </div>
-
-        <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-sm font-medium">2FA Enrollment</span>
-            <Smartphone className="w-4 h-4 text-primary" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight">
-              {stats?.twoFactorEnrolledCount ?? 0}
-            </span>
-            <span className="text-xs text-muted-foreground">protected accounts</span>
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">MFA enabled for secure login</p>
+        <div className="bg-card rounded-xl p-3 shadow-xs border border-border text-center">
+          <span className="text-xs font-semibold text-muted-foreground block truncate">
+            2FA Rate
+          </span>
+          <span className="text-lg font-bold text-foreground mt-0.5 block tabular-nums">
+            {stats?.twoFactorEnrolledCount ?? 0}
+          </span>
+          <span className="text-[11px] text-primary font-medium">enforced</span>
         </div>
-
-        <div className="p-4 rounded-xl border border-border bg-card text-card-foreground shadow-sm">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-sm font-medium">Security Audit Events</span>
-            <Shield className="w-4 h-4 text-brand-magenta" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-3xl font-bold tracking-tight">
-              {stats?.totalAuditEvents ?? 0}
-            </span>
-            <span className="text-xs text-muted-foreground">logged actions</span>
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">Immutable administrative audit log</p>
+        <div className="bg-card rounded-xl p-3 shadow-xs border border-border text-center">
+          <span className="text-xs font-semibold text-muted-foreground block truncate">
+            Security Logs
+          </span>
+          <span className="text-lg font-bold text-foreground mt-0.5 block tabular-nums">
+            {stats?.totalAuditEvents ?? 0}
+          </span>
+          <span className="text-[11px] text-[#006384] font-medium">events</span>
         </div>
       </div>
 
-      {/* Quick Navigation to the 9 Super Admin Applications */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-        {[
-          {
-            id: "users",
-            label: "User Management",
-            desc: "Staff Directory & accounts",
-            icon: Users,
-          },
-          {
-            id: "departments",
-            label: "Departments & Roles",
-            desc: "Org structure & roles",
-            icon: Building2,
-          },
-          {
-            id: "rbac",
-            label: "Organisation & Access",
-            desc: "Permissions & scopes",
-            icon: Shield,
-          },
-          {
-            id: "invitations",
-            label: "Invitations & Alerts",
-            desc: "Send & manage invites",
-            icon: Mail,
-          },
-          {
-            id: "workflows",
-            label: "Workflow Management",
-            desc: "Routing & operations",
-            icon: Activity,
-          },
-          {
-            id: "audit",
-            label: "Security & Auditing",
-            desc: "Administrative audit trail",
-            icon: ScrollTextIcon,
-          },
-          {
-            id: "settings",
-            label: "System Settings",
-            desc: "Organization profile & email",
-            icon: Shield,
-          },
-          {
-            id: "maintenance",
-            label: "System Maintenance",
-            desc: "Diagnostics & backups",
-            icon: ShieldAlert,
-          },
-        ].map((q) => {
-          const QIcon = q.icon;
-          return (
-            <button
-              key={q.id}
-              onClick={() => onSelectTab(q.id)}
-              className="p-4 rounded-xl border border-border bg-card shadow-sm hover:border-primary/40 hover:shadow-md transition-all text-left group"
-            >
-              <div className="flex items-center justify-between">
-                <QIcon className="w-5 h-5 text-primary" />
-                <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors" />
-              </div>
-              <div className="mt-2 text-sm font-semibold text-foreground">{q.label}</div>
-              <div className="text-[11px] text-muted-foreground mt-0.5">{q.desc}</div>
-            </button>
-          );
-        })}
+      {/* Stitch Quick Navigation Grid */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between px-1">
+          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            Core Management Shortcuts
+          </span>
+          <span className="text-xs text-primary font-semibold">9 Apps</span>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {[
+            {
+              id: "users",
+              label: "Staff Directory",
+              badge: `${staffCount} registered`,
+              icon: Users,
+              iconColor: "text-primary",
+              iconBg: "bg-primary/10",
+            },
+            {
+              id: "departments",
+              label: "Depts & Roles",
+              badge: `${deptsCount} units`,
+              icon: Building2,
+              iconColor: "text-[#006384]",
+              iconBg: "bg-[#c1e8ff]/40",
+            },
+            {
+              id: "rbac",
+              label: "RBAC Matrix",
+              badge: "Access grants",
+              icon: Shield,
+              iconColor: "text-[#00696f]",
+              iconBg: "bg-[#91eff6]/30",
+            },
+            {
+              id: "invitations",
+              label: "Invitations",
+              badge: `${pendingInvs} pending`,
+              icon: Mail,
+              iconColor: "text-[#9C4708]",
+              iconBg: "bg-[#FEF9EC]",
+            },
+            {
+              id: "workflows",
+              label: "Workflows",
+              badge: "Routing matrix",
+              icon: GitFork,
+              iconColor: "text-[#00694c]",
+              iconBg: "bg-primary/10",
+            },
+            {
+              id: "audit",
+              label: "Audit Trail",
+              badge: "Realtime logs",
+              icon: ScrollTextIcon,
+              iconColor: "text-[#006384]",
+              iconBg: "bg-[#c1e8ff]/40",
+            },
+            {
+              id: "settings",
+              label: "System Settings",
+              badge: "Profile & emails",
+              icon: Settings,
+              iconColor: "text-[#00696f]",
+              iconBg: "bg-[#91eff6]/30",
+            },
+            {
+              id: "maintenance",
+              label: "Maintenance",
+              badge: "Diagnostics",
+              icon: Wrench,
+              iconColor: "text-primary",
+              iconBg: "bg-primary/10",
+            },
+          ].map((item) => {
+            const ItemIcon = item.icon;
+            return (
+              <button
+                key={item.id}
+                onClick={() => onSelectTab(item.id)}
+                className="bg-card rounded-xl p-3 shadow-xs border border-border flex items-center justify-between active:scale-[0.98] hover:border-primary/40 hover:shadow-sm transition-all text-left"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    className={`w-8 h-8 rounded-lg ${item.iconBg} ${item.iconColor} flex items-center justify-center shrink-0`}
+                  >
+                    <ItemIcon className="w-4 h-4" />
+                  </div>
+                  <div className="flex flex-col min-w-0">
+                    <span className="text-xs font-bold text-foreground truncate">{item.label}</span>
+                    <span className="text-[11px] text-muted-foreground truncate">{item.badge}</span>
+                  </div>
+                </div>
+                <ChevronRight className="w-3.5 h-3.5 text-muted-foreground shrink-0 ml-1" />
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      {/* Department Breakdown */}
-      <div className="p-5 rounded-xl border border-border bg-card shadow-sm space-y-4">
+      {/* Stitch Recent Audit Events Section */}
+      <div className="bg-card rounded-xl p-4 shadow-xs border border-border space-y-3">
         <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-semibold text-foreground text-lg">Department Staffing Breakdown</h3>
-            <p className="text-sm text-muted-foreground">
-              Official departments created and configured by the Super Admin.
-            </p>
+          <div className="flex items-center gap-2">
+            <Shield className="w-4 h-4 text-primary" />
+            <h3 className="font-bold text-sm text-foreground">Recent Audit Events</h3>
           </div>
           <button
-            onClick={() => onSelectTab("departments")}
-            className="text-xs text-primary hover:text-primary font-medium inline-flex items-center gap-1"
+            onClick={() => onSelectTab("audit")}
+            className="text-xs font-semibold text-primary hover:underline"
           >
-            Manage departments <ChevronRight className="w-3.5 h-3.5" />
+            View All
           </button>
         </div>
 
-        {(stats?.departments ?? []).length === 0 ? (
-          <div className="p-8 text-center border border-dashed border-border rounded-xl space-y-3">
-            <Building2 className="w-8 h-8 text-muted-foreground mx-auto" />
-            <div>
-              <p className="text-sm font-semibold text-foreground">No departments created yet</p>
-              <p className="text-xs text-muted-foreground mt-1">
-                Start by adding your first department to establish your organization.
-              </p>
-            </div>
-            <button
-              onClick={() => onSelectTab("departments")}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors"
-            >
-              <Building2 className="w-3.5 h-3.5" />
-              Add Department
-            </button>
-          </div>
+        {(stats?.recentAuditEvents ?? []).length === 0 ? (
+          <p className="text-xs text-muted-foreground text-center py-6">
+            No administrative audit events recorded yet.
+          </p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-            {(stats?.departments ?? []).map((d) => (
-              <div
-                key={d.code}
-                className="p-3.5 rounded-lg border border-border/60 bg-muted/30 hover:bg-muted/50 transition-colors"
-              >
-                <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
-                  <span className="font-mono">{d.code}</span>
-                  <span className="px-1.5 py-0.5 rounded bg-background text-foreground text-[11px] font-bold">
-                    {d.staffCount} Staff
-                  </span>
+          <div className="space-y-2">
+            {(stats?.recentAuditEvents ?? []).slice(0, 5).map((e) => {
+              const isSuccess = e.outcome === "SUCCESS";
+              return (
+                <div
+                  key={e.id}
+                  className="p-2.5 rounded-lg bg-muted/40 border border-border/50 flex flex-col gap-1.5"
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="font-mono text-[11px] text-primary bg-primary/10 px-1.5 py-0.5 rounded font-semibold">
+                      {e.action}
+                    </span>
+                    <span
+                      className={`px-2 py-0.5 rounded-full font-semibold text-[10px] flex items-center gap-1 ${
+                        isSuccess
+                          ? "bg-primary/15 text-primary"
+                          : "bg-destructive/15 text-destructive"
+                      }`}
+                    >
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${isSuccess ? "bg-primary" : "bg-destructive"}`}
+                      ></span>
+                      {e.outcome}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between text-muted-foreground text-xs">
+                    <span className="truncate">
+                      Actor: <strong className="text-foreground font-semibold">{e.actor_id}</strong>
+                      {e.details ? ` • ${e.details}` : ""}
+                    </span>
+                    <span className="text-[10px] text-muted-foreground shrink-0 ml-2">
+                      {new Date(e.created_at).toLocaleTimeString([], {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      })}
+                    </span>
+                  </div>
                 </div>
-                <div className="mt-1 font-semibold text-sm text-foreground truncate">{d.name}</div>
-                <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Active accounts:</span>
-                  <span className="font-medium text-foreground">{d.activeCount}</span>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
 
       {/* Administrative Attention Queue */}
-      <div className="p-5 rounded-xl border border-border bg-card shadow-sm space-y-4">
+      <div className="bg-card rounded-xl p-4 shadow-xs border border-border space-y-3">
         <div className="flex items-center gap-2">
-          <ShieldAlert className="w-5 h-5 text-brand-gold" />
-          <h3 className="font-semibold text-foreground text-lg">Administrative Attention Queue</h3>
+          <ShieldAlert className="w-4 h-4 text-[#E9AD22]" />
+          <h3 className="font-bold text-sm text-foreground">Administrative Attention Queue</h3>
         </div>
-        <p className="text-sm text-muted-foreground">
-          Actionable organizational setup and administrative items requiring attention.
-        </p>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
           <AttentionCard
-            label="Staff Awaiting Department Enrollment"
+            label="Staff Awaiting Dept Enrollment"
             count={stats?.accountsAwaitingConfig ?? 0}
             tone="amber"
             onClick={() => onSelectTab("users")}
@@ -404,53 +451,6 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
           />
         </div>
       </div>
-
-      {/* Recent authorized administrative activity */}
-      <div className="p-5 rounded-xl border border-border bg-card shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Activity className="w-5 h-5 text-primary" />
-            <h3 className="font-semibold text-foreground text-lg">
-              Recent Administrative Activity
-            </h3>
-          </div>
-          <button
-            onClick={() => onSelectTab("audit")}
-            className="text-xs text-primary hover:text-primary font-medium inline-flex items-center gap-1"
-          >
-            View all <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {(stats?.recentAuditEvents ?? []).length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-6">
-            No administrative actions recorded yet.
-          </p>
-        ) : (
-          <div className="divide-y divide-border/60 max-h-64 overflow-y-auto">
-            {(stats?.recentAuditEvents ?? []).map((e) => (
-              <div key={e.id} className="py-3 flex items-start gap-3">
-                <div
-                  className={`mt-0.5 w-2 h-2 rounded-full flex-shrink-0 ${
-                    e.outcome === "SUCCESS" ? "bg-primary" : "bg-rose-500"
-                  }`}
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-foreground">
-                      {e.action}
-                    </span>
-                    <span className="text-[11px] text-muted-foreground whitespace-nowrap">
-                      {new Date(e.created_at).toLocaleString()}
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-0.5 truncate">{e.details}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
     </div>
   );
 }
@@ -468,21 +468,21 @@ function AttentionCard({
 }) {
   const toneClass =
     tone === "rose"
-      ? "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/30"
+      ? "text-destructive bg-destructive/10"
       : tone === "amber"
-        ? "text-brand-gold bg-brand-gold/10"
+        ? "text-[#9C4708] bg-[#FEF9EC]"
         : tone === "blue"
-          ? "text-brand-sky bg-brand-sky/10"
+          ? "text-[#006384] bg-[#c1e8ff]/40"
           : "text-muted-foreground bg-muted/40";
   return (
     <button
       onClick={onClick}
-      className="p-4 rounded-xl border border-border bg-card shadow-sm hover:shadow-md hover:border-primary/40 transition-all text-left"
+      className="p-3 rounded-xl border border-border bg-card shadow-xs hover:border-primary/40 hover:shadow-xs transition-all text-left flex items-center justify-between"
     >
-      <div className="flex items-center justify-between">
-        <span className="text-sm font-medium text-foreground">{label}</span>
-        <span className={`px-2.5 py-1 rounded-full text-sm font-bold ${toneClass}`}>{count}</span>
-      </div>
+      <span className="text-xs font-medium text-foreground truncate pr-2">{label}</span>
+      <span className={`px-2 py-0.5 rounded-full text-xs font-bold tabular-nums shrink-0 ${toneClass}`}>
+        {count}
+      </span>
     </button>
   );
 }

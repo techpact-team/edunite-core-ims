@@ -437,8 +437,8 @@ export function OrgAndAccessTab({
 
       {/* Add Fellow Super Admin Modal */}
       {showAddAdminModal && (
-        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-md bg-card border border-border rounded-xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[4px] flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-card border border-border rounded-2xl shadow-xl overflow-hidden animate-in fade-in zoom-in-95 duration-150">
             <div className="p-4 border-b border-border flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Shield className="w-5 h-5 text-primary" />
@@ -587,8 +587,8 @@ export function OrgAndAccessTab({
 
       {/* Revoke Confirmation Modal */}
       {confirmRevokeTarget && (
-        <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-card border border-border rounded-xl shadow-xl overflow-hidden">
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[4px] flex items-center justify-center p-4">
+          <div className="w-full max-w-sm bg-card border border-border rounded-2xl shadow-xl overflow-hidden">
             <div className="p-4 border-b border-border flex items-center gap-2 text-destructive">
               <ShieldAlert className="w-5 h-5" />
               <h4 className="font-semibold text-sm">Revoke Super Admin Access</h4>

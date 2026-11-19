@@ -728,8 +728,8 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
 
       {/* MODAL 1: ADD / EDIT DEPARTMENT */}
       {showDeptModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[4px] flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-foreground">
                 {editingDept ? "Edit Department" : "Add Department"}
@@ -826,8 +826,8 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
 
       {/* MODAL 2: ADD / EDIT ROLE */}
       {showRoleModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-card border border-border rounded-xl shadow-xl max-w-lg w-full p-6 space-y-4 my-8">
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[4px] flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-card border border-border rounded-2xl shadow-xl max-w-lg w-full p-6 space-y-4 my-8">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-foreground">
                 {editingRole ? "Edit Staff Role" : "Add Staff Role"}
@@ -1013,8 +1013,8 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
 
       {/* MODAL 3: ASSIGN ROLE TO ENROLLED STAFF */}
       {assignRoleTarget && (
-        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-card border border-border rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[4px] flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-foreground">Assign Role to Staff</h3>
               <button
