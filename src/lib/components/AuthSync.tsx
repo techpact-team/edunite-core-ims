@@ -19,6 +19,7 @@ import { toast } from "sonner";
 export function defaultTabForRole(role: UserRole | string): string {
   switch (role) {
     case "system_admin":
+    case "super_admin":
     case "platform_admin":
       return "super-admin";
     case "executive_director":
@@ -26,6 +27,7 @@ export function defaultTabForRole(role: UserRole | string): string {
     case "executive_support":
       return "dashboard";
     case "hr_admin":
+    case "hr-module":
       return "hr-module";
     case "admin_finance":
     case "management_finance":
@@ -34,25 +36,36 @@ export function defaultTabForRole(role: UserRole | string): string {
     case "finance_overview_review":
     case "finance_processing":
     case "finance_support":
+    case "finance-module":
       return "finance-module";
     case "procurement_officer":
+    case "procurement":
       return "procurement";
     case "grant_owner":
     case "partner":
     case "asset_custodian":
+    case "grants-assets":
       return "grants-assets";
     case "compliance_officer":
     case "auditor":
+    case "audit-logs":
       return "audit-logs";
     case "supervisor":
     case "line_manager":
     case "operations_overview":
     case "farm_stew_national_overview":
       return "dashboard";
+    case "my-tasks":
+      return "my-tasks";
     case "unassigned":
     case "suspended":
       return "unassigned";
+    case "enterprise_overview":
+    case "vlc_overview":
+    case "recruitment_ict_marketing_overview":
+    case "give_hope_operations":
     case "employee":
+    case "emis-workflows":
     default:
       return "emis-workflows";
   }
@@ -165,9 +178,9 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
       if (dbRole === ("unassigned" as any)) {
         // Double-check if the local persona is an administrator before denying access
         const localMatch = state.users.find((u) => u.email.toLowerCase() === email);
-        if (!localMatch || localMatch.role !== "system_admin") {
+        if (!localMatch || (localMatch.role !== "system_admin" && (localMatch.role as string) !== "super_admin")) {
           toast.error(
-            "No active staff assignment found for this account. Please contact your administrator.",
+            "Your account setup is not complete. Please contact the Super Admin.",
           );
           await supabase.auth.signOut();
           navigate({ to: "/auth" });

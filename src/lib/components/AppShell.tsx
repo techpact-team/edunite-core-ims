@@ -119,6 +119,37 @@ function ShellWithAuth() {
                 }}
               />
             )}
+
+            {/* Operational Dashboards for Assigned Staff Roles */}
+            {activeTab === "dashboard" && (
+              <ExecutiveDashboard onNavigate={(t: string) => setActiveTab(t)} />
+            )}
+            {activeTab === "emis-workflows" && (
+              <EMISWorkflowsDashboard onNavigate={(t: string) => setActiveTab(t)} />
+            )}
+            {activeTab === "my-tasks" && (
+              <MyTasksView
+                selectedEntity={selectedEntity}
+                onNavigate={(t: string) => setActiveTab(t)}
+              />
+            )}
+            {activeTab === "self-service" && <EmployeeSelfService />}
+            {activeTab === "policies" && <GovernanceAndReports view="policies" />}
+            {activeTab === "hr-module" && <HRModule />}
+            {activeTab === "finance-module" && <FinanceModule selectedEntity={selectedEntity} />}
+            {activeTab === "procurement" && (
+              <OperationsModule defaultSection="procurement" selectedEntity={selectedEntity} />
+            )}
+            {activeTab === "grants-assets" && <OperationsModule defaultSection="grants-assets" />}
+            {activeTab === "departments" && <GovernanceAndReports view="departments" />}
+            {activeTab === "forms" && <GovernanceAndReports view="forms" />}
+            {activeTab === "audit-logs" && (
+              <div className="space-y-6">
+                <ComplianceAuditView selectedEntity={selectedEntity} />
+                <GovernanceAndReports view="audit" />
+              </div>
+            )}
+            {activeTab === "notifications" && <GovernanceAndReports view="notifications" />}
           </div>
         </main>
 

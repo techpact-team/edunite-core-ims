@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import {
   Mail,
   Send,
@@ -7,28 +9,121 @@ import {
   Clock,
   CheckCircle2,
   AlertCircle,
-  ShieldAlert,
+  Plus,
+  X,
+  Loader2,
 } from "lucide-react";
-import type { SuperAdminInvitationItem } from "@/lib/superadmin.functions";
+import type { SuperAdminInvitationItem, SuperAdminStaffItem } from "@/lib/superadmin.functions";
+import { validateStaffForInvitationFn } from "@/lib/superadmin-org.functions";
 
 interface InvitationsTabProps {
   invitations: SuperAdminInvitationItem[];
+  staffList?: SuperAdminStaffItem[];
   onRefresh: () => void;
   onRevoke: (invitationId: string) => Promise<any>;
   onResend: (invitationId: string) => Promise<any>;
+  onSendInvitation?: (staffId: string, email: string) => Promise<any>;
 }
 
 export function InvitationsTab({
   invitations,
+  staffList = [],
   onRefresh,
   onRevoke,
   onResend,
+  onSendInvitation,
 }: InvitationsTabProps) {
   const [isProcessing, setIsProcessing] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     text: string;
   } | null>(null);
+
+  // Invitation creation modal state
+  const [showInviteModal, setShowInviteModal] = useState(false);
+  const [selectedStaffId, setSelectedStaffId] = useState("");
+  const [inviteEmailInput, setInviteEmailInput] = useState("");
+  const [confirmationSummary, setConfirmationSummary] = useState<{
+    staffId: string;
+    fullName: string;
+    email: string;
+    departmentName: string;
+    roleName: string;
+    dashboardName: string;
+  } | null>(null);
+  const [isValidating, setIsValidating] = useState(false);
+
+  const validateInvite = useServerFn(validateStaffForInvitationFn);
+
+  // Pre-flight check when selecting staff
+  const handleSelectStaff = async (staffId: string) => {
+    setSelectedStaffId(staffId);
+    if (!staffId) {
+      setConfirmationSummary(null);
+      return;
+    }
+
+    const staff = staffList.find((s) => s.staffId === staffId);
+    if (staff?.email) {
+      setInviteEmailInput(staff.email);
+    }
+
+    setIsValidating(true);
+    try {
+      const res = await validateInvite({ data: { staffId } });
+      if (res.ok && res.canInvite && res.summary) {
+        setConfirmationSummary({
+          staffId: res.summary.staffId,
+          fullName: res.summary.fullName,
+          email: res.summary.email || staff?.email || inviteEmailInput,
+          departmentName: res.summary.departmentName || "Unassigned",
+          roleName: res.summary.roleName,
+          dashboardName: res.summary.dashboardName || "None",
+        });
+      } else {
+        setConfirmationSummary(null);
+        toast.error(res.error || "This staff member is not ready for an invitation.");
+      }
+    } catch (e: any) {
+      toast.error(e.message || "Validation failed.");
+    } finally {
+      setIsValidating(false);
+    }
+  };
+
+  const handleConfirmSendInvite = async () => {
+    if (!confirmationSummary || !onSendInvitation) return;
+    const emailToSend = inviteEmailInput.trim() || confirmationSummary.email;
+    if (!emailToSend) {
+      toast.error("Please provide a valid email address.");
+      return;
+    }
+
+    setIsProcessing("creating_invite");
+    try {
+      const res = await onSendInvitation(confirmationSummary.staffId, emailToSend);
+      if (res?.success) {
+        setFeedback({
+          type: "success",
+          text: `Invitation dispatched successfully to ${emailToSend}.`,
+        });
+        setShowInviteModal(false);
+        setSelectedStaffId("");
+        setInviteEmailInput("");
+        setConfirmationSummary(null);
+        onRefresh();
+      } else {
+        setFeedback({
+          type: "error",
+          text: res?.error || "Failed to dispatch invitation.",
+        });
+      }
+    } catch (e: any) {
+      setFeedback({ type: "error", text: e.message || "An unexpected error occurred." });
+    } finally {
+      setIsProcessing(null);
+    }
+  };
 
   const handleRevoke = async (id: string) => {
     setIsProcessing(id);
@@ -70,31 +165,45 @@ export function InvitationsTab({
     <div className="space-y-6">
       {/* Information Header */}
       <div className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-3">
-        <div className="flex items-start justify-between">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
+            <div className="p-2 rounded-lg bg-primary/10 text-primary border border-primary/20">
               <Mail className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-semibold text-foreground text-lg">Staff Invitation Management</h3>
+              <h3 className="font-semibold text-foreground text-lg">Staff Invitations &amp; Access</h3>
               <p className="text-sm text-muted-foreground mt-0.5">
-                Issue and track secure account activation invitations for roster staff members.
+                Issue and track secure account activation invitations for enrolled staff members.
               </p>
             </div>
           </div>
-          <button
-            onClick={onRefresh}
-            title="Reload invitations"
-            className="p-2 rounded-lg border border-border hover:bg-muted text-muted-foreground hover:text-foreground"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                setSelectedStaffId("");
+                setInviteEmailInput("");
+                setConfirmationSummary(null);
+                setShowInviteModal(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 shadow transition-colors"
+            >
+              <Plus className="w-4 h-4" />
+              Invite Staff
+            </button>
+            <button
+              onClick={onRefresh}
+              title="Reload invitations"
+              className="p-2 rounded-lg border border-border hover:bg-muted text-muted-foreground hover:text-foreground"
+            >
+              <RefreshCw className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Sender details note per prompt */}
         <div className="p-3 rounded-lg bg-muted/40 border border-border/60 text-xs space-y-1">
           <div className="flex items-center gap-1.5 font-semibold text-foreground">
-            <AlertCircle className="w-3.5 h-3.5 text-blue-500" />
+            <AlertCircle className="w-3.5 h-3.5 text-primary" />
             <span>Configured Invitation Sender:</span>
           </div>
           <p className="text-muted-foreground">
@@ -138,16 +247,20 @@ export function InvitationsTab({
             <tbody className="divide-y divide-border/60">
               {invitations.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-muted-foreground text-sm">
-                    No active or historical staff invitations found. Invite staff from the User
-                    Management tab.
+                  <td colSpan={7} className="py-12 text-center text-muted-foreground text-sm">
+                    <Mail className="w-8 h-8 mx-auto text-muted-foreground mb-2" />
+                    <p className="font-semibold text-foreground">No invitations dispatched yet</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Click &quot;Invite Staff&quot; above to issue an account setup invitation to an enrolled
+                      staff member.
+                    </p>
                   </td>
                 </tr>
               ) : (
                 invitations.map((inv) => (
                   <tr key={inv.id} className="hover:bg-muted/30 transition-colors">
                     <td className="py-3 px-4 font-mono font-medium text-foreground">{inv.email}</td>
-                    <td className="py-3 px-4 font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                    <td className="py-3 px-4 font-mono font-bold text-primary">
                       {inv.staffId || "Unlinked"}
                     </td>
                     <td className="py-3 px-4 text-xs font-medium">{inv.role}</td>
@@ -225,6 +338,140 @@ export function InvitationsTab({
           </table>
         </div>
       </div>
+
+      {/* INVITE STAFF MODAL WITH PRE-FLIGHT CHECK */}
+      {showInviteModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+                <Send className="w-5 h-5 text-primary" />
+                <span>Invite Staff Member</span>
+              </h3>
+              <button
+                onClick={() => setShowInviteModal(false)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Select Enrolled Staff Member
+                </label>
+                <select
+                  value={selectedStaffId}
+                  onChange={(e) => handleSelectStaff(e.target.value)}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
+                >
+                  <option value="">Select staff member…</option>
+                  {staffList
+                    .filter((s) => !s.authUserId)
+                    .map((s) => (
+                      <option key={s.staffId} value={s.staffId}>
+                        {s.fullName} ({s.staffId}) - {s.departmentName || "No Dept"}
+                      </option>
+                    ))}
+                </select>
+              </div>
+
+              {isValidating && (
+                <div className="p-4 text-center text-xs text-muted-foreground flex items-center justify-center gap-2">
+                  <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                  Verifying staff configuration…
+                </div>
+              )}
+
+              {/* Confirmation Summary per Step 6 */}
+              {confirmationSummary && (
+                <div className="p-4 rounded-xl border border-primary/20 bg-primary/5 space-y-3">
+                  <div className="text-xs font-bold uppercase tracking-wider text-primary">
+                    Pre-Flight Verification Confirmed
+                  </div>
+
+                  <div className="text-xs space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Staff Name:</span>
+                      <span className="font-semibold text-foreground">
+                        {confirmationSummary.fullName}
+                      </span>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-medium text-muted-foreground mb-0.5">
+                        Recipient Email Address:
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={inviteEmailInput}
+                        onChange={(e) => setInviteEmailInput(e.target.value)}
+                        placeholder="staff@edunite2serve.org"
+                        className="w-full px-2.5 py-1.5 text-xs rounded border border-border bg-background font-mono"
+                      />
+                    </div>
+
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Department:</span>
+                      <span className="font-semibold text-foreground">
+                        {confirmationSummary.departmentName}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Staff Role:</span>
+                      <span className="font-semibold text-foreground">
+                        {confirmationSummary.roleName}
+                      </span>
+                    </div>
+
+                    <div className="flex justify-between border-t border-border pt-1.5">
+                      <span className="text-muted-foreground">Assigned Dashboard:</span>
+                      <span className="font-semibold text-primary">
+                        {confirmationSummary.dashboardName}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowInviteModal(false)}
+                  className="px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConfirmSendInvite}
+                  disabled={
+                    !confirmationSummary ||
+                    !inviteEmailInput.trim() ||
+                    isProcessing === "creating_invite"
+                  }
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                >
+                  {isProcessing === "creating_invite" ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      Dispatching…
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-3.5 h-3.5" />
+                      Confirm &amp; Send Invitation
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

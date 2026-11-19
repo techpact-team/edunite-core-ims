@@ -364,7 +364,9 @@ export function SuperAdminDashboard({
           />
         )}
 
-        {tab === "departments" && <DepartmentManagementTab staffList={state.staffList} />}
+        {tab === "departments" && (
+          <DepartmentManagementTab staffList={state.staffList} onRefresh={loadAll} />
+        )}
 
         {tab === "rbac" && (
           <OrgAndAccessTab staffList={state.staffList} accessGrants={state.accessGrants} />
@@ -373,9 +375,11 @@ export function SuperAdminDashboard({
         {tab === "invitations" && (
           <InvitationsTab
             invitations={invitations}
+            staffList={state.staffList}
             onRefresh={loadAll}
             onRevoke={handleRevoke}
             onResend={handleResend}
+            onSendInvitation={handleSendInvitation}
           />
         )}
 

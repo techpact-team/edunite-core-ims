@@ -15,13 +15,14 @@ export interface SuperAdminStaffItem {
   staffId: string;
   fullName: string;
   position: string;
-  departmentCode: string;
-  departmentName: string;
-  dashboardKey: string;
-  dashboardName: string;
+  departmentCode: string | null;
+  departmentName: string | null;
+  dashboardKey: string | null;
+  dashboardName: string | null;
   region: string | null;
   email: string | null;
   phone: string | null;
+  status?: string;
   // Binding / Auth state
   authUserId: string | null;
   isActive: boolean;
@@ -57,6 +58,7 @@ export interface SuperAdminOverviewStats {
   missingDashboardAssignments: number;
   securityWarnings: number;
   departmentsCount: number;
+  totalRolesCount: number;
   twoFactorEnrolledCount: number;
   totalAuditEvents: number;
   recentAuditEvents: {
@@ -80,6 +82,23 @@ export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler
   const supabaseAdmin = await getSafeAdmin();
   if (!supabaseAdmin) {
     return { ok: false, stats: null, error: "Cloud backend not configured in this environment." };
+  }
+
+  // Fetch real departments
+  const { data: dbDepartments } = await (supabaseAdmin as any)
+    .from("emis_departments")
+    .select("code, name, status")
+    .order("name", { ascending: true });
+
+  // Fetch roles count
+  let rolesCount = 0;
+  try {
+    const { count } = await (supabaseAdmin as any)
+      .from("emis_org_roles")
+      .select("*", { count: "exact", head: true });
+    rolesCount = count ?? 0;
+  } catch {
+    rolesCount = 0;
   }
 
   // Fetch staff
@@ -140,17 +159,27 @@ export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler
 
   const staff = staffList ?? [];
 
-  // Group by department
+  // Group by department from real emis_departments table
   const deptMap = new Map<
     string,
     { code: string; name: string; staffCount: number; activeCount: number }
   >();
+  for (const d of (dbDepartments ?? [])) {
+    deptMap.set(d.code, {
+      code: d.code,
+      name: d.name,
+      staffCount: 0,
+      activeCount: 0,
+    });
+  }
+
   for (const s of staff) {
     const code = s.department_code;
+    if (!code) continue;
     if (!deptMap.has(code)) {
       deptMap.set(code, {
         code,
-        name: s.department_name,
+        name: s.department_name || code,
         staffCount: 0,
         activeCount: 0,
       });
@@ -176,10 +205,9 @@ export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler
     (inv: any) => inv.delivery_status === "failed",
   ).length;
 
-  // Accounts awaiting configuration: bound staff with missing email or dashboard assignment
+  // Accounts awaiting configuration: staff without department or without dashboard
   const accountsAwaitingConfig = (staff ?? []).filter(
-    (s: any) =>
-      activeStaffIds.has(s.staff_id) && (!s.email || !s.dashboard_key || !s.dashboard_name),
+    (s: any) => !s.department_code || !s.dashboard_key,
   ).length;
 
   // Missing dashboard assignments: all staff without a dashboard_key
@@ -199,7 +227,8 @@ export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler
     accountsAwaitingConfig,
     missingDashboardAssignments,
     securityWarnings,
-    departmentsCount: deptMap.size,
+    departmentsCount: dbDepartments?.length ?? deptMap.size,
+    totalRolesCount: rolesCount,
     twoFactorEnrolledCount: twoFactorCount,
     totalAuditEvents: auditCount ?? 0,
     recentAuditEvents: (recentAudit ?? []).map((r: any) => ({
@@ -277,13 +306,14 @@ export const getSuperAdminStaffListFn = createServerFn({ method: "GET" }).handle
       staffId: s.staff_id,
       fullName: s.full_name,
       position: s.position,
-      departmentCode: s.department_code,
-      departmentName: s.department_name,
-      dashboardKey: s.dashboard_key,
-      dashboardName: s.dashboard_name,
+      departmentCode: s.department_code ?? null,
+      departmentName: s.department_name ?? null,
+      dashboardKey: s.dashboard_key ?? null,
+      dashboardName: s.dashboard_name ?? null,
       region: s.region ?? null,
       email: s.email ?? authUser?.email ?? (inv ? inv.email : null),
       phone: s.phone ?? null,
+      status: s.status ?? "active",
       authUserId: binding?.auth_user_id ?? null,
       isActive: binding?.is_active ?? false,
       boundAt: binding?.bound_at ?? null,
@@ -371,6 +401,28 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
 
     if (!staff) {
       return { ok: false, error: `Staff member ${data.staffId} not found` };
+    }
+
+    if (!staff.department_code) {
+      return {
+        ok: false,
+        error: "Staff member must be enrolled in an active department before an invitation can be sent.",
+      };
+    }
+
+    if (!staff.dashboard_key) {
+      return {
+        ok: false,
+        error: "This role needs a dashboard before staff can be invited to use it.",
+      };
+    }
+
+    // Also update staff email if not set or changed
+    if (!staff.email || staff.email !== data.email) {
+      await (supabaseAdmin as any)
+        .from("emis_staff")
+        .update({ email: data.email })
+        .eq("staff_id", data.staffId);
     }
 
     const token = crypto.randomUUID();

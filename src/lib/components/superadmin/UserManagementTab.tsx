@@ -1,4 +1,6 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import {
   Search,
   Filter,
@@ -13,8 +15,25 @@ import {
   RefreshCw,
   Users,
   Building2,
+  Plus,
+  Briefcase,
+  AlertCircle,
+  X,
+  Loader2,
+  ArrowRight,
 } from "lucide-react";
 import type { SuperAdminStaffItem } from "@/lib/superadmin.functions";
+import {
+  getEmisDepartmentsFn,
+  addStaffFn,
+  updateStaffFn,
+  enrollStaffInDepartmentFn,
+  getOrgRolesFn,
+  assignRoleToStaffFn,
+  validateStaffForInvitationFn,
+  type EmisDepartmentItem,
+  type EmisOrgRoleItem,
+} from "@/lib/superadmin-org.functions";
 
 interface UserManagementTabProps {
   staffList: SuperAdminStaffItem[];
@@ -34,128 +53,263 @@ export function UserManagementTab({
   const [searchTerm, setSearchTerm] = useState("");
   const [departmentFilter, setDepartmentFilter] = useState("ALL");
   const [statusFilter, setStatusFilter] = useState("ALL");
-  const [invitingStaffId, setInvitingStaffId] = useState<string | null>(null);
-  const [inviteEmailInput, setInviteEmailInput] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [actionMessage, setActionMessage] = useState<{
     type: "success" | "error";
     text: string;
   } | null>(null);
 
-  const departments = useMemo(() => {
-    const map = new Map<string, { code: string; name: string; count: number }>();
-    for (const s of staffList) {
-      const existing = map.get(s.departmentCode);
-      if (existing) {
-        existing.count++;
-      } else {
-        map.set(s.departmentCode, {
-          code: s.departmentCode,
-          name: s.departmentName,
-          count: 1,
-        });
-      }
-    }
-    return Array.from(map.values());
-  }, [staffList]);
+  // Departments and Roles from database
+  const [departments, setDepartments] = useState<EmisDepartmentItem[]>([]);
+  const [roles, setRoles] = useState<EmisOrgRoleItem[]>([]);
 
-  const filteredStaff = staffList.filter((s) => {
-    const matchesSearch =
-      s.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      s.staffId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      s.position.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (s.email && s.email.toLowerCase().includes(searchTerm.toLowerCase()));
-
-    const matchesDept = departmentFilter === "ALL" || s.departmentCode === departmentFilter;
-
-    const matchesStatus =
-      statusFilter === "ALL" ||
-      (statusFilter === "ACTIVE" && s.isActive && s.authUserId) ||
-      (statusFilter === "SUSPENDED" && !s.isActive && s.authUserId) ||
-      (statusFilter === "PENDING" && !s.authUserId);
-
-    return matchesSearch && matchesDept && matchesStatus;
+  // Modals state
+  const [showAddStaffModal, setShowAddStaffModal] = useState(false);
+  const [staffForm, setStaffForm] = useState({
+    fullName: "",
+    staffId: "",
+    email: "",
+    phone: "",
+    position: "Staff Member",
+    status: "active" as "active" | "inactive",
   });
 
-  const handleInviteSubmit = async (staffId: string) => {
-    if (!inviteEmailInput.trim()) return;
+  const [assignDeptStaff, setAssignDeptStaff] = useState<SuperAdminStaffItem | null>(null);
+  const [deptAssignmentForm, setDeptAssignmentForm] = useState({
+    departmentCode: "",
+    effectiveDate: new Date().toISOString().split("T")[0],
+  });
+
+  const [assignRoleStaff, setAssignRoleStaff] = useState<SuperAdminStaffItem | null>(null);
+  const [selectedRoleId, setSelectedRoleId] = useState("");
+
+  const [invitationSummary, setInvitationSummary] = useState<{
+    staffId: string;
+    fullName: string;
+    email: string;
+    departmentName: string;
+    roleName: string;
+    dashboardName: string;
+  } | null>(null);
+
+  // Server functions
+  const getDepartments = useServerFn(getEmisDepartmentsFn);
+  const getRoles = useServerFn(getOrgRolesFn);
+  const addStaff = useServerFn(addStaffFn);
+  const enrollDept = useServerFn(enrollStaffInDepartmentFn);
+  const assignRole = useServerFn(assignRoleToStaffFn);
+  const validateInvite = useServerFn(validateStaffForInvitationFn);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([getDepartments(), getRoles({ data: {} })]).then(([dRes, rRes]) => {
+      if (!active) return;
+      if (dRes?.ok) setDepartments(dRes.departments);
+      if (rRes?.ok) setRoles(rRes.roles);
+    });
+    return () => {
+      active = false;
+    };
+  }, [getDepartments, getRoles]);
+
+  // Filter staff list
+  const filteredStaff = useMemo(() => {
+    return staffList.filter((s) => {
+      const matchesSearch =
+        s.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        s.staffId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (s.position && s.position.toLowerCase().includes(searchTerm.toLowerCase())) ||
+        (s.email && s.email.toLowerCase().includes(searchTerm.toLowerCase()));
+
+      const matchesDept =
+        departmentFilter === "ALL" ||
+        (departmentFilter === "UNASSIGNED" && !s.departmentCode) ||
+        s.departmentCode === departmentFilter;
+
+      const matchesStatus =
+        statusFilter === "ALL" ||
+        (statusFilter === "ACTIVE" && s.isActive && s.authUserId) ||
+        (statusFilter === "SUSPENDED" && !s.isActive && s.authUserId) ||
+        (statusFilter === "PENDING" && !s.authUserId);
+
+      return matchesSearch && matchesDept && matchesStatus;
+    });
+  }, [staffList, searchTerm, departmentFilter, statusFilter]);
+
+  // Handle Add Staff submission
+  const handleAddStaffSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!staffForm.fullName.trim()) {
+      toast.error("Full name is required.");
+      return;
+    }
+
     setIsSubmitting(true);
     setActionMessage(null);
     try {
-      const res = await onSendInvitation(staffId, inviteEmailInput.trim());
-      if (res && res.success) {
+      const res = await addStaff({
+        data: {
+          fullName: staffForm.fullName.trim(),
+          staffId: staffForm.staffId.trim() || undefined,
+          email: staffForm.email.trim() || undefined,
+          phone: staffForm.phone.trim() || undefined,
+          position: staffForm.position.trim(),
+          status: staffForm.status,
+        },
+      });
+
+      if (res.ok) {
         setActionMessage({
           type: "success",
-          text: `Invitation successfully created for ${inviteEmailInput}`,
+          text: res.message || "Staff member added successfully. You can now assign them to a department.",
         });
-        setInvitingStaffId(null);
-        setInviteEmailInput("");
+        toast.success(res.message || "Staff member added successfully.");
+        setShowAddStaffModal(false);
+        setStaffForm({
+          fullName: "",
+          staffId: "",
+          email: "",
+          phone: "",
+          position: "Staff Member",
+          status: "active",
+        });
         onRefresh();
       } else {
-        setActionMessage({
-          type: "error",
-          text: res?.error || "Failed to issue invitation",
-        });
+        setActionMessage({ type: "error", text: res.error || "Failed to add staff member." });
+        toast.error(res.error || "Failed to add staff member.");
       }
-    } catch (e: any) {
-      setActionMessage({
-        type: "error",
-        text: e.message || "An unexpected error occurred",
-      });
+    } catch (err: any) {
+      setActionMessage({ type: "error", text: err.message || "An error occurred." });
+      toast.error(err.message || "An error occurred.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleToggleActive = async (staffId: string, current: boolean) => {
+  // Handle Department Assignment submission
+  const handleAssignDeptSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!assignDeptStaff || !deptAssignmentForm.departmentCode) {
+      toast.error("Please select a department.");
+      return;
+    }
+
     setIsSubmitting(true);
     setActionMessage(null);
     try {
-      const res = await onToggleStatus(staffId, current);
-      if (res?.success) {
+      const res = await enrollDept({
+        data: {
+          staffId: assignDeptStaff.staffId,
+          departmentCode: deptAssignmentForm.departmentCode,
+          effectiveDate: deptAssignmentForm.effectiveDate,
+        },
+      });
+
+      if (res.ok) {
         setActionMessage({
           type: "success",
-          text: `Account status updated to ${!current ? "Active" : "Suspended"}`,
+          text: res.message || "Staff member assigned to department successfully.",
         });
+        toast.success(res.message || "Staff member assigned to department successfully.");
+        setAssignDeptStaff(null);
         onRefresh();
       } else {
-        setActionMessage({
-          type: "error",
-          text: res?.error || "Failed to update account status",
-        });
+        setActionMessage({ type: "error", text: res.error || "Failed to assign department." });
+        toast.error(res.error || "Failed to assign department.");
       }
-    } catch (e: any) {
-      setActionMessage({
-        type: "error",
-        text: e.message || "An unexpected error occurred",
-      });
+    } catch (err: any) {
+      setActionMessage({ type: "error", text: err.message || "An error occurred." });
+      toast.error(err.message || "An error occurred.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleTriggerReset = async (email: string) => {
-    if (!email) return;
+  // Handle Role Assignment submission
+  const handleAssignRoleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!assignRoleStaff || !selectedRoleId) {
+      toast.error("Please select a role.");
+      return;
+    }
+
     setIsSubmitting(true);
     setActionMessage(null);
     try {
-      const res = await onResetPassword(email);
+      const res = await assignRole({
+        data: {
+          staffId: assignRoleStaff.staffId,
+          roleId: selectedRoleId,
+        },
+      });
+
+      if (res.ok) {
+        setActionMessage({
+          type: "success",
+          text: res.message || "Role assigned successfully.",
+        });
+        toast.success(res.message || "Role assigned successfully.");
+        setAssignRoleStaff(null);
+        setSelectedRoleId("");
+        onRefresh();
+      } else {
+        setActionMessage({ type: "error", text: res.error || "Failed to assign role." });
+        toast.error(res.error || "Failed to assign role.");
+      }
+    } catch (err: any) {
+      setActionMessage({ type: "error", text: err.message || "An error occurred." });
+      toast.error(err.message || "An error occurred.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Initiate Invite Staff with pre-flight check
+  const handleStartInvite = async (staff: SuperAdminStaffItem) => {
+    setIsSubmitting(true);
+    setActionMessage(null);
+    try {
+      const res = await validateInvite({ data: { staffId: staff.staffId } });
+      if (res.ok && res.canInvite && res.summary) {
+        setInvitationSummary({
+          staffId: res.summary.staffId,
+          fullName: res.summary.fullName,
+          email: res.summary.email || staff.email || "",
+          departmentName: res.summary.departmentName || "Unassigned",
+          roleName: res.summary.roleName,
+          dashboardName: res.summary.dashboardName || "None",
+        });
+      } else {
+        toast.error(res.error || "This staff member is not yet eligible for an invitation.");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Pre-flight validation failed.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Confirm Invite Send
+  const handleConfirmInvite = async () => {
+    if (!invitationSummary) return;
+    setIsSubmitting(true);
+    try {
+      const res = await onSendInvitation(invitationSummary.staffId, invitationSummary.email);
       if (res?.success) {
         setActionMessage({
           type: "success",
-          text: `Password reset email dispatched to ${email}`,
+          text: `Invitation successfully sent to ${invitationSummary.email}.`,
         });
+        setInvitationSummary(null);
+        onRefresh();
       } else {
         setActionMessage({
           type: "error",
-          text: res?.error || "Failed to send reset email",
+          text: res?.error || "Failed to dispatch invitation.",
         });
       }
-    } catch (e: any) {
-      setActionMessage({
-        type: "error",
-        text: e.message || "An error occurred",
-      });
+    } catch (err: any) {
+      setActionMessage({ type: "error", text: err.message || "Invitation failed." });
     } finally {
       setIsSubmitting(false);
     }
@@ -167,21 +321,32 @@ export function UserManagementTab({
       <div className="p-4 rounded-xl border border-border bg-card shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
           <h3 className="font-semibold text-foreground text-base flex items-center gap-2">
-            <Users className="w-4 h-4 text-emerald-500" />
-            Staff Directory & User Management
+            <Users className="w-5 h-5 text-primary" />
+            <span>Staff Directory &amp; User Accounts</span>
           </h3>
           <p className="text-sm text-muted-foreground mt-0.5">
-            The official 33-staff register across 8 departments. Staff records are separate from
-            authentication accounts — accounts bind to a permanent Staff ID.
+            Register staff members into the central directory, enroll them in departments, assign roles,
+            and manage authentication accounts.
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
-            {staffList.length} Staff Records
-          </span>
-          <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
-            {departments.length} Departments
-          </span>
+          <button
+            onClick={() => {
+              setStaffForm({
+                fullName: "",
+                staffId: "",
+                email: "",
+                phone: "",
+                position: "Staff Member",
+                status: "active",
+              });
+              setShowAddStaffModal(true);
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 shadow transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            Add Staff
+          </button>
         </div>
       </div>
 
@@ -204,35 +369,16 @@ export function UserManagementTab({
         </div>
       )}
 
-      {/* Department summary cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
-        {departments.map((d) => (
-          <button
-            key={d.code}
-            onClick={() => setDepartmentFilter(departmentFilter === d.code ? "ALL" : d.code)}
-            className={`p-2.5 rounded-lg border text-left transition-all ${
-              departmentFilter === d.code
-                ? "border-emerald-500 bg-emerald-50/50 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-200"
-                : "border-border bg-card text-muted-foreground hover:border-emerald-400 hover:text-foreground"
-            }`}
-          >
-            <div className="text-[11px] font-bold uppercase truncate">{d.code}</div>
-            <div className="text-lg font-bold text-foreground mt-0.5">{d.count}</div>
-            <div className="text-[10px] text-muted-foreground truncate">{d.name}</div>
-          </button>
-        ))}
-      </div>
-
       {/* Filter and Search Bar */}
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 rounded-xl border border-border bg-card">
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search by Staff ID (e.g. D01), name, position, or email..."
+            placeholder="Search by Staff ID (e.g. STF-001), name, position, or email…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
 
@@ -244,23 +390,27 @@ export function UserManagementTab({
           <select
             value={departmentFilter}
             onChange={(e) => setDepartmentFilter(e.target.value)}
-            className="text-xs rounded-lg border border-border bg-background px-2.5 py-2 font-medium focus:ring-2 focus:ring-emerald-500"
+            className="text-xs rounded-lg border border-border bg-background px-2.5 py-2 font-medium focus:ring-2 focus:ring-primary"
           >
-            <option value="ALL">All Departments ({departments.length})</option>
-            {departments.map((d) => (
-              <option key={d.code} value={d.code}>
-                {d.name} ({d.count})
-              </option>
-            ))}
+            <option value="ALL">All Staff ({staffList.length})</option>
+            <option value="UNASSIGNED">Unassigned ({staffList.filter((s) => !s.departmentCode).length})</option>
+            {departments.map((d) => {
+              const count = staffList.filter((s) => s.departmentCode === d.code).length;
+              return (
+                <option key={d.code} value={d.code}>
+                  {d.name} ({count})
+                </option>
+              );
+            })}
           </select>
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="text-xs rounded-lg border border-border bg-background px-2.5 py-2 font-medium focus:ring-2 focus:ring-emerald-500"
+            className="text-xs rounded-lg border border-border bg-background px-2.5 py-2 font-medium focus:ring-2 focus:ring-primary"
           >
-            <option value="ALL">All Statuses</option>
-            <option value="ACTIVE">Active</option>
+            <option value="ALL">All Account Statuses</option>
+            <option value="ACTIVE">Active Account</option>
             <option value="SUSPENDED">Suspended</option>
             <option value="PENDING">Pending Setup</option>
           </select>
@@ -275,177 +425,556 @@ export function UserManagementTab({
         </div>
       </div>
 
-      {/* Staff User Management Table */}
+      {/* Staff Table */}
       <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm border-collapse">
             <thead>
               <tr className="border-b border-border bg-muted/40 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 <th className="py-3 px-4">Staff ID</th>
-                <th className="py-3 px-4">Full Name & Position</th>
+                <th className="py-3 px-4">Full Name &amp; Position</th>
                 <th className="py-3 px-4">Department</th>
                 <th className="py-3 px-4">Assigned Dashboard</th>
                 <th className="py-3 px-4">Verified Email</th>
                 <th className="py-3 px-4">Account Status</th>
-                <th className="py-3 px-4">2FA</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
               {filteredStaff.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-muted-foreground text-sm">
-                    No staff records match the current filter or search criteria.
+                  <td colSpan={7} className="py-12 text-center text-muted-foreground text-sm">
+                    {staffList.length === 0 ? (
+                      <div className="space-y-2">
+                        <Users className="w-8 h-8 mx-auto text-muted-foreground" />
+                        <p className="font-semibold text-foreground">Staff Directory is initially empty</p>
+                        <p className="text-xs text-muted-foreground">
+                          Click &quot;Add Staff&quot; above to create the first staff record.
+                        </p>
+                      </div>
+                    ) : (
+                      "No staff records match the current filter or search criteria."
+                    )}
                   </td>
                 </tr>
               ) : (
-                filteredStaff.map((s) => (
-                  <tr key={s.staffId} className="hover:bg-muted/30 transition-colors">
-                    <td className="py-3 px-4 font-mono font-bold text-xs text-emerald-600 dark:text-emerald-400">
-                      {s.staffId}
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="font-semibold text-foreground">{s.fullName}</div>
-                      <div className="text-xs text-muted-foreground">{s.position}</div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-muted text-foreground border border-border/60">
-                        <Building2 className="w-3 h-3 text-muted-foreground" />
-                        {s.departmentName}
-                      </span>
-                      {s.region && (
-                        <span className="ml-1.5 text-xs text-muted-foreground">({s.region})</span>
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-xs font-mono text-muted-foreground">
-                      {s.dashboardName}
-                    </td>
-                    <td className="py-3 px-4 text-xs font-mono">
-                      {s.email ? (
-                        <span className="text-foreground">{s.email}</span>
-                      ) : (
-                        <span className="text-muted-foreground italic">Pending setup</span>
-                      )}
-                    </td>
-                    <td className="py-3 px-4">
-                      {s.authUserId && s.isActive && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
-                          <CheckCircle2 className="w-3 h-3" /> Active
-                        </span>
-                      )}
-                      {s.authUserId && !s.isActive && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300">
-                          <XCircle className="w-3 h-3" /> Suspended
-                        </span>
-                      )}
-                      {!s.authUserId && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">
-                          <Clock className="w-3 h-3" /> Not Bound
-                        </span>
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-xs">
-                      {s.twoFactorEnrolled ? (
-                        <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-                          <Shield className="w-3.5 h-3.5" /> Enrolled
-                        </span>
-                      ) : (
-                        <span className="text-muted-foreground">Not Enrolled</span>
-                      )}
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      <div className="flex items-center justify-end gap-1.5">
-                        {/* Invite / Bind Action */}
-                        {!s.authUserId ? (
-                          invitingStaffId === s.staffId ? (
-                            <div className="flex items-center gap-1">
-                              <input
-                                type="email"
-                                placeholder="staff@edunite2serve.org"
-                                value={inviteEmailInput}
-                                onChange={(e) => setInviteEmailInput(e.target.value)}
-                                className="text-xs px-2 py-1 rounded border border-border bg-background w-44"
-                              />
-                              <button
-                                onClick={() => handleInviteSubmit(s.staffId)}
-                                disabled={isSubmitting}
-                                className="px-2 py-1 bg-emerald-600 text-white rounded text-xs font-medium hover:bg-emerald-700 disabled:opacity-50"
-                              >
-                                Send
-                              </button>
-                              <button
-                                onClick={() => {
-                                  setInvitingStaffId(null);
-                                  setInviteEmailInput("");
-                                }}
-                                className="px-1.5 py-1 text-xs text-muted-foreground hover:text-foreground"
-                              >
-                                ✕
-                              </button>
-                            </div>
-                          ) : (
+                filteredStaff.map((s) => {
+                  const hasDept = Boolean(s.departmentCode);
+                  const hasDashboard = Boolean(s.dashboardKey);
+
+                  return (
+                    <tr key={s.staffId} className="hover:bg-muted/30 transition-colors">
+                      <td className="py-3 px-4 font-mono font-bold text-xs text-primary">
+                        {s.staffId}
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="font-semibold text-foreground">{s.fullName}</div>
+                        <div className="text-xs text-muted-foreground">{s.position || "Staff Member"}</div>
+                      </td>
+                      <td className="py-3 px-4">
+                        {hasDept ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-muted text-foreground border border-border/60">
+                            <Building2 className="w-3 h-3 text-muted-foreground" />
+                            {s.departmentName || s.departmentCode}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                            <AlertCircle className="w-3 h-3" /> Awaiting Department
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-xs font-mono">
+                        {hasDashboard ? (
+                          <span className="text-foreground">{s.dashboardName}</span>
+                        ) : (
+                          <span className="text-muted-foreground italic">
+                            {hasDept ? "Awaiting Role / Dashboard" : "—"}
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-xs font-mono">
+                        {s.email ? (
+                          <span className="text-foreground">{s.email}</span>
+                        ) : (
+                          <span className="text-muted-foreground italic">No email</span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4">
+                        {s.authUserId && s.isActive && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
+                            <CheckCircle2 className="w-3 h-3" /> Active
+                          </span>
+                        )}
+                        {s.authUserId && !s.isActive && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-rose-100 dark:bg-rose-950 text-rose-800 dark:text-rose-300">
+                            <XCircle className="w-3 h-3" /> Suspended
+                          </span>
+                        )}
+                        {!s.authUserId && (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-muted text-muted-foreground">
+                            <Clock className="w-3 h-3" /> Not Invited
+                          </span>
+                        )}
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {/* 1. Assign / Transfer Department */}
+                          <button
+                            onClick={() => {
+                              setAssignDeptStaff(s);
+                              setDeptAssignmentForm({
+                                departmentCode: s.departmentCode || departments[0]?.code || "",
+                                effectiveDate: new Date().toISOString().split("T")[0],
+                              });
+                            }}
+                            title={hasDept ? "Transfer Department" : "Assign Department"}
+                            className="p-1.5 rounded border border-border text-xs font-medium hover:bg-muted text-foreground"
+                          >
+                            <Building2 className="w-3.5 h-3.5" />
+                          </button>
+
+                          {/* 2. Assign Role (only if enrolled in department) */}
+                          {hasDept && (
                             <button
                               onClick={() => {
-                                setInvitingStaffId(s.staffId);
-                                setInviteEmailInput(s.email || "");
+                                setAssignRoleStaff(s);
+                                const deptRoles = roles.filter(
+                                  (r) => r.departmentCode === s.departmentCode,
+                                );
+                                setSelectedRoleId(deptRoles[0]?.roleId || "");
                               }}
-                              className="px-2.5 py-1 text-xs rounded border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 font-medium inline-flex items-center gap-1"
+                              title="Assign Role &amp; Dashboard"
+                              className="p-1.5 rounded border border-border text-xs font-medium hover:bg-muted text-foreground"
+                            >
+                              <Briefcase className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+
+                          {/* 3. Send Invitation (if not already active) */}
+                          {!s.authUserId ? (
+                            <button
+                              onClick={() => handleStartInvite(s)}
+                              disabled={isSubmitting}
+                              title="Send Invitation"
+                              className="px-2 py-1 text-xs rounded border border-primary/40 text-primary hover:bg-primary/10 font-medium inline-flex items-center gap-1"
                             >
                               <Send className="w-3 h-3" /> Invite
                             </button>
-                          )
-                        ) : (
-                          <>
-                            {/* Suspend / Activate toggle */}
-                            <button
-                              onClick={() => handleToggleActive(s.staffId, s.isActive)}
-                              disabled={isSubmitting}
-                              title={s.isActive ? "Suspend account" : "Reactivate account"}
-                              className={`p-1.5 rounded border text-xs font-medium transition-colors ${
-                                s.isActive
-                                  ? "border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300"
-                                  : "border-emerald-300 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300"
-                              }`}
-                            >
-                              {s.isActive ? (
-                                <Ban className="w-3.5 h-3.5" />
-                              ) : (
-                                <UserCheck className="w-3.5 h-3.5" />
-                              )}
-                            </button>
-
-                            {/* Password Reset */}
-                            {s.email && (
+                          ) : (
+                            <>
+                              {/* Suspend / Activate toggle */}
                               <button
-                                onClick={() => handleTriggerReset(s.email!)}
+                                onClick={() => onToggleStatus(s.staffId, s.isActive)}
                                 disabled={isSubmitting}
-                                title="Send Password Reset Email"
-                                className="p-1.5 rounded border border-border text-muted-foreground hover:text-foreground hover:bg-muted"
+                                title={s.isActive ? "Suspend account" : "Reactivate account"}
+                                className={`p-1.5 rounded border text-xs font-medium transition-colors ${
+                                  s.isActive
+                                    ? "border-amber-300 text-amber-700 hover:bg-amber-50 dark:border-amber-800 dark:text-amber-300"
+                                    : "border-emerald-300 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-300"
+                                }`}
                               >
-                                <KeyRound className="w-3.5 h-3.5" />
+                                {s.isActive ? (
+                                  <Ban className="w-3.5 h-3.5" />
+                                ) : (
+                                  <UserCheck className="w-3.5 h-3.5" />
+                                )}
                               </button>
-                            )}
-                          </>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))
+
+                              {/* Password Reset */}
+                              {s.email && (
+                                <button
+                                  onClick={() => onResetPassword(s.email!)}
+                                  disabled={isSubmitting}
+                                  title="Send Password Reset Email"
+                                  className="p-1.5 rounded border border-border text-muted-foreground hover:text-foreground hover:bg-muted"
+                                >
+                                  <KeyRound className="w-3.5 h-3.5" />
+                                </button>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
         </div>
       </div>
 
-      {/* Staff directory guidelines */}
-      <div className="p-4 rounded-xl border border-border/80 bg-muted/20 text-xs text-muted-foreground space-y-1">
-        <p className="font-semibold text-foreground">Staff Directory Guidelines</p>
-        <p>
-          Each employee is permanently linked to their designated staff record. Account permissions,
-          department assignments, and dashboard access stay safely connected, ensuring that past
-          work, requests, and approvals are always preserved even if an employee changes positions.
-        </p>
-      </div>
+      {/* MODAL 1: ADD STAFF */}
+      {showAddStaffModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-foreground">Add Staff Member</h3>
+              <button
+                onClick={() => setShowAddStaffModal(false)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              Register a staff member in the central Staff Directory. They will not be automatically
+              enrolled in a department or sent an invitation.
+            </p>
+
+            <form onSubmit={handleAddStaffSubmit} className="space-y-3.5">
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Full Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Jane Phiri"
+                  value={staffForm.fullName}
+                  onChange={(e) => setStaffForm({ ...staffForm, fullName: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Staff ID (Optional — auto-generated if left blank)
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. STF-001 (auto-assigned if empty)"
+                  value={staffForm.staffId}
+                  onChange={(e) => setStaffForm({ ...staffForm, staffId: e.target.value.toUpperCase() })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background font-mono focus:ring-2 focus:ring-primary"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Official Position
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. Finance Officer, Programme Lead"
+                  value={staffForm.position}
+                  onChange={(e) => setStaffForm({ ...staffForm, position: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Email Address (Optional until invitation)
+                </label>
+                <input
+                  type="email"
+                  placeholder="staff@edunite2serve.org"
+                  value={staffForm.email}
+                  onChange={(e) => setStaffForm({ ...staffForm, email: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Phone Number
+                </label>
+                <input
+                  type="tel"
+                  placeholder="+265 99 123 4567"
+                  value={staffForm.phone}
+                  onChange={(e) => setStaffForm({ ...staffForm, phone: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Staff Status
+                </label>
+                <select
+                  value={staffForm.status}
+                  onChange={(e) =>
+                    setStaffForm({ ...staffForm, status: e.target.value as any })
+                  }
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
+                >
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                </select>
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddStaffModal(false)}
+                  className="px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                >
+                  {isSubmitting ? "Saving…" : "Save Staff Member"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 2: ASSIGN DEPARTMENT */}
+      {assignDeptStaff && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-foreground">Assign Department</h3>
+              <button
+                onClick={() => setAssignDeptStaff(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-3 rounded-lg border border-border bg-muted/30 text-xs">
+              <div>
+                Staff Member: <strong>{assignDeptStaff.fullName}</strong> ({assignDeptStaff.staffId})
+              </div>
+              <div>
+                Current Department:{" "}
+                <strong>{assignDeptStaff.departmentName || "None (Unassigned)"}</strong>
+              </div>
+            </div>
+
+            <form onSubmit={handleAssignDeptSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Select Department *
+                </label>
+                {departments.length === 0 ? (
+                  <p className="text-xs text-rose-600 p-2 border border-rose-200 rounded">
+                    No departments created yet. Please create a department in Departments &amp; Roles first.
+                  </p>
+                ) : (
+                  <select
+                    required
+                    value={deptAssignmentForm.departmentCode}
+                    onChange={(e) =>
+                      setDeptAssignmentForm({
+                        ...deptAssignmentForm,
+                        departmentCode: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
+                  >
+                    <option value="">Select department…</option>
+                    {departments.map((d) => (
+                      <option key={d.code} value={d.code}>
+                        {d.name} ({d.code})
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Effective Date
+                </label>
+                <input
+                  type="date"
+                  value={deptAssignmentForm.effectiveDate}
+                  onChange={(e) =>
+                    setDeptAssignmentForm({
+                      ...deptAssignmentForm,
+                      effectiveDate: e.target.value,
+                    })
+                  }
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
+                />
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAssignDeptStaff(null)}
+                  className="px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting || !deptAssignmentForm.departmentCode}
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                >
+                  {isSubmitting ? "Assigning…" : "Save Department Assignment"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 3: ASSIGN ROLE TO STAFF */}
+      {assignRoleStaff && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-foreground">Assign Staff Role</h3>
+              <button
+                onClick={() => setAssignRoleStaff(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-3 rounded-lg border border-border bg-muted/30 text-xs">
+              <div>
+                Staff: <strong>{assignRoleStaff.fullName}</strong> ({assignRoleStaff.staffId})
+              </div>
+              <div>
+                Department: <strong>{assignRoleStaff.departmentName || assignRoleStaff.departmentCode}</strong>
+              </div>
+            </div>
+
+            <form onSubmit={handleAssignRoleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Select Role for {assignRoleStaff.departmentCode}
+                </label>
+                {roles.filter((r) => r.departmentCode === assignRoleStaff.departmentCode)
+                  .length === 0 ? (
+                  <p className="text-xs text-amber-600 p-2 border border-amber-200 rounded">
+                    No roles created for department {assignRoleStaff.departmentCode}. Please create a
+                    role in Departments &amp; Roles → Staff Roles first.
+                  </p>
+                ) : (
+                  <select
+                    required
+                    value={selectedRoleId}
+                    onChange={(e) => setSelectedRoleId(e.target.value)}
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
+                  >
+                    <option value="">Select a role…</option>
+                    {roles
+                      .filter((r) => r.departmentCode === assignRoleStaff.departmentCode)
+                      .map((r) => (
+                        <option key={r.roleId} value={r.roleId}>
+                          {r.roleName} — Dashboard: {r.dashboardName || "None"}
+                        </option>
+                      ))}
+                  </select>
+                )}
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setAssignRoleStaff(null)}
+                  className="px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSubmitting || !selectedRoleId}
+                  className="px-4 py-2 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                >
+                  {isSubmitting ? "Assigning…" : "Save Role Assignment"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 4: INVITATION CONFIRMATION SUMMARY */}
+      {invitationSummary && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+                <Send className="w-5 h-5 text-primary" />
+                <span>Confirm Staff Invitation</span>
+              </h3>
+              <button
+                onClick={() => setInvitationSummary(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              Please verify the account configuration before dispatching the invitation email. The
+              staff member will use this link to set their password.
+            </p>
+
+            <div className="p-3.5 rounded-lg border border-border bg-muted/30 text-xs space-y-2">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Staff Name:</span>
+                <span className="font-semibold text-foreground">{invitationSummary.fullName}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Email Address:</span>
+                <span className="font-semibold text-foreground font-mono">
+                  {invitationSummary.email}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Department:</span>
+                <span className="font-semibold text-foreground">
+                  {invitationSummary.departmentName}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Assigned Role:</span>
+                <span className="font-semibold text-foreground">{invitationSummary.roleName}</span>
+              </div>
+              <div className="flex justify-between border-t border-border pt-2">
+                <span className="text-muted-foreground">Assigned Dashboard:</span>
+                <span className="font-semibold text-primary">
+                  {invitationSummary.dashboardName}
+                </span>
+              </div>
+            </div>
+
+            <div className="pt-2 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setInvitationSummary(null)}
+                className="px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmInvite}
+                disabled={isSubmitting}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    Sending…
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-3.5 h-3.5" />
+                    Send Invitation
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
