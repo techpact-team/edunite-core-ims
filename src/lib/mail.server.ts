@@ -194,8 +194,8 @@ export async function sendMail(opts: {
   const hasResend = Boolean(process.env["RESEND_API_KEY"]);
   const hasSmtp = Boolean(
     process.env["MAIL_API_KEY"] ||
-      process.env["HOSTINGER_PASSWORD"] ||
-      process.env["SMTP_PASSWORD"],
+    process.env["HOSTINGER_PASSWORD"] ||
+    process.env["SMTP_PASSWORD"],
   );
 
   if (hasResend) {

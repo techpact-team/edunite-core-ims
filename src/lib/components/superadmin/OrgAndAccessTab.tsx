@@ -15,10 +15,7 @@ import {
   Building2,
 } from "lucide-react";
 import type { SuperAdminStaffItem } from "@/lib/superadmin.functions";
-import {
-  grantSuperAdminAccessFn,
-  revokeSuperAdminAccessFn,
-} from "@/lib/superadmin.functions";
+import { grantSuperAdminAccessFn, revokeSuperAdminAccessFn } from "@/lib/superadmin.functions";
 
 interface OrgAndAccessTabProps {
   staffList: SuperAdminStaffItem[];
@@ -33,9 +30,7 @@ export function OrgAndAccessTab({
   onRefresh,
   currentAuthEmail,
 }: OrgAndAccessTabProps) {
-  const [selectedStaffId, setSelectedStaffId] = useState<string>(
-    staffList[0]?.staffId ?? ""
-  );
+  const [selectedStaffId, setSelectedStaffId] = useState<string>(staffList[0]?.staffId ?? "");
 
   // Modal state for adding a fellow Super Admin
   const [showAddAdminModal, setShowAddAdminModal] = useState(false);
@@ -53,8 +48,7 @@ export function OrgAndAccessTab({
   const grantAdminFn = useServerFn(grantSuperAdminAccessFn);
   const revokeAdminFn = useServerFn(revokeSuperAdminAccessFn);
 
-  const selectedStaff =
-    staffList.find((s) => s.staffId === selectedStaffId) ?? staffList[0];
+  const selectedStaff = staffList.find((s) => s.staffId === selectedStaffId) ?? staffList[0];
   const staffGrants = accessGrants.filter((g) => g.staff_id === selectedStaff?.staffId);
 
   const selfGrants = staffGrants.filter((g) => g.scope_type === "self");
@@ -63,13 +57,14 @@ export function OrgAndAccessTab({
   const orgGrants = staffGrants.filter((g) => g.scope_type === "organization");
   const categoryGrants = staffGrants.filter((g) => g.scope_type === "category");
 
-  const isSuperAdminGrant = staffGrants.some(
-    (g) => g.permission === "system.super_admin.access"
-  );
+  const isSuperAdminGrant = staffGrants.some((g) => g.permission === "system.super_admin.access");
 
   // Check if selected staff is the currently logged in user
-  const isCurrentUser =
-    Boolean(currentAuthEmail && selectedStaff?.email && selectedStaff.email.toLowerCase() === currentAuthEmail.toLowerCase());
+  const isCurrentUser = Boolean(
+    currentAuthEmail &&
+    selectedStaff?.email &&
+    selectedStaff.email.toLowerCase() === currentAuthEmail.toLowerCase(),
+  );
 
   // Handle granting Super Admin access
   const handleGrantSuperAdmin = async (targetId?: string) => {
@@ -93,7 +88,7 @@ export function OrgAndAccessTab({
           toast.success(
             res.invitationSent
               ? `Super Admin created and invitation dispatched to ${inviteForm.email}.`
-              : "Super Admin privileges granted successfully."
+              : "Super Admin privileges granted successfully.",
           );
           setShowAddAdminModal(false);
           setInviteForm({ fullName: "", email: "" });
@@ -206,9 +201,12 @@ export function OrgAndAccessTab({
               {staffList.map((s) => {
                 const active = s.staffId === selectedStaff?.staffId;
                 const hasSuperAdmin = accessGrants.some(
-                  (g) => g.staff_id === s.staffId && g.permission === "system.super_admin.access"
+                  (g) => g.staff_id === s.staffId && g.permission === "system.super_admin.access",
                 );
-                const isSelf = currentAuthEmail && s.email && s.email.toLowerCase() === currentAuthEmail.toLowerCase();
+                const isSelf =
+                  currentAuthEmail &&
+                  s.email &&
+                  s.email.toLowerCase() === currentAuthEmail.toLowerCase();
 
                 return (
                   <button
@@ -222,7 +220,9 @@ export function OrgAndAccessTab({
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-mono text-xs font-bold text-primary">{s.staffId}</span>
+                        <span className="font-mono text-xs font-bold text-primary">
+                          {s.staffId}
+                        </span>
                         {isSelf && (
                           <span className="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-muted text-muted-foreground">
                             You
@@ -263,7 +263,9 @@ export function OrgAndAccessTab({
                     <span className="font-mono text-sm font-bold text-primary">
                       {selectedStaff.staffId}
                     </span>
-                    <h4 className="font-bold text-foreground text-base">{selectedStaff.fullName}</h4>
+                    <h4 className="font-bold text-foreground text-base">
+                      {selectedStaff.fullName}
+                    </h4>
                     {isSuperAdminGrant && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20">
                         <Shield className="w-3 h-3" />
@@ -272,7 +274,10 @@ export function OrgAndAccessTab({
                     )}
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    {selectedStaff.position} • {selectedStaff.departmentName || selectedStaff.departmentCode || "Global Technical Administration"}
+                    {selectedStaff.position} •{" "}
+                    {selectedStaff.departmentName ||
+                      selectedStaff.departmentCode ||
+                      "Global Technical Administration"}
                   </p>
                 </div>
 
@@ -375,7 +380,9 @@ export function OrgAndAccessTab({
                           className="p-2 rounded-lg border border-border/70 bg-muted/20 text-xs flex items-center justify-between font-mono"
                         >
                           <span className="text-foreground">{g.permission}</span>
-                          <span className="text-[10px] font-semibold text-brand-sky">{g.scope_id}</span>
+                          <span className="text-[10px] font-semibold text-brand-sky">
+                            {g.scope_id}
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -398,7 +405,9 @@ export function OrgAndAccessTab({
                           className="p-2 rounded-lg border border-primary/20 bg-primary/5 text-xs flex items-center justify-between font-mono"
                         >
                           <span className="text-foreground">{g.permission}</span>
-                          <span className="text-[10px] font-semibold text-primary">organization</span>
+                          <span className="text-[10px] font-semibold text-primary">
+                            organization
+                          </span>
                         </div>
                       ))}
                     </div>
@@ -489,9 +498,7 @@ export function OrgAndAccessTab({
                       type="text"
                       placeholder="e.g. Jane Doe"
                       value={inviteForm.fullName}
-                      onChange={(e) =>
-                        setInviteForm((f) => ({ ...f, fullName: e.target.value }))
-                      }
+                      onChange={(e) => setInviteForm((f) => ({ ...f, fullName: e.target.value }))}
                       className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
                     />
                   </div>
@@ -504,17 +511,15 @@ export function OrgAndAccessTab({
                       type="email"
                       placeholder="e.g. admin@edunite2serve.org"
                       value={inviteForm.email}
-                      onChange={(e) =>
-                        setInviteForm((f) => ({ ...f, email: e.target.value }))
-                      }
+                      onChange={(e) => setInviteForm((f) => ({ ...f, email: e.target.value }))}
                       className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
                     />
                   </div>
 
                   <p className="text-[11px] text-muted-foreground leading-relaxed">
                     Will create a Super Admin staff profile, grant{" "}
-                    <code>system.super_admin.access</code>, and send an invitation link so they
-                    can set their password and log in.
+                    <code>system.super_admin.access</code>, and send an invitation link so they can
+                    set their password and log in.
                   </p>
                 </div>
               ) : (
@@ -535,8 +540,8 @@ export function OrgAndAccessTab({
                             !accessGrants.some(
                               (g) =>
                                 g.staff_id === s.staffId &&
-                                g.permission === "system.super_admin.access"
-                            )
+                                g.permission === "system.super_admin.access",
+                            ),
                         )
                         .map((s) => (
                           <option key={s.staffId} value={s.staffId}>

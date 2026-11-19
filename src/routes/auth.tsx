@@ -17,7 +17,29 @@ import {
   CheckCircle2,
   ShieldCheck,
   Key,
+  Sun,
+  Moon,
 } from "lucide-react";
+
+function useThemeToggle() {
+  const [isDark, setIsDark] = useState<boolean>(
+    typeof document !== "undefined" && document.documentElement.classList.contains("dark"),
+  );
+
+  function toggleTheme() {
+    const root = document.documentElement;
+    const next = !root.classList.contains("dark");
+    root.classList.toggle("dark", next);
+    try {
+      localStorage.setItem("emis-theme", next ? "dark" : "light");
+    } catch {
+      // ignore storage errors
+    }
+    setIsDark(next);
+  }
+
+  return { isDark, toggleTheme };
+}
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -40,6 +62,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const requestPasswordReset = useServerFn(requestPasswordResetFn);
   const sendPasswordChangedEmail = useServerFn(sendPasswordChangedEmailFn);
+  const { isDark, toggleTheme } = useThemeToggle();
   const [mode, setMode] = useState<Mode>("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -187,6 +210,17 @@ function AuthPage() {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4 sm:p-6">
+      {/* Light / Dark theme toggle */}
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+        title={isDark ? "Switch to light theme" : "Switch to dark theme"}
+        className="fixed top-4 right-4 z-50 inline-flex items-center justify-center w-10 h-10 rounded-full border border-border bg-card text-foreground shadow-sm hover:bg-muted hover:text-primary transition-colors cursor-pointer"
+      >
+        {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+      </button>
+
       {/* Stitch Sign-in Card with Top Brand Accent Bar */}
       <div className="relative w-full max-w-[440px] bg-card rounded-2xl shadow-md border border-border overflow-hidden transition-all duration-300">
         {/* Top Brand Teal Accent */}
@@ -202,9 +236,7 @@ function AuthPage() {
                 className="w-14 h-14 object-contain rounded-full"
               />
             </div>
-            <h1 className="text-xl font-extrabold text-foreground tracking-tight">
-              Edunite2Serve
-            </h1>
+            <h1 className="text-xl font-extrabold text-foreground tracking-tight">Edunite2Serve</h1>
             <p className="text-[11px] font-semibold tracking-wider uppercase text-secondary mt-0.5">
               Integrated Management System
             </p>
@@ -270,11 +302,13 @@ function AuthPage() {
               </button>
             </div>
           ) : mode === "reset" ? (
-            <form onSubmit={handleResetSubmit} className="w-full flex flex-col gap-3.5" onChange={clearError}>
+            <form
+              onSubmit={handleResetSubmit}
+              className="w-full flex flex-col gap-3.5"
+              onChange={clearError}
+            >
               <div className="flex flex-col gap-1 text-left">
-                <label className="text-xs font-semibold text-foreground">
-                  New password
-                </label>
+                <label className="text-xs font-semibold text-foreground">New password</label>
                 <div className="relative flex items-center">
                   <KeyRound className="absolute left-3 w-4 h-4 text-muted-foreground pointer-events-none" />
                   <input
@@ -334,7 +368,11 @@ function AuthPage() {
               </button>
             </form>
           ) : (
-            <form onSubmit={handleSubmit} className="w-full flex flex-col gap-3.5" onChange={clearError}>
+            <form
+              onSubmit={handleSubmit}
+              className="w-full flex flex-col gap-3.5"
+              onChange={clearError}
+            >
               {/* Email Field */}
               <div className="flex flex-col gap-1 text-left">
                 <label className="text-xs font-semibold text-foreground" htmlFor="email">
@@ -443,7 +481,6 @@ function AuthPage() {
               </button>
             </div>
           )}
-
         </div>
       </div>
     </div>

@@ -47,7 +47,8 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
     progressPercent = 15;
     currentStep = "Step 1 of 5: Active";
     stepTitle = "Organization Setup: 15% Complete";
-    stepDesc = "Create your official departments to begin enrolling staff, configuring roles, and assigning dashboards.";
+    stepDesc =
+      "Create your official departments to begin enrolling staff, configuring roles, and assigning dashboards.";
     actionLabel = "Add Department";
     actionTarget = "departments";
     pendingCountText = "No departments created";
@@ -55,7 +56,8 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
     progressPercent = 35;
     currentStep = "Step 2 of 5: Active";
     stepTitle = "Staff Directory: 35% Complete";
-    stepDesc = "Departments created! Add staff members to the central Staff Directory before assigning roles.";
+    stepDesc =
+      "Departments created! Add staff members to the central Staff Directory before assigning roles.";
     actionLabel = "Add Staff";
     actionTarget = "users";
     pendingCountText = `${deptsCount} dept(s) ready for staff`;
@@ -79,7 +81,8 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
     progressPercent = 90;
     currentStep = "Step 5 of 5: Active";
     stepTitle = "Staff Invitations: 90% Complete";
-    stepDesc = "All staff are configured with departments and dashboards. Send invitations so staff can log in.";
+    stepDesc =
+      "All staff are configured with departments and dashboards. Send invitations so staff can log in.";
     actionLabel = "Send Invitations";
     actionTarget = "invitations";
     pendingCountText = "Ready to issue invitations";
@@ -87,7 +90,8 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
     progressPercent = 100;
     currentStep = "All Steps Complete";
     stepTitle = "Organization Structure: 100% Operational";
-    stepDesc = "Departments, staff directory, RBAC roles, and dashboards are established and operating securely.";
+    stepDesc =
+      "Departments, staff directory, RBAC roles, and dashboards are established and operating securely.";
     actionLabel = "Manage Staff";
     actionTarget = "users";
     pendingCountText = "All operational";
@@ -252,9 +256,7 @@ export function OverviewTab({ stats, onSelectTab }: OverviewTabProps) {
               <PieChart className="w-4 h-4 text-primary" />
               <h3 className="font-bold text-sm text-foreground">Staff Availability &amp; Status</h3>
             </div>
-            <span className="text-xs font-bold text-primary tabular-nums">
-              {staffCount} Total
-            </span>
+            <span className="text-xs font-bold text-primary tabular-nums">{staffCount} Total</span>
           </div>
 
           <DonutPieChart
@@ -572,7 +574,9 @@ function AttentionCard({
       className="p-3 rounded-xl border border-border bg-card shadow-xs hover:border-primary/40 hover:shadow-xs transition-all text-left flex items-center justify-between"
     >
       <span className="text-xs font-medium text-foreground truncate pr-2">{label}</span>
-      <span className={`px-2 py-0.5 rounded-full text-xs font-bold tabular-nums shrink-0 ${toneClass}`}>
+      <span
+        className={`px-2 py-0.5 rounded-full text-xs font-bold tabular-nums shrink-0 ${toneClass}`}
+      >
         {count}
       </span>
     </button>

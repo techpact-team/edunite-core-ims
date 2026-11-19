@@ -309,10 +309,7 @@ export const getSuperAdminStaffListFn = createServerFn({ method: "GET" }).handle
     if (s.full_name === "Kumvana Kankuzi" || s.full_name?.toLowerCase().includes("kumvana")) {
       const metaName = ((userMeta.full_name || userMeta.name || "") as string).trim();
       const cleanMeta = metaName && !metaName.toLowerCase().includes("kumvana") ? metaName : null;
-      fullName =
-        cleanMeta ||
-        (authUser?.email ? authUser.email.split("@")[0] : null) ||
-        "Lusungu";
+      fullName = cleanMeta || (authUser?.email ? authUser.email.split("@")[0] : null) || "Lusungu";
       // Auto-heal database row in background
       try {
         (supabaseAdmin as any)
@@ -453,7 +450,9 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
 
     // 1. Provision or link the Supabase Auth user account
     let authUserId: string;
-    const { data: createdUser, error: createErr } = await (supabaseAdmin as any).auth.admin.createUser({
+    const { data: createdUser, error: createErr } = await (
+      supabaseAdmin as any
+    ).auth.admin.createUser({
       email: data.email,
       email_confirm: true,
       user_metadata: {
@@ -491,7 +490,8 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
 
     // 3. Generate authentic invitation setup link
     const appBaseUrl =
-      (typeof process !== "undefined" && (process.env["APP_BASE_URL"] || process.env["PUBLIC_SITE_URL"])) ||
+      (typeof process !== "undefined" &&
+        (process.env["APP_BASE_URL"] || process.env["PUBLIC_SITE_URL"])) ||
       "https://emis.edunite2serve.org";
     const redirectUrl = `${appBaseUrl.replace(/\/$/, "")}/auth`;
 
@@ -499,7 +499,9 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
     let setupUrl = `${redirectUrl}#mode=reset`;
 
     try {
-      const { data: linkData, error: linkErr } = await (supabaseAdmin as any).auth.admin.generateLink({
+      const { data: linkData, error: linkErr } = await (
+        supabaseAdmin as any
+      ).auth.admin.generateLink({
         type: "invite",
         email: data.email,
         options: { redirectTo: redirectUrl },
@@ -749,17 +751,15 @@ export const grantSuperAdminAccessFn = createServerFn({ method: "POST" })
       } else {
         const nextId = `SA-${Math.floor(100 + Math.random() * 900)}`;
         staffIdToPromote = nextId;
-        const { error: insErr } = await (supabaseAdmin as any)
-          .from("emis_staff")
-          .insert({
-            staff_id: nextId,
-            full_name: data.fullName.trim(),
-            position: "Super Admin",
-            email: emailClean,
-            status: "active",
-            dashboard_key: "superadmin",
-            dashboard_name: "Super Admin Overview",
-          });
+        const { error: insErr } = await (supabaseAdmin as any).from("emis_staff").insert({
+          staff_id: nextId,
+          full_name: data.fullName.trim(),
+          position: "Super Admin",
+          email: emailClean,
+          status: "active",
+          dashboard_key: "superadmin",
+          dashboard_name: "Super Admin Overview",
+        });
 
         if (insErr) {
           return { ok: false, error: `Failed to create staff record: ${insErr.message}` };
@@ -772,36 +772,32 @@ export const grantSuperAdminAccessFn = createServerFn({ method: "POST" })
     }
 
     // 3. Upsert system.super_admin.access grant
-    const { error: grantErr } = await (supabaseAdmin as any)
-      .from("emis_access_grants")
-      .upsert(
-        {
-          staff_id: staffIdToPromote,
-          permission: "system.super_admin.access",
-          scope_type: "organization",
-          scope_id: "",
-          granted_by: userId,
-        },
-        { onConflict: "staff_id,permission,scope_type,scope_id" },
-      );
+    const { error: grantErr } = await (supabaseAdmin as any).from("emis_access_grants").upsert(
+      {
+        staff_id: staffIdToPromote,
+        permission: "system.super_admin.access",
+        scope_type: "organization",
+        scope_id: "",
+        granted_by: userId,
+      },
+      { onConflict: "staff_id,permission,scope_type,scope_id" },
+    );
 
     if (grantErr) {
       return { ok: false, error: `Failed to grant Super Admin access: ${grantErr.message}` };
     }
 
     // 4. Upsert super_admin role assignment
-    await (supabaseAdmin as any)
-      .from("emis_staff_role_assignments")
-      .upsert(
-        {
-          staff_id: staffIdToPromote,
-          role_code: "super_admin",
-          role_label: "Super Admin",
-          scope_type: "organization",
-          scope_id: "",
-        },
-        { onConflict: "staff_id,role_code,scope_type,scope_id" },
-      );
+    await (supabaseAdmin as any).from("emis_staff_role_assignments").upsert(
+      {
+        staff_id: staffIdToPromote,
+        role_code: "super_admin",
+        role_label: "Super Admin",
+        scope_type: "organization",
+        scope_id: "",
+      },
+      { onConflict: "staff_id,role_code,scope_type,scope_id" },
+    );
 
     // 5. Audit log
     await (supabaseAdmin as any).from("emis_security_audit_logs").insert({

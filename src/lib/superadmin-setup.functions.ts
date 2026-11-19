@@ -145,8 +145,7 @@ export const activateInitialSuperAdminFn = createServerFn({ method: "POST" })
 
       // 3. Find or create staff record with the Super Admin's verified name
       const userMeta = (authUser.user?.user_metadata as any) || {};
-      const adminName =
-        userMeta.full_name || userMeta.name || userEmail.split("@")[0] || "Lusungu";
+      const adminName = userMeta.full_name || userMeta.name || userEmail.split("@")[0] || "Lusungu";
 
       const { data: staffMatch } = await admin
         .from("emis_staff")

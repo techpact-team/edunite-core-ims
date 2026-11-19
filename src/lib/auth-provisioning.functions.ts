@@ -287,10 +287,11 @@ export const resolveMyRole = createServerFn({ method: "GET" })
       Boolean(staff?.full_name?.toLowerCase().includes("kumvana"));
 
     const metaCandidate = ((userMeta.full_name || userMeta.name || "") as string).trim();
-    const cleanMeta = metaCandidate && !metaCandidate.toLowerCase().includes("kumvana") ? metaCandidate : null;
+    const cleanMeta =
+      metaCandidate && !metaCandidate.toLowerCase().includes("kumvana") ? metaCandidate : null;
 
     const fullName = isLegacyKumvana
-      ? (cleanMeta || (authUser.user?.email ? authUser.user.email.split("@")[0] : null) || "Lusungu")
+      ? cleanMeta || (authUser.user?.email ? authUser.user.email.split("@")[0] : null) || "Lusungu"
       : (staff?.full_name ?? cleanMeta ?? authUser.user?.email ?? null);
 
     const assignedRole = isSuperAdmin ? "system_admin" : (staff?.dashboard_key ?? "employee");
