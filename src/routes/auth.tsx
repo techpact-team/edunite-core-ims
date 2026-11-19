@@ -444,21 +444,6 @@ function AuthPage() {
             </div>
           )}
 
-          {/* Stitch Security Callout & Enterprise Badge */}
-          <div className="w-full mt-6 pt-4 border-t border-border/60 flex flex-col items-center text-center gap-1.5">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted text-secondary">
-              <ShieldCheck className="w-4 h-4 text-primary" />
-              <span className="text-[11px] font-semibold">
-                Protected by EMIS RBAC &amp; 2FA Enforcement
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground italic mt-0.5">
-              &ldquo;Enterprise for Wholeness&rdquo;
-            </p>
-            <p className="font-mono text-[10px] text-muted-foreground mt-0.5">
-              EMIS v2.4.0 • Edunite2Serve Core
-            </p>
-          </div>
         </div>
       </div>
     </div>
