@@ -1,21 +1,17 @@
 /**
  * Email Transport — server-only.
  *
- * Two independent, clearly-separated transports:
+ * Supports two production transports:
  *
  *   1. Resend HTTP API  — production path on Cloudflare Workers edge runtime.
- *      Activated ONLY when RESEND_API_KEY is set. Uses fetch(); no TCP.
+ *      Activated when RESEND_API_KEY is set. Uses fetch(); no TCP required.
  *
- *   2. Hostinger SMTP   — local Node.js development fallback.
- *      Activated ONLY when MAIL_API_KEY (the SMTP password) is set and
- *      RESEND_API_KEY is absent. Requires TCP sockets (not available on edge).
+ *   2. Hostinger SMTP   — direct SMTP delivery with TLS/SSL.
+ *      Activated when MAIL_API_KEY / HOSTINGER_PASSWORD / SMTP_PASSWORD is set.
+ *      Also serves as an automatic fallback if Resend encounters domain or quota limits.
  *
- * The two secrets are NEVER interchangeable: RESEND_API_KEY is an API token,
- * MAIL_API_KEY is a mailbox password. Mixing them is the root cause of the
- * "535 Authentication failed" / Resend rejection errors.
- *
- * From address: emis@edunite2serve.org (or EMAIL_FROM if set)
- * Reply-to:     emis@edunite2serve.org (or EMAIL_REPLY_TO if set)
+ * From address: invitations@notify.edunite2serve.org (for Resend) or emis@edunite2serve.org (for Hostinger)
+ * Reply-to:     info@edunite2serve.org / emis@edunite2serve.org
  */
 import nodemailer from "nodemailer";
 
@@ -26,13 +22,18 @@ export type SendMailResult = {
 };
 
 const DEFAULT_FROM = "emis@edunite2serve.org";
-const HOSTINGER_HOST = "smtp.hostinger.com";
-const HOSTINGER_USER = "emis@edunite2serve.org";
+const HOSTINGER_HOST = process.env["SMTP_HOST"] || "smtp.hostinger.com";
+const HOSTINGER_USER =
+  process.env["SMTP_USER"] || process.env["HOSTINGER_USER"] || "emis@edunite2serve.org";
 
 function getFromAddress(): string {
   const explicit = process.env["EMAIL_FROM"];
   if (explicit && explicit.trim()) return explicit.trim();
-  return `"Edunite2Serve IMS" <${DEFAULT_FROM}>`;
+  if (process.env["RESEND_API_KEY"]) {
+    const resendFrom = process.env["RESEND_FROM"] || "invitations@notify.edunite2serve.org";
+    return `"Edunite2Serve EMIS" <${resendFrom}>`;
+  }
+  return `"Edunite2Serve EMIS" <${HOSTINGER_USER}>`;
 }
 
 function getReplyTo(): string | undefined {
@@ -41,7 +42,7 @@ function getReplyTo(): string | undefined {
 }
 
 /* ------------------------------------------------------------------ */
-/* 1. Resend HTTP API (production)                                      */
+/* 1. Resend HTTP API (production edge-safe)                           */
 /* ------------------------------------------------------------------ */
 
 async function sendViaResend(opts: {
@@ -58,8 +59,9 @@ async function sendViaResend(opts: {
     };
   }
 
+  const from = getFromAddress();
   const body: Record<string, unknown> = {
-    from: getFromAddress(),
+    from,
     to: opts.to,
     reply_to: getReplyTo(),
     subject: opts.subject,
@@ -86,7 +88,7 @@ async function sendViaResend(opts: {
     try {
       parsed = text ? JSON.parse(text) : null;
     } catch {
-      /* non-JSON response — handle below */
+      /* non-JSON response */
     }
 
     if (res.ok) {
@@ -94,7 +96,6 @@ async function sendViaResend(opts: {
       return { success: true, messageId };
     }
 
-    // Resend rejected the request.
     const message =
       parsed?.message ||
       parsed?.error ||
@@ -116,7 +117,7 @@ async function sendViaResend(opts: {
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. Hostinger SMTP (local dev fallback)                              */
+/* 2. Hostinger SMTP (direct delivery & dev fallback)                 */
 /* ------------------------------------------------------------------ */
 
 function createSmtpTransporter(port: number, password: string) {
@@ -135,11 +136,16 @@ async function sendViaSmtp(opts: {
   html: string;
   text?: string | undefined;
 }): Promise<SendMailResult> {
-  const password = process.env["MAIL_API_KEY"];
+  const password =
+    process.env["MAIL_API_KEY"] ||
+    process.env["HOSTINGER_PASSWORD"] ||
+    process.env["SMTP_PASSWORD"];
+
   if (!password) {
     return {
       success: false,
-      error: "Email delivery is not configured. Add MAIL_API_KEY (SMTP password) to Cloud Secrets.",
+      error:
+        "Hostinger SMTP password is not configured. Set MAIL_API_KEY or HOSTINGER_PASSWORD in Cloud Secrets.",
     };
   }
 
@@ -161,7 +167,7 @@ async function sendViaSmtp(opts: {
     if (msg465.includes("535") || msg465.toLowerCase().includes("authentication failed")) {
       return {
         success: false,
-        error: "Email authentication failed. Please verify the mailbox password in Cloud Secrets.",
+        error: "Hostinger SMTP authentication failed. Please verify the mailbox password.",
       };
     }
     try {
@@ -170,39 +176,50 @@ async function sendViaSmtp(opts: {
       return { success: true, messageId: info587.messageId };
     } catch (err587: unknown) {
       const msg587 = err587 instanceof Error ? err587.message : String(err587);
-      return { success: false, error: `Email delivery failed: ${msg587}` };
+      return { success: false, error: `Hostinger SMTP delivery failed: ${msg587}` };
     }
   }
 }
 
 /* ------------------------------------------------------------------ */
-/* Public entry point                                                   */
+/* Public sendMail Entry Point (Resend + Hostinger Dual Transport)    */
 /* ------------------------------------------------------------------ */
 
-/**
- * Send an email.
- *
- * - If RESEND_API_KEY is set → Resend HTTP API (production, edge-safe).
- * - Else if MAIL_API_KEY is set → Hostinger SMTP (local dev).
- * - Else → clear "not configured" error.
- *
- * The two secrets are never mixed.
- */
 export async function sendMail(opts: {
   to: string;
   subject: string;
   html: string;
   text?: string | undefined;
 }): Promise<SendMailResult> {
-  if (process.env["RESEND_API_KEY"]) {
-    return sendViaResend(opts);
+  const hasResend = Boolean(process.env["RESEND_API_KEY"]);
+  const hasSmtp = Boolean(
+    process.env["MAIL_API_KEY"] ||
+      process.env["HOSTINGER_PASSWORD"] ||
+      process.env["SMTP_PASSWORD"],
+  );
+
+  if (hasResend) {
+    const resendResult = await sendViaResend(opts);
+    if (resendResult.success) {
+      return resendResult;
+    }
+    // If Resend failed (e.g. domain not verified or quota) and Hostinger SMTP is configured, fall back
+    if (hasSmtp) {
+      console.warn(
+        `[sendMail] Resend attempt failed (${resendResult.error}); attempting Hostinger SMTP fallback.`,
+      );
+      return sendViaSmtp(opts);
+    }
+    return resendResult;
   }
-  if (process.env["MAIL_API_KEY"]) {
+
+  if (hasSmtp) {
     return sendViaSmtp(opts);
   }
+
   return {
     success: false,
     error:
-      "Email delivery is not configured. Add RESEND_API_KEY (or MAIL_API_KEY for local dev) to Cloud Secrets.",
+      "Email delivery is not configured. Add RESEND_API_KEY or Hostinger SMTP credentials (MAIL_API_KEY / HOSTINGER_PASSWORD) to environment secrets.",
   };
 }

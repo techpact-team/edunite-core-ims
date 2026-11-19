@@ -426,9 +426,77 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
         .eq("staff_id", data.staffId);
     }
 
-    const token = crypto.randomUUID();
+    // 1. Provision or link the Supabase Auth user account
+    let authUserId: string;
+    const { data: createdUser, error: createErr } = await (supabaseAdmin as any).auth.admin.createUser({
+      email: data.email,
+      email_confirm: true,
+      user_metadata: {
+        full_name: staff.full_name,
+        staff_id: data.staffId,
+        position: staff.position,
+      },
+    });
 
-    // Insert or update invitation
+    if (createErr) {
+      // If user already exists in auth.users, find their id
+      const { data: userList } = await (supabaseAdmin as any).auth.admin.listUsers();
+      const found = (userList?.users ?? []).find(
+        (u: any) => u.email?.toLowerCase() === data.email.toLowerCase(),
+      );
+      if (found) {
+        authUserId = found.id;
+      } else {
+        return { ok: false, error: `Could not provision auth account: ${createErr.message}` };
+      }
+    } else {
+      authUserId = createdUser.user.id;
+    }
+
+    // 2. Bind auth_user_id to the staff directory record
+    await (supabaseAdmin as any).from("emis_staff_auth_bindings").upsert(
+      {
+        auth_user_id: authUserId,
+        staff_id: data.staffId,
+        is_active: true,
+        bound_at: new Date().toISOString(),
+      },
+      { onConflict: "auth_user_id" },
+    );
+
+    // 3. Generate authentic invitation setup link
+    const appBaseUrl =
+      (typeof process !== "undefined" && (process.env["APP_BASE_URL"] || process.env["PUBLIC_SITE_URL"])) ||
+      "https://emis.edunite2serve.org";
+    const redirectUrl = `${appBaseUrl.replace(/\/$/, "")}/auth`;
+
+    const token = crypto.randomUUID();
+    let setupUrl = `${redirectUrl}#mode=reset`;
+
+    try {
+      const { data: linkData, error: linkErr } = await (supabaseAdmin as any).auth.admin.generateLink({
+        type: "invite",
+        email: data.email,
+        options: { redirectTo: redirectUrl },
+      });
+      if (!linkErr && linkData?.properties?.action_link) {
+        setupUrl = linkData.properties.action_link;
+      } else {
+        // Fallback to recovery link which allows setting password
+        const { data: recData } = await (supabaseAdmin as any).auth.admin.generateLink({
+          type: "recovery",
+          email: data.email,
+          options: { redirectTo: redirectUrl },
+        });
+        if (recData?.properties?.action_link) {
+          setupUrl = recData.properties.action_link;
+        }
+      }
+    } catch (e) {
+      console.warn("[sendStaffInvitationFn] generateLink fallback:", e);
+    }
+
+    // 4. Insert or update invitation record in database
     const { data: inv, error: invErr } = await (supabaseAdmin as any)
       .from("emis_invitations")
       .insert({
@@ -448,19 +516,18 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
       return { ok: false, error: invErr.message };
     }
 
-    // Attempt sending email via sendMail server helper
+    // 5. Dispatch branded email via sendMail (Resend HTTP API with Hostinger SMTP fallback)
     let deliveryStatus = "pending";
     let deliveryError: string | null = null;
     try {
       const { sendMail } = await import("@/lib/mail.server");
       const { invitationEmail } = await import("@/lib/mail-templates.server");
 
-      const setupUrl = `https://emis.edunite2serve.org/auth?mode=setup&token=${token}&email=${encodeURIComponent(data.email)}`;
       const template = invitationEmail({
         name: staff.full_name,
         email: data.email,
-        role: staff.position,
-        department: staff.department_name,
+        role: staff.position || staff.dashboard_name || "Staff Member",
+        department: staff.department_name || staff.department_code,
         loginUrl: setupUrl,
       });
 
@@ -474,11 +541,11 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
         deliveryStatus = "delivered";
       } else {
         deliveryStatus = "failed";
-        deliveryError = res.error ?? "Mail send rejected";
+        deliveryError = res.error ?? "Mail delivery rejected";
       }
     } catch (err: any) {
       deliveryStatus = "failed";
-      deliveryError = err?.message ?? "SMTP transport failure";
+      deliveryError = err?.message ?? "Email transport failure";
     }
 
     // Update invitation delivery status
