@@ -201,13 +201,15 @@ export function SuperAdminDashboard({
       try {
         const res: any = await sendInvitation({ data: { staffId, email, actorId: adminEmail } });
         if (res?.ok) {
-          toast.success(
-            res.deliveryStatus === "delivered"
-              ? `Invitation delivered to ${email}.`
-              : `Invitation created (delivery: ${res.deliveryStatus}).`,
-          );
+          if (res.deliveryStatus === "delivered") {
+            toast.success(`Invitation successfully delivered to ${email}.`);
+          } else {
+            toast.warning(
+              `Invitation record created, but email delivery could not be completed: ${res.deliveryError || res.deliveryStatus}.`,
+            );
+          }
           await loadAll();
-          return { success: true };
+          return { success: res.deliveryStatus === "delivered" };
         }
         toast.error(res?.error ?? "Failed to send invitation.");
         return { success: false, error: res?.error };

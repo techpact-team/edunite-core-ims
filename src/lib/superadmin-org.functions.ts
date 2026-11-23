@@ -744,21 +744,6 @@ export const unenrollStaffFromDepartmentFn = createServerFn({ method: "POST" })
 
     return { ok: true, message: "Staff member un-enrolled from department." };
   });
-      supabaseAdmin,
-      "STAFF_RECORD_CREATED",
-      data.actorId,
-      finalStaffId,
-      "STAFF",
-      `Registered staff record ${finalStaffId} (${data.fullName.trim()}) in central directory. Status: ${data.status}.`,
-    );
-
-    return {
-      ok: true,
-      staffId: finalStaffId,
-      message: "Staff member added successfully. You can now assign them to a department.",
-      staff: inserted,
-    };
-  });
 
 export const updateStaffFn = createServerFn({ method: "POST" })
   .validator((d) =>
@@ -1191,11 +1176,33 @@ export const validateStaffForInvitationFn = createServerFn({ method: "POST" })
       .maybeSingle();
 
     if (binding && binding.auth_user_id) {
-      return {
-        ok: true,
-        canInvite: false,
-        error: `This staff member already has an active account (${binding.is_active ? "Active" : "Suspended"}).`,
-      };
+      // Check whether this staff member has actually accepted an invitation or logged in
+      const { data: inv } = await (supabaseAdmin as any)
+        .from("emis_invitations")
+        .select("activation_status, delivery_status")
+        .eq("staff_id", data.staffId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      let hasLoggedIn = false;
+      try {
+        const { data: authUser } = await (supabaseAdmin as any).auth.admin.getUserById(
+          binding.auth_user_id,
+        );
+        hasLoggedIn = Boolean(authUser?.user?.last_sign_in_at);
+      } catch {
+        // User not in auth.users or lookup failed
+      }
+
+      // If user has accepted invitation or logged in, they already have an active functional account
+      if (hasLoggedIn || inv?.activation_status === "accepted") {
+        return {
+          ok: true,
+          canInvite: false,
+          error: `This staff member already has an active account (${binding.is_active ? "Active" : "Suspended"}).`,
+        };
+      }
     }
 
     // 5. Look up assigned role name

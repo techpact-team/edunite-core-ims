@@ -262,8 +262,11 @@ async function sendViaSmtp(opts: {
     };
   }
 
+  // Hostinger SMTP strictly requires the FROM address to match the authenticated mailbox username!
+  const smtpFrom = process.env["SMTP_FROM"] || `"Edunite2Serve EMIS" <${HOSTINGER_USER}>`;
+
   const mailOptions = {
-    from: getFromAddress(),
+    from: smtpFrom,
     to: opts.to,
     replyTo: getReplyTo(),
     subject: opts.subject,
@@ -331,6 +334,9 @@ export async function sendMail(opts: {
   if (hasResend) {
     const resendResult = await sendViaResend(opts);
     if (resendResult.success) return resendResult;
+    console.warn(
+      `[sendMail] Resend delivery failed (${resendResult.error}); falling back to Hostinger SMTP.`,
+    );
     if (hasSmtp) return sendViaSmtp(opts);
     return resendResult;
   }

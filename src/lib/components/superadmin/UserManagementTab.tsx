@@ -134,11 +134,14 @@ export function UserManagementTab({
         (departmentFilter === "UNASSIGNED" && !s.departmentCode) ||
         s.departmentCode === departmentFilter;
 
+      const isPending =
+        !s.authUserId || s.invitationStatus === "pending" || s.invitationStatus === "failed";
+
       const matchesStatus =
         statusFilter === "ALL" ||
-        (statusFilter === "ACTIVE" && s.isActive && s.authUserId) ||
+        (statusFilter === "ACTIVE" && s.isActive && s.authUserId && !isPending) ||
         (statusFilter === "SUSPENDED" && !s.isActive && s.authUserId) ||
-        (statusFilter === "PENDING" && !s.authUserId);
+        (statusFilter === "PENDING" && isPending);
 
       return matchesSearch && matchesDept && matchesStatus;
     });
@@ -209,7 +212,7 @@ export function UserManagementTab({
               invitationStatus: "none",
               invitationExpiresAt: null,
             });
-            setSelectedRoleId(deptRoles[0].roleId);
+            setSelectedRoleId(deptRoles[0]?.roleId || "");
             toast.info(`Step 2: Assign a role for ${staffForm.fullName} in ${createdDeptCode}.`);
           }
         }
@@ -260,7 +263,7 @@ export function UserManagementTab({
             departmentName:
               departments.find((d) => d.code === targetDeptCode)?.name || targetDeptCode,
           });
-          setSelectedRoleId(deptRoles[0].roleId);
+          setSelectedRoleId(deptRoles[0]?.roleId || "");
           toast.info(`Step 2: Now assign a role & dashboard in ${targetDeptCode}.`);
         }
       } else {
@@ -412,6 +415,7 @@ export function UserManagementTab({
                 email: "",
                 phone: "",
                 position: "Staff Member",
+                departmentCode: "",
                 status: "active",
               });
               setShowAddStaffModal(true);
@@ -594,19 +598,24 @@ export function UserManagementTab({
                         )}
                       </td>
                       <td className="py-2.5 px-4">
-                        {s.authUserId && s.isActive && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary/15 text-primary">
-                            <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                            ACTIVE
-                          </span>
-                        )}
+                        {s.authUserId &&
+                          s.isActive &&
+                          s.invitationStatus !== "pending" &&
+                          s.invitationStatus !== "failed" && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-primary/15 text-primary">
+                              <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                              ACTIVE
+                            </span>
+                          )}
                         {s.authUserId && !s.isActive && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-destructive/15 text-destructive">
                             <span className="w-1.5 h-1.5 rounded-full bg-destructive"></span>
                             SUSPENDED
                           </span>
                         )}
-                        {!s.authUserId && (
+                        {(!s.authUserId ||
+                          s.invitationStatus === "pending" ||
+                          s.invitationStatus === "failed") && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FEF9EC] text-[#9C4708]">
                             <span className="w-1.5 h-1.5 rounded-full bg-[#E9AD22]"></span>
                             PENDING
@@ -648,14 +657,21 @@ export function UserManagementTab({
                           )}
 
                           {/* 3. Send Invitation (if not already active) */}
-                          {!s.authUserId ? (
+                          {!s.authUserId ||
+                          s.invitationStatus === "pending" ||
+                          s.invitationStatus === "failed" ? (
                             <button
                               onClick={() => handleStartInvite(s)}
                               disabled={isSubmitting}
-                              title="Send Invitation"
+                              title={
+                                s.invitationStatus === "pending"
+                                  ? "Resend Invitation"
+                                  : "Send Invitation"
+                              }
                               className="px-2.5 py-1 text-xs rounded-md bg-primary hover:bg-primary/90 text-white font-semibold inline-flex items-center gap-1 shadow-xs transition-all active:scale-95 disabled:opacity-60"
                             >
-                              <Send className="w-3 h-3" /> Invite
+                              <Send className="w-3 h-3" />{" "}
+                              {s.invitationStatus === "pending" ? "Resend" : "Invite"}
                             </button>
                           ) : (
                             <>

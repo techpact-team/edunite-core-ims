@@ -337,7 +337,7 @@ export function DepartmentManagementTab({
 
         // Prompt to assign role in this department next
         const deptRoles = roles.filter((r) => r.departmentCode === targetDept.code);
-        if (deptRoles.length > 0) {
+        if (deptRoles.length > 0 && deptRoles[0]) {
           setAssignRoleTarget(deptRoles[0]);
           setSelectedStaffForRole(enrolledStaffId);
           toast.info(`Next step: Assign a role for this staff member in ${targetDept.name}.`);
@@ -720,7 +720,7 @@ export function DepartmentManagementTab({
                                           const deptRoles = roles.filter(
                                             (r) => r.departmentCode === dept.code,
                                           );
-                                          if (deptRoles.length > 0) {
+                                          if (deptRoles.length > 0 && deptRoles[0]) {
                                             setAssignRoleTarget(deptRoles[0]);
                                             setSelectedStaffForRole(staff.staffId);
                                           } else {

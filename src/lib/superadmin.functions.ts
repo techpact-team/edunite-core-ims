@@ -464,7 +464,10 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
 
     if (createErr) {
       // If user already exists in auth.users, find their id
-      const { data: userList } = await (supabaseAdmin as any).auth.admin.listUsers();
+      const { data: userList } = await (supabaseAdmin as any).auth.admin.listUsers({
+        page: 1,
+        perPage: 1000,
+      });
       const found = (userList?.users ?? []).find(
         (u: any) => u.email?.toLowerCase() === data.email.toLowerCase(),
       );
@@ -477,7 +480,7 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
       authUserId = createdUser.user.id;
     }
 
-    // 2. Bind auth_user_id to the staff directory record
+    // 2. Bind auth_user_id to the staff directory record (staff_id is PK)
     await (supabaseAdmin as any).from("emis_staff_auth_bindings").upsert(
       {
         auth_user_id: authUserId,
@@ -485,7 +488,7 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
         is_active: true,
         bound_at: new Date().toISOString(),
       },
-      { onConflict: "auth_user_id" },
+      { onConflict: "staff_id" },
     );
 
     // 3. Generate authentic invitation setup link
@@ -608,6 +611,7 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
       deliveryStatus,
       deliveryError,
       invitationId: inv.id,
+      setupUrl,
     };
   });
 
