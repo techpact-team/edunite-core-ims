@@ -905,6 +905,10 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     toast.success(`Response submitted to "${form.title}".`);
   };
 
+  const closeHRFormResponse = (_responseId: string) => {
+    // Reserved hook for workflow completion on specific HR form responses
+  };
+
   /* ------------------------------------------------------------------ */
   /* MEAL — Monitoring, Evaluation, Accountability & Learning           */
   /* ------------------------------------------------------------------ */
@@ -985,7 +989,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const updated: MealPlan[] = state.mealPlans.map((p) =>
-      p.id === planId ? { ...p, status: "Submitted", updatedAt: now, submittedAt: now } : p,
+      p.id === planId ? { ...p, status: "Submitted" as const, updatedAt: now, submittedAt: now } : p,
     );
     const audit = createAuditLog(
       currentUser,
@@ -1014,7 +1018,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       p.id === planId
         ? {
             ...p,
-            status: decision === "Approved" ? "Approved" : "Returned",
+            status: (decision === "Approved" ? "Approved" : "Returned") as MealPlanStatus,
             updatedAt: now,
             reviewedBy: currentUser.employeeId,
             reviewedAt: now,
@@ -1303,7 +1307,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       l.id === learningId
         ? {
             ...l,
-            status: decision === "Approved" ? "Approved" : "Returned",
+            status: (decision === "Approved" ? "Approved" : "Returned") as MealPlanStatus,
             reviewedBy: currentUser.employeeId,
             reviewedAt: now,
           }
