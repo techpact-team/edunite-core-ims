@@ -61,7 +61,7 @@ export function HRModule() {
   const isHRStaff = isHRAdmin || isSupervisor || isExec || currentUser.role === "coo";
 
   const inputCls =
-    "w-full text-xs p-2 rounded border border-input bg-background focus:ring-1 focus:ring-ring focus:outline-none";
+    "w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent focus:outline-none";
 
   const handleUpload = (e: React.FormEvent) => {
     e.preventDefault();
@@ -108,23 +108,32 @@ export function HRModule() {
   ];
 
   return (
-    <div className="space-y-5">
-      <PageHeader
-        title="HR & People Management"
-        description="Personnel administration, leave, attendance and confidential records."
-        icon={Users}
-        actions={
-          isHRStaff && (
-            <SecondaryButton onClick={() => setActiveHRTab("records")}>
-              <Settings className="w-3.5 h-3.5" /> Customize Dashboard
-            </SecondaryButton>
-          )
-        }
-      />
+    <div className="space-y-6">
+      <div className="flex flex-wrap justify-center gap-2 border-b border-border pb-4">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            onClick={() => setActiveHRTab(t.id)}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all font-medium text-base ${
+              activeHRTab === t.id
+                ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+            }`}
+          >
+            <t.icon className="w-4 h-4" />
+            <span className="font-semibold">{t.label}</span>
+            {t.badge !== undefined && t.badge > 0 && (
+              <span className="ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-primary text-primary-foreground">
+                {t.badge}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
 
       {activeHRTab === "overview" && (
-        <div className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4">
             <StatCard
               label="Personnel"
               value={state.users.length}
@@ -174,25 +183,24 @@ export function HRModule() {
               awaitingLeave.map((req) => (
                 <div
                   key={req.id}
-                  className="p-3 rounded-lg border border-border bg-card space-y-2 text-xs"
+                  className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-3 text-base"
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
                       <RefChip>{req.reference}</RefChip>
-                      <span className="font-semibold text-foreground">
+                      <span className="font-bold text-foreground text-base">
                         {req.employeeName} ({req.employeeId})
                       </span>
                     </div>
                     <StatusBadge status={req.status} />
                   </div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-sm text-muted-foreground">
                     {req.leaveType} · {req.startDate} → {req.endDate} · {req.daysRequested} days
                   </div>
-                  <div className="text-[11px] text-muted-foreground italic">{req.reason}</div>
-                  <div className="flex gap-2 pt-2 border-t border-border">
+                  <div className="text-sm text-muted-foreground italic">{req.reason}</div>
+                  <div className="flex gap-3 pt-3 border-t border-border">
                     {req.status === "Submitted" && isSupervisor && (
                       <PrimaryButton
-                        size="sm"
                         onClick={() =>
                           reviewLeaveRequest(
                             req.id,
@@ -206,7 +214,6 @@ export function HRModule() {
                     )}
                     {req.status === "Supervisor Approved" && isHRAdmin && (
                       <PrimaryButton
-                        size="sm"
                         onClick={() =>
                           reviewLeaveRequest(req.id, "HR Validated", "HR verified leave balance.")
                         }
@@ -216,7 +223,6 @@ export function HRModule() {
                     )}
                     {req.status === "HR Validated" && isExec && (
                       <PrimaryButton
-                        size="sm"
                         onClick={() =>
                           reviewLeaveRequest(req.id, "Approved", "Executive Director sign-off.")
                         }
@@ -228,7 +234,6 @@ export function HRModule() {
                       req.status === "Supervisor Approved" ||
                       req.status === "HR Validated") && (
                       <SecondaryButton
-                        size="sm"
                         onClick={() => reviewLeaveRequest(req.id, "Rejected", "Declined.")}
                         className="text-destructive hover:bg-destructive/10"
                       >
@@ -250,53 +255,53 @@ export function HRModule() {
             {pendingProfile > 0 || pendingResponses > 0 || pendingDocs > 0 ? (
               <div className="space-y-3">
                 {pendingProfile > 0 && (
-                  <div className="p-3 rounded-lg border border-border bg-card">
+                  <div className="p-4 rounded-xl border border-border bg-card">
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-semibold text-foreground">Profile Change Requests</span>
                       <StatusBadge status="Pending Review" />
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-sm text-muted-foreground">
                       {pendingProfile} employee-initiated update(s) awaiting HR validation.
                     </div>
                     <SecondaryButton
                       onClick={() => setActiveHRTab("people")}
-                      className="mt-2 text-[11px] px-3 py-1.5"
+                      className="mt-3 text-base px-5 py-2"
                     >
                       Review Profile Updates
                     </SecondaryButton>
                   </div>
                 )}
                 {pendingResponses > 0 && (
-                  <div className="p-3 rounded-lg border border-border bg-card">
+                  <div className="p-4 rounded-xl border border-border bg-card">
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-semibold text-foreground">Form Responses</span>
                       <StatusBadge status="Pending Review" />
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-sm text-muted-foreground">
                       {pendingResponses} new form response(s) awaiting review.
                     </div>
                     <SecondaryButton
                       onClick={() => setActiveHRTab("records")}
-                      className="mt-2 text-[11px] px-3 py-1.5"
+                      className="mt-3 text-base px-5 py-2"
                     >
                       View Form Responses
                     </SecondaryButton>
                   </div>
                 )}
                 {pendingDocs > 0 && (
-                  <div className="p-3 rounded-lg border border-border bg-card">
+                  <div className="p-4 rounded-xl border border-border bg-card">
                     <div className="flex items-center justify-between mb-2">
                       <span className="font-semibold text-foreground">
                         Documents Pending Review
                       </span>
                       <StatusBadge status="Pending Review" />
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-sm text-muted-foreground">
                       {pendingDocs} document(s) awaiting HR review.
                     </div>
                     <SecondaryButton
                       onClick={() => setActiveHRTab("records")}
-                      className="mt-2 text-[11px] px-3 py-1.5"
+                      className="mt-3 text-base px-5 py-2"
                     >
                       Review Documents
                     </SecondaryButton>
@@ -323,21 +328,21 @@ export function HRModule() {
             state.users.map((u: UserAccount) => (
               <div
                 key={u.id}
-                className="p-4 rounded-lg border border-border bg-card space-y-2 text-xs"
+                className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-3 text-base"
               >
                 <div className="flex items-center justify-between">
                   <RefChip>{u.employeeId}</RefChip>
                   <StatusBadge status={u.employmentStatus} />
                 </div>
-                <div className="font-bold text-sm text-foreground">{u.name}</div>
-                <div className="text-muted-foreground">{u.jobTitle}</div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="font-bold text-base text-foreground">{u.name}</div>
+                <div className="text-sm text-muted-foreground">{u.jobTitle}</div>
+                <div className="text-sm text-muted-foreground">
                   Department: {u.departmentId}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-sm text-muted-foreground">
                   Contract: {u.contractStartDate} → {u.contractEndDate}
                 </div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-sm text-muted-foreground">
                   Leave balance: {u.leaveBalance.annual} annual · {u.leaveBalance.sick} sick
                 </div>
               </div>
@@ -363,28 +368,28 @@ export function HRModule() {
               return (
                 <div
                   key={req.id}
-                  className="p-4 rounded-lg border border-border bg-card space-y-3 text-xs"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <RefChip>{req.reference}</RefChip>
-                      <span className="font-semibold text-foreground">
-                        {req.employeeName} ({req.employeeId})
-                      </span>
-                      <span className="text-muted-foreground">
-                        {req.leaveType} · {req.daysRequested} days
-                      </span>
-                    </div>
-                    <StatusBadge status={req.status} />
+                className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-3 text-base"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <RefChip>{req.reference}</RefChip>
+                    <span className="font-bold text-foreground text-base">
+                      {req.employeeName} ({req.employeeId})
+                    </span>
+                    <span className="text-sm text-muted-foreground">
+                      {req.leaveType} · {req.daysRequested} days
+                    </span>
                   </div>
-                  <div className="text-muted-foreground">
-                    {req.startDate} → {req.endDate} · Covering:{" "}
-                    <span className="text-foreground font-medium">{req.coveringColleague}</span>
-                  </div>
-                  {req.reason && (
-                    <div className="text-[11px] text-muted-foreground italic">{req.reason}</div>
-                  )}
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
+                  <StatusBadge status={req.status} />
+                </div>
+                <div className="text-sm text-muted-foreground">
+                  {req.startDate} → {req.endDate} · Covering:{" "}
+                  <span className="text-foreground font-medium">{req.coveringColleague}</span>
+                </div>
+                {req.reason && (
+                  <div className="text-sm text-muted-foreground italic">{req.reason}</div>
+                )}
+                <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-border">
                     {canSupervisorAct && (
                       <PrimaryButton
                         onClick={() =>
@@ -433,7 +438,7 @@ export function HRModule() {
                       </SecondaryButton>
                     )}
                     {!canSupervisorAct && !canHRAct && !canExecAct && (
-                      <span className="text-[11px] text-muted-foreground italic">
+                      <span className="text-sm text-muted-foreground italic">
                         Awaiting assigned role action ({req.status}).
                       </span>
                     )}
@@ -456,22 +461,22 @@ export function HRModule() {
             Attendance recording and overtime requests are managed through the HR workflow (HR
             06–07). Use the HR workflow tab for detailed attendance and overtime entries.
           </InfoCallout>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-4 rounded-lg border border-border bg-card">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-semibold text-foreground">Total Employees</span>
-                <span className="text-lg font-bold text-foreground">{state.users.length}</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-5 rounded-xl border border-border bg-card shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="font-semibold text-foreground text-sm">Total Employees</span>
+                  <span className="text-lg font-bold text-foreground">{state.users.length}</span>
+                </div>
+                <div className="text-sm text-muted-foreground">Active personnel on record.</div>
               </div>
-              <div className="text-xs text-muted-foreground">Active personnel on record.</div>
-            </div>
-            <div className="p-4 rounded-lg border border-border bg-card">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-semibold text-foreground">Pending Leave</span>
-                <span className="text-lg font-bold text-amber-600">{pendingLeaves}</span>
+              <div className="p-5 rounded-xl border border-border bg-card shadow-sm">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="font-semibold text-foreground text-sm">Pending Leave</span>
+                  <span className="text-lg font-bold text-amber-600">{pendingLeaves}</span>
+                </div>
+                <div className="text-sm text-muted-foreground">Leave requests awaiting approval.</div>
               </div>
-              <div className="text-xs text-muted-foreground">Leave requests awaiting approval.</div>
             </div>
-          </div>
         </SectionCard>
       )}
 
@@ -511,7 +516,7 @@ export function HRModule() {
           >
             <form
               onSubmit={handleUpload}
-              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
             >
               <Field label="Employee" required>
                 <select
@@ -559,8 +564,8 @@ export function HRModule() {
                 />
               </Field>
               <div className="sm:col-span-2 lg:col-span-4">
-                <PrimaryButton type="submit" className="w-full sm:w-auto">
-                  <Upload className="w-3.5 h-3.5" /> Register to Confidential File
+                <PrimaryButton type="submit" className="w-full sm:w-auto text-base px-5 py-2.5">
+                  <Upload className="w-4 h-4" /> Register to Confidential File
                 </PrimaryButton>
               </div>
             </form>
@@ -597,21 +602,21 @@ export function HRModule() {
           {state.profileChangeRequests.map((req: ProfileChangeRequest) => (
             <div
               key={req.id}
-              className="p-4 rounded-lg border border-border bg-card space-y-2 text-xs"
+              className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-3 text-base"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
-                <span className="text-foreground">
+              <div className="flex flex-wrap items-center justify-between gap-3 font-semibold">
+                <span className="text-foreground text-base">
                   {req.employeeName} ({req.employeeId}) - {req.fieldName}
                 </span>
                 <StatusBadge status={req.status} />
               </div>
-              <div className="text-muted-foreground">
+              <div className="text-sm text-muted-foreground">
                 <span className="line-through">{req.oldValue}</span> →{" "}
-                <span className="font-semibold text-foreground">{req.newValue}</span>
+                <span className="font-bold text-foreground">{req.newValue}</span>
               </div>
-              <div className="text-muted-foreground text-[11px]">Reason: {req.reason}</div>
+              <div className="text-sm text-muted-foreground">Reason: {req.reason}</div>
               {isHRAdmin && req.status === "Pending HR Review" && (
-                <div className="flex gap-2 pt-2 border-t border-border">
+                <div className="flex gap-3 pt-3 border-t border-border">
                   <PrimaryButton
                     onClick={() =>
                       reviewProfileChange(req.id, "Approved", "Verified supporting documents.")
@@ -650,20 +655,20 @@ export function HRModule() {
           {state.grievances.map((c: GrievanceCase) => (
             <div
               key={c.id}
-              className="p-4 rounded-lg border border-destructive/20 bg-destructive/5 space-y-2 text-xs"
+              className="p-4 rounded-xl border border-destructive/20 bg-destructive/5 shadow-sm space-y-3 text-base"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
+              <div className="flex flex-wrap items-center justify-between gap-3 font-bold">
                 <RefChip>{c.reference}</RefChip>
                 <StatusBadge status={c.status} />
               </div>
-              <div className="text-muted-foreground">
+              <div className="text-sm text-muted-foreground">
                 Category: <span className="font-semibold text-foreground">{c.category}</span> ·
                 Investigator:{" "}
-                <span className="font-semibold text-foreground">{c.assignedInvestigator}</span>
+                <span className="font-bold text-foreground">{c.assignedInvestigator}</span>
               </div>
               <p className="text-muted-foreground">{c.summary}</p>
               {c.findingsSummary && (
-                <div className="text-[11px] text-foreground font-medium">
+                <div className="text-sm text-foreground font-medium">
                   Findings: {c.findingsSummary}
                 </div>
               )}
