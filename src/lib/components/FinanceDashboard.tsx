@@ -20,6 +20,7 @@ import {
   Banknote,
   Building2,
   PieChart,
+  X,
 } from "lucide-react";
 import { FinancialRequest, UserRole } from "../ims-types";
 import {
@@ -62,6 +63,7 @@ function isFinanceStaff(userRole: UserRole): boolean {
 }
 
 function designationLabel(d: string | undefined): string {
+  if (!d) return "No Finance Designation";
   const map: Record<string, string> = {
     lead: "Finance Lead",
     assistant: "Finance Assistant",
@@ -102,13 +104,13 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
   });
   const [disburseOpen, setDisburseOpen] = useState<string | null>(null);
   const [disburseForm, setDisburseForm] = useState({
-    paymentMethod: "Bank Wire / EFT" as const,
+    paymentMethod: "Bank Wire / EFT" as PaymentMethod,
     voucherNo: "",
     evidenceRef: "",
   });
   const [outcomeOpen, setOutcomeOpen] = useState<string | null>(null);
   const [outcomeForm, setOutcomeForm] = useState({
-    outcome: "confirmed" as const,
+    outcome: "confirmed" as PaymentOutcome,
     confirmationRef: "",
     notes: "",
   });
@@ -373,8 +375,8 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
           </Field>
           <SecondaryButton
             onClick={() => {
-              setSearch("");
-              setStatusFilter("all");
+              setReqSearch("");
+              setReqStatusFilter("all");
             }}
             icon={<RefreshCw className="w-4 h-4" />}
           >
@@ -715,11 +717,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
           <SectionCard
             title="Ready for Disbursement"
             icon={CreditCard}
-            description={
-              <div className="text-xs">
-                {readyForPayment.length} approved request(s) awaiting payment preparation.
-              </div>
-            }
+            description={`${readyForPayment.length} approved request(s) awaiting payment preparation.`}
           >
             {readyForPayment.length === 0 ? (
               <div className="text-center py-6 text-muted-foreground text-xs">
@@ -1103,7 +1101,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                 formCode: createForm.formCode,
                 formName: createForm.formName,
                 amount: createForm.amount,
-                currency: createForm.currency,
+                currency: createForm.currency as "USD" | "KES" | "EUR" | "GBP",
                 payee: createForm.payee,
                 purpose: createForm.purpose,
                 budgetLine: createForm.budgetLine,
@@ -1199,22 +1197,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
     );
   };
 
-  const X = () => (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M18 6L6 18" />
-      <path d="M6 6l12 12" />
-    </svg>
-  );
+
 
   return (
     <div className="space-y-5">

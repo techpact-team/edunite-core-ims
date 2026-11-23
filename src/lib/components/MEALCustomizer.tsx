@@ -146,7 +146,8 @@ export function MEALCustomizer() {
       const idx = prev.questions.findIndex((q) => q.id === qId);
       if (idx < 0) return prev;
       const original = prev.questions[idx];
-      const copy: HRFormQuestion = {
+      if (!original) return prev;
+      const copy = {
         ...original,
         id: `q-${Date.now()}`,
         title: `${original.title} (Copy)`,
@@ -165,7 +166,11 @@ export function MEALCustomizer() {
       const target = direction === "up" ? idx - 1 : idx + 1;
       if (target < 0 || target >= prev.questions.length) return prev;
       const arr = [...prev.questions];
-      [arr[idx], arr[target]] = [arr[target], arr[idx]];
+      const current = arr[idx]!;
+      const targetItem = arr[target]!;
+      if (!current || !targetItem) return prev;
+      arr[idx] = targetItem;
+      arr[target] = current;
       return { ...prev, questions: arr };
     });
   };
@@ -408,7 +413,7 @@ export function MEALCustomizer() {
                                 <button
                                   onClick={() => removeOption(q.id, i)}
                                   className="p-1 text-destructive hover:bg-destructive/10"
-                                  disabled={q.options.length <= 1}
+                                  disabled={(q.options?.length ?? 0) <= 1}
                                 >
                                   <Trash2 className="w-3 h-3" />
                                 </button>
@@ -554,7 +559,7 @@ export function MEALCustomizer() {
             { id: "settings", label: "Settings" },
           ]}
           active={activeTab}
-          onChange={setActiveTab}
+          onChange={(id) => setActiveTab(id as BuilderTab)}
         />
       ) : null}
 

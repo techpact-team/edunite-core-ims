@@ -58,7 +58,7 @@ interface IMSContextType extends IMSOrgActions, IMSAdminActions {
     formCode: string;
     formName: string;
     amount: number;
-    currency: "USD" | "KES" | "EUR" | "GBP";
+    currency: "USD" | "KES" | "EUR" | "GBP" | "MWK";
     payee: string;
     purpose: string;
     budgetLine: string;
@@ -448,8 +448,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     // Prevent duplicate payment confirmation
     const alreadyConfirmed =
       req.status === "Paid & Reconciled" ||
-      req.status === "Payment Confirmed" ||
-      req.status === "Payment Failed";
+      req.status === "Rejected";
     if (alreadyConfirmed) {
       toast.error(
         `Duplicate payment outcome blocked: reference ${req.reference} already has a recorded payment outcome (${req.status}).`,
@@ -485,14 +484,15 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       comments: historyComment,
     };
 
+    const paymentDetails = req.paymentDetails;
     const updated = state.financialRequests.map((f) =>
       f.id === requestId
         ? {
             ...f,
             status: newStatus,
             paymentDetails: {
-              ...req.paymentDetails!,
-              paymentEvidenceRef: confirmationRef ?? req.paymentDetails.paymentEvidenceRef,
+              ...paymentDetails,
+              paymentEvidenceRef: confirmationRef ?? paymentDetails.paymentEvidenceRef,
             },
             approvalHistory: [...f.approvalHistory, historyEntry],
           }
@@ -745,7 +745,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     }
 
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
-    const updated = state.hrForms.map((f) =>
+    const updated: HRForm[] = state.hrForms.map((f) =>
       f.id === formId
         ? {
             ...f,
@@ -782,8 +782,8 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     }
 
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
-    const updated = state.hrForms.map((f) =>
-      f.id === formId ? { ...f, status: "Published", updatedAt: now, publishedAt: now } : f,
+    const updated: HRForm[] = state.hrForms.map((f) =>
+      f.id === formId ? { ...f, status: "Published" as const, updatedAt: now, publishedAt: now } : f,
     );
 
     const audit = createAuditLog(
@@ -808,8 +808,8 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     if (!form) return;
 
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
-    const updated = state.hrForms.map((f) =>
-      f.id === formId ? { ...f, status: "Closed", updatedAt: now, closedAt: now } : f,
+    const updated: HRForm[] = state.hrForms.map((f) =>
+      f.id === formId ? { ...f, status: "Closed" as const, updatedAt: now, closedAt: now } : f,
     );
 
     const audit = createAuditLog(
@@ -827,6 +827,15 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     }));
 
     toast.success(`HR form "${form.title}" closed.`);
+  };
+
+  const closeHRFormResponse = (responseId: string) => {
+    setState((prev) => ({
+      ...prev,
+      hrFormResponses: prev.hrFormResponses.map((r) =>
+        r.id === responseId ? { ...r, status: "Closed" } : r,
+      ),
+    }));
   };
 
   const deleteHRForm = (formId: string) => {
@@ -949,7 +958,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
-    const updated = state.mealPlans.map((p) =>
+    const updated: MealPlan[] = state.mealPlans.map((p) =>
       p.id === planId ? { ...p, ...data, updatedAt: now } : p,
     );
     const audit = createAuditLog(
@@ -975,7 +984,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
-    const updated = state.mealPlans.map((p) =>
+    const updated: MealPlan[] = state.mealPlans.map((p) =>
       p.id === planId ? { ...p, status: "Submitted", updatedAt: now, submittedAt: now } : p,
     );
     const audit = createAuditLog(
@@ -1001,7 +1010,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
-    const updated = state.mealPlans.map((p) =>
+    const updated: MealPlan[] = state.mealPlans.map((p) =>
       p.id === planId
         ? {
             ...p,
@@ -1074,7 +1083,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
-    const updated = state.mealMonitoringRecords.map((r) =>
+    const updated: MealMonitoringRecord[] = state.mealMonitoringRecords.map((r) =>
       r.id === recordId ? { ...r, status: "Submitted", submittedAt: now } : r,
     );
     const audit = createAuditLog(
@@ -1104,7 +1113,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
-    const updated = state.mealMonitoringRecords.map((r) =>
+    const updated: MealMonitoringRecord[] = state.mealMonitoringRecords.map((r) =>
       r.id === recordId
         ? {
             ...r,
@@ -1144,7 +1153,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
-    const updated = state.mealMonitoringRecords.map((r) =>
+    const updated: MealMonitoringRecord[] = state.mealMonitoringRecords.map((r) =>
       r.id === recordId
         ? { ...r, status: "Validated", validatedBy: currentUser.employeeId, validatedAt: now }
         : r,
@@ -1211,7 +1220,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
-    const updated = state.mealEvaluationRecords.map((e) =>
+    const updated: MealEvaluationRecord[] = state.mealEvaluationRecords.map((e) =>
       e.id === evalId
         ? {
             ...e,
@@ -1290,7 +1299,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
-    const updated = state.mealLearningRecords.map((l) =>
+    const updated: MealLearningRecord[] = state.mealLearningRecords.map((l) =>
       l.id === learningId
         ? {
             ...l,
@@ -1358,7 +1367,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
-    const updated = state.mealReports.map((r) =>
+    const updated: MealReport[] = state.mealReports.map((r) =>
       r.id === reportId
         ? { ...r, status: "Approved", approvedBy: currentUser.employeeId, approvedAt: now }
         : r,
@@ -1386,7 +1395,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
-    const updated = state.mealReports.map((r) =>
+    const updated: MealReport[] = state.mealReports.map((r) =>
       r.id === reportId ? { ...r, status: "Published", publishedAt: now } : r,
     );
     const audit = createAuditLog(
@@ -1536,6 +1545,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
         createMealReport,
         approveMealReport,
         publishMealReport,
+        recordPaymentOutcome,
       }}
     >
       {children}

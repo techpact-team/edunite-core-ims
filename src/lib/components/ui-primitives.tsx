@@ -302,31 +302,36 @@ export function Field({
 /* Button helpers                                                      */
 /* ------------------------------------------------------------------ */
 
-export function PrimaryButton({
-  children,
-  className = "",
-  ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  icon?: React.ReactNode;
+  size?: "sm" | "md" | "lg" | string;
+}
+
+export function PrimaryButton(props: ButtonProps) {
+  const { children, className = "", icon, size, ...rest } = props;
+  const sizeClass =
+    size === "sm" ? "px-2.5 py-1 text-xs" : size === "lg" ? "px-5 py-3 text-base" : "px-4 py-2.5 text-[15px]";
   return (
     <button
-      className={`px-4 py-2.5 rounded-md bg-primary text-primary-foreground text-[15px] font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 w-full sm:w-auto ${className}`}
-      {...props}
+      className={`rounded-md bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 w-full sm:w-auto ${sizeClass} ${className}`}
+      {...rest}
     >
+      {icon}
       {children}
     </button>
   );
 }
 
-export function SecondaryButton({
-  children,
-  className = "",
-  ...props
-}: React.ButtonHTMLAttributes<HTMLButtonElement>) {
+export function SecondaryButton(props: ButtonProps) {
+  const { children, className = "", icon, size, ...rest } = props;
+  const sizeClass =
+    size === "sm" ? "px-2.5 py-1 text-xs" : size === "lg" ? "px-5 py-3 text-base" : "px-3.5 py-2 text-[15px]";
   return (
     <button
-      className={`px-3.5 py-2 rounded-md bg-secondary text-secondary-foreground text-[15px] font-semibold hover:bg-secondary/80 transition-colors flex items-center justify-center gap-1.5 w-full sm:w-auto ${className}`}
-      {...props}
+      className={`rounded-md bg-secondary text-secondary-foreground font-semibold hover:bg-secondary/80 transition-colors flex items-center justify-center gap-1.5 w-full sm:w-auto ${sizeClass} ${className}`}
+      {...rest}
     >
+      {icon}
       {children}
     </button>
   );

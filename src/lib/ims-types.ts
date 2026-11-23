@@ -838,7 +838,7 @@ export interface MealLearningRecord {
   improvementAction?: string;
   responsiblePerson?: string;
   dueDate?: string;
-  status: "Draft" | "Submitted" | "Approved" | "Implemented" | "Closed";
+  status: "Draft" | "Submitted" | "Approved" | "Implemented" | "Closed" | "Returned";
   recordedBy: string;
   recordedByName: string;
   recordedAt: string;

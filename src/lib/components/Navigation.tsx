@@ -209,9 +209,8 @@ function visibleModules(
   // Forms — everyone.
   modules.push(ALL_MODULES[9]!);
 
-  // MEAL — MEAL-designated staff, COO, ED, system admin.
+  // MEAL — MEAL-designated staff, COO, ED, lead admin.
   if (
-    role === "system_admin" ||
     role === "coo" ||
     role === "executive_director" ||
     role === "lead_admin" ||

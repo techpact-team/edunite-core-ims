@@ -195,10 +195,15 @@ export function MEALModule() {
           ) : (
             itemsToReview.map(({ type, item }) => {
               const isPlan = type === "Plan";
-              const ref = "reference" in item ? item.reference : (item.planReference ?? item.id);
-              const title = isPlan
-                ? item.title
-                : (item.activityName ?? item.findings?.substring(0, 50) ?? "MEAL Record");
+              const ref = item.reference;
+              const planItem = isPlan ? (item as MealPlan) : undefined;
+              const monItem = type === "Monitoring" ? (item as MealMonitoringRecord) : undefined;
+              const evalItem = type === "Evaluation" ? (item as MealEvaluationRecord) : undefined;
+              const title =
+                planItem?.title ??
+                monItem?.activityName ??
+                evalItem?.findings?.substring(0, 50) ??
+                "MEAL Record";
               return (
                 <div
                   key={item.id}
@@ -209,12 +214,12 @@ export function MEALModule() {
                       <RefChip>{ref}</RefChip>
                       <span className="font-semibold text-foreground">{title}</span>
                     </div>
-                    <StatusBadge status={isPlan ? item.status : item.status} />
+                    <StatusBadge status={item.status} />
                   </div>
                   <div className="text-[11px] text-muted-foreground">
-                    {isPlan
-                      ? `${item.periodStart} -> ${item.periodEnd} - ${item.indicators.length} indicators`
-                      : `Collected by ${item.collectedByName ?? item.evaluatedByName ?? "-"} - ${isPlan ? item.createdAt : (item.collectedAt ?? item.evaluatedAt)}`}
+                    {planItem
+                      ? `${planItem.periodStart} -> ${planItem.periodEnd} - ${planItem.indicators.length} indicators`
+                      : `Collected by ${monItem?.collectedByName ?? evalItem?.evaluatedByName ?? "-"} - ${evalItem?.evaluatedAt ?? monItem?.collectedAt ?? "-"}`}
                   </div>
                   <div className="flex gap-2 pt-2 border-t border-border">
                     {type === "Plan" && isMEALReviewer && (
@@ -1003,7 +1008,7 @@ export function MEALModule() {
         }
       />
 
-      <SubTabs tabs={tabs} active={activeTab} onChange={setActiveTab} />
+      <SubTabs tabs={tabs} active={activeTab} onChange={(id: string) => setActiveTab(id as MEALTab)} />
 
       {activeTab === "overview" && renderOverview()}
       {activeTab === "planning" && renderPlanning()}
