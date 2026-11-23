@@ -14,7 +14,9 @@
  *
  * Secrets are read only inside server handlers — never exposed to the browser.
  */
-import nodemailer from "nodemailer";
+// nodemailer is loaded dynamically inside sendViaSmtp() only when the SMTP
+// fallback is actually used, so its Node-only TCP internals never enter the
+// edge/SSR build graph.
 
 export type SendMailResult = {
   success: boolean;
@@ -230,7 +232,8 @@ async function sendViaResend(opts: {
 /* 3. Hostinger SMTP (final fallback)                                  */
 /* ------------------------------------------------------------------ */
 
-function createSmtpTransporter(port: number, password: string) {
+async function createSmtpTransporter(port: number, password: string) {
+  const { default: nodemailer } = await import("nodemailer");
   return nodemailer.createTransport({
     host: HOSTINGER_HOST,
     port,
@@ -269,7 +272,7 @@ async function sendViaSmtp(opts: {
   };
 
   try {
-    const transporter = createSmtpTransporter(465, password);
+    const transporter = await createSmtpTransporter(465, password);
     const info = await transporter.sendMail(mailOptions);
     return { success: true, messageId: info.messageId };
   } catch (err465: unknown) {
@@ -281,7 +284,7 @@ async function sendViaSmtp(opts: {
       };
     }
     try {
-      const transporter587 = createSmtpTransporter(587, password);
+      const transporter587 = await createSmtpTransporter(587, password);
       const info587 = await transporter587.sendMail(mailOptions);
       return { success: true, messageId: info587.messageId };
     } catch (err587: unknown) {
