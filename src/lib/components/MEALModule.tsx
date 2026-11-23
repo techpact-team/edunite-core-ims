@@ -785,37 +785,41 @@ export function MEALModule() {
         {state.mealEvaluationRecords.length === 0 ? (
           <EmptyState message="No evaluations yet." hint="Create your first evaluation." />
         ) : (
-          state.mealEvaluationRecords.map((eval) => {
-            const canReview = eval.status === "Draft" || eval.status === "Submitted";
+          state.mealEvaluationRecords.map((evaluationRecord) => {
+            const canReview =
+              evaluationRecord.status === "Draft" || evaluationRecord.status === "Submitted";
             return (
               <div
-                key={eval.id}
+                key={evaluationRecord.id}
                 className="p-4 rounded-lg border border-border bg-card space-y-3 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <RefChip>{eval.reference}</RefChip>
-                    <span className="font-semibold text-foreground">{eval.evaluationType}</span>
+                    <RefChip>{evaluationRecord.reference}</RefChip>
+                    <span className="font-semibold text-foreground">
+                      {evaluationRecord.evaluationType}
+                    </span>
                   </div>
-                  <StatusBadge status={eval.status} />
+                  <StatusBadge status={evaluationRecord.status} />
                 </div>
                 <div className="text-[11px] text-muted-foreground">
-                  Evaluation Date: {eval.evaluationDate} â€¢ By: {eval.evaluatedByName}
+                  Evaluation Date: {evaluationRecord.evaluationDate} â€¢ By:{" "}
+                  {evaluationRecord.evaluatedByName}
                 </div>
-                <div className="text-[11px] text-muted-foreground">{eval.findings}</div>
-                {eval.keyResults && (
+                <div className="text-[11px] text-muted-foreground">{evaluationRecord.findings}</div>
+                {evaluationRecord.keyResults && (
                   <div className="text-[11px] text-foreground">
-                    <strong>Key Results:</strong> {eval.keyResults}
+                    <strong>Key Results:</strong> {evaluationRecord.keyResults}
                   </div>
                 )}
-                {eval.challenges && (
+                {evaluationRecord.challenges && (
                   <div className="text-[11px] text-foreground">
-                    <strong>Challenges:</strong> {eval.challenges}
+                    <strong>Challenges:</strong> {evaluationRecord.challenges}
                   </div>
                 )}
-                {eval.recommendations && (
+                {evaluationRecord.recommendations && (
                   <div className="text-[11px] text-foreground">
-                    <strong>Recommendations:</strong> {eval.recommendations}
+                    <strong>Recommendations:</strong> {evaluationRecord.recommendations}
                   </div>
                 )}
                 <div className="flex gap-2 pt-2 border-t border-border">
@@ -823,20 +827,26 @@ export function MEALModule() {
                     <div className="flex gap-1">
                       <PrimaryButton
                         size="sm"
-                        onClick={() => reviewMealEvaluation(eval.id, "Approved", "Approved.")}
+                        onClick={() =>
+                          reviewMealEvaluation(evaluationRecord.id, "Approved", "Approved.")
+                        }
                       >
                         Approve
                       </PrimaryButton>
                       <SecondaryButton
                         size="sm"
-                        onClick={() => reviewMealEvaluation(eval.id, "Returned", "Returned.")}
+                        onClick={() =>
+                          reviewMealEvaluation(evaluationRecord.id, "Returned", "Returned.")
+                        }
                         className="text-destructive hover:bg-destructive/10"
                       >
                         Return
                       </SecondaryButton>
                       <SecondaryButton
                         size="sm"
-                        onClick={() => reviewMealEvaluation(eval.id, "Rejected", "Rejected.")}
+                        onClick={() =>
+                          reviewMealEvaluation(evaluationRecord.id, "Rejected", "Rejected.")
+                        }
                         className="text-destructive hover:bg-destructive/10"
                       >
                         Reject

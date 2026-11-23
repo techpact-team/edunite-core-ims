@@ -23,11 +23,16 @@ export const sendMailFn = createServerFn({ method: "POST" })
     // Surface the category and related reference in the returned log shape so
     // callers can persist them. The transport never logs recovery tokens or
     // full password-reset URLs — only the opaque category/ref supplied here.
-    return {
-      success: res.success,
-      messageId: res.messageId,
-      error: res.error,
-      category: data.category,
-      relatedRef: data.relatedRef,
-    };
+    const result: {
+      success: boolean;
+      messageId?: string | undefined;
+      error?: string | undefined;
+      category?: string | undefined;
+      relatedRef?: string | undefined;
+    } = { success: res.success };
+    if (res.messageId !== undefined) result.messageId = res.messageId;
+    if (res.error !== undefined) result.error = res.error;
+    if (data.category !== undefined) result.category = data.category;
+    if (data.relatedRef !== undefined) result.relatedRef = data.relatedRef;
+    return result;
   });
