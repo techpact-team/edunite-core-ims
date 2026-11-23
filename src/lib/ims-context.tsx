@@ -448,9 +448,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     }
 
     // Prevent duplicate payment confirmation
-    const alreadyConfirmed =
-      req.status === "Paid & Reconciled" ||
-      req.status === "Rejected";
+    const alreadyConfirmed = req.status === "Paid & Reconciled" || req.status === "Rejected";
     if (alreadyConfirmed) {
       toast.error(
         `Duplicate payment outcome blocked: reference ${req.reference} already has a recorded payment outcome (${req.status}).`,
@@ -785,7 +783,9 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
 
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const updated: HRForm[] = state.hrForms.map((f) =>
-      f.id === formId ? { ...f, status: "Published" as const, updatedAt: now, publishedAt: now } : f,
+      f.id === formId
+        ? { ...f, status: "Published" as const, updatedAt: now, publishedAt: now }
+        : f,
     );
 
     const audit = createAuditLog(
@@ -987,7 +987,9 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const updated: MealPlan[] = state.mealPlans.map((p) =>
-      p.id === planId ? { ...p, status: "Submitted" as const, updatedAt: now, submittedAt: now } : p,
+      p.id === planId
+        ? { ...p, status: "Submitted" as const, updatedAt: now, submittedAt: now }
+        : p,
     );
     const audit = createAuditLog(
       currentUser,
@@ -1156,7 +1158,12 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const updated: MealMonitoringRecord[] = state.mealMonitoringRecords.map((r) =>
       r.id === recordId
-        ? { ...r, status: "Validated" as const, validatedBy: currentUser.employeeId, validatedAt: now }
+        ? {
+            ...r,
+            status: "Validated" as const,
+            validatedBy: currentUser.employeeId,
+            validatedAt: now,
+          }
         : r,
     );
     const audit = createAuditLog(
@@ -1303,7 +1310,9 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       l.id === learningId
         ? {
             ...l,
-            status: (decision === "Approved" ? "Approved" : "Returned") as MealLearningRecord["status"],
+            status: (decision === "Approved"
+              ? "Approved"
+              : "Returned") as MealLearningRecord["status"],
             reviewedBy: currentUser.employeeId,
             reviewedAt: now,
           }

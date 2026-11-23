@@ -210,12 +210,7 @@ function visibleModules(
   modules.push(ALL_MODULES[9]!);
 
   // MEAL — MEAL-designated staff, COO, ED, lead admin.
-  if (
-    role === "coo" ||
-    role === "executive_director" ||
-    role === "lead_admin" ||
-    mealDesignation
-  )
+  if (role === "coo" || role === "executive_director" || role === "lead_admin" || mealDesignation)
     modules.push(ALL_MODULES.find((m) => m.id === "meal-module")!);
 
   // Audit & Compliance — compliance admin, auditor, independent reviewer, ED.

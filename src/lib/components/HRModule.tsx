@@ -336,9 +336,7 @@ export function HRModule() {
                 </div>
                 <div className="font-bold text-base text-foreground">{u.name}</div>
                 <div className="text-sm text-muted-foreground">{u.jobTitle}</div>
-                <div className="text-sm text-muted-foreground">
-                  Department: {u.departmentId}
-                </div>
+                <div className="text-sm text-muted-foreground">Department: {u.departmentId}</div>
                 <div className="text-sm text-muted-foreground">
                   Contract: {u.contractStartDate} → {u.contractEndDate}
                 </div>
@@ -368,28 +366,28 @@ export function HRModule() {
               return (
                 <div
                   key={req.id}
-                className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-3 text-base"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <RefChip>{req.reference}</RefChip>
-                    <span className="font-bold text-foreground text-base">
-                      {req.employeeName} ({req.employeeId})
-                    </span>
-                    <span className="text-sm text-muted-foreground">
-                      {req.leaveType} · {req.daysRequested} days
-                    </span>
+                  className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-3 text-base"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <RefChip>{req.reference}</RefChip>
+                      <span className="font-bold text-foreground text-base">
+                        {req.employeeName} ({req.employeeId})
+                      </span>
+                      <span className="text-sm text-muted-foreground">
+                        {req.leaveType} · {req.daysRequested} days
+                      </span>
+                    </div>
+                    <StatusBadge status={req.status} />
                   </div>
-                  <StatusBadge status={req.status} />
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  {req.startDate} → {req.endDate} · Covering:{" "}
-                  <span className="text-foreground font-medium">{req.coveringColleague}</span>
-                </div>
-                {req.reason && (
-                  <div className="text-sm text-muted-foreground italic">{req.reason}</div>
-                )}
-                <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-border">
+                  <div className="text-sm text-muted-foreground">
+                    {req.startDate} → {req.endDate} · Covering:{" "}
+                    <span className="text-foreground font-medium">{req.coveringColleague}</span>
+                  </div>
+                  {req.reason && (
+                    <div className="text-sm text-muted-foreground italic">{req.reason}</div>
+                  )}
+                  <div className="flex flex-wrap items-center gap-3 pt-3 border-t border-border">
                     {canSupervisorAct && (
                       <PrimaryButton
                         onClick={() =>
@@ -461,22 +459,22 @@ export function HRModule() {
             Attendance recording and overtime requests are managed through the HR workflow (HR
             06–07). Use the HR workflow tab for detailed attendance and overtime entries.
           </InfoCallout>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="p-5 rounded-xl border border-border bg-card shadow-sm">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="font-semibold text-foreground text-sm">Total Employees</span>
-                  <span className="text-lg font-bold text-foreground">{state.users.length}</span>
-                </div>
-                <div className="text-sm text-muted-foreground">Active personnel on record.</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="p-5 rounded-xl border border-border bg-card shadow-sm">
+              <div className="flex items-center justify-between mb-2">
+                <span className="font-semibold text-foreground text-sm">Total Employees</span>
+                <span className="text-lg font-bold text-foreground">{state.users.length}</span>
               </div>
-              <div className="p-5 rounded-xl border border-border bg-card shadow-sm">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="font-semibold text-foreground text-sm">Pending Leave</span>
-                  <span className="text-lg font-bold text-amber-600">{pendingLeaves}</span>
-                </div>
-                <div className="text-sm text-muted-foreground">Leave requests awaiting approval.</div>
-              </div>
+              <div className="text-sm text-muted-foreground">Active personnel on record.</div>
             </div>
+            <div className="p-5 rounded-xl border border-border bg-card shadow-sm">
+              <div className="flex items-center justify-between mb-2">
+                <span className="font-semibold text-foreground text-sm">Pending Leave</span>
+                <span className="text-lg font-bold text-amber-600">{pendingLeaves}</span>
+              </div>
+              <div className="text-sm text-muted-foreground">Leave requests awaiting approval.</div>
+            </div>
+          </div>
         </SectionCard>
       )}
 

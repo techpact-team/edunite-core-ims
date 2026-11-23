@@ -762,11 +762,7 @@ export function HRCustomizer() {
                 </div>
               </div>
 
-              <SectionCard
-                title="Form Responses"
-                icon={MessageCircle}
-                bodyClassName="space-y-3"
-              >
+              <SectionCard title="Form Responses" icon={MessageCircle} bodyClassName="space-y-3">
                 {(() => {
                   const form = state.hrForms.find((f) => f.id === viewFormId!);
                   const responses = responsesForForm(viewFormId);

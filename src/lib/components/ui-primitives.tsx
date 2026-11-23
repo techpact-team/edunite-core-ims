@@ -310,7 +310,11 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 export function PrimaryButton(props: ButtonProps) {
   const { children, className = "", icon, size, ...rest } = props;
   const sizeClass =
-    size === "sm" ? "px-2.5 py-1 text-xs" : size === "lg" ? "px-5 py-3 text-base" : "px-4 py-2.5 text-[15px]";
+    size === "sm"
+      ? "px-2.5 py-1 text-xs"
+      : size === "lg"
+        ? "px-5 py-3 text-base"
+        : "px-4 py-2.5 text-[15px]";
   return (
     <button
       className={`rounded-md bg-primary text-primary-foreground font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1.5 w-full sm:w-auto ${sizeClass} ${className}`}
@@ -325,7 +329,11 @@ export function PrimaryButton(props: ButtonProps) {
 export function SecondaryButton(props: ButtonProps) {
   const { children, className = "", icon, size, ...rest } = props;
   const sizeClass =
-    size === "sm" ? "px-2.5 py-1 text-xs" : size === "lg" ? "px-5 py-3 text-base" : "px-3.5 py-2 text-[15px]";
+    size === "sm"
+      ? "px-2.5 py-1 text-xs"
+      : size === "lg"
+        ? "px-5 py-3 text-base"
+        : "px-3.5 py-2 text-[15px]";
   return (
     <button
       className={`rounded-md bg-secondary text-secondary-foreground font-semibold hover:bg-secondary/80 transition-colors flex items-center justify-center gap-1.5 w-full sm:w-auto ${sizeClass} ${className}`}

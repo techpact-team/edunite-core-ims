@@ -268,34 +268,34 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-base">
           <div className="bg-muted/30 rounded-lg p-5 border border-border">
-              <div className="text-muted-foreground text-sm uppercase tracking-wide mb-2">
-                Your Role
-              </div>
-              <div className="font-semibold text-foreground text-base">
-                {currentUser.role.replace(/_/g, " ")}
-              </div>
-              <div className="text-sm text-muted-foreground mt-2">
-                Designation: {designationLabel(currentUser.financeDesignation)}
-              </div>
-              <div className="text-sm text-muted-foreground mt-2">
-                Department:{" "}
-                {state.departments.find((d) => d.id === currentUser.departmentId)?.name ?? "—"}
-              </div>
+            <div className="text-muted-foreground text-sm uppercase tracking-wide mb-2">
+              Your Role
             </div>
-            <div className="bg-muted/30 rounded-lg p-5 border border-border">
-              <div className="text-muted-foreground text-sm uppercase tracking-wide mb-2">
-                Can Create Requests
-              </div>
-              <div
-                className={`font-semibold ${isFinanceVolunteer ? "text-destructive" : "text-emerald-600"} text-base`}
-              >
-                {isFinanceVolunteer ? "No — Documentation Only" : "Yes"}
-              </div>
+            <div className="font-semibold text-foreground text-base">
+              {currentUser.role.replace(/_/g, " ")}
             </div>
-            <div className="bg-muted/30 rounded-lg p-5 border border-border">
-              <div className="text-muted-foreground text-sm uppercase tracking-wide mb-2">
-                Can Approve Payments
-              </div>
+            <div className="text-sm text-muted-foreground mt-2">
+              Designation: {designationLabel(currentUser.financeDesignation)}
+            </div>
+            <div className="text-sm text-muted-foreground mt-2">
+              Department:{" "}
+              {state.departments.find((d) => d.id === currentUser.departmentId)?.name ?? "—"}
+            </div>
+          </div>
+          <div className="bg-muted/30 rounded-lg p-5 border border-border">
+            <div className="text-muted-foreground text-sm uppercase tracking-wide mb-2">
+              Can Create Requests
+            </div>
+            <div
+              className={`font-semibold ${isFinanceVolunteer ? "text-destructive" : "text-emerald-600"} text-base`}
+            >
+              {isFinanceVolunteer ? "No — Documentation Only" : "Yes"}
+            </div>
+          </div>
+          <div className="bg-muted/30 rounded-lg p-5 border border-border">
+            <div className="text-muted-foreground text-sm uppercase tracking-wide mb-2">
+              Can Approve Payments
+            </div>
             <div
               className={`font-semibold ${canApprovePayments ? "text-emerald-600" : "text-destructive"} text-base`}
             >
@@ -415,7 +415,9 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
                       <span className="text-muted-foreground block text-sm">Requester</span>
-                      <span className="font-semibold text-foreground text-base">{req.requesterName}</span>
+                      <span className="font-semibold text-foreground text-base">
+                        {req.requesterName}
+                      </span>
                       <span className="text-sm text-muted-foreground block mt-2">
                         {req.departmentId} • {req.budgetLine}
                       </span>
@@ -426,12 +428,16 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                     </div>
                     <div>
                       <span className="text-muted-foreground block text-sm">Created</span>
-                      <span className="font-semibold text-foreground text-base">{req.createdAt}</span>
+                      <span className="font-semibold text-foreground text-base">
+                        {req.createdAt}
+                      </span>
                     </div>
                   </div>
 
                   <div className="p-4 bg-muted/50 rounded-lg">
-                    <span className="font-semibold text-foreground block mb-2 text-sm">Purpose:</span>
+                    <span className="font-semibold text-foreground block mb-2 text-sm">
+                      Purpose:
+                    </span>
                     <p className="text-base text-foreground">{req.purpose}</p>
                   </div>
 
@@ -487,8 +493,13 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                       <Eye className="w-4 h-4" /> Audit Trail
                     </span>
                     {req.approvalHistory.map((step, idx) => (
-                      <div key={idx} className="flex items-center gap-3 text-muted-foreground text-base">
-                        <span className="font-mono text-primary font-semibold text-base">{step.date}</span>
+                      <div
+                        key={idx}
+                        className="flex items-center gap-3 text-muted-foreground text-base"
+                      >
+                        <span className="font-mono text-primary font-semibold text-base">
+                          {step.date}
+                        </span>
                         <span className="w-0.5 h-0.5 rounded-full bg-muted-foreground" />
                         <span className="font-semibold text-foreground">{step.actorName}</span>
                         <span className="text-muted-foreground">({step.role}):</span>
@@ -554,7 +565,9 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div>
                       <span className="text-muted-foreground block text-sm">Requester</span>
-                      <span className="font-semibold text-foreground text-base">{req.requesterName}</span>
+                      <span className="font-semibold text-foreground text-base">
+                        {req.requesterName}
+                      </span>
                     </div>
                     <div>
                       <span className="text-muted-foreground block text-sm">Payee</span>
@@ -571,7 +584,9 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                   </div>
 
                   <div className="p-4 bg-muted/50 rounded-lg">
-                    <span className="font-semibold text-foreground block mb-2 text-sm">Purpose:</span>
+                    <span className="font-semibold text-foreground block mb-2 text-sm">
+                      Purpose:
+                    </span>
                     <p className="text-base text-foreground">{req.purpose}</p>
                   </div>
 
@@ -726,10 +741,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
             ) : (
               <div className="space-y-3">
                 {readyForPayment.map((req) => (
-                  <div
-                    key={req.id}
-                    className="bg-muted/30 rounded-lg p-3 border border-border "
-                  >
+                  <div key={req.id} className="bg-muted/30 rounded-lg p-3 border border-border ">
                     <div className="flex items-center justify-between mb-2">
                       <RefChip>{req.reference}</RefChip>
                       <span className="font-bold text-foreground">
@@ -844,10 +856,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                     req.paymentDetails && req.status === "Paid & Reconciled",
                   );
                   return (
-                    <div
-                      key={req.id}
-                      className="bg-muted/30 rounded-lg p-3 border border-border "
-                    >
+                    <div key={req.id} className="bg-muted/30 rounded-lg p-3 border border-border ">
                       <div className="flex items-center justify-between mb-2">
                         <RefChip>{req.reference}</RefChip>
                         <span className="font-bold text-foreground">
@@ -1025,7 +1034,9 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                       <td className="p-4 text-base">{r.paymentDetails!.paymentMethod}</td>
                       <td className="p-4 text-base">{r.paymentDetails!.processedBy}</td>
                       <td className="p-4 font-mono text-base">{r.paymentDetails!.processedDate}</td>
-                      <td className="p-4 font-mono text-base">{r.paymentDetails!.paymentEvidenceRef}</td>
+                      <td className="p-4 font-mono text-base">
+                        {r.paymentDetails!.paymentEvidenceRef}
+                      </td>
                       <td className="p-4">
                         <StatusBadge status={r.status} />
                       </td>
@@ -1046,31 +1057,33 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
             <EmptyState message="No requests with approval history yet." />
           ) : (
             <div className="space-y-3">
-          {allWithHistory.map((r) => (
-            <div key={r.id} className="bg-card border border-border rounded-xl p-4 text-base">
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-3">
-                  <RefChip>{r.reference}</RefChip>
-                  <span className="font-bold text-foreground">{r.payee}</span>
-                </div>
-                <StatusBadge status={r.status} />
-              </div>
-              <div className="text-sm text-muted-foreground mb-3">
-                {r.currency} {r.amount.toLocaleString()} • {r.requesterName} • {r.createdAt}
-              </div>
-              <div className="space-y-2">
-                {r.approvalHistory.map((step, idx) => (
-                  <div key={idx} className="flex items-center gap-3 text-base">
-                    <span className="font-mono text-primary font-semibold text-base">{step.date}</span>
-                    <span className="w-0.5 h-0.5 rounded-full bg-muted-foreground" />
-                    <span className="font-semibold text-sm">{step.actorName}</span>
-                    <span className="text-muted-foreground text-sm">({step.role}):</span>
-                    <span className="text-base">{step.comments}</span>
+              {allWithHistory.map((r) => (
+                <div key={r.id} className="bg-card border border-border rounded-xl p-4 text-base">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-3">
+                      <RefChip>{r.reference}</RefChip>
+                      <span className="font-bold text-foreground">{r.payee}</span>
+                    </div>
+                    <StatusBadge status={r.status} />
                   </div>
-                ))}
-              </div>
-            </div>
-          ))}
+                  <div className="text-sm text-muted-foreground mb-3">
+                    {r.currency} {r.amount.toLocaleString()} • {r.requesterName} • {r.createdAt}
+                  </div>
+                  <div className="space-y-2">
+                    {r.approvalHistory.map((step, idx) => (
+                      <div key={idx} className="flex items-center gap-3 text-base">
+                        <span className="font-mono text-primary font-semibold text-base">
+                          {step.date}
+                        </span>
+                        <span className="w-0.5 h-0.5 rounded-full bg-muted-foreground" />
+                        <span className="font-semibold text-sm">{step.actorName}</span>
+                        <span className="text-muted-foreground text-sm">({step.role}):</span>
+                        <span className="text-base">{step.comments}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </SectionCard>
@@ -1090,7 +1103,9 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
           <div className="flex items-start gap-3">
             <Plus className="w-6 h-6 text-primary shrink-0" />
             <div>
-              <h4 className="font-bold text-foreground text-xl tracking-tight">New Financial Request</h4>
+              <h4 className="font-bold text-foreground text-xl tracking-tight">
+                New Financial Request
+              </h4>
               <p className="text-sm text-muted-foreground mt-1">
                 One reference is assigned per request and retained throughout its lifecycle — from
                 submission through approval, payment, and records.
@@ -1185,7 +1200,10 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
               />
             </Field>
             <div className="flex justify-end gap-3 pt-4 border-t border-border">
-              <SecondaryButton onClick={() => setCreateOpen(false)} className="text-base px-5 py-2.5">
+              <SecondaryButton
+                onClick={() => setCreateOpen(false)}
+                className="text-base px-5 py-2.5"
+              >
                 Cancel
               </SecondaryButton>
               <PrimaryButton type="submit" className="text-base px-5 py-2.5">
@@ -1203,8 +1221,6 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
       </div>
     );
   };
-
-
 
   return (
     <div className="space-y-6">
