@@ -9,15 +9,14 @@
  * Every notification is validated server-side, logged with its delivery
  * result, and never exposes mail API tokens or sensitive message content.
  */
-import { z } from "zod";
+import { EMAIL_RE, announcementSchema, type AnnouncementResult } from "./notification-schemas";
 import { notificationEmail } from "./mail-templates.server";
 import { sendMail } from "./mail.server";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
 export type DeliveryResult = {
-  email?: { success: boolean; messageId?: string; error?: string } | undefined;
-  inApp?: { success: boolean; error?: string } | undefined;
+  email?:
+    { success: boolean; messageId?: string | undefined; error?: string | undefined } | undefined;
+  inApp?: { success: boolean; error?: string | undefined } | undefined;
 };
 
 async function emailFor(opts: {
@@ -25,7 +24,7 @@ async function emailFor(opts: {
   name: string;
   title: string;
   message: string;
-}): Promise<DeliveryResult["email"]> {
+}): Promise<NonNullable<DeliveryResult["email"]>> {
   if (!EMAIL_RE.test(opts.to)) {
     return { success: false, error: "The recipient email address is not valid." };
   }
@@ -38,7 +37,10 @@ async function emailFor(opts: {
       "https://emis.edunite2serve.org",
   });
   const res = await sendMail({ to: opts.to, subject, html });
-  return { success: res.success, messageId: res.messageId, error: res.error };
+  const result: NonNullable<DeliveryResult["email"]> = { success: res.success };
+  if (res.messageId !== undefined) result.messageId = res.messageId;
+  if (res.error !== undefined) result.error = res.error;
+  return result;
 }
 
 /** Store an in-app notification for one staff member. */
@@ -46,26 +48,29 @@ export async function storeInAppNotification(opts: {
   staffId: string;
   type: string;
   message: string;
-  workId?: string | null;
+  workId?: string | null | undefined;
   adminClient: any;
-}): Promise<DeliveryResult["inApp"]> {
-  const { error } = await opts.adminClient.from("emis_notifications").insert({
+}): Promise<NonNullable<DeliveryResult["inApp"]>> {
+  const insert: Record<string, unknown> = {
     recipient_staff_id: opts.staffId,
     notification_type: opts.type,
     message: opts.message.slice(0, 500),
-    ...(opts.workId ? { work_id: opts.workId } : {}),
-  });
-  return { success: !error, error: error?.message };
+  };
+  if (opts.workId) insert["work_id"] = opts.workId;
+  const { error } = await opts.adminClient.from("emis_notifications").insert(insert);
+  const result: NonNullable<DeliveryResult["inApp"]> = { success: !error };
+  if (error?.message) result.error = error.message;
+  return result;
 }
 
 /** Send one notification over both channels for a single staff member. */
 export async function notifyStaffMember(opts: {
   staffId: string;
-  email?: string | null;
-  name?: string | null;
+  email?: string | null | undefined;
+  name?: string | null | undefined;
   type: string;
   message: string;
-  workId?: string | null;
+  workId?: string | null | undefined;
   includeEmail?: boolean;
   adminClient: any;
 }): Promise<DeliveryResult> {
@@ -90,12 +95,7 @@ export async function notifyStaffMember(opts: {
 
 /* ---------------- Administrator announcement broadcast ---------------- */
 
-export const announcementSchema = z.object({
-  title: z.string().min(3).max(120),
-  message: z.string().min(3).max(4000),
-  /** Unique key so a retry or double-click never re-sends the same message. */
-  idempotencyKey: z.string().min(8).max(80),
-});
+export { announcementSchema };
 
 type AnnouncementRecipient = {
   staff_id: string;
@@ -109,9 +109,9 @@ const recentAnnouncements = new Map<string, number>();
 const DEDUPE_WINDOW_MS = 10 * 60 * 1000;
 
 export async function broadcastAnnouncement(
-  data: z.infer<typeof announcementSchema>,
+  data: { title: string; message: string; idempotencyKey: string },
   adminClient: any,
-): Promise<{ ok: boolean; recipientCount?: number; error?: string; delivery?: unknown }> {
+): Promise<AnnouncementResult> {
   const now = Date.now();
   const prior = recentAnnouncements.get(data.idempotencyKey);
   if (prior && now - prior < DEDUPE_WINDOW_MS) {
