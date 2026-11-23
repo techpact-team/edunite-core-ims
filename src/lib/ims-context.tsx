@@ -13,8 +13,10 @@ import {
   HRForm,
   HRFormResponse,
   MealPlan,
+  MealPlanStatus,
   MealIndicator,
   MealMonitoringRecord,
+  MealRecordStatus,
   MealEvaluationRecord,
   MealLearningRecord,
   MealReport,
@@ -905,10 +907,6 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     toast.success(`Response submitted to "${form.title}".`);
   };
 
-  const closeHRFormResponse = (_responseId: string) => {
-    // Reserved hook for workflow completion on specific HR form responses
-  };
-
   /* ------------------------------------------------------------------ */
   /* MEAL — Monitoring, Evaluation, Accountability & Learning           */
   /* ------------------------------------------------------------------ */
@@ -1305,7 +1303,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       l.id === learningId
         ? {
             ...l,
-            status: (decision === "Approved" ? "Approved" : "Returned") as MealPlanStatus,
+            status: (decision === "Approved" ? "Approved" : "Returned") as MealLearningRecord["status"],
             reviewedBy: currentUser.employeeId,
             reviewedAt: now,
           }
@@ -1514,7 +1512,6 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
         submitFinancialRequest,
         advanceFinancialRequest,
         disbursePayment,
-        recordPaymentOutcome,
         submitGrievance,
         submitProcurement,
         uploadEmployeeDoc,
