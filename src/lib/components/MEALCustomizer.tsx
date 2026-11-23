@@ -12,7 +12,7 @@ import {
   Copy,
   Send,
   Settings,
-  Responses,
+  MessageCircle,
   Eye,
   ChevronUp,
   ChevronDown,
@@ -734,7 +734,7 @@ export function MEALCustomizer() {
 
               <SectionCard
                 title="Form Responses"
-                icon={Responses}
+                icon={MessageCircle}
                 bodyClassName="space-y-3"
               >
                 {(() => {
@@ -856,7 +856,7 @@ export function MEALCustomizer() {
               <SectionCard
                 title="All Form Responses"
                 description="Responses across all published MEAL forms"
-                icon={Responses}
+                icon={MessageCircle}
               >
                 {allResponses.length === 0 ? (
                   <EmptyState message="No responses across all forms." />

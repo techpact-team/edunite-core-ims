@@ -600,36 +600,36 @@ export function MEALModule() {
         {state.mealEvaluationRecords.length === 0 ? (
           <EmptyState message="No evaluations yet." hint="Create your first evaluation." />
         ) : (
-          state.mealEvaluationRecords.map((eval) => {
-            const canReview = eval.status === "Draft" || eval.status === "Submitted";
+          state.mealEvaluationRecords.map((evaluation) => {
+            const canReview = evaluation.status === "Draft" || evaluation.status === "Submitted";
             return (
-              <div key={eval.id} className="p-4 rounded-lg border border-border bg-card space-y-3 text-xs">
+              <div key={evaluation.id} className="p-4 rounded-lg border border-border bg-card space-y-3 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <RefChip>{eval.reference}</RefChip>
-                    <span className="font-semibold text-foreground">{eval.evaluationType}</span>
+                    <RefChip>{evaluation.reference}</RefChip>
+                    <span className="font-semibold text-foreground">{evaluation.evaluationType}</span>
                   </div>
-                  <StatusBadge status={eval.status} />
+                  <StatusBadge status={evaluation.status} />
                 </div>
                 <div className="text-[11px] text-muted-foreground">
-                  Evaluation Date: {eval.evaluationDate} â€¢ By: {eval.evaluatedByName}
+                  Evaluation Date: {evaluation.evaluationDate} • By: {evaluation.evaluatedByName}
                 </div>
-                <div className="text-[11px] text-muted-foreground">{eval.findings}</div>
-                {eval.keyResults && (
-                  <div className="text-[11px] text-foreground"><strong>Key Results:</strong> {eval.keyResults}</div>
+                <div className="text-[11px] text-muted-foreground">{evaluation.findings}</div>
+                {evaluation.keyResults && (
+                  <div className="text-[11px] text-foreground"><strong>Key Results:</strong> {evaluation.keyResults}</div>
                 )}
-                {eval.challenges && (
-                  <div className="text-[11px] text-foreground"><strong>Challenges:</strong> {eval.challenges}</div>
+                {evaluation.challenges && (
+                  <div className="text-[11px] text-foreground"><strong>Challenges:</strong> {evaluation.challenges}</div>
                 )}
-                {eval.recommendations && (
-                  <div className="text-[11px] text-foreground"><strong>Recommendations:</strong> {eval.recommendations}</div>
+                {evaluation.recommendations && (
+                  <div className="text-[11px] text-foreground"><strong>Recommendations:</strong> {evaluation.recommendations}</div>
                 )}
                 <div className="flex gap-2 pt-2 border-t border-border">
                   {canReview && isMEALReviewer && (
                     <div className="flex gap-1">
-                      <PrimaryButton size="sm" onClick={() => reviewMealEvaluation(eval.id, "Approved", "Approved.")}>Approve</PrimaryButton>
-                      <SecondaryButton size="sm" onClick={() => reviewMealEvaluation(eval.id, "Returned", "Returned.")} className="text-destructive hover:bg-destructive/10">Return</SecondaryButton>
-                      <SecondaryButton size="sm" onClick={() => reviewMealEvaluation(eval.id, "Rejected", "Rejected.")} className="text-destructive hover:bg-destructive/10">Reject</SecondaryButton>
+                      <PrimaryButton size="sm" onClick={() => reviewMealEvaluation(evaluation.id, "Approved", "Approved.")}>Approve</PrimaryButton>
+                      <SecondaryButton size="sm" onClick={() => reviewMealEvaluation(evaluation.id, "Returned", "Returned.")} className="text-destructive hover:bg-destructive/10">Return</SecondaryButton>
+                      <SecondaryButton size="sm" onClick={() => reviewMealEvaluation(evaluation.id, "Rejected", "Rejected.")} className="text-destructive hover:bg-destructive/10">Reject</SecondaryButton>
                     </div>
                   )}
                 </div>
@@ -813,4 +813,6 @@ export function MEALModule() {
 }
 
 export default MEALModule;
+
+
 

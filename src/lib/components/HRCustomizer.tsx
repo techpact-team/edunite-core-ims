@@ -13,7 +13,7 @@ import {
   MoreVertical,
   Send,
   Settings,
-  Responses,
+  MessageCircle,
   SendHorizontal,
   Eye,
   ArrowUpDown,
@@ -758,7 +758,7 @@ export function HRCustomizer() {
 
               <SectionCard
                 title="Form Responses"
-                icon={Responses}
+                icon={MessageCircle}
                 bodyClassName="space-y-3"
               >
                 {(() => {
@@ -886,7 +886,7 @@ export function HRCustomizer() {
               <SectionCard
                 title="All Form Responses"
                 description="Responses across all published forms"
-                icon={Responses}
+                icon={MessageCircle}
               >
                 {allResponses.length === 0 ? (
                   <EmptyState message="No responses across all forms." />
