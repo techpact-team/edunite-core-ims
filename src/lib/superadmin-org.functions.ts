@@ -372,6 +372,85 @@ export const archiveDepartmentFn = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const deleteDepartmentFn = createServerFn({ method: "POST" })
+  .validator((d) =>
+    z
+      .object({
+        code: z.string(),
+        unenrollStaff: z.boolean().default(false),
+        actorId: z.string().default("Super Admin"),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const supabaseAdmin = await getAdmin();
+    if (!supabaseAdmin) return { ok: false, error: "Cloud backend not configured." };
+
+    // Check if staff are enrolled
+    const { count } = await supabaseAdmin
+      .from("emis_staff")
+      .select("*", { count: "exact", head: true })
+      .eq("department_code", data.code);
+
+    if ((count ?? 0) > 0 && !data.unenrollStaff) {
+      return {
+        ok: false,
+        error: `Cannot delete department ${data.code} because ${count} staff member(s) are still enrolled. Please transfer or un-enroll them first.`,
+        hasStaff: true,
+        staffCount: count,
+      };
+    }
+
+    // 1. If unenrollStaff is true or staff exist, un-enroll them first
+    if ((count ?? 0) > 0) {
+      await supabaseAdmin
+        .from("emis_staff")
+        .update({
+          department_code: null,
+          department_name: null,
+          dashboard_key: null,
+          dashboard_name: null,
+        })
+        .eq("department_code", data.code);
+
+      await supabaseAdmin
+        .from("emis_staff_department_assignments")
+        .delete()
+        .eq("department_code", data.code);
+    }
+
+    // 2. Remove role assignments linked to this department
+    await supabaseAdmin
+      .from("emis_staff_role_assignments")
+      .delete()
+      .eq("scope_id", data.code);
+
+    // 3. Delete organizational roles for this department
+    await supabaseAdmin
+      .from("emis_org_roles")
+      .delete()
+      .eq("department_code", data.code);
+
+    // 4. Delete department record
+    const { error } = await supabaseAdmin
+      .from("emis_departments")
+      .delete()
+      .eq("code", data.code);
+
+    if (error) return { ok: false, error: error.message };
+
+    await audit(
+      supabaseAdmin,
+      "DEPARTMENT_DELETED",
+      data.actorId,
+      data.code,
+      "DEPARTMENT",
+      `Permanently deleted department ${data.code}.`,
+    );
+
+    return { ok: true, message: `Department ${data.code} deleted successfully.` };
+  });
+
 /* ------------------------------------------------------------------ */
 /* 2. Staff Directory (Creation without automatic department)         */
 /* ------------------------------------------------------------------ */
@@ -385,6 +464,7 @@ export const addStaffFn = createServerFn({ method: "POST" })
         email: z.string().email("Valid email required").nullable().optional().or(z.literal("")),
         phone: z.string().max(30).nullable().optional(),
         position: z.string().max(120).default("Staff Member"),
+        departmentCode: z.string().nullable().optional(),
         status: z.enum(["active", "inactive"]).default("active"),
         actorId: z.string().default("Super Admin"),
       })
@@ -442,7 +522,22 @@ export const addStaffFn = createServerFn({ method: "POST" })
       }
     }
 
-    // Insert staff record — NOT assigned to a department yet
+    // Resolve optional department
+    let targetDeptCode: string | null = null;
+    let targetDeptName: string | null = null;
+    if (data.departmentCode && data.departmentCode.trim()) {
+      const { data: dept } = await supabaseAdmin
+        .from("emis_departments")
+        .select("code, name")
+        .eq("code", data.departmentCode.trim())
+        .maybeSingle();
+      if (dept) {
+        targetDeptCode = dept.code;
+        targetDeptName = dept.name;
+      }
+    }
+
+    // Insert staff record
     const { data: inserted, error } = await supabaseAdmin
       .from("emis_staff")
       .insert({
@@ -451,8 +546,8 @@ export const addStaffFn = createServerFn({ method: "POST" })
         position: data.position.trim(),
         email: cleanEmail,
         phone: data.phone?.trim() || null,
-        department_code: null,
-        department_name: null,
+        department_code: targetDeptCode,
+        department_name: targetDeptName,
         dashboard_key: null,
         dashboard_name: null,
         status: data.status,
@@ -462,7 +557,193 @@ export const addStaffFn = createServerFn({ method: "POST" })
 
     if (error) return { ok: false, error: error.message };
 
+    if (targetDeptCode) {
+      await supabaseAdmin.from("emis_staff_department_assignments").insert({
+        staff_id: finalStaffId,
+        department_code: targetDeptCode,
+        is_primary: true,
+      });
+    }
+
     await audit(
+      supabaseAdmin,
+      "STAFF_RECORD_CREATED",
+      data.actorId,
+      finalStaffId,
+      "STAFF",
+      `Registered staff record ${finalStaffId} (${data.fullName.trim()}) in central directory.${targetDeptCode ? ` Enrolled in ${targetDeptName} (${targetDeptCode}).` : ""}`,
+    );
+
+    return {
+      ok: true,
+      staffId: finalStaffId,
+      departmentCode: targetDeptCode,
+      message: targetDeptCode
+        ? "Staff member registered and enrolled in department. Next: assign a role in that department."
+        : "Staff member added successfully. You can now enroll them in a department.",
+      staff: inserted,
+    };
+  });
+
+export const deleteStaffFn = createServerFn({ method: "POST" })
+  .validator((d) =>
+    z
+      .object({
+        staffId: z.string(),
+        actorId: z.string().default("Super Admin"),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const supabaseAdmin = await getAdmin();
+    if (!supabaseAdmin) return { ok: false, error: "Cloud backend not configured." };
+
+    // 1. Fetch staff
+    const { data: staff, error: fetchErr } = await supabaseAdmin
+      .from("emis_staff")
+      .select("*")
+      .eq("staff_id", data.staffId)
+      .maybeSingle();
+
+    if (fetchErr || !staff) {
+      return { ok: false, error: `Staff record ${data.staffId} not found.` };
+    }
+
+    // 2. Protect primary super admin
+    const { data: adminGrants } = await supabaseAdmin
+      .from("emis_access_grants")
+      .select("staff_id")
+      .eq("permission", "system.super_admin.access");
+
+    const isSuperAdmin = (adminGrants ?? []).some((g: any) => g.staff_id === data.staffId);
+    if (isSuperAdmin && (adminGrants ?? []).length <= 1) {
+      return {
+        ok: false,
+        error: "Cannot delete the sole remaining Super Admin account in the system.",
+      };
+    }
+
+    // 3. Clear department lead references
+    await supabaseAdmin
+      .from("emis_departments")
+      .update({ lead_staff_id: null })
+      .eq("lead_staff_id", data.staffId);
+
+    // 4. Delete access grants
+    await supabaseAdmin
+      .from("emis_access_grants")
+      .delete()
+      .eq("staff_id", data.staffId);
+
+    // 5. Delete role assignments
+    await supabaseAdmin
+      .from("emis_staff_role_assignments")
+      .delete()
+      .eq("staff_id", data.staffId);
+
+    // 6. Delete department assignments
+    await supabaseAdmin
+      .from("emis_staff_department_assignments")
+      .delete()
+      .eq("staff_id", data.staffId);
+
+    // 7. Delete invitations
+    await supabaseAdmin
+      .from("emis_invitations")
+      .delete()
+      .eq("staff_id", data.staffId);
+
+    // 8. Delete auth account and binding
+    const { data: binding } = await supabaseAdmin
+      .from("emis_staff_auth_bindings")
+      .select("auth_user_id")
+      .eq("staff_id", data.staffId)
+      .maybeSingle();
+
+    if (binding?.auth_user_id) {
+      try {
+        await supabaseAdmin.auth.admin.deleteUser(binding.auth_user_id);
+      } catch (authErr) {
+        console.warn("[deleteStaffFn] auth user deletion warning:", authErr);
+      }
+      await supabaseAdmin
+        .from("emis_staff_auth_bindings")
+        .delete()
+        .eq("staff_id", data.staffId);
+    }
+
+    // 9. Delete staff directory entry
+    const { error: delErr } = await supabaseAdmin
+      .from("emis_staff")
+      .delete()
+      .eq("staff_id", data.staffId);
+
+    if (delErr) {
+      return { ok: false, error: delErr.message };
+    }
+
+    await audit(
+      supabaseAdmin,
+      "STAFF_RECORD_DELETED",
+      data.actorId,
+      data.staffId,
+      "STAFF",
+      `Deleted staff record ${staff.full_name} (${data.staffId}).`,
+    );
+
+    return {
+      ok: true,
+      message: `Staff member ${staff.full_name} (${data.staffId}) deleted successfully.`,
+    };
+  });
+
+export const unenrollStaffFromDepartmentFn = createServerFn({ method: "POST" })
+  .validator((d) =>
+    z
+      .object({
+        staffId: z.string(),
+        actorId: z.string().default("Super Admin"),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    const supabaseAdmin = await getAdmin();
+    if (!supabaseAdmin) return { ok: false, error: "Cloud backend not configured." };
+
+    // Update staff row to clear dept & role/dashboard
+    await supabaseAdmin
+      .from("emis_staff")
+      .update({
+        department_code: null,
+        department_name: null,
+        dashboard_key: null,
+        dashboard_name: null,
+      })
+      .eq("staff_id", data.staffId);
+
+    // Delete department assignments
+    await supabaseAdmin
+      .from("emis_staff_department_assignments")
+      .delete()
+      .eq("staff_id", data.staffId);
+
+    // Delete role assignments
+    await supabaseAdmin
+      .from("emis_staff_role_assignments")
+      .delete()
+      .eq("staff_id", data.staffId);
+
+    await audit(
+      supabaseAdmin,
+      "STAFF_UNENROLLED",
+      data.actorId,
+      data.staffId,
+      "STAFF",
+      `Un-enrolled staff member ${data.staffId} from department.`,
+    );
+
+    return { ok: true, message: "Staff member un-enrolled from department." };
+  });
       supabaseAdmin,
       "STAFF_RECORD_CREATED",
       data.actorId,

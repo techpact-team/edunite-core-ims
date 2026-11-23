@@ -21,13 +21,17 @@ import {
   X,
   Loader2,
   ArrowRight,
+  Trash2,
+  UserMinus,
 } from "lucide-react";
 import type { SuperAdminStaffItem } from "@/lib/superadmin.functions";
 import {
   getEmisDepartmentsFn,
   addStaffFn,
   updateStaffFn,
+  deleteStaffFn,
   enrollStaffInDepartmentFn,
+  unenrollStaffFromDepartmentFn,
   getOrgRolesFn,
   assignRoleToStaffFn,
   validateStaffForInvitationFn,
@@ -71,6 +75,7 @@ export function UserManagementTab({
     email: "",
     phone: "",
     position: "Staff Member",
+    departmentCode: "",
     status: "active" as "active" | "inactive",
   });
 
@@ -82,6 +87,8 @@ export function UserManagementTab({
 
   const [assignRoleStaff, setAssignRoleStaff] = useState<SuperAdminStaffItem | null>(null);
   const [selectedRoleId, setSelectedRoleId] = useState("");
+
+  const [staffToDelete, setStaffToDelete] = useState<SuperAdminStaffItem | null>(null);
 
   const [invitationSummary, setInvitationSummary] = useState<{
     staffId: string;
@@ -96,6 +103,7 @@ export function UserManagementTab({
   const getDepartments = useServerFn(getEmisDepartmentsFn);
   const getRoles = useServerFn(getOrgRolesFn);
   const addStaff = useServerFn(addStaffFn);
+  const deleteStaff = useServerFn(deleteStaffFn);
   const enrollDept = useServerFn(enrollStaffInDepartmentFn);
   const assignRole = useServerFn(assignRoleToStaffFn);
   const validateInvite = useServerFn(validateStaffForInvitationFn);
@@ -154,28 +162,57 @@ export function UserManagementTab({
           email: staffForm.email.trim() || undefined,
           phone: staffForm.phone.trim() || undefined,
           position: staffForm.position.trim(),
+          departmentCode: staffForm.departmentCode.trim() || undefined,
           status: staffForm.status,
         },
       });
 
       if (res.ok) {
-        setActionMessage({
-          type: "success",
-          text:
-            res.message ||
-            "Staff member added successfully. You can now assign them to a department.",
-        });
         toast.success(res.message || "Staff member added successfully.");
         setShowAddStaffModal(false);
+
+        const createdStaffId = res.staffId;
+        const createdDeptCode = res.departmentCode;
+
         setStaffForm({
           fullName: "",
           staffId: "",
           email: "",
           phone: "",
           position: "Staff Member",
+          departmentCode: "",
           status: "active",
         });
         onRefresh();
+
+        // If enrolled in a department, automatically trigger step 2 (role assignment)
+        if (createdDeptCode) {
+          const deptRoles = roles.filter((r) => r.departmentCode === createdDeptCode);
+          if (deptRoles.length > 0) {
+            setAssignRoleStaff({
+              staffId: createdStaffId,
+              fullName: staffForm.fullName.trim(),
+              position: staffForm.position.trim(),
+              email: staffForm.email.trim() || null,
+              phone: staffForm.phone.trim() || null,
+              departmentCode: createdDeptCode,
+              departmentName:
+                departments.find((d) => d.code === createdDeptCode)?.name || createdDeptCode,
+              dashboardKey: null,
+              dashboardName: null,
+              region: null,
+              status: staffForm.status,
+              authUserId: null,
+              isActive: false,
+              boundAt: null,
+              twoFactorEnrolled: false,
+              invitationStatus: "none",
+              invitationExpiresAt: null,
+            });
+            setSelectedRoleId(deptRoles[0].roleId);
+            toast.info(`Step 2: Assign a role for ${staffForm.fullName} in ${createdDeptCode}.`);
+          }
+        }
       } else {
         setActionMessage({ type: "error", text: res.error || "Failed to add staff member." });
         toast.error(res.error || "Failed to add staff member.");
@@ -188,7 +225,7 @@ export function UserManagementTab({
     }
   };
 
-  // Handle Department Assignment submission
+  // Handle Department Assignment submission (Step 1 -> Step 2)
   const handleAssignDeptSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!assignDeptStaff || !deptAssignmentForm.departmentCode) {
@@ -208,13 +245,24 @@ export function UserManagementTab({
       });
 
       if (res.ok) {
-        setActionMessage({
-          type: "success",
-          text: res.message || "Staff member assigned to department successfully.",
-        });
-        toast.success(res.message || "Staff member assigned to department successfully.");
+        toast.success(res.message || "Staff member enrolled in department successfully.");
+        const enrolledStaff = assignDeptStaff;
+        const targetDeptCode = deptAssignmentForm.departmentCode;
         setAssignDeptStaff(null);
         onRefresh();
+
+        // Step 2: Automatically prompt role assignment for this department
+        const deptRoles = roles.filter((r) => r.departmentCode === targetDeptCode);
+        if (deptRoles.length > 0) {
+          setAssignRoleStaff({
+            ...enrolledStaff,
+            departmentCode: targetDeptCode,
+            departmentName:
+              departments.find((d) => d.code === targetDeptCode)?.name || targetDeptCode,
+          });
+          setSelectedRoleId(deptRoles[0].roleId);
+          toast.info(`Step 2: Now assign a role & dashboard in ${targetDeptCode}.`);
+        }
       } else {
         setActionMessage({ type: "error", text: res.error || "Failed to assign department." });
         toast.error(res.error || "Failed to assign department.");
@@ -227,7 +275,7 @@ export function UserManagementTab({
     }
   };
 
-  // Handle Role Assignment submission
+  // Handle Role Assignment submission (Step 2 -> Step 3)
   const handleAssignRoleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!assignRoleStaff || !selectedRoleId) {
@@ -246,14 +294,17 @@ export function UserManagementTab({
       });
 
       if (res.ok) {
-        setActionMessage({
-          type: "success",
-          text: res.message || "Role assigned successfully.",
-        });
         toast.success(res.message || "Role assigned successfully.");
+        const configuredStaff = assignRoleStaff;
         setAssignRoleStaff(null);
         setSelectedRoleId("");
         onRefresh();
+
+        // Step 3: Automatically prompt invitation if email is present and not yet active
+        if (configuredStaff.email && !configuredStaff.authUserId) {
+          toast.info(`Step 3: Ready to send invitation email to ${configuredStaff.email}.`);
+          handleStartInvite(configuredStaff);
+        }
       } else {
         setActionMessage({ type: "error", text: res.error || "Failed to assign role." });
         toast.error(res.error || "Failed to assign role.");
@@ -261,6 +312,26 @@ export function UserManagementTab({
     } catch (err: any) {
       setActionMessage({ type: "error", text: err.message || "An error occurred." });
       toast.error(err.message || "An error occurred.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  // Handle Delete Staff submission
+  const handleDeleteStaffSubmit = async () => {
+    if (!staffToDelete) return;
+    setIsSubmitting(true);
+    try {
+      const res = await deleteStaff({ data: { staffId: staffToDelete.staffId } });
+      if (res.ok) {
+        toast.success(res.message || "Staff member deleted successfully.");
+        setStaffToDelete(null);
+        onRefresh();
+      } else {
+        toast.error(res.error || "Failed to delete staff member.");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Failed to delete staff member.");
     } finally {
       setIsSubmitting(false);
     }
@@ -619,6 +690,16 @@ export function UserManagementTab({
                               )}
                             </>
                           )}
+
+                          {/* 4. Delete Staff Record */}
+                          <button
+                            onClick={() => setStaffToDelete(s)}
+                            disabled={isSubmitting}
+                            title="Delete staff record"
+                            className="p-1.5 rounded-md border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -690,6 +771,24 @@ export function UserManagementTab({
                   onChange={(e) => setStaffForm({ ...staffForm, position: e.target.value })}
                   className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
                 />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Department (Optional — enroll now or leave unassigned)
+                </label>
+                <select
+                  value={staffForm.departmentCode}
+                  onChange={(e) => setStaffForm({ ...staffForm, departmentCode: e.target.value })}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
+                >
+                  <option value="">Leave Unassigned (Assign later)</option>
+                  {departments.map((d) => (
+                    <option key={d.code} value={d.code}>
+                      {d.name} ({d.code})
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div>
@@ -997,6 +1096,68 @@ export function UserManagementTab({
                   <>
                     <Send className="w-3.5 h-3.5" />
                     Send Invitation
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 5: DELETE STAFF CONFIRMATION */}
+      {staffToDelete && (
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[4px] flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-destructive flex items-center gap-2">
+                <Trash2 className="w-5 h-5" />
+                <span>Delete Staff Member</span>
+              </h3>
+              <button
+                onClick={() => setStaffToDelete(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-lg border border-destructive/20 bg-destructive/5 text-xs text-foreground space-y-2">
+              <p>
+                Are you sure you want to permanently delete{" "}
+                <strong className="text-destructive font-semibold">
+                  {staffToDelete.fullName}
+                </strong>{" "}
+                (<span className="font-mono">{staffToDelete.staffId}</span>)?
+              </p>
+              <p className="text-muted-foreground text-[11px]">
+                This will permanently remove their directory profile, department enrollments, role
+                assignments, access grants, and linked login account credentials.
+              </p>
+            </div>
+
+            <div className="pt-2 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setStaffToDelete(null)}
+                className="px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteStaffSubmit}
+                disabled={isSubmitting}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    Deleting…
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Permanently Delete
                   </>
                 )}
               </button>

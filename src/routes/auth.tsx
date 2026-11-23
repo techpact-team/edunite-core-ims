@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -16,7 +16,6 @@ import {
   ArrowRight,
   CheckCircle2,
   ShieldCheck,
-  Key,
   Sun,
   Moon,
 } from "lucide-react";
@@ -56,7 +55,7 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type Mode = "signin" | "forgot" | "reset-sent" | "reset" | "reset-done";
+type Mode = "signin" | "forgot" | "reset-sent" | "reset" | "reset-done" | "mfa";
 
 function AuthPage() {
   const navigate = useNavigate();
@@ -70,6 +69,10 @@ function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
+  const [factorId, setFactorId] = useState("");
+  const [challengeId, setChallengeId] = useState("");
+  const [mfaAttempts, setMfaAttempts] = useState(0);
 
   function clearError() {
     if (error) setError(null);
@@ -172,6 +175,43 @@ function AuthPage() {
     }
   }
 
+  async function handleMfaSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    clearError();
+    if (!mfaCode || mfaCode.length !== 6) {
+      setError("Please enter the 6-digit code from your authenticator app.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { error: verifyErr } = await supabase.auth.mfa.verify({
+        factorId,
+        challengeId,
+        code: mfaCode.trim(),
+      });
+      if (verifyErr) {
+        const newAttempts = mfaAttempts + 1;
+        setMfaAttempts(newAttempts);
+        if (newAttempts >= 3) {
+          await supabase.auth.signOut();
+          setMode("signin");
+          setMfaCode("");
+          setMfaAttempts(0);
+          setError("Too many failed verification attempts. Please sign in again.");
+        } else {
+          setError(`Invalid code. ${3 - newAttempts} attempt${3 - newAttempts === 1 ? "" : "s"} remaining.`);
+        }
+        return;
+      }
+      toast.success("Authentication successful. Redirecting to your dashboard...");
+      navigate({ to: "/app" });
+    } catch (unexpectedErr: any) {
+      setError(unexpectedErr?.message || "Verification failed. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     clearError();
@@ -191,8 +231,21 @@ function AuthPage() {
           );
           return;
         }
-        toast.success("Authentication successful. Redirecting to your dashboard...");
-        navigate({ to: "/app" });
+        // Check if MFA is enrolled
+        const { data: factorsData } = await supabase.auth.mfa.listFactors();
+        const totpFactor = factorsData?.totp?.[0];
+        if (totpFactor && totpFactor.status === "verified") {
+          // MFA required — initiate challenge
+          const { data: challengeData } = await supabase.auth.mfa.challenge({
+            factorId: totpFactor.factor_id,
+          });
+          setFactorId(totpFactor.factor_id);
+          setChallengeId(challengeData?.id ?? "");
+          setMode("mfa");
+        } else {
+          toast.success("Authentication successful. Redirecting to your dashboard...");
+          navigate({ to: "/app" });
+        }
       } else if (mode === "forgot") {
         const redirectTo =
           typeof window !== "undefined" ? `${window.location.origin}/auth` : undefined;
@@ -250,6 +303,7 @@ function AuthPage() {
               {mode === "reset-sent" && "Check your email"}
               {mode === "reset" && "Set your new password"}
               {mode === "reset-done" && "Password updated"}
+              {mode === "mfa" && "Two-factor verification"}
             </h2>
             <p className="text-xs text-muted-foreground mt-1">
               {mode === "signin" && "Enter your organizational credentials to continue"}
@@ -261,6 +315,7 @@ function AuthPage() {
                 "Choose a new password for your account. This secure link expires shortly"}
               {mode === "reset-done" &&
                 "Your password has been changed successfully. You can now sign in with your new password"}
+              {mode === "mfa" && "A second-factor challenge is required to access the system"}
             </p>
           </div>
 
@@ -367,6 +422,64 @@ function AuthPage() {
                 )}
               </button>
             </form>
+          ) : mode === "mfa" ? (
+            <form onSubmit={handleMfaSubmit} className="w-full flex flex-col gap-3.5" onChange={clearError}>
+              <div className="flex flex-col gap-1 text-left">
+                <label className="text-xs font-semibold text-foreground">
+                  Authenticator code
+                </label>
+                <p className="text-xs text-muted-foreground mb-1">
+                  Enter the 6-digit code from your authenticator app to complete sign-in.
+                </p>
+                <div className="relative flex items-center">
+                  <ShieldCheck className="absolute left-3 w-4 h-4 text-muted-foreground pointer-events-none" />
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]{6}"
+                    maxLength={6}
+                    value={mfaCode}
+                    onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, ""))}
+                    required
+                    autoFocus
+                    autoComplete="one-time-code"
+                    className="w-full h-10 pl-9 pr-3.5 rounded-lg bg-muted/50 border border-border/80 text-foreground text-xs placeholder:text-muted-foreground focus:bg-background focus:outline-none focus:border-primary transition-all tracking-widest font-mono"
+                    placeholder="000000"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={busy || mfaCode.length !== 6}
+                className="w-full h-11 mt-1 rounded-lg bg-primary hover:bg-primary/90 active:scale-95 text-white text-xs font-semibold shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              >
+                {busy ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <>
+                    <span>Verify identity</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+
+              <div className="text-center text-xs pt-1">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    await supabase.auth.signOut();
+                    setMode("signin");
+                    setMfaCode("");
+                    setMfaAttempts(0);
+                    clearError();
+                  }}
+                  className="inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground font-medium"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" /> Cancel and sign in again
+                </button>
+              </div>
+            </form>
           ) : (
             <form
               onSubmit={handleSubmit}
@@ -429,14 +542,7 @@ function AuthPage() {
 
               {/* Secondary Links */}
               {mode === "signin" && (
-                <div className="flex items-center justify-between pt-0.5 text-xs">
-                  <Link
-                    to="/setup"
-                    className="inline-flex items-center gap-1 font-semibold text-secondary hover:text-primary transition-colors focus:outline-none"
-                  >
-                    <Key className="w-3.5 h-3.5" />
-                    <span>Super Admin Setup</span>
-                  </Link>
+                <div className="flex items-center justify-end pt-0.5 text-xs">
                   <button
                     type="button"
                     onClick={() => {

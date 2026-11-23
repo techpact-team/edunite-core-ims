@@ -17,14 +17,22 @@ import {
   X,
   Loader2,
   Sparkles,
+  Trash2,
+  UserPlus,
+  UserMinus,
+  Send,
 } from "lucide-react";
 import {
   getEmisDepartmentsFn,
   saveDepartmentFn,
   archiveDepartmentFn,
+  deleteDepartmentFn,
   getOrgRolesFn,
   saveOrgRoleFn,
   assignRoleToStaffFn,
+  enrollStaffInDepartmentFn,
+  unenrollStaffFromDepartmentFn,
+  deleteStaffFn,
   OPERATIONAL_DASHBOARDS,
   PERMITTED_APPS_LIST,
   ALLOWED_ACTIONS_LIST,
@@ -36,9 +44,14 @@ import type { SuperAdminStaffItem } from "@/lib/superadmin.functions";
 interface DepartmentManagementTabProps {
   staffList: SuperAdminStaffItem[];
   onRefresh?: () => void;
+  onSendInvitation?: (staffId: string, email: string) => Promise<any>;
 }
 
-export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentManagementTabProps) {
+export function DepartmentManagementTab({
+  staffList,
+  onRefresh,
+  onSendInvitation,
+}: DepartmentManagementTabProps) {
   const [subTab, setSubTab] = useState<"departments" | "roles">("departments");
   const [departments, setDepartments] = useState<EmisDepartmentItem[]>([]);
   const [roles, setRoles] = useState<EmisOrgRoleItem[]>([]);
@@ -71,13 +84,24 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
   const [selectedStaffForRole, setSelectedStaffForRole] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  // New deletion & enrollment states
+  const [deptToDelete, setDeptToDelete] = useState<EmisDepartmentItem | null>(null);
+  const [unenrollStaffOnDeleteDept, setUnenrollStaffOnDeleteDept] = useState(false);
+  const [enrollStaffTargetDept, setEnrollStaffTargetDept] = useState<EmisDepartmentItem | null>(null);
+  const [selectedStaffToEnroll, setSelectedStaffToEnroll] = useState("");
+  const [staffToDelete, setStaffToDelete] = useState<SuperAdminStaffItem | null>(null);
+
   // Server functions
   const getDepartments = useServerFn(getEmisDepartmentsFn);
   const saveDepartment = useServerFn(saveDepartmentFn);
   const archiveDepartment = useServerFn(archiveDepartmentFn);
+  const deleteDept = useServerFn(deleteDepartmentFn);
   const getRoles = useServerFn(getOrgRolesFn);
   const saveRole = useServerFn(saveOrgRoleFn);
   const assignRole = useServerFn(assignRoleToStaffFn);
+  const enrollStaff = useServerFn(enrollStaffInDepartmentFn);
+  const unenrollStaff = useServerFn(unenrollStaffFromDepartmentFn);
+  const deleteStaff = useServerFn(deleteStaffFn);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -234,15 +258,163 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
 
       if (res.ok) {
         toast.success(res.message || "Role assigned successfully.");
+        const assignedStaffId = selectedStaffForRole;
         setAssignRoleTarget(null);
         setSelectedStaffForRole("");
         await loadData();
         onRefresh?.();
+
+        // Prompt invitation if staff is not active yet
+        const targetStaff = staffList.find((s) => s.staffId === assignedStaffId);
+        if (targetStaff && targetStaff.email && !targetStaff.authUserId && onSendInvitation) {
+          toast.info(
+            `Role assigned! Click "Send Invitation" on ${targetStaff.fullName}'s card to dispatch credentials.`,
+          );
+        }
       } else {
         toast.error(res.error || "Failed to assign role.");
       }
     } catch (err: any) {
       toast.error(err.message || "Assignment failed.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Handle Delete Department
+  const handleDeleteDepartment = async () => {
+    if (!deptToDelete) return;
+    setSubmitting(true);
+    try {
+      const res = await deleteDept({
+        data: {
+          code: deptToDelete.code,
+          unenrollStaff: unenrollStaffOnDeleteDept,
+        },
+      });
+
+      if (res.ok) {
+        toast.success(res.message || `Department ${deptToDelete.name} deleted.`);
+        setDeptToDelete(null);
+        setUnenrollStaffOnDeleteDept(false);
+        await loadData();
+        onRefresh?.();
+      } else {
+        toast.error(res.error || "Cannot delete department.");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Delete failed.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Handle Enroll Staff into Department
+  const handleEnrollStaff = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!enrollStaffTargetDept || !selectedStaffToEnroll) {
+      toast.error("Please select a staff member.");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await enrollStaff({
+        data: {
+          staffId: selectedStaffToEnroll,
+          departmentCode: enrollStaffTargetDept.code,
+        },
+      });
+
+      if (res.ok) {
+        toast.success(res.message || "Staff enrolled in department successfully.");
+        const enrolledStaffId = selectedStaffToEnroll;
+        const targetDept = enrollStaffTargetDept;
+        setEnrollStaffTargetDept(null);
+        setSelectedStaffToEnroll("");
+        await loadData();
+        onRefresh?.();
+
+        // Prompt to assign role in this department next
+        const deptRoles = roles.filter((r) => r.departmentCode === targetDept.code);
+        if (deptRoles.length > 0) {
+          setAssignRoleTarget(deptRoles[0]);
+          setSelectedStaffForRole(enrolledStaffId);
+          toast.info(`Next step: Assign a role for this staff member in ${targetDept.name}.`);
+        }
+      } else {
+        toast.error(res.error || "Failed to enroll staff member.");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Enrollment failed.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Handle Unenroll Staff
+  const handleUnenrollStaff = async (staffId: string) => {
+    if (!confirm(`Are you sure you want to un-enroll staff ${staffId} from this department?`)) return;
+    setSubmitting(true);
+    try {
+      const res = await unenrollStaff({ data: { staffId } });
+      if (res.ok) {
+        toast.success(res.message || "Staff un-enrolled from department.");
+        await loadData();
+        onRefresh?.();
+      } else {
+        toast.error(res.error || "Failed to un-enroll staff.");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Un-enrollment failed.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Handle Delete Staff
+  const handleDeleteStaff = async () => {
+    if (!staffToDelete) return;
+    setSubmitting(true);
+    try {
+      const res = await deleteStaff({ data: { staffId: staffToDelete.staffId } });
+      if (res.ok) {
+        toast.success(res.message || "Staff member deleted.");
+        setStaffToDelete(null);
+        await loadData();
+        onRefresh?.();
+      } else {
+        toast.error(res.error || "Failed to delete staff member.");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Delete failed.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  // Handle Send Invitation
+  const handleSendInvite = async (staffId: string, email?: string | null) => {
+    if (!email) {
+      toast.error("Staff member does not have an email address on file.");
+      return;
+    }
+    if (!onSendInvitation) {
+      toast.info("Please use the User Management tab to dispatch invitations.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await onSendInvitation(staffId, email);
+      if (res?.success) {
+        toast.success(`Invitation dispatched to ${email}.`);
+        await loadData();
+        onRefresh?.();
+      } else {
+        toast.error(res?.error || "Failed to dispatch invitation.");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Invitation failed.");
     } finally {
       setSubmitting(false);
     }
@@ -449,6 +621,16 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
                             </button>
                           )}
                           <button
+                            onClick={() => {
+                              setDeptToDelete(dept);
+                              setUnenrollStaffOnDeleteDept(false);
+                            }}
+                            title="Delete Department"
+                            className="p-1.5 rounded-lg border border-destructive/30 text-destructive hover:bg-destructive/10 transition-colors"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
                             onClick={() => setExpandedDept(isExpanded ? null : dept.code)}
                             className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground"
                           >
@@ -468,15 +650,22 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
                           <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                             Enrolled Staff Members ({deptStaff.length})
                           </div>
-                          <span className="text-xs text-muted-foreground">
-                            Enroll staff via User Management tab
-                          </span>
+                          <button
+                            onClick={() => {
+                              setEnrollStaffTargetDept(dept);
+                              setSelectedStaffToEnroll("");
+                            }}
+                            className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground inline-flex items-center gap-1 shadow-xs transition-all active:scale-95"
+                          >
+                            <UserPlus className="w-3.5 h-3.5" />
+                            <span>Enroll Staff Member</span>
+                          </button>
                         </div>
 
                         {deptStaff.length === 0 ? (
                           <div className="p-4 text-center text-xs text-muted-foreground border border-dashed border-border rounded-lg bg-card">
-                            No staff enrolled in this department yet. Go to User Management to
-                            enroll staff.
+                            No staff enrolled in this department yet. Click &quot;Enroll Staff
+                            Member&quot; above to assign staff to this department.
                           </div>
                         ) : (
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -507,7 +696,7 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
                                     </div>
                                   </div>
 
-                                  <div className="text-right">
+                                  <div className="text-right flex flex-col items-end gap-1.5">
                                     <span
                                       className={`inline-block px-2 py-0.5 rounded text-[11px] font-medium ${
                                         staff.authUserId && staff.isActive
@@ -523,6 +712,67 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
                                           ? "Suspended"
                                           : "Pending Setup"}
                                     </span>
+
+                                    <div className="flex items-center gap-1 mt-1">
+                                      {/* Assign / Change Role */}
+                                      <button
+                                        onClick={() => {
+                                          const deptRoles = roles.filter(
+                                            (r) => r.departmentCode === dept.code,
+                                          );
+                                          if (deptRoles.length > 0) {
+                                            setAssignRoleTarget(deptRoles[0]);
+                                            setSelectedStaffForRole(staff.staffId);
+                                          } else {
+                                            toast.error(
+                                              `No roles created for ${dept.name}. Please create a role in Staff Roles sub-tab first.`,
+                                            );
+                                          }
+                                        }}
+                                        title={
+                                          staff.dashboardKey
+                                            ? "Change Role & Dashboard"
+                                            : "Assign Role & Dashboard"
+                                        }
+                                        className="p-1 rounded border border-border text-foreground hover:bg-muted text-[11px]"
+                                      >
+                                        <Briefcase className="w-3.5 h-3.5 text-[#006384]" />
+                                      </button>
+
+                                      {/* Send invitation if pending setup */}
+                                      {!staff.authUserId && staff.email && (
+                                        <button
+                                          onClick={() =>
+                                            handleSendInvite(staff.staffId, staff.email)
+                                          }
+                                          disabled={submitting}
+                                          title="Send Invitation Email"
+                                          className="p-1 rounded bg-primary text-primary-foreground hover:bg-primary/90 text-[11px]"
+                                        >
+                                          <Send className="w-3.5 h-3.5" />
+                                        </button>
+                                      )}
+
+                                      {/* Un-enroll from department */}
+                                      <button
+                                        onClick={() => handleUnenrollStaff(staff.staffId)}
+                                        disabled={submitting}
+                                        title="Un-enroll from this department"
+                                        className="p-1 rounded border border-border text-muted-foreground hover:text-amber-600 hover:bg-amber-50 text-[11px]"
+                                      >
+                                        <UserMinus className="w-3.5 h-3.5" />
+                                      </button>
+
+                                      {/* Permanently delete staff */}
+                                      <button
+                                        onClick={() => setStaffToDelete(staff)}
+                                        disabled={submitting}
+                                        title="Permanently delete staff record"
+                                        className="p-1 rounded border border-destructive/30 text-destructive hover:bg-destructive/10 text-[11px]"
+                                      >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      </button>
+                                    </div>
                                   </div>
                                 </div>
                               );
@@ -1089,6 +1339,245 @@ export function DepartmentManagementTab({ staffList, onRefresh }: DepartmentMana
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 4: DELETE DEPARTMENT CONFIRMATION */}
+      {deptToDelete && (
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[4px] flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-destructive flex items-center gap-2">
+                <Trash2 className="w-5 h-5" />
+                <span>Delete Department</span>
+              </h3>
+              <button
+                onClick={() => setDeptToDelete(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-lg border border-destructive/20 bg-destructive/5 text-xs text-foreground space-y-2">
+              <p>
+                Are you sure you want to permanently delete department{" "}
+                <strong className="text-destructive font-semibold">{deptToDelete.name}</strong> (
+                <span className="font-mono">{deptToDelete.code}</span>)?
+              </p>
+              {staffList.filter((s) => s.departmentCode === deptToDelete.code).length > 0 && (
+                <div className="pt-2 border-t border-destructive/20 space-y-2">
+                  <p className="font-semibold text-destructive">
+                    Warning:{" "}
+                    {staffList.filter((s) => s.departmentCode === deptToDelete.code).length} staff
+                    member(s) are currently enrolled in this department.
+                  </p>
+                  <label className="flex items-center gap-2 cursor-pointer text-xs">
+                    <input
+                      type="checkbox"
+                      checked={unenrollStaffOnDeleteDept}
+                      onChange={(e) => setUnenrollStaffOnDeleteDept(e.target.checked)}
+                      className="rounded border-border text-primary focus:ring-primary"
+                    />
+                    <span>Un-enroll all staff and delete department anyway</span>
+                  </label>
+                </div>
+              )}
+            </div>
+
+            <div className="pt-2 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeptToDelete(null)}
+                className="px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteDepartment}
+                disabled={
+                  submitting ||
+                  (staffList.filter((s) => s.departmentCode === deptToDelete.code).length > 0 &&
+                    !unenrollStaffOnDeleteDept)
+                }
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    Deleting…
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Permanently Delete
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 5: ENROLL STAFF INTO DEPARTMENT */}
+      {enrollStaffTargetDept && (
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[4px] flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+                <UserPlus className="w-5 h-5 text-primary" />
+                <span>Enroll Staff Member</span>
+              </h3>
+              <button
+                onClick={() => setEnrollStaffTargetDept(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              Select a staff member to enroll into{" "}
+              <strong className="text-foreground">{enrollStaffTargetDept.name}</strong> (
+              <span className="font-mono">{enrollStaffTargetDept.code}</span>). You will be prompted
+              to configure their role next.
+            </p>
+
+            <form onSubmit={handleEnrollStaff} className="space-y-4">
+              <div>
+                <label className="block text-xs font-semibold text-foreground mb-1">
+                  Select Staff Member *
+                </label>
+                {staffList.filter((s) => s.departmentCode !== enrollStaffTargetDept.code).length ===
+                0 ? (
+                  <p className="text-xs text-amber-600 p-2 border border-amber-200 rounded">
+                    No available staff members to enroll. Please add staff in the Staff Directory
+                    first.
+                  </p>
+                ) : (
+                  <select
+                    required
+                    value={selectedStaffToEnroll}
+                    onChange={(e) => setSelectedStaffToEnroll(e.target.value)}
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-border bg-background focus:ring-2 focus:ring-primary"
+                  >
+                    <option value="">Choose staff member to enroll…</option>
+                    <optgroup label="Unassigned Staff (Awaiting Department)">
+                      {staffList
+                        .filter((s) => !s.departmentCode)
+                        .map((s) => (
+                          <option key={s.staffId} value={s.staffId}>
+                            {s.fullName} ({s.staffId}) — {s.position || "Staff"}
+                          </option>
+                        ))}
+                    </optgroup>
+                    <optgroup label="Transfer from Another Department">
+                      {staffList
+                        .filter(
+                          (s) =>
+                            s.departmentCode && s.departmentCode !== enrollStaffTargetDept.code,
+                        )
+                        .map((s) => (
+                          <option key={s.staffId} value={s.staffId}>
+                            {s.fullName} ({s.staffId}) — currently {s.departmentName || s.departmentCode}
+                          </option>
+                        ))}
+                    </optgroup>
+                  </select>
+                )}
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setEnrollStaffTargetDept(null)}
+                  className="px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={submitting || !selectedStaffToEnroll}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      Enrolling…
+                    </>
+                  ) : (
+                    <>
+                      <UserPlus className="w-3.5 h-3.5" />
+                      Enroll &amp; Next Step
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 6: DELETE STAFF CONFIRMATION */}
+      {staffToDelete && (
+        <div className="fixed inset-0 z-50 bg-black/45 backdrop-blur-[4px] flex items-center justify-center p-4">
+          <div className="bg-card border border-border rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-lg font-bold text-destructive flex items-center gap-2">
+                <Trash2 className="w-5 h-5" />
+                <span>Delete Staff Member</span>
+              </h3>
+              <button
+                onClick={() => setStaffToDelete(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-3.5 rounded-lg border border-destructive/20 bg-destructive/5 text-xs text-foreground space-y-2">
+              <p>
+                Are you sure you want to permanently delete{" "}
+                <strong className="text-destructive font-semibold">
+                  {staffToDelete.fullName}
+                </strong>{" "}
+                (<span className="font-mono">{staffToDelete.staffId}</span>)?
+              </p>
+              <p className="text-muted-foreground text-[11px]">
+                This will permanently remove their central directory record, department enrollments,
+                assigned roles, and login credentials.
+              </p>
+            </div>
+
+            <div className="pt-2 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setStaffToDelete(null)}
+                className="px-4 py-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteStaff}
+                disabled={submitting}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-50"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    Deleting…
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Permanently Delete
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       )}

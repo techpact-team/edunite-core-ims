@@ -374,7 +374,11 @@ export function SuperAdminDashboard({
         )}
 
         {tab === "departments" && (
-          <DepartmentManagementTab staffList={state.staffList} onRefresh={loadAll} />
+          <DepartmentManagementTab
+            staffList={state.staffList}
+            onRefresh={loadAll}
+            onSendInvitation={handleSendInvitation}
+          />
         )}
 
         {tab === "rbac" && (
