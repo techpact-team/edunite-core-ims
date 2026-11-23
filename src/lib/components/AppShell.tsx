@@ -4,6 +4,8 @@ import { IMSProvider, useIMS } from "../ims-context";
 import { IMSNavbar } from "./Navigation";
 import { EmployeeSelfService } from "./EmployeeSelfService";
 import { HRModule } from "./HRModule";
+import { HRWorkspace } from "./HRWorkspace";
+import type { UserRole } from "../ims-types";
 import { FinanceDashboard } from "./FinanceDashboard";
 import { MEALModule } from "./MEALModule";
 import { OperationsModule } from "./OperationsModule";
@@ -28,7 +30,12 @@ export function IMSAppShell() {
 
 function ShellWithAuth() {
   const { currentUser } = useIMS();
-  const [activeTab, setActiveTab] = useState<string>(() => defaultTabForRole(currentUser.role));
+  const [activeTab, setActiveTab] = useState<string>("");
+  const [role, setRole] = useState<UserRole>("employee");
+  const resolveTab = (tab: string, resolvedRole: UserRole) => {
+    setRole(resolvedRole);
+    setActiveTab(tab);
+  };
   const [selectedEntity, setSelectedEntity] = useState<LegalEntityId | "ALL">("ALL");
   const [authEmail, setAuthEmail] = useState<string>("");
 
@@ -56,10 +63,10 @@ function ShellWithAuth() {
   if (activeTab === "superadmin-setup") {
     return (
       <>
-        <AuthSync onResolved={(tab) => setActiveTab(tab)} />
+        <AuthSync onResolved={resolveTab} />
         <SuperAdminSetupPage
           userEmail={authEmail || currentUser.email}
-          onActivated={() => setActiveTab("super-admin")}
+          onActivated={() => resolveTab("super-admin", "system_admin")}
           onAlreadyDone={() => setActiveTab(defaultTabForRole(currentUser.role))}
         />
       </>
@@ -68,58 +75,59 @@ function ShellWithAuth() {
 
   return (
     <>
-      <AuthSync onResolved={(tab) => setActiveTab(tab)} />
+      <AuthSync onResolved={resolveTab} />
       <div className="min-h-screen bg-background text-foreground flex flex-col">
-        <IMSNavbar activeTab={activeTab} setActiveTab={setActiveTab} />
+        <IMSNavbar activeTab={activeTab} setActiveTab={setActiveTab} role={role} />
 
         <main className="flex-1 w-full min-w-0">
           <div className="max-w-[1280px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
             {/* Super Admin & Administrative Applications */}
-            {(activeTab === "super-admin" ||
-              activeTab === "admin-users" ||
-              activeTab === "admin-org" ||
-              activeTab === "admin-invitations" ||
-              activeTab === "admin-workflows" ||
-              activeTab === "admin-security" ||
-              activeTab === "admin-maintenance" ||
-              activeTab === "admin-settings" ||
-              activeTab === "admin-departments") && (
-              <SuperAdminDashboard
-                activeModuleTab={
-                  activeTab === "admin-users"
-                    ? "users"
-                    : activeTab === "admin-org"
-                      ? "rbac"
-                      : activeTab === "admin-invitations"
-                        ? "invitations"
-                        : activeTab === "admin-workflows"
-                          ? "workflows"
-                          : activeTab === "admin-security"
-                            ? "audit"
-                            : activeTab === "admin-maintenance"
-                              ? "maintenance"
-                              : activeTab === "admin-settings"
-                                ? "settings"
-                                : activeTab === "admin-departments"
-                                  ? "departments"
-                                  : undefined
-                }
-                onNavigateModule={(tabId) => {
-                  const map: Record<string, string> = {
-                    overview: "super-admin",
-                    users: "admin-users",
-                    departments: "admin-departments",
-                    rbac: "admin-org",
-                    invitations: "admin-invitations",
-                    audit: "admin-security",
-                    settings: "admin-settings",
-                    workflows: "admin-workflows",
-                    maintenance: "admin-maintenance",
-                  };
-                  setActiveTab(map[tabId] ?? "super-admin");
-                }}
-              />
-            )}
+            {(role === "system_admin" || role === "platform_admin") &&
+              (activeTab === "super-admin" ||
+                activeTab === "admin-users" ||
+                activeTab === "admin-org" ||
+                activeTab === "admin-invitations" ||
+                activeTab === "admin-workflows" ||
+                activeTab === "admin-security" ||
+                activeTab === "admin-maintenance" ||
+                activeTab === "admin-settings" ||
+                activeTab === "admin-departments") && (
+                <SuperAdminDashboard
+                  activeModuleTab={
+                    activeTab === "admin-users"
+                      ? "users"
+                      : activeTab === "admin-org"
+                        ? "rbac"
+                        : activeTab === "admin-invitations"
+                          ? "invitations"
+                          : activeTab === "admin-workflows"
+                            ? "workflows"
+                            : activeTab === "admin-security"
+                              ? "audit"
+                              : activeTab === "admin-maintenance"
+                                ? "maintenance"
+                                : activeTab === "admin-settings"
+                                  ? "settings"
+                                  : activeTab === "admin-departments"
+                                    ? "departments"
+                                    : undefined
+                  }
+                  onNavigateModule={(tabId) => {
+                    const map: Record<string, string> = {
+                      overview: "super-admin",
+                      users: "admin-users",
+                      departments: "admin-departments",
+                      rbac: "admin-org",
+                      invitations: "admin-invitations",
+                      audit: "admin-security",
+                      settings: "admin-settings",
+                      workflows: "admin-workflows",
+                      maintenance: "admin-maintenance",
+                    };
+                    setActiveTab(map[tabId] ?? "super-admin");
+                  }}
+                />
+              )}
 
             {/* Operational Dashboards for Assigned Staff Roles */}
             {activeTab === "dashboard" && (
@@ -137,6 +145,7 @@ function ShellWithAuth() {
             {activeTab === "self-service" && <EmployeeSelfService />}
             {activeTab === "policies" && <GovernanceAndReports view="policies" />}
             {activeTab === "hr-module" && <HRModule />}
+            {activeTab === "hr-workspace" && <HRWorkspace />}
             {(activeTab === "finance-module" || activeTab.startsWith("finance-")) && (
               <FinanceDashboard
                 selectedEntity={selectedEntity}

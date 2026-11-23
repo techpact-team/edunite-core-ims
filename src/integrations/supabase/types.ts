@@ -1790,6 +1790,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      emis_hr_report: { Args: { p_kind:string; p_from:string; p_to:string; p_department:string; p_export:boolean }; Returns: Json }
+      emis_hr_workspace: { Args: never; Returns: Json }
+      emis_hr_document: { Args: { p_id: string }; Returns: Json }
+      emis_hr_save: { Args: { p_action: string; p_data: Json }; Returns: undefined }
+      emis_hr_assign: { Args: { p_staff: string; p_department: string; p_permission: string; p_enable: boolean }; Returns: undefined }
       emis_can_create_work: {
         Args: { p_category: string; p_department: string; p_region: string }
         Returns: boolean

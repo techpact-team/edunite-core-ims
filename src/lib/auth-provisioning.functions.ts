@@ -196,6 +196,7 @@ export type RoleResolution = {
   accountStatus: string;
   staffId: string | null;
   isSuperAdmin: boolean;
+  hrWorkspace?: boolean;
   dashboardKey: string | null;
 };
 
@@ -270,14 +271,27 @@ export const resolveMyRole = createServerFn({ method: "GET" })
       .maybeSingle();
 
     // 3. Check explicit super admin permission: 'system.super_admin.access'
-    const { data: superAdminGrant } = await admin
+    const { data: workspaceGrants } = await admin
       .from("emis_access_grants")
-      .select("grant_id")
+      .select("permission,scope_type,scope_id")
       .eq("staff_id", binding.staff_id)
-      .eq("permission", "system.super_admin.access")
-      .maybeSingle();
+      .in("permission", ["system.super_admin.access", "hr.manage", "leave.approve"])
+      .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`);
 
-    const isSuperAdmin = Boolean(superAdminGrant);
+    type Grant = { permission: string; scope_type: string; scope_id: string };
+    const isSuperAdmin =
+      workspaceGrants?.some(
+        (g: Grant) =>
+          g.permission === "system.super_admin.access" &&
+          (g.scope_type === "organization" ||
+            (g.scope_type === "self" && g.scope_id === binding.staff_id)),
+      ) ?? false;
+    const hrWorkspace =
+      workspaceGrants?.some(
+        (g: Grant) =>
+          ["hr.manage", "leave.approve"].includes(g.permission) &&
+          ["organization", "department"].includes(g.scope_type),
+      ) ?? false;
 
     // Auth user metadata for display name
     const { data: authUser } = await admin.auth.admin.getUserById(userId);
@@ -305,6 +319,7 @@ export const resolveMyRole = createServerFn({ method: "GET" })
       accountStatus: "Active",
       staffId: staff?.staff_id ?? null,
       isSuperAdmin,
+      hrWorkspace,
       dashboardKey: staff?.dashboard_key ?? null,
     } satisfies RoleResolution;
   });

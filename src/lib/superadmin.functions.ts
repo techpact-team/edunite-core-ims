@@ -1,4 +1,4 @@
-import { createServerFn } from "@tanstack/react-start";
+import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
@@ -78,277 +78,293 @@ export interface SuperAdminOverviewStats {
   }[];
 }
 
-export const getSuperAdminOverviewFn = createServerFn({ method: "GET" }).handler(async () => {
-  const { getSafeAdmin } = await import("@/lib/safe-admin.server");
-  const supabaseAdmin = await getSafeAdmin();
-  if (!supabaseAdmin) {
-    return { ok: false, stats: null, error: "Cloud backend not configured in this environment." };
-  }
-
-  // Fetch real departments
-  const { data: dbDepartments } = await (supabaseAdmin as any)
-    .from("emis_departments")
-    .select("code, name, status")
-    .order("name", { ascending: true });
-
-  // Fetch roles count
-  let rolesCount = 0;
-  try {
-    const { count } = await (supabaseAdmin as any)
-      .from("emis_org_roles")
-      .select("*", { count: "exact", head: true });
-    rolesCount = count ?? 0;
-  } catch {
-    rolesCount = 0;
-  }
-
-  // Fetch staff
-  const { data: staffList, error: staffErr } = await (supabaseAdmin as any)
-    .from("emis_staff")
-    .select("*")
-    .order("staff_id", { ascending: true });
-
-  if (staffErr) {
-    console.error("[getSuperAdminOverviewFn] staff error:", staffErr);
-  }
-
-  // Fetch bindings
-  const { data: bindings } = await (supabaseAdmin as any)
-    .from("emis_staff_auth_bindings")
-    .select("*");
-
-  // Fetch invitations
-  const { data: invitations } = await (supabaseAdmin as any).from("emis_invitations").select("*");
-
-  // Fetch audit count
-  const { count: auditCount } = await (supabaseAdmin as any)
-    .from("emis_security_audit_logs")
-    .select("*", { count: "exact", head: true });
-
-  // Fetch recent audit events (latest 8)
-  const { data: recentAudit } = await (supabaseAdmin as any)
-    .from("emis_security_audit_logs")
-    .select("id, action, actor_id, outcome, details, created_at")
-    .order("created_at", { ascending: false })
-    .limit(8);
-
-  // Fetch auth users to inspect 2FA / factors — degrade gracefully if unavailable
-  let authUsers: any[] = [];
-  try {
-    const { data: authData } = await (supabaseAdmin as any).auth.admin.listUsers({
-      page: 1,
-      perPage: 100,
+const requireSuperAdmin = createMiddleware({ type: "function" })
+  .middleware([requireSupabaseAuth])
+  .server(async ({ context, next }) => {
+    const { data, error } = await context.supabase.rpc("emis_has_permission", {
+      p_permission: "system.super_admin.access",
     });
-    authUsers = authData?.users ?? [];
-  } catch {
-    authUsers = [];
-  }
+    if (error || !data) throw new Error("Super Admin permission required.");
+    return next({ context: { adminUserId: context.userId } });
+  });
 
-  const activeBindings = (bindings ?? []).filter((b: any) => b.is_active);
-  const suspendedBindings = (bindings ?? []).filter((b: any) => !b.is_active);
-  const activeStaffIds = new Set(activeBindings.map((b: any) => b.staff_id));
-
-  // Calculate 2FA per auth user
-  const usersWith2FA = new Set<string>();
-  for (const u of authUsers) {
-    const factors = (u as any).factors ?? [];
-    const hasVerifiedMFA = factors.some((f: any) => f.status === "verified");
-    if (hasVerifiedMFA) {
-      usersWith2FA.add(u.id);
+export const getSuperAdminOverviewFn = createServerFn({ method: "GET" })
+  .middleware([requireSuperAdmin])
+  .handler(async () => {
+    const { getSafeAdmin } = await import("@/lib/safe-admin.server");
+    const supabaseAdmin = await getSafeAdmin();
+    if (!supabaseAdmin) {
+      return { ok: false, stats: null, error: "Cloud backend not configured in this environment." };
     }
-  }
 
-  const staff = staffList ?? [];
+    // Fetch real departments
+    const { data: dbDepartments } = await (supabaseAdmin as any)
+      .from("emis_departments")
+      .select("code, name, status")
+      .order("name", { ascending: true });
 
-  // Group by department from real emis_departments table
-  const deptMap = new Map<
-    string,
-    { code: string; name: string; staffCount: number; activeCount: number }
-  >();
-  for (const d of dbDepartments ?? []) {
-    deptMap.set(d.code, {
-      code: d.code,
-      name: d.name,
-      staffCount: 0,
-      activeCount: 0,
-    });
-  }
+    // Fetch roles count
+    let rolesCount = 0;
+    try {
+      const { count } = await (supabaseAdmin as any)
+        .from("emis_org_roles")
+        .select("*", { count: "exact", head: true });
+      rolesCount = count ?? 0;
+    } catch {
+      rolesCount = 0;
+    }
 
-  for (const s of staff) {
-    const code = s.department_code;
-    if (!code) continue;
-    if (!deptMap.has(code)) {
-      deptMap.set(code, {
-        code,
-        name: s.department_name || code,
+    // Fetch staff
+    const { data: staffList, error: staffErr } = await (supabaseAdmin as any)
+      .from("emis_staff")
+      .select("*")
+      .order("staff_id", { ascending: true });
+
+    if (staffErr) {
+      console.error("[getSuperAdminOverviewFn] staff error:", staffErr);
+    }
+
+    // Fetch bindings
+    const { data: bindings } = await (supabaseAdmin as any)
+      .from("emis_staff_auth_bindings")
+      .select("*");
+
+    // Fetch invitations
+    const { data: invitations } = await (supabaseAdmin as any).from("emis_invitations").select("*");
+
+    // Fetch audit count
+    const { count: auditCount } = await (supabaseAdmin as any)
+      .from("emis_security_audit_logs")
+      .select("*", { count: "exact", head: true });
+
+    // Fetch recent audit events (latest 8)
+    const { data: recentAudit } = await (supabaseAdmin as any)
+      .from("emis_security_audit_logs")
+      .select("id, action, actor_id, outcome, details, created_at")
+      .order("created_at", { ascending: false })
+      .limit(8);
+
+    // Fetch auth users to inspect 2FA / factors — degrade gracefully if unavailable
+    let authUsers: any[] = [];
+    try {
+      const { data: authData } = await (supabaseAdmin as any).auth.admin.listUsers({
+        page: 1,
+        perPage: 100,
+      });
+      authUsers = authData?.users ?? [];
+    } catch {
+      authUsers = [];
+    }
+
+    const activeBindings = (bindings ?? []).filter((b: any) => b.is_active);
+    const suspendedBindings = (bindings ?? []).filter((b: any) => !b.is_active);
+    const activeStaffIds = new Set(activeBindings.map((b: any) => b.staff_id));
+
+    // Calculate 2FA per auth user
+    const usersWith2FA = new Set<string>();
+    for (const u of authUsers) {
+      const factors = (u as any).factors ?? [];
+      const hasVerifiedMFA = factors.some((f: any) => f.status === "verified");
+      if (hasVerifiedMFA) {
+        usersWith2FA.add(u.id);
+      }
+    }
+
+    const staff = staffList ?? [];
+
+    // Group by department from real emis_departments table
+    const deptMap = new Map<
+      string,
+      { code: string; name: string; staffCount: number; activeCount: number }
+    >();
+    for (const d of dbDepartments ?? []) {
+      deptMap.set(d.code, {
+        code: d.code,
+        name: d.name,
         staffCount: 0,
         activeCount: 0,
       });
     }
-    const item = deptMap.get(code)!;
-    item.staffCount++;
-    if (activeStaffIds.has(s.staff_id)) {
-      item.activeCount++;
-    }
-  }
 
-  let twoFactorCount = 0;
-  for (const b of activeBindings) {
-    if (usersWith2FA.has(b.auth_user_id)) {
-      twoFactorCount++;
-    }
-  }
-
-  const pendingInvs = (invitations ?? []).filter(
-    (inv: any) => inv.activation_status === "pending",
-  ).length;
-  const failedInvs = (invitations ?? []).filter(
-    (inv: any) => inv.delivery_status === "failed",
-  ).length;
-
-  // Accounts awaiting configuration: staff without department or without dashboard
-  const accountsAwaitingConfig = (staff ?? []).filter(
-    (s: any) => !s.department_code || !s.dashboard_key,
-  ).length;
-
-  // Missing dashboard assignments: all staff without a dashboard_key
-  const missingDashboardAssignments = (staff ?? []).filter((s: any) => !s.dashboard_key).length;
-
-  // Security warnings: failed audit events in the recent window
-  const securityWarnings = (recentAudit ?? []).filter(
-    (e: any) => e.outcome === "DENIED" || e.outcome === "FAILED",
-  ).length;
-
-  const stats: SuperAdminOverviewStats = {
-    totalRosterStaff: staff.length,
-    activeAccounts: activeBindings.length,
-    suspendedAccounts: suspendedBindings.length,
-    pendingInvitations: pendingInvs,
-    failedInvitations: failedInvs,
-    accountsAwaitingConfig,
-    missingDashboardAssignments,
-    securityWarnings,
-    departmentsCount: dbDepartments?.length ?? deptMap.size,
-    totalRolesCount: rolesCount,
-    twoFactorEnrolledCount: twoFactorCount,
-    totalAuditEvents: auditCount ?? 0,
-    recentAuditEvents: (recentAudit ?? []).map((r: any) => ({
-      id: r.id,
-      action: r.action,
-      actor_id: r.actor_id,
-      outcome: r.outcome,
-      details: r.details,
-      created_at: r.created_at,
-    })),
-    departments: Array.from(deptMap.values()),
-  };
-
-  return { ok: true, stats };
-});
-
-export const getSuperAdminStaffListFn = createServerFn({ method: "GET" }).handler(async () => {
-  const { getSafeAdmin } = await import("@/lib/safe-admin.server");
-  const supabaseAdmin = await getSafeAdmin();
-  if (!supabaseAdmin) {
-    return { ok: false, staff: [], error: "Cloud backend not configured in this environment." };
-  }
-
-  const { data: staffList } = await (supabaseAdmin as any)
-    .from("emis_staff")
-    .select("*")
-    .order("staff_id", { ascending: true });
-
-  const { data: bindings } = await (supabaseAdmin as any)
-    .from("emis_staff_auth_bindings")
-    .select("*");
-
-  const { data: invitations } = await (supabaseAdmin as any)
-    .from("emis_invitations")
-    .select("*")
-    .order("created_at", { ascending: false });
-
-  let authUsers: any[] = [];
-  try {
-    const { data: authData } = await (supabaseAdmin as any).auth.admin.listUsers({
-      page: 1,
-      perPage: 100,
-    });
-    authUsers = authData?.users ?? [];
-  } catch {
-    authUsers = [];
-  }
-
-  const bindingByStaff = new Map<string, any>();
-  for (const b of bindings ?? []) {
-    bindingByStaff.set(b.staff_id, b);
-  }
-
-  const invByStaff = new Map<string, any>();
-  for (const inv of invitations ?? []) {
-    if (inv.staff_id && !invByStaff.has(inv.staff_id)) {
-      invByStaff.set(inv.staff_id, inv);
-    }
-  }
-
-  const authMap = new Map<string, any>();
-  for (const u of authUsers) {
-    authMap.set(u.id, u);
-  }
-
-  const result: SuperAdminStaffItem[] = (staffList ?? []).map((s: any) => {
-    const binding = bindingByStaff.get(s.staff_id);
-    const inv = invByStaff.get(s.staff_id);
-    const authUser = binding ? authMap.get(binding.auth_user_id) : null;
-    const userMeta = (authUser?.user_metadata as any) || {};
-
-    const factors = authUser?.factors ?? [];
-    const has2FA = factors.some((f: any) => f.status === "verified");
-
-    // Dynamic resolution: Never display legacy seed name "Kumvana Kankuzi"
-    let fullName = s.full_name;
-    if (s.full_name === "Kumvana Kankuzi" || s.full_name?.toLowerCase().includes("kumvana")) {
-      const metaName = ((userMeta.full_name || userMeta.name || "") as string).trim();
-      const cleanMeta = metaName && !metaName.toLowerCase().includes("kumvana") ? metaName : null;
-      fullName = cleanMeta || (authUser?.email ? authUser.email.split("@")[0] : null) || "Lusungu";
-      // Auto-heal database row in background
-      try {
-        (supabaseAdmin as any)
-          .from("emis_staff")
-          .update({
-            full_name: fullName,
-            position: "Super Admin",
-            email: authUser?.email || s.email,
-          })
-          .eq("staff_id", s.staff_id)
-          .then();
-      } catch {}
+    for (const s of staff) {
+      const code = s.department_code;
+      if (!code) continue;
+      if (!deptMap.has(code)) {
+        deptMap.set(code, {
+          code,
+          name: s.department_name || code,
+          staffCount: 0,
+          activeCount: 0,
+        });
+      }
+      const item = deptMap.get(code)!;
+      item.staffCount++;
+      if (activeStaffIds.has(s.staff_id)) {
+        item.activeCount++;
+      }
     }
 
-    return {
-      staffId: s.staff_id,
-      fullName: fullName,
-      position: s.position,
-      departmentCode: s.department_code ?? null,
-      departmentName: s.department_name ?? null,
-      dashboardKey: s.dashboard_key ?? null,
-      dashboardName: s.dashboard_name ?? null,
-      region: s.region ?? null,
-      email: s.email ?? authUser?.email ?? (inv ? inv.email : null),
-      phone: s.phone ?? null,
-      status: s.status ?? "active",
-      authUserId: binding?.auth_user_id ?? null,
-      isActive: binding?.is_active ?? false,
-      boundAt: binding?.bound_at ?? null,
-      twoFactorEnrolled: has2FA,
-      invitationStatus: inv ? (inv.activation_status as any) : "none",
-      invitationExpiresAt: inv ? inv.expires_at : null,
+    let twoFactorCount = 0;
+    for (const b of activeBindings) {
+      if (usersWith2FA.has(b.auth_user_id)) {
+        twoFactorCount++;
+      }
+    }
+
+    const pendingInvs = (invitations ?? []).filter(
+      (inv: any) => inv.activation_status === "pending",
+    ).length;
+    const failedInvs = (invitations ?? []).filter(
+      (inv: any) => inv.delivery_status === "failed",
+    ).length;
+
+    // Accounts awaiting configuration: staff without department or without dashboard
+    const accountsAwaitingConfig = (staff ?? []).filter(
+      (s: any) => !s.department_code || !s.dashboard_key,
+    ).length;
+
+    // Missing dashboard assignments: all staff without a dashboard_key
+    const missingDashboardAssignments = (staff ?? []).filter((s: any) => !s.dashboard_key).length;
+
+    // Security warnings: failed audit events in the recent window
+    const securityWarnings = (recentAudit ?? []).filter(
+      (e: any) => e.outcome === "DENIED" || e.outcome === "FAILED",
+    ).length;
+
+    const stats: SuperAdminOverviewStats = {
+      totalRosterStaff: staff.length,
+      activeAccounts: activeBindings.length,
+      suspendedAccounts: suspendedBindings.length,
+      pendingInvitations: pendingInvs,
+      failedInvitations: failedInvs,
+      accountsAwaitingConfig,
+      missingDashboardAssignments,
+      securityWarnings,
+      departmentsCount: dbDepartments?.length ?? deptMap.size,
+      totalRolesCount: rolesCount,
+      twoFactorEnrolledCount: twoFactorCount,
+      totalAuditEvents: auditCount ?? 0,
+      recentAuditEvents: (recentAudit ?? []).map((r: any) => ({
+        id: r.id,
+        action: r.action,
+        actor_id: r.actor_id,
+        outcome: r.outcome,
+        details: r.details,
+        created_at: r.created_at,
+      })),
+      departments: Array.from(deptMap.values()),
     };
+
+    return { ok: true, stats };
   });
 
-  return { ok: true, staff: result };
-});
+export const getSuperAdminStaffListFn = createServerFn({ method: "GET" })
+  .middleware([requireSuperAdmin])
+  .handler(async () => {
+    const { getSafeAdmin } = await import("@/lib/safe-admin.server");
+    const supabaseAdmin = await getSafeAdmin();
+    if (!supabaseAdmin) {
+      return { ok: false, staff: [], error: "Cloud backend not configured in this environment." };
+    }
+
+    const { data: staffList } = await (supabaseAdmin as any)
+      .from("emis_staff")
+      .select("*")
+      .order("staff_id", { ascending: true });
+
+    const { data: bindings } = await (supabaseAdmin as any)
+      .from("emis_staff_auth_bindings")
+      .select("*");
+
+    const { data: invitations } = await (supabaseAdmin as any)
+      .from("emis_invitations")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    let authUsers: any[] = [];
+    try {
+      const { data: authData } = await (supabaseAdmin as any).auth.admin.listUsers({
+        page: 1,
+        perPage: 100,
+      });
+      authUsers = authData?.users ?? [];
+    } catch {
+      authUsers = [];
+    }
+
+    const bindingByStaff = new Map<string, any>();
+    for (const b of bindings ?? []) {
+      bindingByStaff.set(b.staff_id, b);
+    }
+
+    const invByStaff = new Map<string, any>();
+    for (const inv of invitations ?? []) {
+      if (inv.staff_id && !invByStaff.has(inv.staff_id)) {
+        invByStaff.set(inv.staff_id, inv);
+      }
+    }
+
+    const authMap = new Map<string, any>();
+    for (const u of authUsers) {
+      authMap.set(u.id, u);
+    }
+
+    const result: SuperAdminStaffItem[] = (staffList ?? []).map((s: any) => {
+      const binding = bindingByStaff.get(s.staff_id);
+      const inv = invByStaff.get(s.staff_id);
+      const authUser = binding ? authMap.get(binding.auth_user_id) : null;
+      const userMeta = (authUser?.user_metadata as any) || {};
+
+      const factors = authUser?.factors ?? [];
+      const has2FA = factors.some((f: any) => f.status === "verified");
+
+      // Dynamic resolution: Never display legacy seed name "Kumvana Kankuzi"
+      let fullName = s.full_name;
+      if (s.full_name === "Kumvana Kankuzi" || s.full_name?.toLowerCase().includes("kumvana")) {
+        const metaName = ((userMeta.full_name || userMeta.name || "") as string).trim();
+        const cleanMeta = metaName && !metaName.toLowerCase().includes("kumvana") ? metaName : null;
+        fullName =
+          cleanMeta || (authUser?.email ? authUser.email.split("@")[0] : null) || "Lusungu";
+        // Auto-heal database row in background
+        try {
+          (supabaseAdmin as any)
+            .from("emis_staff")
+            .update({
+              full_name: fullName,
+              position: "Super Admin",
+              email: authUser?.email || s.email,
+            })
+            .eq("staff_id", s.staff_id)
+            .then();
+        } catch {}
+      }
+
+      return {
+        staffId: s.staff_id,
+        fullName: fullName,
+        position: s.position,
+        departmentCode: s.department_code ?? null,
+        departmentName: s.department_name ?? null,
+        dashboardKey: s.dashboard_key ?? null,
+        dashboardName: s.dashboard_name ?? null,
+        region: s.region ?? null,
+        email: s.email ?? authUser?.email ?? (inv ? inv.email : null),
+        phone: s.phone ?? null,
+        status: s.status ?? "active",
+        authUserId: binding?.auth_user_id ?? null,
+        isActive: binding?.is_active ?? false,
+        boundAt: binding?.bound_at ?? null,
+        twoFactorEnrolled: has2FA,
+        invitationStatus: inv ? (inv.activation_status as any) : "none",
+        invitationExpiresAt: inv ? inv.expires_at : null,
+      };
+    });
+
+    return { ok: true, staff: result };
+  });
 
 export const toggleStaffAccountStatusFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdmin])
   .validator((d) =>
     z
       .object({
@@ -358,7 +374,7 @@ export const toggleStaffAccountStatusFn = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { getSafeAdmin } = await import("@/lib/safe-admin.server");
     const supabaseAdmin = await getSafeAdmin();
     if (!supabaseAdmin) {
@@ -387,17 +403,18 @@ export const toggleStaffAccountStatusFn = createServerFn({ method: "POST" })
     // Log in security audit
     await (supabaseAdmin as any).from("emis_security_audit_logs").insert({
       action: data.setActive ? "ACCOUNT_REACTIVATED" : "ACCOUNT_SUSPENDED",
-      actor_id: data.actorId,
+      actor_id: context.adminUserId,
       record_ref: data.staffId,
       record_type: "STAFF_ACCOUNT",
       outcome: "SUCCESS",
-      details: `Account status for ${data.staffId} changed to ${data.setActive ? "active" : "suspended"} by ${data.actorId}`,
+      details: `Account status for ${data.staffId} changed to ${data.setActive ? "active" : "suspended"} by ${context.adminUserId}`,
     });
 
     return { ok: true, isActive: data.setActive };
   });
 
 export const sendStaffInvitationFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdmin])
   .validator((d) =>
     z
       .object({
@@ -407,7 +424,7 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
       })
       .parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { getSafeAdmin } = await import("@/lib/safe-admin.server");
     const supabaseAdmin = await getSafeAdmin();
     if (!supabaseAdmin) {
@@ -598,7 +615,7 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
     // Security audit log
     await (supabaseAdmin as any).from("emis_security_audit_logs").insert({
       action: "STAFF_INVITATION_SENT",
-      actor_id: data.actorId,
+      actor_id: context.adminUserId,
       record_ref: data.staffId,
       record_type: "STAFF_INVITATION",
       outcome: deliveryStatus === "delivered" ? "SUCCESS" : "FAILED",
@@ -616,6 +633,7 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
   });
 
 export const getSecurityAuditLogsFn = createServerFn({ method: "GET" })
+  .middleware([requireSuperAdmin])
   .validator((d) =>
     z
       .object({
@@ -644,6 +662,7 @@ export const getSecurityAuditLogsFn = createServerFn({ method: "GET" })
   });
 
 export const getEmisAccessGrantsFn = createServerFn({ method: "GET" })
+  .middleware([requireSuperAdmin])
   .validator((d) =>
     z
       .object({

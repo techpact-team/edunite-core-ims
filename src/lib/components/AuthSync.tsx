@@ -112,12 +112,13 @@ function recordLoginAudit(actorName: string, role: UserRole, ref: string, detail
  *
  * It renders nothing visible — it is a side-effect bridge.
  */
-export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void }) {
+export function AuthSync({ onResolved }: { onResolved?: (tab: string, role: UserRole) => void }) {
   const { state, switchUser, currentUser } = useIMS();
   const navigate = useNavigate();
   const resolveMyRoleFn = useServerFn(resolveMyRole);
   const checkInitialSetupStatus = useServerFn(checkInitialSetupStatusFn);
   const loggedRef = useRef<string | null>(null);
+  const lastAuthId = useRef<string | null>(null);
   const [, setResolved] = useState<string | null>(null);
 
   useEffect(() => {
@@ -134,6 +135,7 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
       }
 
       const email = (authUser.email ?? "").toLowerCase();
+      lastAuthId.current = authUser.id;
 
       // 1. Resolve the database-driven role, department and profile.
       //    This is the authoritative source for dashboard routing and
@@ -141,11 +143,13 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
       //    only when the server call is unavailable (e.g. offline).
       let dbRole: UserRole | null = null;
       let isSuperAdmin = false;
+      let landOnHR = false;
       try {
         const res = await resolveMyRoleFn();
         if (active) {
           if (res.role) dbRole = res.role as UserRole;
           isSuperAdmin = Boolean(res.isSuperAdmin);
+          landOnHR = "hrWorkspace" in res && res.hrWorkspace === true && !isSuperAdmin;
         }
       } catch {
         // Server function may fail if Cloud is not reachable; fall through
@@ -164,7 +168,7 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
             !setupStatus.existingSuperAdmin
           ) {
             setResolved("superadmin-setup");
-            onResolved?.("superadmin-setup");
+            onResolved?.("superadmin-setup", "employee");
             return;
           }
         } catch {
@@ -228,12 +232,14 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
           );
         }
 
-        const effectiveRole = dbRole ?? match.role;
-        const tab = defaultTabForRole(effectiveRole, match.mealDesignation);
+        const effectiveRole = dbRole ?? "employee";
+        const tab = landOnHR
+          ? "hr-workspace"
+          : defaultTabForRole(effectiveRole, match.mealDesignation);
         setResolved(tab);
-        onResolved?.(tab);
+        onResolved?.(tab, effectiveRole);
       } else {
-        const effectiveRole = dbRole ?? currentUser.role;
+        const effectiveRole = dbRole ?? "employee";
         if (loggedRef.current !== email) {
           loggedRef.current = email;
           recordLoginAudit(
@@ -243,17 +249,17 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
             `Authenticated user ${email} resolved to role ${effectiveRole}.`,
           );
         }
-        const tab = defaultTabForRole(effectiveRole);
+        const tab = landOnHR ? "hr-workspace" : defaultTabForRole(effectiveRole);
         setResolved(tab);
-        onResolved?.(tab);
+        onResolved?.(tab, effectiveRole);
       }
     }
 
     resolve();
 
     // Re-resolve when the Cloud session changes (sign in / sign out / refresh).
-    const { data: sub } = supabase.auth.onAuthStateChange(() => {
-      resolve();
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session?.user.id !== lastAuthId.current) void resolve();
     });
 
     return () => {

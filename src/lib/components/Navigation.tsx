@@ -68,6 +68,7 @@ const ALL_MODULES: LauncherModule[] = [
   { id: "self-service", label: "My Profile", icon: UserRound, tile: "bg-brand-green text-white" },
   { id: "policies", label: "Policies", icon: FileText, tile: "bg-brand-gold text-white" },
   { id: "hr-module", label: "HR & People", icon: Users, tile: "bg-brand-magenta text-white" },
+  { id: "hr-workspace", label: "HR workspace", icon: Users, tile: "bg-brand-magenta text-white" },
   { id: "finance-module", label: "Finance", icon: Wallet, tile: "bg-brand text-white" },
   {
     id: "procurement",
@@ -195,6 +196,7 @@ function visibleModules(
 
   // My Profile — everyone
   addModuleById("self-service");
+  addModuleById("hr-workspace");
 
   // Policies — everyone (read-only)
   addModuleById("policies");
@@ -269,9 +271,11 @@ function visibleModules(
 export function IMSNavbar({
   activeTab,
   setActiveTab,
+  role,
 }: {
   activeTab: string;
   setActiveTab: (t: string) => void;
+  role: UserRole;
 }) {
   const { currentUser, state, markNotificationRead } = useIMS();
   const navigate = useNavigate();
@@ -335,7 +339,7 @@ export function IMSNavbar({
   const initials = initialsFromDisplayName(displayName);
 
   const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance");
-  const isSuperAdmin = currentUser.role === "system_admin" || currentUser.role === "platform_admin";
+  const isSuperAdmin = role === "system_admin" || role === "platform_admin";
 
   const modules: LauncherModule[] = isFinanceContext
     ? [
@@ -344,7 +348,7 @@ export function IMSNavbar({
           ? { id: "super-admin", label: "System Admin", icon: Boxes, tile: "bg-slate-700 text-white" }
           : { id: "dashboard", label: "All Modules", icon: Boxes, tile: "bg-slate-700 text-white" },
       ]
-    : visibleModules(currentUser.role, currentUser.mealDesignation);
+    : visibleModules(role, currentUser.mealDesignation);
 
   const myNotifications = state.notifications.filter(
     (n: SystemNotification) =>
