@@ -266,38 +266,38 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
           </div>
         }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-          <div className="bg-muted/30 rounded-lg p-4 border border-border">
-            <div className="text-muted-foreground text-[11px] uppercase tracking-wide mb-1">
-              Your Role
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-base">
+          <div className="bg-muted/30 rounded-lg p-5 border border-border">
+              <div className="text-muted-foreground text-sm uppercase tracking-wide mb-2">
+                Your Role
+              </div>
+              <div className="font-semibold text-foreground text-base">
+                {currentUser.role.replace(/_/g, " ")}
+              </div>
+              <div className="text-sm text-muted-foreground mt-2">
+                Designation: {designationLabel(currentUser.financeDesignation)}
+              </div>
+              <div className="text-sm text-muted-foreground mt-2">
+                Department:{" "}
+                {state.departments.find((d) => d.id === currentUser.departmentId)?.name ?? "—"}
+              </div>
             </div>
-            <div className="font-semibold text-foreground">
-              {currentUser.role.replace(/_/g, " ")}
+            <div className="bg-muted/30 rounded-lg p-5 border border-border">
+              <div className="text-muted-foreground text-sm uppercase tracking-wide mb-2">
+                Can Create Requests
+              </div>
+              <div
+                className={`font-semibold ${isFinanceVolunteer ? "text-destructive" : "text-emerald-600"} text-base`}
+              >
+                {isFinanceVolunteer ? "No — Documentation Only" : "Yes"}
+              </div>
             </div>
-            <div className="text-[11px] text-muted-foreground mt-1">
-              Designation: {designationLabel(currentUser.financeDesignation)}
-            </div>
-            <div className="text-[11px] text-muted-foreground mt-1">
-              Department:{" "}
-              {state.departments.find((d) => d.id === currentUser.departmentId)?.name ?? "—"}
-            </div>
-          </div>
-          <div className="bg-muted/30 rounded-lg p-4 border border-border">
-            <div className="text-muted-foreground text-[11px] uppercase tracking-wide mb-1">
-              Can Create Requests
-            </div>
+            <div className="bg-muted/30 rounded-lg p-5 border border-border">
+              <div className="text-muted-foreground text-sm uppercase tracking-wide mb-2">
+                Can Approve Payments
+              </div>
             <div
-              className={`font-semibold ${isFinanceVolunteer ? "text-destructive" : "text-emerald-600"}`}
-            >
-              {isFinanceVolunteer ? "No — Documentation Only" : "Yes"}
-            </div>
-          </div>
-          <div className="bg-muted/30 rounded-lg p-4 border border-border">
-            <div className="text-muted-foreground text-[11px] uppercase tracking-wide mb-1">
-              Can Approve Payments
-            </div>
-            <div
-              className={`font-semibold ${canApprovePayments ? "text-emerald-600" : "text-destructive"}`}
+              className={`font-semibold ${canApprovePayments ? "text-emerald-600" : "text-destructive"} text-base`}
             >
               {canApprovePayments ? "Yes — Authorised Approver" : "No — Restricted"}
             </div>
@@ -351,12 +351,12 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
           }
         />
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-4">
           <Field label="Search" hint="Search by reference or payee">
             <input
               value={reqSearch}
               onChange={(e) => setReqSearch(e.target.value)}
-              className="w-full text-xs p-2 rounded border border-input bg-background focus:ring-1 focus:ring-ring"
+              className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
               placeholder="Reference or payee..."
             />
           </Field>
@@ -364,7 +364,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
             <select
               value={reqStatusFilter}
               onChange={(e) => setReqStatusFilter(e.target.value as StatusFilterValue)}
-              className="w-full text-xs p-2 rounded border border-input bg-background focus:ring-1 focus:ring-ring"
+              className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
             >
               {statusOptions.map((o) => (
                 <option key={o.id} value={o.id}>
@@ -378,7 +378,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
               setReqSearch("");
               setReqStatusFilter("all");
             }}
-            icon={<RefreshCw className="w-4 h-4" />}
+            icon={<RefreshCw className="w-5 h-5" />}
           >
             Reset
           </SecondaryButton>
@@ -394,55 +394,55 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
               return (
                 <div
                   key={req.id}
-                  className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-3 text-xs"
+                  className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4 text-base"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2 py-0.5 rounded font-mono font-bold bg-primary/10 text-primary">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/40 pb-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="px-3 py-1 rounded-lg font-semibold bg-primary/10 text-primary">
                         {req.formCode}
                       </span>
                       <RefChip>{req.reference}</RefChip>
-                      <span className="font-semibold text-foreground">{req.formName}</span>
+                      <span className="font-bold text-foreground">{req.formName}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-extrabold text-foreground">
+                    <div className="flex items-center gap-3">
+                      <span className="text-base font-extrabold text-foreground">
                         {req.currency} {req.amount.toLocaleString()}
                       </span>
                       <StatusBadge status={req.status} />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div>
-                      <span className="text-muted-foreground block text-[11px]">Requester</span>
-                      <span className="font-semibold text-foreground">{req.requesterName}</span>
-                      <span className="text-[11px] text-muted-foreground block mt-0.5">
+                      <span className="text-muted-foreground block text-sm">Requester</span>
+                      <span className="font-semibold text-foreground text-base">{req.requesterName}</span>
+                      <span className="text-sm text-muted-foreground block mt-2">
                         {req.departmentId} • {req.budgetLine}
                       </span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground block text-[11px]">Payee</span>
-                      <span className="font-semibold text-foreground">{req.payee}</span>
+                      <span className="text-muted-foreground block text-sm">Payee</span>
+                      <span className="font-semibold text-foreground text-base">{req.payee}</span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground block text-[11px]">Created</span>
-                      <span className="font-semibold text-foreground">{req.createdAt}</span>
+                      <span className="text-muted-foreground block text-sm">Created</span>
+                      <span className="font-semibold text-foreground text-base">{req.createdAt}</span>
                     </div>
                   </div>
 
-                  <div className="p-3 bg-muted/30 rounded-lg text-[12px]">
-                    <span className="font-semibold text-foreground block mb-1">Purpose:</span>
-                    {req.purpose}
+                  <div className="p-4 bg-muted/50 rounded-lg">
+                    <span className="font-semibold text-foreground block mb-2 text-sm">Purpose:</span>
+                    <p className="text-base text-foreground">{req.purpose}</p>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
-                    <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-border">
+                    <div className="flex items-center gap-3 flex-wrap">
                       {canActOnReq && !isOwn && (
                         <SecondaryButton
                           onClick={() =>
                             advanceFinancialRequest(req.id, "Returned", "Returned for correction.")
                           }
-                          className="text-[11px] px-2.5 py-1.5"
+                          className="text-base px-4 py-2"
                         >
                           Return
                         </SecondaryButton>
@@ -450,23 +450,23 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                       {canActOnReq && !isOwn && req.status !== "Approved by Executive Director" && (
                         <SecondaryButton
                           onClick={() => advanceFinancialRequest(req.id, "Rejected", "Declined.")}
-                          className="text-destructive text-[11px] px-2.5 py-1.5 hover:bg-destructive/10"
+                          className="text-destructive text-base px-4 py-2 hover:bg-destructive/10"
                         >
-                          <Ban className="w-3 h-3" /> Reject
+                          <Ban className="w-4 h-4" /> Reject
                         </SecondaryButton>
                       )}
                       {!canActOnReq && !isOwn && (
-                        <span className="text-[11px] text-muted-foreground italic">
+                        <span className="text-base text-muted-foreground italic">
                           Awaiting assigned stage
                         </span>
                       )}
                       {isOwn && (
-                        <span className="text-[11px] text-amber-700 font-semibold bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 px-2 py-0.5 rounded">
+                        <span className="text-base text-amber-700 font-semibold bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 px-3 py-1 rounded-lg">
                           SoD: cannot act on own request
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] text-muted-foreground">
+                    <div className="text-base text-muted-foreground">
                       History: {req.approvalHistory.length} steps
                     </div>
                   </div>
@@ -482,14 +482,14 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                     />
                   </div>
 
-                  <div className="p-2.5 bg-muted/40 rounded-lg space-y-1 text-[11px]">
-                    <span className="font-bold text-foreground flex items-center gap-1.5">
-                      <Eye className="w-3 h-3" /> Audit Trail
+                  <div className="p-3 bg-muted/40 rounded-lg space-y-2">
+                    <span className="font-bold text-foreground flex items-center gap-2 text-sm">
+                      <Eye className="w-4 h-4" /> Audit Trail
                     </span>
                     {req.approvalHistory.map((step, idx) => (
-                      <div key={idx} className="flex items-center gap-2 text-muted-foreground">
-                        <span className="font-mono text-primary font-semibold">{step.date}</span>
-                        <span>•</span>
+                      <div key={idx} className="flex items-center gap-3 text-muted-foreground text-base">
+                        <span className="font-mono text-primary font-semibold text-base">{step.date}</span>
+                        <span className="w-0.5 h-0.5 rounded-full bg-muted-foreground" />
                         <span className="font-semibold text-foreground">{step.actorName}</span>
                         <span className="text-muted-foreground">({step.role}):</span>
                         <span>{step.comments}</span>
@@ -533,50 +533,50 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
               return (
                 <div
                   key={req.id}
-                  className="bg-card border border-border rounded-xl p-4 shadow-xs space-y-3 text-xs"
+                  className="bg-card border border-border rounded-xl p-5 shadow-sm space-y-4 text-base"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="px-2 py-0.5 rounded font-mono font-bold bg-emerald-50 text-emerald-800">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/40 pb-3">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <span className="px-3 py-1 rounded-lg font-semibold bg-emerald-50 text-emerald-800">
                         {req.formCode}
                       </span>
                       <RefChip>{req.reference}</RefChip>
-                      <span className="font-semibold text-foreground">{req.formName}</span>
+                      <span className="font-bold text-foreground">{req.formName}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-extrabold text-foreground">
+                    <div className="flex items-center gap-3">
+                      <span className="text-base font-extrabold text-foreground">
                         {req.currency} {req.amount.toLocaleString()}
                       </span>
                       <StatusBadge status={req.status} />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div>
-                      <span className="text-muted-foreground block text-[11px]">Requester</span>
-                      <span className="font-semibold text-foreground">{req.requesterName}</span>
+                      <span className="text-muted-foreground block text-sm">Requester</span>
+                      <span className="font-semibold text-foreground text-base">{req.requesterName}</span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground block text-[11px]">Payee</span>
-                      <span className="font-semibold text-foreground">{req.payee}</span>
+                      <span className="text-muted-foreground block text-sm">Payee</span>
+                      <span className="font-semibold text-foreground text-base">{req.payee}</span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground block text-[11px]">Budget Line</span>
-                      <span className="font-mono text-foreground">{req.budgetLine}</span>
+                      <span className="text-muted-foreground block text-sm">Budget Line</span>
+                      <span className="font-mono text-foreground text-base">{req.budgetLine}</span>
                     </div>
                     <div>
-                      <span className="text-muted-foreground block text-[11px]">Current Stage</span>
-                      <span className="font-semibold text-foreground">{req.status}</span>
+                      <span className="text-muted-foreground block text-sm">Current Stage</span>
+                      <span className="font-semibold text-foreground text-base">{req.status}</span>
                     </div>
                   </div>
 
-                  <div className="p-3 bg-muted/30 rounded-lg text-[12px]">
-                    <span className="font-semibold text-foreground block mb-1">Purpose:</span>
-                    {req.purpose}
+                  <div className="p-4 bg-muted/50 rounded-lg">
+                    <span className="font-semibold text-foreground block mb-2 text-sm">Purpose:</span>
+                    <p className="text-base text-foreground">{req.purpose}</p>
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
-                    <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-border">
+                    <div className="flex items-center gap-3 flex-wrap">
                       {req.status === "Submitted to Staff Finance" && canAct(req) && (
                         <PrimaryButton
                           onClick={() =>
@@ -586,7 +586,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                               "Documents verified. Forwarding to Admin Finance.",
                             )
                           }
-                          className="text-[11px] px-3 py-1.5"
+                          className="text-base px-4 py-2"
                         >
                           Staff Verify → Admin Finance
                         </PrimaryButton>
@@ -600,7 +600,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                               "Budget available, quotes verified. Forwarding to Management.",
                             )
                           }
-                          className="text-[11px] px-3 py-1.5"
+                          className="text-base px-4 py-2"
                         >
                           Admin Endorse → Management
                         </PrimaryButton>
@@ -614,7 +614,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                               "Recommendation to Executive Director submitted.",
                             )
                           }
-                          className="text-[11px] px-3 py-1.5"
+                          className="text-base px-4 py-2"
                         >
                           Management Recommend → ED
                         </PrimaryButton>
@@ -630,9 +630,9 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                                 "Approved under authority matrix.",
                               )
                             }
-                            className="bg-emerald-600 hover:bg-emerald-700 text-[11px] px-3 py-1.5"
+                            className="bg-emerald-600 hover:bg-emerald-700 text-base px-4 py-2"
                           >
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Executive Director Approve
+                            <CheckCircle2 className="w-4 h-4" /> Executive Director Approve
                           </PrimaryButton>
                         )}
                       {canAct(req) && !isOwn && req.status !== "Approved by Executive Director" && (
@@ -644,9 +644,9 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                               "Declined by authorised approver.",
                             )
                           }
-                          className="text-destructive text-[11px] px-3 py-1.5 hover:bg-destructive/10"
+                          className="text-destructive text-base px-4 py-2 hover:bg-destructive/10"
                         >
-                          <Ban className="w-3 h-3" /> Reject
+                          <Ban className="w-4 h-4" /> Reject
                         </SecondaryButton>
                       )}
                       {canAct(req) && !isOwn && (
@@ -658,13 +658,13 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                               "Returned for correction or additional information.",
                             )
                           }
-                          className="text-[11px] px-3 py-1.5"
+                          className="text-base px-4 py-2"
                         >
                           Return for Correction
                         </SecondaryButton>
                       )}
                       {isOwn && (
-                        <span className="text-[11px] text-amber-700 font-semibold bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 px-2 py-0.5 rounded">
+                        <span className="text-base text-amber-700 font-semibold bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 px-3 py-1 rounded-lg">
                           SoD: cannot approve own request
                         </span>
                       )}
@@ -720,7 +720,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
             description={`${readyForPayment.length} approved request(s) awaiting payment preparation.`}
           >
             {readyForPayment.length === 0 ? (
-              <div className="text-center py-6 text-muted-foreground text-xs">
+              <div className="text-center py-6 text-muted-foreground ">
                 No payments ready for disbursement.
               </div>
             ) : (
@@ -728,7 +728,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                 {readyForPayment.map((req) => (
                   <div
                     key={req.id}
-                    className="bg-muted/30 rounded-lg p-3 border border-border text-xs"
+                    className="bg-muted/30 rounded-lg p-3 border border-border "
                   >
                     <div className="flex items-center justify-between mb-2">
                       <RefChip>{req.reference}</RefChip>
@@ -736,18 +736,18 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                         {req.currency} {req.amount.toLocaleString()}
                       </span>
                     </div>
-                    <div className="text-muted-foreground text-[11px] mb-1">
+                    <div className="text-muted-foreground text-sm mb-1">
                       Payee: {req.payee} • Method: {req.paymentDetails?.paymentMethod ?? "Pending"}
                     </div>
                     {disburseOpen === req.id ? (
-                      <div className="space-y-2">
+                      <div className="space-y-3">
                         <Field label="Voucher Number">
                           <input
                             value={disburseForm.voucherNo}
                             onChange={(e) =>
                               setDisburseForm({ ...disburseForm, voucherNo: e.target.value })
                             }
-                            className="w-full text-xs p-2 rounded border border-input bg-background"
+                            className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
                             placeholder="e.g. PV-2025-001"
                           />
                         </Field>
@@ -757,7 +757,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                             onChange={(e) =>
                               setDisburseForm({ ...disburseForm, evidenceRef: e.target.value })
                             }
-                            className="w-full text-xs p-2 rounded border border-input bg-background"
+                            className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
                             placeholder="e.g. EFT-REF-12345"
                           />
                         </Field>
@@ -770,7 +770,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                                 paymentMethod: e.target.value as PaymentMethod,
                               })
                             }
-                            className="w-full text-xs p-2 rounded border border-input bg-background"
+                            className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
                           >
                             <option value="Bank Wire / EFT">Bank Wire / EFT</option>
                             <option value="Cheque">Cheque</option>
@@ -778,7 +778,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                             <option value="Petty Cash">Petty Cash</option>
                           </select>
                         </Field>
-                        <div className="flex gap-2">
+                        <div className="flex gap-3">
                           <PrimaryButton
                             onClick={() => {
                               disbursePayment(
@@ -794,13 +794,13 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                                 evidenceRef: "",
                               });
                             }}
-                            className="flex-1 text-[11px] px-3 py-1.5"
+                            className="flex-1 text-base px-5 py-2.5"
                           >
                             Release Payment
                           </PrimaryButton>
                           <SecondaryButton
                             onClick={() => setDisburseOpen(null)}
-                            className="text-[11px] px-3 py-1.5"
+                            className="text-base px-5 py-2.5"
                           >
                             Cancel
                           </SecondaryButton>
@@ -816,8 +816,8 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                             evidenceRef: "",
                           });
                         }}
-                        className="w-full text-[11px] px-3 py-1.5"
-                        icon={<CreditCard className="w-3 h-3" />}
+                        className="w-full text-base px-5 py-2.5"
+                        icon={<CreditCard className="w-4 h-4" />}
                       >
                         Prepare Payment
                       </PrimaryButton>
@@ -834,7 +834,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
             description="Confirm whether a disbursed payment was received, failed, or requires investigation."
           >
             {paid.length === 0 && readyForPayment.length === 0 ? (
-              <div className="text-center py-6 text-muted-foreground text-xs">
+              <div className="text-center py-6 text-muted-foreground ">
                 No payments to record outcomes for.
               </div>
             ) : (
@@ -846,7 +846,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                   return (
                     <div
                       key={req.id}
-                      className="bg-muted/30 rounded-lg p-3 border border-border text-xs"
+                      className="bg-muted/30 rounded-lg p-3 border border-border "
                     >
                       <div className="flex items-center justify-between mb-2">
                         <RefChip>{req.reference}</RefChip>
@@ -854,17 +854,17 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                           {req.currency} {req.amount.toLocaleString()}
                         </span>
                       </div>
-                      <div className="text-muted-foreground text-[11px] mb-2">
+                      <div className="text-muted-foreground text-sm mb-2">
                         {req.paymentDetails?.voucherNo
                           ? `Voucher: ${req.paymentDetails.voucherNo}`
                           : "Not yet disbursed"}
                       </div>
                       {alreadyRecorded ? (
-                        <span className="text-[11px] text-emerald-600 font-semibold">
+                        <span className="text-sm text-emerald-600 font-semibold">
                           ✓ Payment outcome already recorded
                         </span>
                       ) : req.paymentDetails ? (
-                        <div className="space-y-2">
+                        <div className="space-y-3">
                           <Field label="Outcome">
                             <select
                               value={outcomeForm.outcome}
@@ -874,7 +874,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                                   outcome: e.target.value as PaymentOutcome,
                                 })
                               }
-                              className="w-full text-xs p-2 rounded border border-input bg-background"
+                              className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
                             >
                               <option value="confirmed">Confirmed (Paid & Reconciled)</option>
                               <option value="failed">Failed</option>
@@ -887,7 +887,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                               onChange={(e) =>
                                 setOutcomeForm({ ...outcomeForm, confirmationRef: e.target.value })
                               }
-                              className="w-full text-xs p-2 rounded border border-input bg-background"
+                              className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
                               placeholder="Bank confirmation / transaction ref"
                             />
                           </Field>
@@ -897,12 +897,12 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                               onChange={(e) =>
                                 setOutcomeForm({ ...outcomeForm, notes: e.target.value })
                               }
-                              rows={2}
-                              className="w-full text-xs p-2 rounded border border-input bg-background"
+                              rows={3}
+                              className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
                               placeholder="Any payment confirmation details..."
                             />
                           </Field>
-                          <div className="flex gap-2">
+                          <div className="flex gap-3">
                             <PrimaryButton
                               onClick={() => {
                                 recordPaymentOutcome(
@@ -918,21 +918,21 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                                   notes: "",
                                 });
                               }}
-                              className="flex-1 text-[11px] px-3 py-1.5"
+                              className="flex-1 text-base px-5 py-2.5"
                               disabled={outcomeOpen !== req.id}
                             >
                               Record Outcome
                             </PrimaryButton>
                             <SecondaryButton
                               onClick={() => setOutcomeOpen(null)}
-                              className="text-[11px] px-3 py-1.5"
+                              className="text-base px-5 py-2.5"
                             >
                               Cancel
                             </SecondaryButton>
                           </div>
                         </div>
                       ) : (
-                        <span className="text-[11px] text-muted-foreground italic">
+                        <span className="text-sm text-muted-foreground italic">
                           Payment must be disbursed before outcome can be recorded.
                         </span>
                       )}
@@ -999,34 +999,34 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
             <EmptyState message="No completed payment transactions yet." />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-muted text-muted-foreground uppercase text-[11px]">
+              <table className="w-full text-left text-base">
+                <thead className="bg-muted text-muted-foreground uppercase text-sm">
                   <tr>
-                    <th className="p-3">Reference</th>
-                    <th className="p-3">Payee</th>
-                    <th className="p-3">Amount</th>
-                    <th className="p-3">Voucher No</th>
-                    <th className="p-3">Method</th>
-                    <th className="p-3">Processed By</th>
-                    <th className="p-3">Date</th>
-                    <th className="p-3">Evidence Ref</th>
-                    <th className="p-3">Status</th>
+                    <th className="p-4">Reference</th>
+                    <th className="p-4">Payee</th>
+                    <th className="p-4">Amount</th>
+                    <th className="p-4">Voucher No</th>
+                    <th className="p-4">Method</th>
+                    <th className="p-4">Processed By</th>
+                    <th className="p-4">Date</th>
+                    <th className="p-4">Evidence Ref</th>
+                    <th className="p-4">Status</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {withPayments.map((r) => (
                     <tr key={r.id} className="hover:bg-muted/30">
-                      <td className="p-3 font-mono font-bold">{r.reference}</td>
-                      <td className="p-3">{r.payee}</td>
-                      <td className="p-3 font-semibold">
+                      <td className="p-4 font-mono font-bold">{r.reference}</td>
+                      <td className="p-4 text-base">{r.payee}</td>
+                      <td className="p-4 font-semibold text-base">
                         {r.currency} {r.amount.toLocaleString()}
                       </td>
-                      <td className="p-3 font-mono">{r.paymentDetails!.voucherNo}</td>
-                      <td className="p-3">{r.paymentDetails!.paymentMethod}</td>
-                      <td className="p-3">{r.paymentDetails!.processedBy}</td>
-                      <td className="p-3 font-mono">{r.paymentDetails!.processedDate}</td>
-                      <td className="p-3 font-mono">{r.paymentDetails!.paymentEvidenceRef}</td>
-                      <td className="p-3">
+                      <td className="p-4 font-mono text-base">{r.paymentDetails!.voucherNo}</td>
+                      <td className="p-4 text-base">{r.paymentDetails!.paymentMethod}</td>
+                      <td className="p-4 text-base">{r.paymentDetails!.processedBy}</td>
+                      <td className="p-4 font-mono text-base">{r.paymentDetails!.processedDate}</td>
+                      <td className="p-4 font-mono text-base">{r.paymentDetails!.paymentEvidenceRef}</td>
+                      <td className="p-4">
                         <StatusBadge status={r.status} />
                       </td>
                     </tr>
@@ -1046,33 +1046,31 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
             <EmptyState message="No requests with approval history yet." />
           ) : (
             <div className="space-y-3">
-              {allWithHistory.map((r) => (
-                <div key={r.id} className="bg-card border border-border rounded-xl p-3 text-xs">
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2">
-                      <RefChip>{r.reference}</RefChip>
-                      <span className="font-semibold text-foreground">{r.payee}</span>
-                    </div>
-                    <StatusBadge status={r.status} />
-                  </div>
-                  <div className="text-[11px] text-muted-foreground mb-2">
-                    {r.currency} {r.amount.toLocaleString()} • {r.requesterName} • {r.createdAt}
-                  </div>
-                  <div className="space-y-1">
-                    {r.approvalHistory.map((step, idx) => (
-                      <div key={idx} className="flex items-center gap-2">
-                        <span className="font-mono text-primary font-semibold text-[11px]">
-                          {step.date}
-                        </span>
-                        <span className="text-muted-foreground text-[11px]">•</span>
-                        <span className="font-semibold text-[11px]">{step.actorName}</span>
-                        <span className="text-muted-foreground text-[11px]">({step.role}):</span>
-                        <span className="text-[11px]">{step.comments}</span>
-                      </div>
-                    ))}
-                  </div>
+          {allWithHistory.map((r) => (
+            <div key={r.id} className="bg-card border border-border rounded-xl p-4 text-base">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-3">
+                  <RefChip>{r.reference}</RefChip>
+                  <span className="font-bold text-foreground">{r.payee}</span>
                 </div>
-              ))}
+                <StatusBadge status={r.status} />
+              </div>
+              <div className="text-sm text-muted-foreground mb-3">
+                {r.currency} {r.amount.toLocaleString()} • {r.requesterName} • {r.createdAt}
+              </div>
+              <div className="space-y-2">
+                {r.approvalHistory.map((step, idx) => (
+                  <div key={idx} className="flex items-center gap-3 text-base">
+                    <span className="font-mono text-primary font-semibold text-base">{step.date}</span>
+                    <span className="w-0.5 h-0.5 rounded-full bg-muted-foreground" />
+                    <span className="font-semibold text-sm">{step.actorName}</span>
+                    <span className="text-muted-foreground text-sm">({step.role}):</span>
+                    <span className="text-base">{step.comments}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
             </div>
           )}
         </SectionCard>
@@ -1087,13 +1085,18 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
     if (!createOpen) return null;
 
     return (
-      <div className="fixed inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-        <div className="bg-card border border-border rounded-xl p-5 max-w-md w-full shadow-xl space-y-4">
-          <h4 className="font-bold text-foreground text-lg">New Financial Request</h4>
-          <p className="text-[11px] text-muted-foreground">
-            One reference is assigned per request and retained throughout its lifecycle — from
-            submission through approval, payment, and records.
-          </p>
+      <div className="fixed inset-0 bg-background/90 backdrop-blur-sm flex items-center justify-center p-6 z-50">
+        <div className="bg-card border border-border rounded-2xl p-6 max-w-2xl w-full shadow-xl space-y-6">
+          <div className="flex items-start gap-3">
+            <Plus className="w-6 h-6 text-primary shrink-0" />
+            <div>
+              <h4 className="font-bold text-foreground text-xl tracking-tight">New Financial Request</h4>
+              <p className="text-sm text-muted-foreground mt-1">
+                One reference is assigned per request and retained throughout its lifecycle — from
+                submission through approval, payment, and records.
+              </p>
+            </div>
+          </div>
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -1121,7 +1124,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                 projectOrGrantId: "",
               });
             }}
-            className="space-y-3"
+            className="space-y-5"
           >
             <Field label="Form Code" required>
               <select
@@ -1129,7 +1132,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                 onChange={(e) =>
                   setCreateForm({ ...createForm, formCode: e.target.value as FormCode })
                 }
-                className="w-full text-xs p-2 rounded border border-input bg-background"
+                className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
               >
                 <option value="F01">F01 — Financial Request and Approval</option>
                 <option value="F04">F04 — Budget Adjustment and Reallocation</option>
@@ -1138,14 +1141,14 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                 <option value="F07">F07 — Emergency Expenditure Authorization</option>
               </select>
             </Field>
-            <Field label="Amount" required hint="Currency: MWK">
+            <Field label="Amount" required hint="Currency: USD, KES, EUR, or GBP">
               <input
                 type="number"
                 value={createForm.amount}
                 onChange={(e) =>
                   setCreateForm({ ...createForm, amount: Number(e.target.value) || 0 })
                 }
-                className="w-full text-xs p-2 rounded border border-input bg-background"
+                className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
                 placeholder="0"
               />
             </Field>
@@ -1153,7 +1156,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
               <input
                 value={createForm.payee}
                 onChange={(e) => setCreateForm({ ...createForm, payee: e.target.value })}
-                className="w-full text-xs p-2 rounded border border-input bg-background"
+                className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
                 placeholder="Supplier or staff member name"
               />
             </Field>
@@ -1161,15 +1164,15 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
               <textarea
                 value={createForm.purpose}
                 onChange={(e) => setCreateForm({ ...createForm, purpose: e.target.value })}
-                rows={3}
-                className="w-full text-xs p-2 rounded border border-input bg-background"
+                rows={4}
+                className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
               />
             </Field>
             <Field label="Budget Line" required hint="Grant code + ledger line">
               <input
                 value={createForm.budgetLine}
                 onChange={(e) => setCreateForm({ ...createForm, budgetLine: e.target.value })}
-                className="w-full text-xs p-2 rounded border border-input bg-background"
+                className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
                 placeholder="e.g. BL-ADM-101"
               />
             </Field>
@@ -1177,18 +1180,22 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
               <input
                 value={createForm.projectOrGrantId}
                 onChange={(e) => setCreateForm({ ...createForm, projectOrGrantId: e.target.value })}
-                className="w-full text-xs p-2 rounded border border-input bg-background"
+                className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
                 placeholder="e.g. GRT-2025-001"
               />
             </Field>
-            <div className="flex justify-end gap-2 pt-3 border-t border-border">
-              <SecondaryButton onClick={() => setCreateOpen(false)}>Cancel</SecondaryButton>
-              <PrimaryButton type="submit">Submit Request</PrimaryButton>
+            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+              <SecondaryButton onClick={() => setCreateOpen(false)} className="text-base px-5 py-2.5">
+                Cancel
+              </SecondaryButton>
+              <PrimaryButton type="submit" className="text-base px-5 py-2.5">
+                Submit Request
+              </PrimaryButton>
             </div>
           </form>
           <button
             onClick={() => setCreateOpen(false)}
-            className="absolute top-4 right-4 p-1 text-muted-foreground hover:text-foreground"
+            className="absolute top-6 right-6 p-2 text-muted-foreground hover:text-foreground transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -1200,20 +1207,20 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
 
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-2 text-xs font-semibold">
+    <div className="space-y-6">
+      <div className="flex flex-wrap justify-center gap-2 border-b border-border pb-4">
         {tabs.map((t) => (
           <button
             key={t.id}
             onClick={() => setActiveTab(t.id)}
-            className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all font-medium text-base ${
               activeTab === t.id
-                ? "bg-primary text-primary-foreground"
-                : "bg-card text-muted-foreground hover:bg-muted"
+                ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
             }`}
           >
             <t.icon className="w-4 h-4" />
-            {t.label}
+            <span className="font-semibold">{t.label}</span>
           </button>
         ))}
       </div>
