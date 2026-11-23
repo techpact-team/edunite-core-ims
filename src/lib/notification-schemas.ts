@@ -32,4 +32,3 @@ export type AnnouncementResult = {
   error?: string | undefined;
   delivery?: AnnouncementDelivery | undefined;
 };
-

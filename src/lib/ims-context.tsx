@@ -110,26 +110,78 @@ interface IMSContextType extends IMSOrgActions, IMSAdminActions {
   downloadAttachment: (id: string) => void;
   downloadPolicy: (reference: string, title: string) => void;
   downloadEmployeeDocument: (doc: EmployeeDocument, employeeId: string) => void;
-  createHRForm: (data: Omit<HRForm, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "updatedAt" | "status">) => void;
-  updateHRForm: (formId: string, data: Partial<Omit<HRForm, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "status">>) => void;
+  createHRForm: (
+    data: Omit<
+      HRForm,
+      "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "updatedAt" | "status"
+    >,
+  ) => void;
+  updateHRForm: (
+    formId: string,
+    data: Partial<
+      Omit<HRForm, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "status">
+    >,
+  ) => void;
   publishHRForm: (formId: string) => void;
   closeHRForm: (formId: string) => void;
   deleteHRForm: (formId: string) => void;
   submitHRFormResponse: (formId: string, answers: Record<string, string | string[]>) => void;
   closeHRFormResponse: (responseId: string) => void;
-  createMealPlan: (data: Omit<MealPlan, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "updatedAt" | "status">) => void;
-  updateMealPlan: (planId: string, data: Partial<Omit<MealPlan, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "status">>) => void;
+  createMealPlan: (
+    data: Omit<
+      MealPlan,
+      "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "updatedAt" | "status"
+    >,
+  ) => void;
+  updateMealPlan: (
+    planId: string,
+    data: Partial<
+      Omit<MealPlan, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "status">
+    >,
+  ) => void;
   submitMealPlan: (planId: string) => void;
   reviewMealPlan: (planId: string, decision: "Approved" | "Returned", comments: string) => void;
-  createMealMonitoringRecord: (data: Omit<MealMonitoringRecord, "id" | "reference" | "collectedBy" | "collectedByName" | "collectedAt" | "status">) => void;
+  createMealMonitoringRecord: (
+    data: Omit<
+      MealMonitoringRecord,
+      "id" | "reference" | "collectedBy" | "collectedByName" | "collectedAt" | "status"
+    >,
+  ) => void;
   submitMealMonitoringRecord: (recordId: string) => void;
-  reviewMealMonitoringRecord: (recordId: string, decision: "Approved" | "Returned" | "Rejected", comments: string) => void;
+  reviewMealMonitoringRecord: (
+    recordId: string,
+    decision: "Approved" | "Returned" | "Rejected",
+    comments: string,
+  ) => void;
   validateMealMonitoringRecord: (recordId: string) => void;
-  createMealEvaluation: (data: Omit<MealEvaluationRecord, "id" | "reference" | "evaluatedBy" | "evaluatedByName" | "evaluatedAt" | "status">) => void;
-  reviewMealEvaluation: (evalId: string, decision: "Approved" | "Returned" | "Rejected", comments: string) => void;
-  createMealLearning: (data: Omit<MealLearningRecord, "id" | "reference" | "recordedBy" | "recordedByName" | "recordedAt" | "status">) => void;
-  reviewMealLearning: (learningId: string, decision: "Approved" | "Returned", comments: string) => void;
-  createMealReport: (data: Omit<MealReport, "id" | "reference" | "generatedBy" | "generatedByName" | "generatedAt" | "status">) => void;
+  createMealEvaluation: (
+    data: Omit<
+      MealEvaluationRecord,
+      "id" | "reference" | "evaluatedBy" | "evaluatedByName" | "evaluatedAt" | "status"
+    >,
+  ) => void;
+  reviewMealEvaluation: (
+    evalId: string,
+    decision: "Approved" | "Returned" | "Rejected",
+    comments: string,
+  ) => void;
+  createMealLearning: (
+    data: Omit<
+      MealLearningRecord,
+      "id" | "reference" | "recordedBy" | "recordedByName" | "recordedAt" | "status"
+    >,
+  ) => void;
+  reviewMealLearning: (
+    learningId: string,
+    decision: "Approved" | "Returned",
+    comments: string,
+  ) => void;
+  createMealReport: (
+    data: Omit<
+      MealReport,
+      "id" | "reference" | "generatedBy" | "generatedByName" | "generatedAt" | "status"
+    >,
+  ) => void;
   approveMealReport: (reportId: string) => void;
   publishMealReport: (reportId: string) => void;
 }
@@ -440,8 +492,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
             status: newStatus,
             paymentDetails: {
               ...req.paymentDetails!,
-              paymentEvidenceRef:
-                confirmationRef ?? req.paymentDetails.paymentEvidenceRef,
+              paymentEvidenceRef: confirmationRef ?? req.paymentDetails.paymentEvidenceRef,
             },
             approvalHistory: [...f.approvalHistory, historyEntry],
           }
@@ -640,7 +691,12 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
   /* HR Form Builder — no-code custom forms                           */
   /* ---------------------------------------------------------------- */
 
-  const createHRForm = (data: Omit<HRForm, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "updatedAt" | "status">) => {
+  const createHRForm = (
+    data: Omit<
+      HRForm,
+      "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "updatedAt" | "status"
+    >,
+  ) => {
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const ref = `E2S-HRF-2025-${Math.floor(1000 + Math.random() * 9000)}`;
     const newForm: HRForm = {
@@ -671,13 +727,20 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     toast.success(`HR form "${newForm.title}" created as draft.`);
   };
 
-  const updateHRForm = (formId: string, data: Partial<Omit<HRForm, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "status">>) => {
+  const updateHRForm = (
+    formId: string,
+    data: Partial<
+      Omit<HRForm, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "status">
+    >,
+  ) => {
     const form = state.hrForms.find((f) => f.id === formId);
     if (!form) return;
 
     // Only allow editing draft forms
     if (form.status !== "Draft") {
-      toast.error("Cannot edit a published or closed form. Close it first, then recreate if needed.");
+      toast.error(
+        "Cannot edit a published or closed form. Close it first, then recreate if needed.",
+      );
       return;
     }
 
@@ -837,7 +900,12 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
   /* MEAL — Monitoring, Evaluation, Accountability & Learning           */
   /* ------------------------------------------------------------------ */
 
-  const createMealPlan = (data: Omit<MealPlan, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "updatedAt" | "status">) => {
+  const createMealPlan = (
+    data: Omit<
+      MealPlan,
+      "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "updatedAt" | "status"
+    >,
+  ) => {
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const ref = `E2S-MEAL-PLAN-${Math.floor(1000 + Math.random() * 9000)}`;
     const newPlan: MealPlan = {
@@ -868,7 +936,12 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     toast.success(`MEAL plan "${newPlan.title}" created as draft.`);
   };
 
-  const updateMealPlan = (planId: string, data: Partial<Omit<MealPlan, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "status">>) => {
+  const updateMealPlan = (
+    planId: string,
+    data: Partial<
+      Omit<MealPlan, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "status">
+    >,
+  ) => {
     const plan = state.mealPlans.find((p) => p.id === planId);
     if (!plan) return;
     if (plan.status !== "Draft") {
@@ -958,7 +1031,12 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     toast.success(`MEAL plan "${plan.title}" ${decision.toLowerCase()}.`);
   };
 
-  const createMealMonitoringRecord = (data: Omit<MealMonitoringRecord, "id" | "reference" | "collectedBy" | "collectedByName" | "collectedAt" | "status">) => {
+  const createMealMonitoringRecord = (
+    data: Omit<
+      MealMonitoringRecord,
+      "id" | "reference" | "collectedBy" | "collectedByName" | "collectedAt" | "status"
+    >,
+  ) => {
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const ref = `E2S-MEAL-MON-${Math.floor(1000 + Math.random() * 9000)}`;
     const newRecord: MealMonitoringRecord = {
@@ -1030,7 +1108,12 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       r.id === recordId
         ? {
             ...r,
-            status: decision === "Approved" ? "Approved" : decision === "Returned" ? "Returned" : "Rejected",
+            status:
+              decision === "Approved"
+                ? "Approved"
+                : decision === "Returned"
+                  ? "Returned"
+                  : "Rejected",
             reviewedBy: currentUser.employeeId,
             reviewedAt: now,
             reviewDecision: decision,
@@ -1062,7 +1145,9 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const updated = state.mealMonitoringRecords.map((r) =>
-      r.id === recordId ? { ...r, status: "Validated", validatedBy: currentUser.employeeId, validatedAt: now } : r,
+      r.id === recordId
+        ? { ...r, status: "Validated", validatedBy: currentUser.employeeId, validatedAt: now }
+        : r,
     );
     const audit = createAuditLog(
       currentUser,
@@ -1079,7 +1164,12 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     toast.success(`MEAL monitoring record "${record.activityName}" validated.`);
   };
 
-  const createMealEvaluation = (data: Omit<MealEvaluationRecord, "id" | "reference" | "evaluatedBy" | "evaluatedByName" | "evaluatedAt" | "status">) => {
+  const createMealEvaluation = (
+    data: Omit<
+      MealEvaluationRecord,
+      "id" | "reference" | "evaluatedBy" | "evaluatedByName" | "evaluatedAt" | "status"
+    >,
+  ) => {
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const ref = `E2S-MEAL-EVAL-${Math.floor(1000 + Math.random() * 9000)}`;
     const newEval: MealEvaluationRecord = {
@@ -1125,7 +1215,12 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       e.id === evalId
         ? {
             ...e,
-            status: decision === "Approved" ? "Approved" : decision === "Returned" ? "Returned" : "Rejected",
+            status:
+              decision === "Approved"
+                ? "Approved"
+                : decision === "Returned"
+                  ? "Returned"
+                  : "Rejected",
             reviewedBy: currentUser.employeeId,
             reviewedAt: now,
             reviewDecision: decision,
@@ -1148,7 +1243,12 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     toast.success(`MEAL evaluation "${evaluation.reference}" ${decision.toLowerCase()}.`);
   };
 
-  const createMealLearning = (data: Omit<MealLearningRecord, "id" | "reference" | "recordedBy" | "recordedByName" | "recordedAt" | "status">) => {
+  const createMealLearning = (
+    data: Omit<
+      MealLearningRecord,
+      "id" | "reference" | "recordedBy" | "recordedByName" | "recordedAt" | "status"
+    >,
+  ) => {
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const ref = `E2S-MEAL-LEARN-${Math.floor(1000 + Math.random() * 9000)}`;
     const newLearning: MealLearningRecord = {
@@ -1215,7 +1315,12 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     toast.success(`MEAL learning record "${learning.title}" ${decision.toLowerCase()}.`);
   };
 
-  const createMealReport = (data: Omit<MealReport, "id" | "reference" | "generatedBy" | "generatedByName" | "generatedAt" | "status">) => {
+  const createMealReport = (
+    data: Omit<
+      MealReport,
+      "id" | "reference" | "generatedBy" | "generatedByName" | "generatedAt" | "status"
+    >,
+  ) => {
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const ref = `E2S-MEAL-RPT-${Math.floor(1000 + Math.random() * 9000)}`;
     const newReport: MealReport = {
@@ -1254,7 +1359,9 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const updated = state.mealReports.map((r) =>
-      r.id === reportId ? { ...r, status: "Approved", approvedBy: currentUser.employeeId, approvedAt: now } : r,
+      r.id === reportId
+        ? { ...r, status: "Approved", approvedBy: currentUser.employeeId, approvedAt: now }
+        : r,
     );
     const audit = createAuditLog(
       currentUser,

@@ -146,7 +146,10 @@ const SUPER_ADMIN_APPS: LauncherModule[] = [
 /* Role-based module visibility. Hiding a tile is presentation only —  */
 /* backend permission enforcement remains authoritative.               */
 /* ------------------------------------------------------------------ */
-function visibleModules(role: UserRole, mealDesignation?: "lead" | "monitor" | "collector" | "reviewer"): LauncherModule[] {
+function visibleModules(
+  role: UserRole,
+  mealDesignation?: "lead" | "monitor" | "collector" | "reviewer",
+): LauncherModule[] {
   const isSuperAdmin = role === "system_admin" || role === "platform_admin";
 
   if (isSuperAdmin) {

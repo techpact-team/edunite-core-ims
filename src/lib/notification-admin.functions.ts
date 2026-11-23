@@ -53,21 +53,16 @@ export const getAnnouncementRecipientCountFn = createServerFn({ method: "GET" })
 export const broadcastAnnouncementFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((data: unknown) => announcementSchema.parse(data))
-  .handler(
-    async ({
-      data,
-      context,
-    }): Promise<AnnouncementResult> => {
-      if (!(await assertSuperAdmin(context))) {
-        return { ok: false, error: "You don't have permission to send announcements." };
-      }
-      const { getSafeAdmin } = await import("@/lib/safe-admin.server");
-      const admin = await getSafeAdmin();
-      if (!admin) return { ok: false, error: "The system is temporarily unavailable." };
-      const { broadcastAnnouncement } = await import("./notifications.server");
-      return broadcastAnnouncement(data, admin);
-    },
-  );
+  .handler(async ({ data, context }): Promise<AnnouncementResult> => {
+    if (!(await assertSuperAdmin(context))) {
+      return { ok: false, error: "You don't have permission to send announcements." };
+    }
+    const { getSafeAdmin } = await import("@/lib/safe-admin.server");
+    const admin = await getSafeAdmin();
+    if (!admin) return { ok: false, error: "The system is temporarily unavailable." };
+    const { broadcastAnnouncement } = await import("./notifications.server");
+    return broadcastAnnouncement(data, admin);
+  });
 
 const testEmailSchema = z.object({ to: z.string().email() });
 
