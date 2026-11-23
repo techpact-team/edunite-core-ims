@@ -1152,7 +1152,7 @@ export const validateStaffForInvitationFn = createServerFn({ method: "POST" })
       .maybeSingle();
 
     if (binding && binding.auth_user_id) {
-      // Check whether this staff member has actually accepted an invitation or logged in
+      // Check whether this staff member has actually accepted an invitation
       const { data: inv } = await (supabaseAdmin as any)
         .from("emis_invitations")
         .select("activation_status, delivery_status")
@@ -1161,18 +1161,11 @@ export const validateStaffForInvitationFn = createServerFn({ method: "POST" })
         .limit(1)
         .maybeSingle();
 
-      let hasLoggedIn = false;
-      try {
-        const { data: authUser } = await (supabaseAdmin as any).auth.admin.getUserById(
-          binding.auth_user_id,
-        );
-        hasLoggedIn = Boolean(authUser?.user?.last_sign_in_at);
-      } catch {
-        // User not in auth.users or lookup failed
-      }
+      // Super Admin (D01) is active by default and cannot be invited
+      const isSuperAdmin = data.staffId === "D01" || staff.position === "Super Admin";
 
-      // If user has accepted invitation or logged in, they already have an active functional account
-      if (hasLoggedIn || inv?.activation_status === "accepted") {
+      // Only block invitation if the account is an active Super Admin or if their invitation has already been accepted
+      if ((isSuperAdmin || inv?.activation_status === "accepted") && binding.is_active) {
         return {
           ok: true,
           canInvite: false,

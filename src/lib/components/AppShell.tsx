@@ -137,7 +137,27 @@ function ShellWithAuth() {
             {activeTab === "self-service" && <EmployeeSelfService />}
             {activeTab === "policies" && <GovernanceAndReports view="policies" />}
             {activeTab === "hr-module" && <HRModule />}
-            {activeTab === "finance-module" && <FinanceDashboard selectedEntity={selectedEntity} />}
+            {(activeTab === "finance-module" || activeTab.startsWith("finance-")) && (
+              <FinanceDashboard
+                selectedEntity={selectedEntity}
+                activeSubTab={
+                  activeTab === "finance-requests"
+                    ? "requests"
+                    : activeTab === "finance-approvals"
+                      ? "approvals"
+                      : activeTab === "finance-payments"
+                        ? "payments"
+                        : activeTab === "finance-records"
+                          ? "records"
+                          : activeTab === "finance-create" || activeTab === "finance-new-request"
+                            ? "create"
+                            : "overview"
+                }
+                onSubTabChange={(subTab) => {
+                  setActiveTab(subTab === "overview" ? "finance-overview" : `finance-${subTab}`);
+                }}
+              />
+            )}
             {activeTab === "meal-module" && <MEALModule />}
             {activeTab === "procurement" && (
               <OperationsModule defaultSection="procurement" selectedEntity={selectedEntity} />

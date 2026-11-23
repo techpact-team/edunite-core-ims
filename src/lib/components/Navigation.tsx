@@ -30,6 +30,9 @@ import {
   Sun,
   Moon,
   Target,
+  Clock,
+  CreditCard,
+  Banknote,
 } from "lucide-react";
 
 export interface NavItem {
@@ -140,6 +143,20 @@ const SUPER_ADMIN_APPS: LauncherModule[] = [
     icon: Wrench,
     tile: "bg-brand-teal text-white",
   },
+];
+
+/**
+ * Finance Applications catalogue for the cube launcher.
+ * Displayed when user is inside the Finance Dashboard.
+ * Replaces the Super Admin / system applications with the 5 Finance operations:
+ * Overview, Requests, Approvals, Payments, and Records.
+ */
+const FINANCE_APPS: LauncherModule[] = [
+  { id: "finance-overview", label: "Overview", icon: Clock, tile: "bg-emerald-700 text-white" },
+  { id: "finance-requests", label: "Requests", icon: FileText, tile: "bg-sky-600 text-white" },
+  { id: "finance-approvals", label: "Approvals", icon: CreditCard, tile: "bg-amber-600 text-white" },
+  { id: "finance-payments", label: "Payments", icon: Wallet, tile: "bg-teal-600 text-white" },
+  { id: "finance-records", label: "Records", icon: Banknote, tile: "bg-purple-600 text-white" },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -317,7 +334,17 @@ export function IMSNavbar({
   const displayName = displayNameFromEmail(effectiveEmail);
   const initials = initialsFromDisplayName(displayName);
 
-  const modules = visibleModules(currentUser.role, currentUser.mealDesignation);
+  const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance");
+  const isSuperAdmin = currentUser.role === "system_admin" || currentUser.role === "platform_admin";
+
+  const modules: LauncherModule[] = isFinanceContext
+    ? [
+        ...FINANCE_APPS,
+        isSuperAdmin
+          ? { id: "super-admin", label: "System Admin", icon: Boxes, tile: "bg-slate-700 text-white" }
+          : { id: "dashboard", label: "All Modules", icon: Boxes, tile: "bg-slate-700 text-white" },
+      ]
+    : visibleModules(currentUser.role, currentUser.mealDesignation);
 
   const myNotifications = state.notifications.filter(
     (n: SystemNotification) =>
@@ -518,7 +545,9 @@ export function IMSNavbar({
                   className="absolute right-0 mt-2 w-[20rem] sm:w-[26rem] max-w-[calc(100vw-1rem)] bg-popover border border-border rounded-xl shadow-lg p-3 sm:p-4 animate-in fade-in-0 zoom-in-95 origin-top-right"
                 >
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-sm font-bold text-foreground">Applications</span>
+                    <span className="text-sm font-bold text-foreground">
+                      {isFinanceContext ? "Finance Applications" : "Applications"}
+                    </span>
                     <button
                       onClick={() => setLauncherOpen(false)}
                       className="p-1 rounded-md hover:bg-muted text-muted-foreground"
@@ -530,7 +559,10 @@ export function IMSNavbar({
                   <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-2.5 max-h-[60vh] overflow-y-auto pr-1">
                     {modules.map((m) => {
                       const Icon = m.icon;
-                      const isActive = activeTab === m.id;
+                      const isActive =
+                        activeTab === m.id ||
+                        (m.id === "finance-overview" &&
+                          (activeTab === "finance-module" || activeTab === "finance-overview"));
                       const hasChildren = !!m.children?.length;
                       const isExpanded = expandedAdmin === m.id;
                       return (

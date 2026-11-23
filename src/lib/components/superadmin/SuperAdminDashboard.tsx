@@ -209,7 +209,14 @@ export function SuperAdminDashboard({
             );
           }
           await loadAll();
-          return { success: res.deliveryStatus === "delivered" };
+          return {
+            success: true,
+            deliveryStatus: res.deliveryStatus,
+            warning:
+              res.deliveryStatus !== "delivered"
+                ? res.deliveryError || `Delivery status: ${res.deliveryStatus}`
+                : undefined,
+          };
         }
         toast.error(res?.error ?? "Failed to send invitation.");
         return { success: false, error: res?.error };

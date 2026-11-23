@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useIMS } from "../ims-context";
 import {
   Plus,
@@ -21,6 +21,7 @@ import {
   Building2,
   PieChart,
   X,
+  ArrowLeft,
 } from "lucide-react";
 import { FinancialRequest, UserRole } from "../ims-types";
 import {
@@ -40,7 +41,7 @@ import {
 import { FileUploader } from "./FileUploader";
 import { toast } from "sonner";
 
-type DashboardTab = "overview" | "requests" | "approvals" | "payments" | "records";
+export type DashboardTab = "overview" | "requests" | "approvals" | "payments" | "records" | "create";
 
 type StatusFilterValue =
   "all" | "Submitted" | "Review" | "Approved" | "Paid" | "Rejected" | "Returned";
@@ -77,7 +78,15 @@ function designationLabel(d: string | undefined): string {
 /* FinanceDashboard                                                   */
 /* ------------------------------------------------------------------ */
 
-export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: string | "ALL" }) {
+export function FinanceDashboard({
+  selectedEntity = "ALL",
+  activeSubTab,
+  onSubTabChange,
+}: {
+  selectedEntity?: string | "ALL";
+  activeSubTab?: DashboardTab;
+  onSubTabChange?: (tab: DashboardTab) => void;
+}) {
   const {
     currentUser,
     state,
@@ -90,13 +99,25 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
     attachmentsForCategory,
   } = useIMS();
 
-  const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
+  const [activeTab, setActiveTabState] = useState<DashboardTab>(() => activeSubTab || "overview");
+
+  useEffect(() => {
+    if (activeSubTab && activeSubTab !== activeTab) {
+      setActiveTabState(activeSubTab);
+    }
+  }, [activeSubTab]);
+
+  const handleNavigateTab = (tab: DashboardTab) => {
+    setActiveTabState(tab);
+    onSubTabChange?.(tab);
+  };
+
   const [createOpen, setCreateOpen] = useState(false);
   const [createForm, setCreateForm] = useState({
-    formCode: "F01",
+    formCode: "F01" as FormCode,
     formName: "Financial Request and Approval",
     amount: 0,
-    currency: "MWK" as const,
+    currency: "MWK" as FinancialRequest["currency"],
     payee: "",
     purpose: "",
     budgetLine: "",
@@ -238,7 +259,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
           <div className="flex gap-2 flex-wrap">
             {!isFinanceVolunteer && (
               <PrimaryButton
-                onClick={() => setCreateOpen(true)}
+                onClick={() => handleNavigateTab("create")}
                 icon={<Plus className="w-4 h-4" />}
               >
                 New Financial Request
@@ -246,7 +267,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
             )}
             {paymentsToProcess > 0 && canApprovePayments && (
               <SecondaryButton
-                onClick={() => setActiveTab("payments")}
+                onClick={() => handleNavigateTab("payments")}
                 icon={<Wallet className="w-4 h-4" />}
               >
                 Process Payments
@@ -257,7 +278,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                 requests.find((r) => r.status === "Submitted to Staff Finance")! ?? requests[0]!,
               ) && (
                 <SecondaryButton
-                  onClick={() => setActiveTab("approvals")}
+                  onClick={() => handleNavigateTab("approvals")}
                   icon={<CreditCard className="w-4 h-4" />}
                 >
                   Review Approvals
@@ -345,7 +366,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
           description="Create, view, and track financial requests from authorised departments. One reference per request for the full lifecycle."
           icon={FileText}
           actions={
-            <PrimaryButton onClick={() => setCreateOpen(true)} icon={<Plus className="w-4 h-4" />}>
+            <PrimaryButton onClick={() => handleNavigateTab("create")} icon={<Plus className="w-4 h-4" />}>
               New Request
             </PrimaryButton>
           }
@@ -1092,14 +1113,249 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
   };
 
   /* ------------------------------------------------------------------ */
-  /* Create Request Modal                                               */
+  /* Create Request Page (Dedicated Full Page, Scrollable)              */
+  /* ------------------------------------------------------------------ */
+  const renderCreatePage = () => {
+    return (
+      <div className="space-y-6 pb-12 animate-in fade-in-50 duration-200">
+        <div className="flex items-center gap-3 pb-2 border-b border-border">
+          <button
+            onClick={() => handleNavigateTab("requests")}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Financial Requests
+          </button>
+          <div className="h-4 w-px bg-border" />
+          <span className="text-sm text-muted-foreground">Finance Operations / New Financial Request</span>
+        </div>
+
+        <PageHeader
+          title="New Financial Request"
+          description="Complete and submit a new financial expenditure request. One persistent reference is assigned across review, approval, disbursement, and audit."
+          icon={FileText}
+        />
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!createForm.payee.trim() || !createForm.purpose.trim() || !createForm.budgetLine.trim() || createForm.amount <= 0) {
+              toast.error("Please fill in all required fields (Amount, Payee, Purpose, Budget Line).");
+              return;
+            }
+            submitFinancialRequest({
+              formCode: createForm.formCode,
+              formName: createForm.formName,
+              amount: createForm.amount,
+              currency: createForm.currency as "USD" | "KES" | "EUR" | "GBP" | "MWK",
+              payee: createForm.payee,
+              purpose: createForm.purpose,
+              budgetLine: createForm.budgetLine,
+              ...(createForm.projectOrGrantId
+                ? { projectOrGrantId: createForm.projectOrGrantId }
+                : {}),
+            });
+            toast.success("Financial request submitted successfully.");
+            handleNavigateTab("requests");
+            setCreateForm({
+              formCode: "F01",
+              formName: "Financial Request and Approval",
+              amount: 0,
+              currency: "MWK",
+              payee: "",
+              purpose: "",
+              budgetLine: "",
+              projectOrGrantId: "",
+            });
+          }}
+          className="space-y-6 max-w-4xl"
+        >
+          <SectionCard
+            title="1. Requisition Code & Classification"
+            description="Select the official financial form code governing this requisition."
+            icon={FileText}
+          >
+            <div className="space-y-4">
+              <Field label="Form Code" required hint="Determines the workflow governance, limits, and documentation rules">
+                <select
+                  value={createForm.formCode}
+                  onChange={(e) => {
+                    const code = e.target.value as FormCode;
+                    const names: Record<FormCode, string> = {
+                      F01: "Financial Request and Approval",
+                      F04: "Budget Adjustment and Reallocation",
+                      F05: "Staff/Volunteer Expense Reimbursement",
+                      F06: "Cash Advance Request and Retirement",
+                      F07: "Emergency Expenditure Authorization",
+                    };
+                    setCreateForm({ ...createForm, formCode: code, formName: names[code] || "Financial Request" });
+                  }}
+                  className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
+                >
+                  <option value="F01">F01 — Financial Request and Approval (Standard Expenditure)</option>
+                  <option value="F04">F04 — Budget Adjustment and Reallocation</option>
+                  <option value="F05">F05 — Staff/Volunteer Expense Reimbursement</option>
+                  <option value="F06">F06 — Cash Advance Request and Retirement</option>
+                  <option value="F07">F07 — Emergency Expenditure Authorization</option>
+                </select>
+              </Field>
+
+              <div className="p-3.5 rounded-lg bg-muted/40 border border-border text-xs text-muted-foreground leading-relaxed">
+                {createForm.formCode === "F01" && (
+                  <span><strong>F01 Standard:</strong> Used for routine procurement, vendor invoices, operational purchases, and contracted services.</span>
+                )}
+                {createForm.formCode === "F04" && (
+                  <span><strong>F04 Budget Adjustment:</strong> Used to request reallocations between established budget lines within approved limits.</span>
+                )}
+                {createForm.formCode === "F05" && (
+                  <span><strong>F05 Expense Reimbursement:</strong> Claim for operational expenses incurred on behalf of Edunite2Serve. Must attach all receipts.</span>
+                )}
+                {createForm.formCode === "F06" && (
+                  <span><strong>F06 Cash Advance:</strong> Advance for field activities, travel, or per diem with requirement to retire unspent funds within 7 days.</span>
+                )}
+                {createForm.formCode === "F07" && (
+                  <span><strong>F07 Emergency:</strong> Expedited authorization for unforeseen critical humanitarian or operational emergencies.</span>
+                )}
+              </div>
+            </div>
+          </SectionCard>
+
+          <SectionCard
+            title="2. Financial Details & Allocation"
+            description="Specify the transaction amount, currency, and accounting allocation."
+            icon={CreditCard}
+          >
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Field label="Amount" required hint="Numerical value only">
+                <input
+                  type="number"
+                  min="0.01"
+                  step="any"
+                  value={createForm.amount || ""}
+                  onChange={(e) =>
+                    setCreateForm({ ...createForm, amount: Number(e.target.value) || 0 })
+                  }
+                  className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
+                  placeholder="0.00"
+                  required
+                />
+              </Field>
+
+              <Field label="Currency" required hint="Select operating currency">
+                <select
+                  value={createForm.currency}
+                  onChange={(e) =>
+                    setCreateForm({ ...createForm, currency: e.target.value as FinancialRequest["currency"] })
+                  }
+                  className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
+                >
+                  <option value="MWK">MWK — Malawian Kwacha</option>
+                  <option value="USD">USD — US Dollar</option>
+                  <option value="KES">KES — Kenyan Shilling</option>
+                  <option value="EUR">EUR — Euro</option>
+                  <option value="GBP">GBP — British Pound</option>
+                </select>
+              </Field>
+
+              <Field label="Payee / Beneficiary" required hint="Supplier, vendor, or staff recipient name">
+                <input
+                  value={createForm.payee}
+                  onChange={(e) => setCreateForm({ ...createForm, payee: e.target.value })}
+                  className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
+                  placeholder="e.g. Acme Supplies Ltd or Staff Name"
+                  required
+                />
+              </Field>
+
+              <Field label="Budget Line" required hint="Grant code + ledger line (e.g. BL-ADM-101)">
+                <input
+                  value={createForm.budgetLine}
+                  onChange={(e) => setCreateForm({ ...createForm, budgetLine: e.target.value })}
+                  className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
+                  placeholder="e.g. BL-OPS-204"
+                  required
+                />
+              </Field>
+
+              <div className="sm:col-span-2">
+                <Field label="Project / Grant ID (optional)" hint="Reference to designated fund or project grant">
+                  <input
+                    value={createForm.projectOrGrantId}
+                    onChange={(e) => setCreateForm({ ...createForm, projectOrGrantId: e.target.value })}
+                    className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
+                    placeholder="e.g. GRT-2025-001"
+                  />
+                </Field>
+              </div>
+            </div>
+          </SectionCard>
+
+          <SectionCard
+            title="3. Purpose & Justification"
+            description="Detail the operational need, justification, and expected deliverables."
+            icon={FileText}
+          >
+            <Field label="Purpose Description" required hint="Be specific about items, quantities, or activities being funded">
+              <textarea
+                value={createForm.purpose}
+                onChange={(e) => setCreateForm({ ...createForm, purpose: e.target.value })}
+                rows={5}
+                className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
+                placeholder="Provide a clear breakdown of the purpose, justification, and deliverables..."
+                required
+              />
+            </Field>
+          </SectionCard>
+
+          <SectionCard
+            title="4. Supporting Documentation"
+            description="Attach relevant quotations, pro-forma invoices, receipts, or approval memos."
+            icon={Upload}
+          >
+            <FileUploader
+              category="FINANCIAL_REQUEST"
+              attachments={attachmentsForCategory("FINANCIAL_REQUEST")}
+              onUploaded={(att) => {
+                attachFile(att);
+                toast.success(`Attached "${att.name}".`);
+              }}
+              onRemoved={(id) => {
+                removeAttachment(id);
+                toast.info("Attachment removed.");
+              }}
+            />
+          </SectionCard>
+
+          <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-4 border-t border-border">
+            <SecondaryButton
+              type="button"
+              onClick={() => handleNavigateTab("requests")}
+              className="w-full sm:w-auto text-base px-6 py-2.5"
+            >
+              Cancel & Return
+            </SecondaryButton>
+            <PrimaryButton
+              type="submit"
+              className="w-full sm:w-auto text-base px-6 py-2.5"
+              icon={<Plus className="w-4 h-4" />}
+            >
+              Submit Financial Request
+            </PrimaryButton>
+          </div>
+        </form>
+      </div>
+    );
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* Create Request Modal (Fallback Scrollable Dialog)                  */
   /* ------------------------------------------------------------------ */
   const renderCreateModal = () => {
     if (!createOpen) return null;
 
     return (
-      <div className="fixed inset-0 bg-background/90 backdrop-blur-sm flex items-center justify-center p-6 z-50">
-        <div className="bg-card border border-border rounded-2xl p-6 max-w-2xl w-full shadow-xl space-y-6">
+      <div className="fixed inset-0 bg-background/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6 z-50 overflow-y-auto">
+        <div className="bg-card border border-border rounded-2xl p-6 max-w-2xl w-full shadow-xl space-y-6 max-h-[90vh] overflow-y-auto my-auto relative">
           <div className="flex items-start gap-3">
             <Plus className="w-6 h-6 text-primary shrink-0" />
             <div>
@@ -1119,7 +1375,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                 formCode: createForm.formCode,
                 formName: createForm.formName,
                 amount: createForm.amount,
-                currency: createForm.currency as "USD" | "KES" | "EUR" | "GBP",
+                currency: createForm.currency as "USD" | "KES" | "EUR" | "GBP" | "MWK",
                 payee: createForm.payee,
                 purpose: createForm.purpose,
                 budgetLine: createForm.budgetLine,
@@ -1156,7 +1412,7 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
                 <option value="F07">F07 — Emergency Expenditure Authorization</option>
               </select>
             </Field>
-            <Field label="Amount" required hint="Currency: USD, KES, EUR, or GBP">
+            <Field label="Amount" required hint="Currency: MWK, USD, KES, EUR, or GBP">
               <input
                 type="number"
                 value={createForm.amount}
@@ -1224,28 +1480,31 @@ export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: 
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap justify-center gap-2 border-b border-border pb-4">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setActiveTab(t.id)}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all font-medium text-base ${
-              activeTab === t.id
-                ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-            }`}
-          >
-            <t.icon className="w-4 h-4" />
-            <span className="font-semibold">{t.label}</span>
-          </button>
-        ))}
-      </div>
+      {activeTab !== "create" && (
+        <div className="flex flex-wrap justify-center gap-2 border-b border-border pb-4">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => handleNavigateTab(t.id)}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all font-medium text-base ${
+                activeTab === t.id
+                  ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+              }`}
+            >
+              <t.icon className="w-4 h-4" />
+              <span className="font-semibold">{t.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {activeTab === "overview" && renderOverview()}
       {activeTab === "requests" && renderRequests()}
       {activeTab === "approvals" && renderApprovals()}
       {activeTab === "payments" && renderPayments()}
       {activeTab === "records" && renderRecords()}
+      {activeTab === "create" && renderCreatePage()}
 
       {renderCreateModal()}
     </div>

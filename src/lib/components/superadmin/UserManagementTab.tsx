@@ -373,8 +373,10 @@ export function UserManagementTab({
       const res = await onSendInvitation(invitationSummary.staffId, invitationSummary.email);
       if (res?.success) {
         setActionMessage({
-          type: "success",
-          text: `Invitation successfully sent to ${invitationSummary.email}.`,
+          type: res?.warning ? "error" : "success",
+          text: res?.warning
+            ? `Invitation recorded, but delivery notice: ${res.warning}`
+            : `Invitation successfully sent to ${invitationSummary.email}.`,
         });
         setInvitationSummary(null);
         onRefresh();
