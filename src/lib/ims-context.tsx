@@ -1088,7 +1088,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const updated: MealMonitoringRecord[] = state.mealMonitoringRecords.map((r) =>
-      r.id === recordId ? { ...r, status: "Submitted", submittedAt: now } : r,
+      r.id === recordId ? { ...r, status: "Submitted" as const, submittedAt: now } : r,
     );
     const audit = createAuditLog(
       currentUser,
@@ -1121,12 +1121,11 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       r.id === recordId
         ? {
             ...r,
-            status:
-              decision === "Approved"
-                ? "Approved"
-                : decision === "Returned"
-                  ? "Returned"
-                  : "Rejected",
+            status: (decision === "Approved"
+              ? "Approved"
+              : decision === "Returned"
+                ? "Returned"
+                : "Rejected") as MealRecordStatus,
             reviewedBy: currentUser.employeeId,
             reviewedAt: now,
             reviewDecision: decision,
@@ -1159,7 +1158,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const updated: MealMonitoringRecord[] = state.mealMonitoringRecords.map((r) =>
       r.id === recordId
-        ? { ...r, status: "Validated", validatedBy: currentUser.employeeId, validatedAt: now }
+        ? { ...r, status: "Validated" as const, validatedBy: currentUser.employeeId, validatedAt: now }
         : r,
     );
     const audit = createAuditLog(
@@ -1228,12 +1227,11 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
       e.id === evalId
         ? {
             ...e,
-            status:
-              decision === "Approved"
-                ? "Approved"
-                : decision === "Returned"
-                  ? "Returned"
-                  : "Rejected",
+            status: (decision === "Approved"
+              ? "Approved"
+              : decision === "Returned"
+                ? "Returned"
+                : "Rejected") as MealRecordStatus,
             reviewedBy: currentUser.employeeId,
             reviewedAt: now,
             reviewDecision: decision,
@@ -1373,7 +1371,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const updated: MealReport[] = state.mealReports.map((r) =>
       r.id === reportId
-        ? { ...r, status: "Approved", approvedBy: currentUser.employeeId, approvedAt: now }
+        ? { ...r, status: "Approved" as const, approvedBy: currentUser.employeeId, approvedAt: now }
         : r,
     );
     const audit = createAuditLog(
@@ -1400,7 +1398,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     }
     const now = new Date().toISOString().replace("T", " ").substring(0, 16);
     const updated: MealReport[] = state.mealReports.map((r) =>
-      r.id === reportId ? { ...r, status: "Published", publishedAt: now } : r,
+      r.id === reportId ? { ...r, status: "Published" as const, publishedAt: now } : r,
     );
     const audit = createAuditLog(
       currentUser,
@@ -1516,6 +1514,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
         submitFinancialRequest,
         advanceFinancialRequest,
         disbursePayment,
+        recordPaymentOutcome,
         submitGrievance,
         submitProcurement,
         uploadEmployeeDoc,
