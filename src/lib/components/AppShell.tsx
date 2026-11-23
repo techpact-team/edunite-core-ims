@@ -4,7 +4,8 @@ import { IMSProvider, useIMS } from "../ims-context";
 import { IMSNavbar } from "./Navigation";
 import { EmployeeSelfService } from "./EmployeeSelfService";
 import { HRModule } from "./HRModule";
-import { FinanceModule } from "./FinanceModule";
+import { FinanceDashboard } from "./FinanceDashboard";
+import { MEALModule } from "./MEALModule";
 import { OperationsModule } from "./OperationsModule";
 import { GovernanceAndReports } from "./GovernanceAndReports";
 import { ExecutiveDashboard } from "./ExecutiveDashboard";
@@ -136,7 +137,8 @@ function ShellWithAuth() {
             {activeTab === "self-service" && <EmployeeSelfService />}
             {activeTab === "policies" && <GovernanceAndReports view="policies" />}
             {activeTab === "hr-module" && <HRModule />}
-            {activeTab === "finance-module" && <FinanceModule selectedEntity={selectedEntity} />}
+            {activeTab === "finance-module" && <FinanceDashboard selectedEntity={selectedEntity} />}
+            {activeTab === "meal-module" && <MEALModule />}
             {activeTab === "procurement" && (
               <OperationsModule defaultSection="procurement" selectedEntity={selectedEntity} />
             )}

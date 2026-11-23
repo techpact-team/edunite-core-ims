@@ -10,6 +10,14 @@ import {
   EmployeeDocument,
   Department,
   FileAttachment,
+  HRForm,
+  HRFormResponse,
+  MealPlan,
+  MealIndicator,
+  MealMonitoringRecord,
+  MealEvaluationRecord,
+  MealLearningRecord,
+  MealReport,
 } from "./ims-types";
 import { toast } from "sonner";
 import { handleProfileChangeSubmit, createAuditLog } from "./actions/profile-actions";
@@ -73,6 +81,12 @@ interface IMSContextType extends IMSOrgActions, IMSAdminActions {
     voucherNo: string,
     evidenceRef: string,
   ) => void;
+  recordPaymentOutcome: (
+    requestId: string,
+    outcome: "confirmed" | "failed" | "investigating",
+    confirmationRef?: string,
+    notes?: string,
+  ) => void;
   submitGrievance: (data: {
     category: GrievanceCase["category"];
     incidentDate: string;
@@ -96,6 +110,28 @@ interface IMSContextType extends IMSOrgActions, IMSAdminActions {
   downloadAttachment: (id: string) => void;
   downloadPolicy: (reference: string, title: string) => void;
   downloadEmployeeDocument: (doc: EmployeeDocument, employeeId: string) => void;
+  createHRForm: (data: Omit<HRForm, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "updatedAt" | "status">) => void;
+  updateHRForm: (formId: string, data: Partial<Omit<HRForm, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "status">>) => void;
+  publishHRForm: (formId: string) => void;
+  closeHRForm: (formId: string) => void;
+  deleteHRForm: (formId: string) => void;
+  submitHRFormResponse: (formId: string, answers: Record<string, string | string[]>) => void;
+  closeHRFormResponse: (responseId: string) => void;
+  createMealPlan: (data: Omit<MealPlan, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "updatedAt" | "status">) => void;
+  updateMealPlan: (planId: string, data: Partial<Omit<MealPlan, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "status">>) => void;
+  submitMealPlan: (planId: string) => void;
+  reviewMealPlan: (planId: string, decision: "Approved" | "Returned", comments: string) => void;
+  createMealMonitoringRecord: (data: Omit<MealMonitoringRecord, "id" | "reference" | "collectedBy" | "collectedByName" | "collectedAt" | "status">) => void;
+  submitMealMonitoringRecord: (recordId: string) => void;
+  reviewMealMonitoringRecord: (recordId: string, decision: "Approved" | "Returned" | "Rejected", comments: string) => void;
+  validateMealMonitoringRecord: (recordId: string) => void;
+  createMealEvaluation: (data: Omit<MealEvaluationRecord, "id" | "reference" | "evaluatedBy" | "evaluatedByName" | "evaluatedAt" | "status">) => void;
+  reviewMealEvaluation: (evalId: string, decision: "Approved" | "Returned" | "Rejected", comments: string) => void;
+  createMealLearning: (data: Omit<MealLearningRecord, "id" | "reference" | "recordedBy" | "recordedByName" | "recordedAt" | "status">) => void;
+  reviewMealLearning: (learningId: string, decision: "Approved" | "Returned", comments: string) => void;
+  createMealReport: (data: Omit<MealReport, "id" | "reference" | "generatedBy" | "generatedByName" | "generatedAt" | "status">) => void;
+  approveMealReport: (reportId: string) => void;
+  publishMealReport: (reportId: string) => void;
 }
 
 const IMSContext = createContext<IMSContextType | undefined>(undefined);
@@ -241,7 +277,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     formCode: string;
     formName: string;
     amount: number;
-    currency: "USD" | "KES" | "EUR" | "GBP";
+    currency: "USD" | "KES" | "EUR" | "GBP" | "MWK";
     payee: string;
     purpose: string;
     budgetLine: string;
@@ -284,6 +320,14 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     if (req.status !== "Approved by Executive Director") {
       toast.error(
         "Internal Control Error: Disbursement cannot occur before formal Executive Director approval!",
+      );
+      return;
+    }
+
+    // Prevent duplicate payment recording — same reference must not be paid twice
+    if (req.paymentDetails) {
+      toast.error(
+        `Duplicate payment blocked: reference ${req.reference} already has payment recorded (voucher ${req.paymentDetails.voucherNo}, ${req.paymentDetails.processedDate}).`,
       );
       return;
     }
@@ -331,6 +375,94 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     }));
 
     toast.success(`Payment disbursed and voucher ${voucherNo} reconciled.`);
+  };
+
+  const recordPaymentOutcome = (
+    requestId: string,
+    outcome: "confirmed" | "failed" | "investigating",
+    confirmationRef?: string,
+    notes?: string,
+  ) => {
+    const req = state.financialRequests.find((f) => f.id === requestId);
+    if (!req) return;
+
+    if (!req.paymentDetails) {
+      toast.error(
+        "Internal Control Error: No disbursement recorded for this request. Payment must be disbursed before outcome can be confirmed.",
+      );
+      return;
+    }
+
+    // Prevent duplicate payment confirmation
+    const alreadyConfirmed =
+      req.status === "Paid & Reconciled" ||
+      req.status === "Payment Confirmed" ||
+      req.status === "Payment Failed";
+    if (alreadyConfirmed) {
+      toast.error(
+        `Duplicate payment outcome blocked: reference ${req.reference} already has a recorded payment outcome (${req.status}).`,
+      );
+      return;
+    }
+
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    let newStatus: FinancialRequest["status"];
+    let historyAction: FinancialRequest["approvalHistory"][number]["action"];
+    let historyComment: string;
+
+    if (outcome === "confirmed") {
+      newStatus = "Paid & Reconciled";
+      historyAction = "Payment Disbursed";
+      historyComment = `Payment confirmed via ${req.paymentDetails.paymentMethod}. Confirmation reference: ${confirmationRef ?? "N/A"}. ${notes ?? ""}`;
+    } else if (outcome === "failed") {
+      newStatus = "Rejected";
+      historyAction = "Rejected";
+      historyComment = `Payment failed. Confirmation reference: ${confirmationRef ?? "N/A"}. ${notes ?? ""}`;
+    } else {
+      newStatus = "Returned for Correction";
+      historyAction = "Returned";
+      historyComment = `Payment under investigation. Confirmation reference: ${confirmationRef ?? "N/A"}. ${notes ?? ""}`;
+    }
+
+    const historyEntry = {
+      stepName: "Payment Outcome Recorded",
+      actorName: currentUser.name,
+      role: currentUser.role,
+      action: historyAction,
+      date: now,
+      comments: historyComment,
+    };
+
+    const updated = state.financialRequests.map((f) =>
+      f.id === requestId
+        ? {
+            ...f,
+            status: newStatus,
+            paymentDetails: {
+              ...req.paymentDetails!,
+              paymentEvidenceRef:
+                confirmationRef ?? req.paymentDetails.paymentEvidenceRef,
+            },
+            approvalHistory: [...f.approvalHistory, historyEntry],
+          }
+        : f,
+    );
+
+    const audit = createAuditLog(
+      currentUser,
+      `PAYMENT_OUTCOME_${outcome.toUpperCase()}`,
+      "FINANCE_DISBURSEMENT",
+      req.reference,
+      `Payment outcome "${outcome}" recorded by ${currentUser.name} (${currentUser.role}) for reference ${req.reference}. ${notes ?? ""}`,
+    );
+
+    setState((prev) => ({
+      ...prev,
+      financialRequests: updated,
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+
+    toast.success(`Payment outcome "${outcome}" recorded for reference ${req.reference}.`);
   };
 
   const submitGrievance = (data: {
@@ -504,6 +636,667 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     }));
   };
 
+  /* ---------------------------------------------------------------- */
+  /* HR Form Builder — no-code custom forms                           */
+  /* ---------------------------------------------------------------- */
+
+  const createHRForm = (data: Omit<HRForm, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "updatedAt" | "status">) => {
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const ref = `E2S-HRF-2025-${Math.floor(1000 + Math.random() * 9000)}`;
+    const newForm: HRForm = {
+      ...data,
+      id: `hrf-${Date.now()}`,
+      reference: ref,
+      createdBy: currentUser.employeeId,
+      createdByName: currentUser.name,
+      createdAt: now,
+      updatedAt: now,
+      status: "Draft",
+    };
+
+    const audit = createAuditLog(
+      currentUser,
+      "HR_FORM_CREATED",
+      "HR_FORMS",
+      ref,
+      `Created HR form "${newForm.title}" (${ref}) as draft by ${currentUser.name} (${currentUser.role})`,
+    );
+
+    setState((prev) => ({
+      ...prev,
+      hrForms: [newForm, ...prev.hrForms],
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+
+    toast.success(`HR form "${newForm.title}" created as draft.`);
+  };
+
+  const updateHRForm = (formId: string, data: Partial<Omit<HRForm, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "status">>) => {
+    const form = state.hrForms.find((f) => f.id === formId);
+    if (!form) return;
+
+    // Only allow editing draft forms
+    if (form.status !== "Draft") {
+      toast.error("Cannot edit a published or closed form. Close it first, then recreate if needed.");
+      return;
+    }
+
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const updated = state.hrForms.map((f) =>
+      f.id === formId
+        ? {
+            ...f,
+            ...data,
+            updatedAt: now,
+          }
+        : f,
+    );
+
+    const audit = createAuditLog(
+      currentUser,
+      "HR_FORM_UPDATED",
+      "HR_FORMS",
+      form.reference,
+      `Updated HR form "${form.title}" (${form.reference}) by ${currentUser.name}`,
+    );
+
+    setState((prev) => ({
+      ...prev,
+      hrForms: updated,
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+
+    toast.success(`HR form "${form.title}" updated.`);
+  };
+
+  const publishHRForm = (formId: string) => {
+    const form = state.hrForms.find((f) => f.id === formId);
+    if (!form) return;
+
+    if (form.status !== "Draft") {
+      toast.error("Only draft forms can be published.");
+      return;
+    }
+
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const updated = state.hrForms.map((f) =>
+      f.id === formId ? { ...f, status: "Published", updatedAt: now, publishedAt: now } : f,
+    );
+
+    const audit = createAuditLog(
+      currentUser,
+      "HR_FORM_PUBLISHED",
+      "HR_FORMS",
+      form.reference,
+      `Published HR form "${form.title}" (${form.reference}) by ${currentUser.name}`,
+    );
+
+    setState((prev) => ({
+      ...prev,
+      hrForms: updated,
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+
+    toast.success(`HR form "${form.title}" published.`);
+  };
+
+  const closeHRForm = (formId: string) => {
+    const form = state.hrForms.find((f) => f.id === formId);
+    if (!form) return;
+
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const updated = state.hrForms.map((f) =>
+      f.id === formId ? { ...f, status: "Closed", updatedAt: now, closedAt: now } : f,
+    );
+
+    const audit = createAuditLog(
+      currentUser,
+      "HR_FORM_CLOSED",
+      "HR_FORMS",
+      form.reference,
+      `Closed HR form "${form.title}" (${form.reference}) by ${currentUser.name}`,
+    );
+
+    setState((prev) => ({
+      ...prev,
+      hrForms: updated,
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+
+    toast.success(`HR form "${form.title}" closed.`);
+  };
+
+  const deleteHRForm = (formId: string) => {
+    const form = state.hrForms.find((f) => f.id === formId);
+    if (!form) return;
+
+    // Only allow deleting draft forms to preserve submission history
+    if (form.status !== "Draft") {
+      toast.error("Cannot delete a published or closed form. Close it first.");
+      return;
+    }
+
+    const updated = state.hrForms.filter((f) => f.id !== formId);
+
+    const audit = createAuditLog(
+      currentUser,
+      "HR_FORM_DELETED",
+      "HR_FORMS",
+      form.reference,
+      `Deleted draft HR form "${form.title}" (${form.reference}) by ${currentUser.name}`,
+    );
+
+    setState((prev) => ({
+      ...prev,
+      hrForms: updated,
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+
+    toast.success(`HR form "${form.title}" deleted.`);
+  };
+
+  const submitHRFormResponse = (formId: string, answers: Record<string, string | string[]>) => {
+    const form = state.hrForms.find((f) => f.id === formId);
+    if (!form) return;
+
+    if (form.status !== "Published") {
+      toast.error("Cannot submit a response to a form that is not published.");
+      return;
+    }
+
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const ref = `E2S-HRFR-2025-${Math.floor(1000 + Math.random() * 9000)}`;
+    const newResponse: HRFormResponse = {
+      id: `hrfr-${Date.now()}`,
+      formId: form.id,
+      formReference: form.reference,
+      employeeId: currentUser.employeeId,
+      employeeName: currentUser.name,
+      submittedAt: now,
+      answers,
+    };
+
+    const audit = createAuditLog(
+      currentUser,
+      "HR_FORM_RESPONSE_SUBMITTED",
+      "HR_FORMS",
+      ref,
+      `Submitted response to HR form "${form.title}" (${form.reference}) by ${currentUser.name} (${currentUser.employeeId})`,
+    );
+
+    setState((prev) => ({
+      ...prev,
+      hrFormResponses: [newResponse, ...prev.hrFormResponses],
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+
+    toast.success(`Response submitted to "${form.title}".`);
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* MEAL — Monitoring, Evaluation, Accountability & Learning           */
+  /* ------------------------------------------------------------------ */
+
+  const createMealPlan = (data: Omit<MealPlan, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "updatedAt" | "status">) => {
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const ref = `E2S-MEAL-PLAN-${Math.floor(1000 + Math.random() * 9000)}`;
+    const newPlan: MealPlan = {
+      ...data,
+      id: `meal-plan-${Date.now()}`,
+      reference: ref,
+      createdBy: currentUser.employeeId,
+      createdByName: currentUser.name,
+      createdAt: now,
+      updatedAt: now,
+      status: "Draft",
+    };
+
+    const audit = createAuditLog(
+      currentUser,
+      "MEAL_PLAN_CREATED",
+      "MEAL_PLANS",
+      ref,
+      `Created MEAL plan "${newPlan.title}" (${ref}) as draft by ${currentUser.name} (${currentUser.role})`,
+    );
+
+    setState((prev) => ({
+      ...prev,
+      mealPlans: [newPlan, ...prev.mealPlans],
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+
+    toast.success(`MEAL plan "${newPlan.title}" created as draft.`);
+  };
+
+  const updateMealPlan = (planId: string, data: Partial<Omit<MealPlan, "id" | "reference" | "createdBy" | "createdByName" | "createdAt" | "status">>) => {
+    const plan = state.mealPlans.find((p) => p.id === planId);
+    if (!plan) return;
+    if (plan.status !== "Draft") {
+      toast.error("Cannot edit a submitted, approved, or closed plan.");
+      return;
+    }
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const updated = state.mealPlans.map((p) =>
+      p.id === planId ? { ...p, ...data, updatedAt: now } : p,
+    );
+    const audit = createAuditLog(
+      currentUser,
+      "MEAL_PLAN_UPDATED",
+      "MEAL_PLANS",
+      plan.reference,
+      `Updated MEAL plan "${plan.title}" (${plan.reference}) by ${currentUser.name}`,
+    );
+    setState((prev) => ({
+      ...prev,
+      mealPlans: updated,
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+    toast.success(`MEAL plan "${plan.title}" updated.`);
+  };
+
+  const submitMealPlan = (planId: string) => {
+    const plan = state.mealPlans.find((p) => p.id === planId);
+    if (!plan) return;
+    if (plan.status !== "Draft") {
+      toast.error("Only draft plans can be submitted.");
+      return;
+    }
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const updated = state.mealPlans.map((p) =>
+      p.id === planId ? { ...p, status: "Submitted", updatedAt: now, submittedAt: now } : p,
+    );
+    const audit = createAuditLog(
+      currentUser,
+      "MEAL_PLAN_SUBMITTED",
+      "MEAL_PLANS",
+      plan.reference,
+      `Submitted MEAL plan "${plan.title}" (${plan.reference}) for review by ${currentUser.name}`,
+    );
+    setState((prev) => ({
+      ...prev,
+      mealPlans: updated,
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+    toast.success(`MEAL plan "${plan.title}" submitted for review.`);
+  };
+
+  const reviewMealPlan = (planId: string, decision: "Approved" | "Returned", comments: string) => {
+    const plan = state.mealPlans.find((p) => p.id === planId);
+    if (!plan) return;
+    if (plan.status !== "Submitted") {
+      toast.error("Only submitted plans can be reviewed.");
+      return;
+    }
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const updated = state.mealPlans.map((p) =>
+      p.id === planId
+        ? {
+            ...p,
+            status: decision === "Approved" ? "Approved" : "Returned",
+            updatedAt: now,
+            reviewedBy: currentUser.employeeId,
+            reviewedAt: now,
+            reviewComments: comments,
+            ...(decision === "Approved"
+              ? { approvedBy: currentUser.employeeId, approvedAt: now }
+              : {}),
+          }
+        : p,
+    );
+    const audit = createAuditLog(
+      currentUser,
+      `MEAL_PLAN_${decision.toUpperCase()}`,
+      "MEAL_PLANS",
+      plan.reference,
+      `MEAL plan "${plan.title}" (${plan.reference}) ${decision.toLowerCase()} by ${currentUser.name}. ${comments}`,
+    );
+    setState((prev) => ({
+      ...prev,
+      mealPlans: updated,
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+    toast.success(`MEAL plan "${plan.title}" ${decision.toLowerCase()}.`);
+  };
+
+  const createMealMonitoringRecord = (data: Omit<MealMonitoringRecord, "id" | "reference" | "collectedBy" | "collectedByName" | "collectedAt" | "status">) => {
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const ref = `E2S-MEAL-MON-${Math.floor(1000 + Math.random() * 9000)}`;
+    const newRecord: MealMonitoringRecord = {
+      ...data,
+      id: `meal-mon-${Date.now()}`,
+      reference: ref,
+      collectedBy: currentUser.employeeId,
+      collectedByName: currentUser.name,
+      collectedAt: now,
+      status: "Draft",
+    };
+
+    const audit = createAuditLog(
+      currentUser,
+      "MEAL_MONITORING_RECORD_CREATED",
+      "MEAL_MONITORING",
+      ref,
+      `Created MEAL monitoring record "${newRecord.activityName}" (${ref}) as draft by ${currentUser.name}`,
+    );
+
+    setState((prev) => ({
+      ...prev,
+      mealMonitoringRecords: [newRecord, ...prev.mealMonitoringRecords],
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+
+    toast.success(`MEAL monitoring record "${newRecord.activityName}" created as draft.`);
+  };
+
+  const submitMealMonitoringRecord = (recordId: string) => {
+    const record = state.mealMonitoringRecords.find((r) => r.id === recordId);
+    if (!record) return;
+    if (record.status !== "Draft") {
+      toast.error("Only draft monitoring records can be submitted.");
+      return;
+    }
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const updated = state.mealMonitoringRecords.map((r) =>
+      r.id === recordId ? { ...r, status: "Submitted", submittedAt: now } : r,
+    );
+    const audit = createAuditLog(
+      currentUser,
+      "MEAL_MONITORING_RECORD_SUBMITTED",
+      "MEAL_MONITORING",
+      record.reference,
+      `Submitted MEAL monitoring record "${record.activityName}" (${record.reference}) for review by ${currentUser.name}`,
+    );
+    setState((prev) => ({
+      ...prev,
+      mealMonitoringRecords: updated,
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+    toast.success(`MEAL monitoring record "${record.activityName}" submitted for review.`);
+  };
+
+  const reviewMealMonitoringRecord = (
+    recordId: string,
+    decision: "Approved" | "Returned" | "Rejected",
+    comments: string,
+  ) => {
+    const record = state.mealMonitoringRecords.find((r) => r.id === recordId);
+    if (!record) return;
+    if (record.status !== "Submitted") {
+      toast.error("Only submitted monitoring records can be reviewed.");
+      return;
+    }
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const updated = state.mealMonitoringRecords.map((r) =>
+      r.id === recordId
+        ? {
+            ...r,
+            status: decision === "Approved" ? "Approved" : decision === "Returned" ? "Returned" : "Rejected",
+            reviewedBy: currentUser.employeeId,
+            reviewedAt: now,
+            reviewDecision: decision,
+            reviewComments: comments,
+          }
+        : r,
+    );
+    const audit = createAuditLog(
+      currentUser,
+      `MEAL_MONITORING_REVIEW_${decision.toUpperCase()}`,
+      "MEAL_MONITORING",
+      record.reference,
+      `MEAL monitoring record "${record.activityName}" (${record.reference}) ${decision.toLowerCase()} by ${currentUser.name}. ${comments}`,
+    );
+    setState((prev) => ({
+      ...prev,
+      mealMonitoringRecords: updated,
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+    toast.success(`MEAL monitoring record "${record.activityName}" ${decision.toLowerCase()}.`);
+  };
+
+  const validateMealMonitoringRecord = (recordId: string) => {
+    const record = state.mealMonitoringRecords.find((r) => r.id === recordId);
+    if (!record) return;
+    if (record.status !== "Approved") {
+      toast.error("Only approved monitoring records can be validated.");
+      return;
+    }
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const updated = state.mealMonitoringRecords.map((r) =>
+      r.id === recordId ? { ...r, status: "Validated", validatedBy: currentUser.employeeId, validatedAt: now } : r,
+    );
+    const audit = createAuditLog(
+      currentUser,
+      "MEAL_MONITORING_RECORD_VALIDATED",
+      "MEAL_MONITORING",
+      record.reference,
+      `MEAL monitoring record "${record.activityName}" (${record.reference}) validated by ${currentUser.name}`,
+    );
+    setState((prev) => ({
+      ...prev,
+      mealMonitoringRecords: updated,
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+    toast.success(`MEAL monitoring record "${record.activityName}" validated.`);
+  };
+
+  const createMealEvaluation = (data: Omit<MealEvaluationRecord, "id" | "reference" | "evaluatedBy" | "evaluatedByName" | "evaluatedAt" | "status">) => {
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const ref = `E2S-MEAL-EVAL-${Math.floor(1000 + Math.random() * 9000)}`;
+    const newEval: MealEvaluationRecord = {
+      ...data,
+      id: `meal-eval-${Date.now()}`,
+      reference: ref,
+      evaluatedBy: currentUser.employeeId,
+      evaluatedByName: currentUser.name,
+      evaluatedAt: now,
+      status: "Draft",
+    };
+
+    const audit = createAuditLog(
+      currentUser,
+      "MEAL_EVALUATION_CREATED",
+      "MEAL_EVALUATION",
+      ref,
+      `Created MEAL evaluation "${newEval.reference}" (${ref}) as draft by ${currentUser.name}`,
+    );
+
+    setState((prev) => ({
+      ...prev,
+      mealEvaluationRecords: [newEval, ...prev.mealEvaluationRecords],
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+
+    toast.success(`MEAL evaluation "${newEval.reference}" created as draft.`);
+  };
+
+  const reviewMealEvaluation = (
+    evalId: string,
+    decision: "Approved" | "Returned" | "Rejected",
+    comments: string,
+  ) => {
+    const evaluation = state.mealEvaluationRecords.find((e) => e.id === evalId);
+    if (!evaluation) return;
+    if (evaluation.status !== "Draft" && evaluation.status !== "Submitted") {
+      toast.error("Only draft or submitted evaluations can be reviewed.");
+      return;
+    }
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const updated = state.mealEvaluationRecords.map((e) =>
+      e.id === evalId
+        ? {
+            ...e,
+            status: decision === "Approved" ? "Approved" : decision === "Returned" ? "Returned" : "Rejected",
+            reviewedBy: currentUser.employeeId,
+            reviewedAt: now,
+            reviewDecision: decision,
+            reviewComments: comments,
+          }
+        : e,
+    );
+    const audit = createAuditLog(
+      currentUser,
+      `MEAL_EVALUATION_${decision.toUpperCase()}`,
+      "MEAL_EVALUATION",
+      evaluation.reference,
+      `MEAL evaluation "${evaluation.reference}" ${decision.toLowerCase()} by ${currentUser.name}. ${comments}`,
+    );
+    setState((prev) => ({
+      ...prev,
+      mealEvaluationRecords: updated,
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+    toast.success(`MEAL evaluation "${evaluation.reference}" ${decision.toLowerCase()}.`);
+  };
+
+  const createMealLearning = (data: Omit<MealLearningRecord, "id" | "reference" | "recordedBy" | "recordedByName" | "recordedAt" | "status">) => {
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const ref = `E2S-MEAL-LEARN-${Math.floor(1000 + Math.random() * 9000)}`;
+    const newLearning: MealLearningRecord = {
+      ...data,
+      id: `meal-learn-${Date.now()}`,
+      reference: ref,
+      recordedBy: currentUser.employeeId,
+      recordedByName: currentUser.name,
+      recordedAt: now,
+      status: "Draft",
+    };
+
+    const audit = createAuditLog(
+      currentUser,
+      "MEAL_LEARNING_CREATED",
+      "MEAL_LEARNING",
+      ref,
+      `Created MEAL learning record "${newLearning.title}" (${ref}) as draft by ${currentUser.name}`,
+    );
+
+    setState((prev) => ({
+      ...prev,
+      mealLearningRecords: [newLearning, ...prev.mealLearningRecords],
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+
+    toast.success(`MEAL learning record "${newLearning.title}" created as draft.`);
+  };
+
+  const reviewMealLearning = (
+    learningId: string,
+    decision: "Approved" | "Returned",
+    comments: string,
+  ) => {
+    const learning = state.mealLearningRecords.find((l) => l.id === learningId);
+    if (!learning) return;
+    if (learning.status !== "Draft" && learning.status !== "Submitted") {
+      toast.error("Only draft or submitted learning records can be reviewed.");
+      return;
+    }
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const updated = state.mealLearningRecords.map((l) =>
+      l.id === learningId
+        ? {
+            ...l,
+            status: decision === "Approved" ? "Approved" : "Returned",
+            reviewedBy: currentUser.employeeId,
+            reviewedAt: now,
+          }
+        : l,
+    );
+    const audit = createAuditLog(
+      currentUser,
+      `MEAL_LEARNING_${decision.toUpperCase()}`,
+      "MEAL_LEARNING",
+      learning.reference,
+      `MEAL learning record "${learning.title}" (${learning.reference}) ${decision.toLowerCase()} by ${currentUser.name}. ${comments}`,
+    );
+    setState((prev) => ({
+      ...prev,
+      mealLearningRecords: updated,
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+    toast.success(`MEAL learning record "${learning.title}" ${decision.toLowerCase()}.`);
+  };
+
+  const createMealReport = (data: Omit<MealReport, "id" | "reference" | "generatedBy" | "generatedByName" | "generatedAt" | "status">) => {
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const ref = `E2S-MEAL-RPT-${Math.floor(1000 + Math.random() * 9000)}`;
+    const newReport: MealReport = {
+      ...data,
+      id: `meal-rpt-${Date.now()}`,
+      reference: ref,
+      generatedBy: currentUser.employeeId,
+      generatedByName: currentUser.name,
+      generatedAt: now,
+      status: "Draft",
+    };
+
+    const audit = createAuditLog(
+      currentUser,
+      "MEAL_REPORT_CREATED",
+      "MEAL_REPORTS",
+      ref,
+      `Created MEAL report "${newReport.title}" (${ref}) as draft by ${currentUser.name}`,
+    );
+
+    setState((prev) => ({
+      ...prev,
+      mealReports: [newReport, ...prev.mealReports],
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+
+    toast.success(`MEAL report "${newReport.title}" created as draft.`);
+  };
+
+  const approveMealReport = (reportId: string) => {
+    const report = state.mealReports.find((r) => r.id === reportId);
+    if (!report) return;
+    if (report.status !== "Submitted") {
+      toast.error("Only submitted reports can be approved.");
+      return;
+    }
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const updated = state.mealReports.map((r) =>
+      r.id === reportId ? { ...r, status: "Approved", approvedBy: currentUser.employeeId, approvedAt: now } : r,
+    );
+    const audit = createAuditLog(
+      currentUser,
+      "MEAL_REPORT_APPROVED",
+      "MEAL_REPORTS",
+      report.reference,
+      `MEAL report "${report.title}" (${report.reference}) approved by ${currentUser.name}`,
+    );
+    setState((prev) => ({
+      ...prev,
+      mealReports: updated,
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+    toast.success(`MEAL report "${report.title}" approved.`);
+  };
+
+  const publishMealReport = (reportId: string) => {
+    const report = state.mealReports.find((r) => r.id === reportId);
+    if (!report) return;
+    if (report.status !== "Approved") {
+      toast.error("Only approved reports can be published.");
+      return;
+    }
+    const now = new Date().toISOString().replace("T", " ").substring(0, 16);
+    const updated = state.mealReports.map((r) =>
+      r.id === reportId ? { ...r, status: "Published", publishedAt: now } : r,
+    );
+    const audit = createAuditLog(
+      currentUser,
+      "MEAL_REPORT_PUBLISHED",
+      "MEAL_REPORTS",
+      report.reference,
+      `MEAL report "${report.title}" (${report.reference}) published by ${currentUser.name}`,
+    );
+    setState((prev) => ({
+      ...prev,
+      mealReports: updated,
+      auditLogs: [audit, ...prev.auditLogs],
+    }));
+    toast.success(`MEAL report "${report.title}" published.`);
+  };
+
   const attachmentsForCategory = (category: string) =>
     state.attachments.filter((a) => a.category === category);
 
@@ -614,6 +1407,28 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
         downloadAttachment,
         downloadPolicy,
         downloadEmployeeDocument,
+        createHRForm,
+        updateHRForm,
+        publishHRForm,
+        closeHRForm,
+        deleteHRForm,
+        submitHRFormResponse,
+        closeHRFormResponse,
+        createMealPlan,
+        updateMealPlan,
+        submitMealPlan,
+        reviewMealPlan,
+        createMealMonitoringRecord,
+        submitMealMonitoringRecord,
+        reviewMealMonitoringRecord,
+        validateMealMonitoringRecord,
+        createMealEvaluation,
+        reviewMealEvaluation,
+        createMealLearning,
+        reviewMealLearning,
+        createMealReport,
+        approveMealReport,
+        publishMealReport,
       }}
     >
       {children}

@@ -56,6 +56,12 @@ export interface UserAccount {
   supervisorId?: string;
   phone?: string;
   address?: string;
+  /** Functional designation within the Finance department (Finance Lead / Assistant / Volunteer / Approver).
+   *  Assigned by Super Admin via User Management. Drives Finance module RBAC. */
+  financeDesignation?: "lead" | "assistant" | "volunteer" | "approver";
+  /** Functional designation within the MEAL department (MEAL Lead / Monitor / Collector / Reviewer).
+   *  Assigned by Super Admin via User Management. Drives MEAL module RBAC. */
+  mealDesignation?: "lead" | "monitor" | "collector" | "reviewer";
   emergencyContact?: {
     name: string;
     relationship: string;
@@ -661,6 +667,201 @@ export interface AssetMaintenance {
   performedBy: string;
   notes: string;
   status: "Scheduled" | "Completed" | "Overdue";
+}
+
+/* ------------------------------------------------------------------ */
+/* HR Form Builder — no-code custom forms (HR Module customization)   */
+/* ------------------------------------------------------------------ */
+
+export type HRFormFieldType =
+  | "short_answer"
+  | "paragraph"
+  | "multiple_choice"
+  | "checkboxes"
+  | "dropdown"
+  | "date"
+  | "file_upload";
+
+export interface HRFormQuestion {
+  id: string;
+  type: HRFormFieldType;
+  title: string;
+  description?: string;
+  required: boolean;
+  options?: string[]; // for multiple_choice, checkboxes, dropdown
+}
+
+export interface HRForm {
+  id: string;
+  reference: string;
+  title: string;
+  description?: string;
+  status: "Draft" | "Published" | "Closed";
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+  confirmationMessage?: string;
+  allowMultipleResponses: boolean;
+  publishedAt?: string;
+  closedAt?: string;
+  questions: HRFormQuestion[];
+}
+
+export interface HRFormResponse {
+  id: string;
+  formId: string;
+  formReference: string;
+  employeeId: string;
+  employeeName: string;
+  submittedAt: string;
+  answers: Record<string, string | string[]>;
+}
+
+export interface HRFormSubmissionWorkflow {
+  formId: string;
+  formReference: string;
+  approverRole: UserRole | null;
+  autoRouteOnSubmit: boolean;
+  status: "Pending Review" | "Reviewed" | "Completed";
+}
+
+/* ------------------------------------------------------------------ */
+/* MEAL — Monitoring, Evaluation, Accountability & Learning           */
+/* ------------------------------------------------------------------ */
+
+export type MealPlanStatus = "Draft" | "Submitted" | "Approved" | "Returned" | "Active" | "Closed";
+export type MealRecordStatus =
+  | "Draft"
+  | "Submitted"
+  | "In Review"
+  | "Approved"
+  | "Returned"
+  | "Rejected"
+  | "Validated"
+  | "Closed";
+
+export interface MealIndicator {
+  id: string;
+  code: string; // e.g. "MEAL-IND-001"
+  title: string;
+  description?: string;
+  targetValue: number | string;
+  actualValue?: number | string;
+  unit?: string; // e.g. "percentage", "count", "ratio"
+  frequency: "Monthly" | "Quarterly" | "Annually" | "Per Activity";
+  responsiblePerson?: string;
+  dataSource?: string;
+  status: MealRecordStatus;
+}
+
+export interface MealPlan {
+  id: string;
+  reference: string;
+  title: string;
+  description?: string;
+  departmentId: string;
+  programOrGrantId?: string;
+  periodStart: string;
+  periodEnd: string;
+  indicators: MealIndicator[];
+  status: MealPlanStatus;
+  createdBy: string;
+  createdByName: string;
+  createdAt: string;
+  updatedAt: string;
+  submittedAt?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  reviewComments?: string;
+  approvedBy?: string;
+  approvedAt?: string;
+}
+
+export interface MealMonitoringRecord {
+  id: string;
+  reference: string;
+  planId: string;
+  planReference: string;
+  indicatorId?: string;
+  indicatorCode?: string;
+  activityName: string;
+  activityDate: string;
+  collectedValue: number | string;
+  targetValue?: number | string;
+  unit?: string;
+  dataSource?: string;
+  notes?: string;
+  status: MealRecordStatus;
+  collectedBy: string;
+  collectedByName: string;
+  collectedAt: string;
+  submittedAt?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  reviewDecision?: "Approved" | "Returned" | "Rejected";
+  reviewComments?: string;
+  validatedBy?: string;
+  validatedAt?: string;
+}
+
+export interface MealEvaluationRecord {
+  id: string;
+  reference: string;
+  planId?: string;
+  planReference?: string;
+  evaluationType: "Mid-term" | "End-term" | "Thematic" | "Ad-hoc";
+  evaluationDate: string;
+  findings: string;
+  methodology?: string;
+  keyResults: string;
+  challenges: string;
+  recommendations: string;
+  status: MealRecordStatus;
+  evaluatedBy: string;
+  evaluatedByName: string;
+  evaluatedAt: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  reviewDecision?: "Approved" | "Returned" | "Rejected";
+  reviewComments?: string;
+}
+
+export interface MealLearningRecord {
+  id: string;
+  reference: string;
+  title: string;
+  category: "Process" | "Outcome" | "Context" | "Partnership" | "Technical";
+  description: string;
+  lessonLearned: string;
+  recommendation: string;
+  improvementAction?: string;
+  responsiblePerson?: string;
+  dueDate?: string;
+  status: "Draft" | "Submitted" | "Approved" | "Implemented" | "Closed";
+  recordedBy: string;
+  recordedByName: string;
+  recordedAt: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+}
+
+export interface MealReport {
+  id: string;
+  reference: string;
+  title: string;
+  reportType: "Activity" | "Indicator" | "Evaluation" | "Learning" | "Quarterly" | "Annual";
+  periodStart: string;
+  periodEnd: string;
+  dataSources: string[]; // references to plans, monitoring records, evaluations, learning
+  summary: string;
+  status: "Draft" | "Submitted" | "Approved" | "Published";
+  generatedBy: string;
+  generatedByName: string;
+  generatedAt: string;
+  approvedBy?: string;
+  approvedAt?: string;
+  publishedAt?: string;
 }
 
 /* ------------------------------------------------------------------ */

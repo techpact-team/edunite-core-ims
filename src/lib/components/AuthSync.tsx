@@ -16,7 +16,10 @@ import { toast } from "sonner";
  * chunk 03. The mapping is intentionally conservative — every role lands on a
  * view it is permitted to see; no role is granted a higher-privilege landing.
  */
-export function defaultTabForRole(role: UserRole | string): string {
+export function defaultTabForRole(role: UserRole | string, mealDesignation?: "lead" | "monitor" | "collector" | "reviewer"): string {
+  if (mealDesignation && role !== "system_admin") {
+    return "meal-module";
+  }
   switch (role) {
     case "system_admin":
     case "super_admin":
@@ -223,7 +226,7 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string) => void })
         }
 
         const effectiveRole = dbRole ?? match.role;
-        const tab = defaultTabForRole(effectiveRole);
+        const tab = defaultTabForRole(effectiveRole, match.mealDesignation);
         setResolved(tab);
         onResolved?.(tab);
       } else {

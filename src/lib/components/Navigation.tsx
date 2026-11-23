@@ -29,6 +29,7 @@ import {
   X,
   Sun,
   Moon,
+  Target,
 } from "lucide-react";
 
 export interface NavItem {
@@ -79,6 +80,7 @@ const ALL_MODULES: LauncherModule[] = [
   },
   { id: "departments", label: "Departments", icon: Building2, tile: "bg-brand-green text-white" },
   { id: "forms", label: "Forms", icon: FolderKanban, tile: "bg-brand-gold text-white" },
+  { id: "meal-module", label: "MEAL", icon: Target, tile: "bg-brand-purple text-white" },
   {
     id: "audit-logs",
     label: "Audit & Compliance",
@@ -144,7 +146,7 @@ const SUPER_ADMIN_APPS: LauncherModule[] = [
 /* Role-based module visibility. Hiding a tile is presentation only —  */
 /* backend permission enforcement remains authoritative.               */
 /* ------------------------------------------------------------------ */
-function visibleModules(role: UserRole): LauncherModule[] {
+function visibleModules(role: UserRole, mealDesignation?: "lead" | "monitor" | "collector" | "reviewer"): LauncherModule[] {
   const isSuperAdmin = role === "system_admin" || role === "platform_admin";
 
   if (isSuperAdmin) {
@@ -203,6 +205,16 @@ function visibleModules(role: UserRole): LauncherModule[] {
 
   // Forms — everyone.
   modules.push(ALL_MODULES[9]!);
+
+  // MEAL — MEAL-designated staff, COO, ED, system admin.
+  if (
+    role === "system_admin" ||
+    role === "coo" ||
+    role === "executive_director" ||
+    role === "lead_admin" ||
+    mealDesignation
+  )
+    modules.push(ALL_MODULES.find((m) => m.id === "meal-module")!);
 
   // Audit & Compliance — compliance admin, auditor, independent reviewer, ED.
   if (
@@ -293,7 +305,7 @@ export function IMSNavbar({
   const displayName = displayNameFromEmail(effectiveEmail);
   const initials = initialsFromDisplayName(displayName);
 
-  const modules = visibleModules(currentUser.role);
+  const modules = visibleModules(currentUser.role, currentUser.mealDesignation);
 
   const myNotifications = state.notifications.filter(
     (n: SystemNotification) =>

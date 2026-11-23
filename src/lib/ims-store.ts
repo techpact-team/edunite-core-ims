@@ -32,6 +32,14 @@ import {
   RoleDefinition,
   EmailTemplate,
   EmailLog,
+  HRForm,
+  HRFormResponse,
+  MealPlan,
+  MealIndicator,
+  MealMonitoringRecord,
+  MealEvaluationRecord,
+  MealLearningRecord,
+  MealReport,
 } from "./ims-types";
 
 import { INITIAL_USERS } from "./data/users";
@@ -111,6 +119,15 @@ export interface IMSState {
   roleDefinitions: RoleDefinition[];
   emailTemplates: EmailTemplate[];
   emailLogs: EmailLog[];
+  // HR Form Builder — no-code custom forms
+  hrForms: HRForm[];
+  hrFormResponses: HRFormResponse[];
+  // MEAL — Monitoring, Evaluation, Accountability & Learning
+  mealPlans: MealPlan[];
+  mealMonitoringRecords: MealMonitoringRecord[];
+  mealEvaluationRecords: MealEvaluationRecord[];
+  mealLearningRecords: MealLearningRecord[];
+  mealReports: MealReport[];
 }
 
 function governanceDefaults() {
@@ -161,6 +178,13 @@ export function getInitialState(): IMSState {
     attachments: [],
     ...governanceDefaults(),
     ...adminDefaults(),
+    hrForms: [],
+    hrFormResponses: [],
+    mealPlans: [],
+    mealMonitoringRecords: [],
+    mealEvaluationRecords: [],
+    mealLearningRecords: [],
+    mealReports: [],
   };
 
   if (typeof window === "undefined") return fresh;
