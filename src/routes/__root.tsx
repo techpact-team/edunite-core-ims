@@ -43,6 +43,36 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
     reportVibeError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
+  const handleReset = () => {
+    try {
+      // In case localStorage holds malformed or outdated IMS state
+      const raw = localStorage.getItem("edunite2serve_ims_state_v4");
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed.users || !Array.isArray(parsed.users)) {
+            localStorage.removeItem("edunite2serve_ims_state_v4");
+          }
+        } catch {
+          localStorage.removeItem("edunite2serve_ims_state_v4");
+        }
+      }
+    } catch {
+      // ignore
+    }
+    router.invalidate();
+    reset();
+  };
+
+  const handleClearCacheAndReload = () => {
+    try {
+      localStorage.removeItem("edunite2serve_ims_state_v4");
+    } catch {
+      // ignore
+    }
+    window.location.href = "/";
+  };
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -51,19 +81,27 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           An error occurred while loading this view. You can reload or return to the main dashboard.
         </p>
         {error?.message && (
-          <div className="mt-3 p-2.5 rounded-lg border border-destructive/20 bg-destructive/5 text-xs text-destructive font-mono text-left overflow-auto max-h-24">
-            {error.message}
+          <div className="mt-3 p-2.5 rounded-lg border border-destructive/20 bg-destructive/5 text-xs text-destructive font-mono text-left overflow-auto max-h-36">
+            <div className="font-semibold">{error.message}</div>
+            {error.stack && (
+              <pre className="text-[10px] text-muted-foreground mt-1 whitespace-pre-wrap">
+                {error.stack.split("\n").slice(0, 5).join("\n")}
+              </pre>
+            )}
           </div>
         )}
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
+            onClick={handleReset}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Retry
+          </button>
+          <button
+            onClick={handleClearCacheAndReload}
+            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+          >
+            Reset Workspace Cache & Reload
           </button>
           <a
             href="/"

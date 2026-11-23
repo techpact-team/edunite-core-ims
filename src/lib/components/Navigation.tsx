@@ -158,34 +158,48 @@ function visibleModules(
     return SUPER_ADMIN_APPS;
   }
 
-  const modules: LauncherModule[] = [ALL_MODULES[0]!]; // dashboard always
+  const modules: LauncherModule[] = [];
 
-  // My Tasks — everyone with a workflow role.
-  modules.push(ALL_MODULES[1]!);
+  const addModuleById = (id: string) => {
+    const found = ALL_MODULES.find((m) => m.id === id);
+    if (found && !modules.some((m) => m.id === id)) {
+      modules.push(found);
+    }
+  };
 
-  // My Profile — everyone.
-  modules.push(ALL_MODULES[2]!);
+  // Dashboard always
+  addModuleById("dashboard");
 
-  // Policies — everyone (read-only).
-  modules.push(ALL_MODULES[3]!);
+  // EMIS Workflows — everyone
+  addModuleById("emis-workflows");
 
-  // HR — HR administration (COO + legacy hr_admin).
-  if (isHRAdmin(role)) modules.push(ALL_MODULES[4]!);
+  // My Tasks — everyone with a workflow role
+  addModuleById("my-tasks");
 
-  // Finance — finance roles + ED.
-  if (isFinanceRole(role)) modules.push(ALL_MODULES[5]!);
+  // My Profile — everyone
+  addModuleById("self-service");
 
-  // Procurement — procurement officer + finance roles + ED + COO + lead admin.
+  // Policies — everyone (read-only)
+  addModuleById("policies");
+
+  // HR — HR administration (COO + legacy hr_admin)
+  if (isHRAdmin(role)) addModuleById("hr-module");
+
+  // Finance — finance roles + ED
+  if (isFinanceRole(role)) addModuleById("finance-module");
+
+  // Procurement — procurement officer + finance roles + ED + COO + lead admin
   if (
     role === "procurement_officer" ||
     isFinanceRole(role) ||
     role === "coo" ||
     role === "lead_admin" ||
     role === "executive_director"
-  )
-    modules.push(ALL_MODULES[6]!);
+  ) {
+    addModuleById("procurement");
+  }
 
-  // Grants & Assets — grant owner, asset custodian, partner, finance, ED, COO, lead admin.
+  // Grants & Assets — grant owner, asset custodian, partner, finance, ED, COO, lead admin
   if (
     role === "grant_owner" ||
     role === "asset_custodian" ||
@@ -194,39 +208,40 @@ function visibleModules(
     role === "coo" ||
     role === "lead_admin" ||
     role === "executive_director"
-  )
-    modules.push(ALL_MODULES[7]!);
+  ) {
+    addModuleById("grants-assets");
+  }
 
-  // Departments — supervisors, leads, COO, ED.
+  // Departments — supervisors, leads, COO, ED
   if (
     isSupervisorRole(role) ||
     role === "coo" ||
     role === "lead_admin" ||
     role === "executive_director"
-  )
-    modules.push(ALL_MODULES[8]!);
+  ) {
+    addModuleById("departments");
+  }
 
-  // Forms — everyone.
-  modules.push(ALL_MODULES[9]!);
+  // Forms — everyone
+  addModuleById("forms");
 
-  // MEAL — MEAL-designated staff, COO, ED, lead admin.
-  if (role === "coo" || role === "executive_director" || role === "lead_admin" || mealDesignation)
-    modules.push(ALL_MODULES.find((m) => m.id === "meal-module")!);
+  // MEAL — MEAL-designated staff, COO, ED, lead admin
+  if (role === "coo" || role === "executive_director" || role === "lead_admin" || mealDesignation) {
+    addModuleById("meal-module");
+  }
 
-  // Audit & Compliance — compliance admin, auditor, independent reviewer, ED.
+  // Audit & Compliance — compliance admin, auditor, independent reviewer, ED
   if (
     isComplianceAdmin(role) ||
     role === "auditor" ||
     role === "independent_reviewer" ||
     role === "executive_director"
-  )
-    modules.push(ALL_MODULES[10]!);
+  ) {
+    addModuleById("audit-logs");
+  }
 
-  // Notifications — everyone.
-  modules.push(ALL_MODULES[11]!);
-
-  const emisModule = ALL_MODULES.find((m) => m.id === "emis-workflows");
-  if (emisModule) modules.push(emisModule);
+  // Notifications — everyone
+  addModuleById("notifications");
 
   return modules;
 }

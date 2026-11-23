@@ -193,7 +193,29 @@ export function getInitialState(): IMSState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed.users)) parsed.users = fresh.users;
+      if (!Array.isArray(parsed.departments)) parsed.departments = fresh.departments;
+      if (!Array.isArray(parsed.policies)) parsed.policies = fresh.policies;
+      if (!Array.isArray(parsed.employeeDocs)) parsed.employeeDocs = fresh.employeeDocs;
+      if (!Array.isArray(parsed.profileChangeRequests)) parsed.profileChangeRequests = [];
+      if (!Array.isArray(parsed.leaveRequests)) parsed.leaveRequests = fresh.leaveRequests;
+      if (!Array.isArray(parsed.financialRequests))
+        parsed.financialRequests = fresh.financialRequests;
+      if (!Array.isArray(parsed.procurementRequisitions))
+        parsed.procurementRequisitions = fresh.procurementRequisitions;
+      if (!Array.isArray(parsed.projects)) parsed.projects = fresh.projects;
+      if (!Array.isArray(parsed.assets)) parsed.assets = fresh.assets;
+      if (!Array.isArray(parsed.grievances)) parsed.grievances = fresh.grievances;
+      if (!Array.isArray(parsed.notifications)) parsed.notifications = fresh.notifications;
+      if (!Array.isArray(parsed.auditLogs)) parsed.auditLogs = fresh.auditLogs;
       if (!Array.isArray(parsed.attachments)) parsed.attachments = [];
+      if (!Array.isArray(parsed.hrForms)) parsed.hrForms = [];
+      if (!Array.isArray(parsed.hrFormResponses)) parsed.hrFormResponses = [];
+      if (!Array.isArray(parsed.mealPlans)) parsed.mealPlans = [];
+      if (!Array.isArray(parsed.mealMonitoringRecords)) parsed.mealMonitoringRecords = [];
+      if (!Array.isArray(parsed.mealEvaluationRecords)) parsed.mealEvaluationRecords = [];
+      if (!Array.isArray(parsed.mealLearningRecords)) parsed.mealLearningRecords = [];
+      if (!Array.isArray(parsed.mealReports)) parsed.mealReports = [];
       // Backfill new governance slices for older persisted states
       const defaults = governanceDefaults();
       for (const key of Object.keys(defaults) as (keyof typeof defaults)[]) {
