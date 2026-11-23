@@ -420,22 +420,13 @@ export const deleteDepartmentFn = createServerFn({ method: "POST" })
     }
 
     // 2. Remove role assignments linked to this department
-    await supabaseAdmin
-      .from("emis_staff_role_assignments")
-      .delete()
-      .eq("scope_id", data.code);
+    await supabaseAdmin.from("emis_staff_role_assignments").delete().eq("scope_id", data.code);
 
     // 3. Delete organizational roles for this department
-    await supabaseAdmin
-      .from("emis_org_roles")
-      .delete()
-      .eq("department_code", data.code);
+    await supabaseAdmin.from("emis_org_roles").delete().eq("department_code", data.code);
 
     // 4. Delete department record
-    const { error } = await supabaseAdmin
-      .from("emis_departments")
-      .delete()
-      .eq("code", data.code);
+    const { error } = await supabaseAdmin.from("emis_departments").delete().eq("code", data.code);
 
     if (error) return { ok: false, error: error.message };
 
@@ -630,16 +621,10 @@ export const deleteStaffFn = createServerFn({ method: "POST" })
       .eq("lead_staff_id", data.staffId);
 
     // 4. Delete access grants
-    await supabaseAdmin
-      .from("emis_access_grants")
-      .delete()
-      .eq("staff_id", data.staffId);
+    await supabaseAdmin.from("emis_access_grants").delete().eq("staff_id", data.staffId);
 
     // 5. Delete role assignments
-    await supabaseAdmin
-      .from("emis_staff_role_assignments")
-      .delete()
-      .eq("staff_id", data.staffId);
+    await supabaseAdmin.from("emis_staff_role_assignments").delete().eq("staff_id", data.staffId);
 
     // 6. Delete department assignments
     await supabaseAdmin
@@ -648,10 +633,7 @@ export const deleteStaffFn = createServerFn({ method: "POST" })
       .eq("staff_id", data.staffId);
 
     // 7. Delete invitations
-    await supabaseAdmin
-      .from("emis_invitations")
-      .delete()
-      .eq("staff_id", data.staffId);
+    await supabaseAdmin.from("emis_invitations").delete().eq("staff_id", data.staffId);
 
     // 8. Delete auth account and binding
     const { data: binding } = await supabaseAdmin
@@ -666,10 +648,7 @@ export const deleteStaffFn = createServerFn({ method: "POST" })
       } catch (authErr) {
         console.warn("[deleteStaffFn] auth user deletion warning:", authErr);
       }
-      await supabaseAdmin
-        .from("emis_staff_auth_bindings")
-        .delete()
-        .eq("staff_id", data.staffId);
+      await supabaseAdmin.from("emis_staff_auth_bindings").delete().eq("staff_id", data.staffId);
     }
 
     // 9. Delete staff directory entry
@@ -728,10 +707,7 @@ export const unenrollStaffFromDepartmentFn = createServerFn({ method: "POST" })
       .eq("staff_id", data.staffId);
 
     // Delete role assignments
-    await supabaseAdmin
-      .from("emis_staff_role_assignments")
-      .delete()
-      .eq("staff_id", data.staffId);
+    await supabaseAdmin.from("emis_staff_role_assignments").delete().eq("staff_id", data.staffId);
 
     await audit(
       supabaseAdmin,

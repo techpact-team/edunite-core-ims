@@ -87,7 +87,9 @@ export function DepartmentManagementTab({
   // New deletion & enrollment states
   const [deptToDelete, setDeptToDelete] = useState<EmisDepartmentItem | null>(null);
   const [unenrollStaffOnDeleteDept, setUnenrollStaffOnDeleteDept] = useState(false);
-  const [enrollStaffTargetDept, setEnrollStaffTargetDept] = useState<EmisDepartmentItem | null>(null);
+  const [enrollStaffTargetDept, setEnrollStaffTargetDept] = useState<EmisDepartmentItem | null>(
+    null,
+  );
   const [selectedStaffToEnroll, setSelectedStaffToEnroll] = useState("");
   const [staffToDelete, setStaffToDelete] = useState<SuperAdminStaffItem | null>(null);
 
@@ -354,7 +356,8 @@ export function DepartmentManagementTab({
 
   // Handle Unenroll Staff
   const handleUnenrollStaff = async (staffId: string) => {
-    if (!confirm(`Are you sure you want to un-enroll staff ${staffId} from this department?`)) return;
+    if (!confirm(`Are you sure you want to un-enroll staff ${staffId} from this department?`))
+      return;
     setSubmitting(true);
     try {
       const res = await unenrollStaff({ data: { staffId } });
@@ -1481,7 +1484,8 @@ export function DepartmentManagementTab({
                         )
                         .map((s) => (
                           <option key={s.staffId} value={s.staffId}>
-                            {s.fullName} ({s.staffId}) — currently {s.departmentName || s.departmentCode}
+                            {s.fullName} ({s.staffId}) — currently{" "}
+                            {s.departmentName || s.departmentCode}
                           </option>
                         ))}
                     </optgroup>
@@ -1540,9 +1544,7 @@ export function DepartmentManagementTab({
             <div className="p-3.5 rounded-lg border border-destructive/20 bg-destructive/5 text-xs text-foreground space-y-2">
               <p>
                 Are you sure you want to permanently delete{" "}
-                <strong className="text-destructive font-semibold">
-                  {staffToDelete.fullName}
-                </strong>{" "}
+                <strong className="text-destructive font-semibold">{staffToDelete.fullName}</strong>{" "}
                 (<span className="font-mono">{staffToDelete.staffId}</span>)?
               </p>
               <p className="text-muted-foreground text-[11px]">

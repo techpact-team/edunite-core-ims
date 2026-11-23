@@ -58,8 +58,7 @@ export function HRModule() {
   const isHRAdmin = currentUser.role === "hr_admin" || currentUser.role === "system_admin";
   const isSupervisor = currentUser.role === "supervisor";
   const isExec = currentUser.role === "executive_director";
-  const isHRStaff =
-    isHRAdmin || isSupervisor || isExec || currentUser.role === "coo";
+  const isHRStaff = isHRAdmin || isSupervisor || isExec || currentUser.role === "coo";
 
   const inputCls =
     "w-full text-xs p-2 rounded border border-input bg-background focus:ring-1 focus:ring-ring focus:outline-none";
@@ -95,7 +94,12 @@ export function HRModule() {
       l.status === "In Review",
   );
 
-  const tabs: { id: HRTab; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }[] = [
+  const tabs: {
+    id: HRTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+    badge?: number;
+  }[] = [
     { id: "overview", label: "Overview", icon: Landmark },
     { id: "people", label: "People", icon: Users, badge: state.users.length },
     { id: "leave", label: "Leave", icon: Clock, badge: pendingLeaves },
@@ -190,7 +194,11 @@ export function HRModule() {
                       <PrimaryButton
                         size="sm"
                         onClick={() =>
-                          reviewLeaveRequest(req.id, "Supervisor Approved", "Supervisor endorsed coverage.")
+                          reviewLeaveRequest(
+                            req.id,
+                            "Supervisor Approved",
+                            "Supervisor endorsed coverage.",
+                          )
                         }
                       >
                         Supervisor Endorse
@@ -216,7 +224,9 @@ export function HRModule() {
                         Executive Approve
                       </PrimaryButton>
                     )}
-                    {(req.status === "Submitted" || req.status === "Supervisor Approved" || req.status === "HR Validated") && (
+                    {(req.status === "Submitted" ||
+                      req.status === "Supervisor Approved" ||
+                      req.status === "HR Validated") && (
                       <SecondaryButton
                         size="sm"
                         onClick={() => reviewLeaveRequest(req.id, "Rejected", "Declined.")}
@@ -276,7 +286,9 @@ export function HRModule() {
                 {pendingDocs > 0 && (
                   <div className="p-3 rounded-lg border border-border bg-card">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="font-semibold text-foreground">Documents Pending Review</span>
+                      <span className="font-semibold text-foreground">
+                        Documents Pending Review
+                      </span>
                       <StatusBadge status="Pending Review" />
                     </div>
                     <div className="text-xs text-muted-foreground">
@@ -441,8 +453,8 @@ export function HRModule() {
           bodyClassName="space-y-4"
         >
           <InfoCallout tone="info" icon={CalendarClock}>
-            Attendance recording and overtime requests are managed through the HR workflow
-            (HR 06–07). Use the HR workflow tab for detailed attendance and overtime entries.
+            Attendance recording and overtime requests are managed through the HR workflow (HR
+            06–07). Use the HR workflow tab for detailed attendance and overtime entries.
           </InfoCallout>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="p-4 rounded-lg border border-border bg-card">
@@ -450,18 +462,14 @@ export function HRModule() {
                 <span className="font-semibold text-foreground">Total Employees</span>
                 <span className="text-lg font-bold text-foreground">{state.users.length}</span>
               </div>
-              <div className="text-xs text-muted-foreground">
-                Active personnel on record.
-              </div>
+              <div className="text-xs text-muted-foreground">Active personnel on record.</div>
             </div>
             <div className="p-4 rounded-lg border border-border bg-card">
               <div className="flex items-center justify-between mb-2">
                 <span className="font-semibold text-foreground">Pending Leave</span>
                 <span className="text-lg font-bold text-amber-600">{pendingLeaves}</span>
               </div>
-              <div className="text-xs text-muted-foreground">
-                Leave requests awaiting approval.
-              </div>
+              <div className="text-xs text-muted-foreground">Leave requests awaiting approval.</div>
             </div>
           </div>
         </SectionCard>
@@ -487,9 +495,9 @@ export function HRModule() {
               }
             >
               <InfoCallout tone="info" icon={Settings}>
-                The HR Form Builder lets authorised HR personnel create custom forms, add
-                questions, configure approval workflows, and collect staff responses - all
-                connected to EMIS records.
+                The HR Form Builder lets authorised HR personnel create custom forms, add questions,
+                configure approval workflows, and collect staff responses - all connected to EMIS
+                records.
               </InfoCallout>
             </SectionCard>
           )}
@@ -593,7 +601,7 @@ export function HRModule() {
             >
               <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
                 <span className="text-foreground">
-                    {req.employeeName} ({req.employeeId}) - {req.fieldName}
+                  {req.employeeName} ({req.employeeId}) - {req.fieldName}
                 </span>
                 <StatusBadge status={req.status} />
               </div>

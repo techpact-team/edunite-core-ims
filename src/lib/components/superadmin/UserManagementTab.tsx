@@ -1140,9 +1140,7 @@ export function UserManagementTab({
             <div className="p-3.5 rounded-lg border border-destructive/20 bg-destructive/5 text-xs text-foreground space-y-2">
               <p>
                 Are you sure you want to permanently delete{" "}
-                <strong className="text-destructive font-semibold">
-                  {staffToDelete.fullName}
-                </strong>{" "}
+                <strong className="text-destructive font-semibold">{staffToDelete.fullName}</strong>{" "}
                 (<span className="font-mono">{staffToDelete.staffId}</span>)?
               </p>
               <p className="text-muted-foreground text-[11px]">

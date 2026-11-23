@@ -47,7 +47,10 @@ const QUESTION_TYPE_LABELS: Record<HRFormQuestion["type"], string> = {
   file_upload: "File Upload",
 };
 
-const QUESTION_TYPE_ICONS: Record<HRFormQuestion["type"], React.ComponentType<{ className?: string }>> = {
+const QUESTION_TYPE_ICONS: Record<
+  HRFormQuestion["type"],
+  React.ComponentType<{ className?: string }>
+> = {
   short_answer: Text,
   paragraph: List,
   multiple_choice: CheckCircle2,
@@ -182,9 +185,7 @@ export function MEALCustomizer() {
     setEditor((prev) => ({
       ...prev,
       questions: prev.questions.map((q) =>
-        q.id === qId && q.options
-          ? { ...q, options: q.options.filter((_, i) => i !== optIdx) }
-          : q,
+        q.id === qId && q.options ? { ...q, options: q.options.filter((_, i) => i !== optIdx) } : q,
       ),
     }));
   };
@@ -255,9 +256,7 @@ export function MEALCustomizer() {
           icon={Send}
           actions={
             <div className="flex gap-2">
-              <SecondaryButton onClick={() => setEditMode(null)}>
-                Cancel
-              </SecondaryButton>
+              <SecondaryButton onClick={() => setEditMode(null)}>Cancel</SecondaryButton>
               <PrimaryButton onClick={saveDraft}>
                 {editMode === "edit" ? "Update Draft" : "Save Draft"}
               </PrimaryButton>
@@ -378,40 +377,45 @@ export function MEALCustomizer() {
                         </label>
                       </div>
 
-                      {(q.type === "multiple_choice" || q.type === "checkboxes" || q.type === "dropdown") && q.options && (
-                        <div className="space-y-2 pt-2 border-t border-border">
-                          <div className="flex items-center justify-between">
-                            <span className="text-xs font-medium text-foreground">Options</span>
-                            <SecondaryButton
-                              size="sm"
-                              onClick={() => addOption(q.id)}
-                              className="text-[10px] px-2 py-1"
-                            >
-                              <Plus className="w-3 h-3" /> Add
-                            </SecondaryButton>
-                          </div>
-                          {q.options.map((opt, i) => (
-                            <div key={i} className="flex items-center gap-2">
-                              <input
-                                value={opt}
-                                onChange={(e) =>
-                                  updateQuestion(q.id, {
-                                    options: q.options!.map((o, idx) => (idx === i ? e.target.value : o)),
-                                  })
-                                }
-                                className="flex-1 text-xs p-2 rounded border border-input bg-background focus:ring-1 focus:ring-ring"
-                              />
-                              <button
-                                onClick={() => removeOption(q.id, i)}
-                                className="p-1 text-destructive hover:bg-destructive/10"
-                                disabled={q.options.length <= 1}
+                      {(q.type === "multiple_choice" ||
+                        q.type === "checkboxes" ||
+                        q.type === "dropdown") &&
+                        q.options && (
+                          <div className="space-y-2 pt-2 border-t border-border">
+                            <div className="flex items-center justify-between">
+                              <span className="text-xs font-medium text-foreground">Options</span>
+                              <SecondaryButton
+                                size="sm"
+                                onClick={() => addOption(q.id)}
+                                className="text-[10px] px-2 py-1"
                               >
-                                <Trash2 className="w-3 h-3" />
-                              </button>
+                                <Plus className="w-3 h-3" /> Add
+                              </SecondaryButton>
                             </div>
-                          ))}
-                        </div>
-                      )}
+                            {q.options.map((opt, i) => (
+                              <div key={i} className="flex items-center gap-2">
+                                <input
+                                  value={opt}
+                                  onChange={(e) =>
+                                    updateQuestion(q.id, {
+                                      options: q.options!.map((o, idx) =>
+                                        idx === i ? e.target.value : o,
+                                      ),
+                                    })
+                                  }
+                                  className="flex-1 text-xs p-2 rounded border border-input bg-background focus:ring-1 focus:ring-ring"
+                                />
+                                <button
+                                  onClick={() => removeOption(q.id, i)}
+                                  className="p-1 text-destructive hover:bg-destructive/10"
+                                  disabled={q.options.length <= 1}
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                     </div>
                   );
                 })
@@ -426,11 +430,7 @@ export function MEALCustomizer() {
 
           {/* Right: Live preview */}
           <div className="lg:col-span-4 space-y-4">
-            <SectionCard
-              title="Live Preview"
-              icon={Eye}
-              bodyClassName="space-y-4"
-            >
+            <SectionCard title="Live Preview" icon={Eye} bodyClassName="space-y-4">
               <div className="border border-border rounded-xl p-4 bg-background/50 max-h-[60vh] overflow-y-auto space-y-4">
                 <div className="font-bold text-lg text-foreground mb-2">{editor.title}</div>
                 {editor.description && (
@@ -439,9 +439,7 @@ export function MEALCustomizer() {
                 {editor.questions.map((q, i) => (
                   <div key={q.id} className="space-y-2">
                     <div className="flex items-start gap-2">
-                      <span className="font-mono font-bold text-[12px] text-primary">
-                        {i + 1}.
-                      </span>
+                      <span className="font-mono font-bold text-[12px] text-primary">{i + 1}.</span>
                       <div className="font-medium text-foreground">{q.title}</div>
                       {q.required && (
                         <span className="text-destructive text-[11px] font-bold ml-1">*</span>
@@ -450,19 +448,22 @@ export function MEALCustomizer() {
                     {q.description && (
                       <div className="text-xs text-muted-foreground">{q.description}</div>
                     )}
-                    {(q.type === "multiple_choice" || q.type === "checkboxes" || q.type === "dropdown") && q.options && (
-                      <div className="space-y-1 ml-6">
-                        {q.options.map((opt, oi) => (
-                          <div key={oi} className="flex items-center gap-2">
-                            <input
-                              type={q.type === "checkboxes" ? "checkbox" : "radio"}
-                              className="rounded border-input text-primary"
-                            />
-                            <span className="text-sm text-foreground">{opt}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                    {(q.type === "multiple_choice" ||
+                      q.type === "checkboxes" ||
+                      q.type === "dropdown") &&
+                      q.options && (
+                        <div className="space-y-1 ml-6">
+                          {q.options.map((opt, oi) => (
+                            <div key={oi} className="flex items-center gap-2">
+                              <input
+                                type={q.type === "checkboxes" ? "checkbox" : "radio"}
+                                className="rounded border-input text-primary"
+                              />
+                              <span className="text-sm text-foreground">{opt}</span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     {q.type === "short_answer" || q.type === "paragraph" ? (
                       <textarea
                         rows={q.type === "paragraph" ? 4 : 2}
@@ -490,11 +491,7 @@ export function MEALCustomizer() {
               </div>
             </SectionCard>
 
-            <SectionCard
-              title="Form Status"
-              icon={Settings}
-              bodyClassName="space-y-3"
-            >
+            <SectionCard title="Form Status" icon={Settings} bodyClassName="space-y-3">
               <Field label="Confirmation Message">
                 <textarea
                   value={editor.confirmationMessage}
@@ -530,8 +527,9 @@ export function MEALCustomizer() {
   /* Render: Form Management Dashboard                                  */
   /* ------------------------------------------------------------------ */
 
-  const allResponses = state.hrFormResponses
-    .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
+  const allResponses = state.hrFormResponses.sort((a, b) =>
+    b.submittedAt.localeCompare(a.submittedAt),
+  );
 
   return (
     <div className="space-y-5">
@@ -614,7 +612,10 @@ export function MEALCustomizer() {
             icon={CheckCircle2}
           >
             {publishedForms.length === 0 ? (
-              <EmptyState message="No published MEAL forms." hint="Publish a draft form to collect responses." />
+              <EmptyState
+                message="No published MEAL forms."
+                hint="Publish a draft form to collect responses."
+              />
             ) : (
               <div className="space-y-2">
                 {publishedForms.map((form) => {
@@ -643,7 +644,8 @@ export function MEALCustomizer() {
                       )}
                       <div className="flex items-center justify-between mt-2 text-[11px] text-muted-foreground">
                         <span>
-                          Published {new Date(form.publishedAt ?? form.createdAt).toLocaleDateString()}
+                          Published{" "}
+                          {new Date(form.publishedAt ?? form.createdAt).toLocaleDateString()}
                         </span>
                         <span className="flex items-center gap-1 text-emerald-600">
                           <CheckCircle2 className="w-3 h-3" /> Open for submissions
@@ -705,7 +707,12 @@ export function MEALCustomizer() {
                       if (form) {
                         const resp = responsesForForm(form.id);
                         const csv = [
-                          ["Employee ID", "Employee Name", "Submitted At", ...form.questions.map((q) => q.title)],
+                          [
+                            "Employee ID",
+                            "Employee Name",
+                            "Submitted At",
+                            ...form.questions.map((q) => q.title),
+                          ],
                           ...resp.map((r) => [
                             r.employeeId,
                             r.employeeName,
@@ -713,7 +720,9 @@ export function MEALCustomizer() {
                             ...form.questions.map((q) => JSON.stringify(r.answers[q.id] ?? "")),
                           ]),
                         ]
-                          .map((row) => row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","))
+                          .map((row) =>
+                            row.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(","),
+                          )
                           .join("\n");
                         const blob = new Blob([csv], { type: "text/csv" });
                         const url = URL.createObjectURL(blob);
@@ -732,11 +741,7 @@ export function MEALCustomizer() {
                 </div>
               </div>
 
-              <SectionCard
-                title="Form Responses"
-                icon={Responses}
-                bodyClassName="space-y-3"
-              >
+              <SectionCard title="Form Responses" icon={Responses} bodyClassName="space-y-3">
                 {(() => {
                   const form = state.hrForms.find((f) => f.id === viewFormId!);
                   const responses = responsesForForm(viewFormId);
@@ -768,16 +773,22 @@ export function MEALCustomizer() {
                           {responses.map((r) => (
                             <tr key={r.id} className="hover:bg-muted/30 group">
                               <td className="p-3">
-                                <div className="font-semibold text-foreground">{r.employeeName}</div>
-                                <div className="text-[10px] text-muted-foreground">{r.employeeId}</div>
+                                <div className="font-semibold text-foreground">
+                                  {r.employeeName}
+                                </div>
+                                <div className="text-[10px] text-muted-foreground">
+                                  {r.employeeId}
+                                </div>
                               </td>
-                              <td className="p-3 font-mono text-muted-foreground">{r.submittedAt}</td>
+                              <td className="p-3 font-mono text-muted-foreground">
+                                {r.submittedAt}
+                              </td>
                               {form.questions.map((q) => (
                                 <td key={q.id} className="p-3 max-w-[120px] truncate">
                                   <span className="text-foreground">
                                     {Array.isArray(r.answers[q.id])
                                       ? (r.answers[q.id] as string[]).join(", ")
-                                      : r.answers[q.id] ?? "—"}
+                                      : (r.answers[q.id] ?? "—")}
                                   </span>
                                 </td>
                               ))}
@@ -802,11 +813,7 @@ export function MEALCustomizer() {
               </SectionCard>
 
               {viewResponseId && (
-                <SectionCard
-                  title="Response Details"
-                  icon={Eye}
-                  bodyClassName="space-y-4"
-                >
+                <SectionCard title="Response Details" icon={Eye} bodyClassName="space-y-4">
                   {(() => {
                     const response = state.hrFormResponses.find((r) => r.id === viewResponseId);
                     const formForResp = state.hrForms.find((f) => f.id === viewFormId!);
@@ -828,18 +835,25 @@ export function MEALCustomizer() {
                           {formForResp.questions.map((q) => {
                             const QIcon = QUESTION_TYPE_ICONS[q.type];
                             return (
-                              <div key={q.id} className="p-3 rounded-lg border border-border bg-card">
+                              <div
+                                key={q.id}
+                                className="p-3 rounded-lg border border-border bg-card"
+                              >
                                 <div className="flex items-center gap-2 mb-1">
                                   <QIcon className="w-3 h-3 text-muted-foreground" />
-                                  <span className="text-sm font-semibold text-foreground">{q.title}</span>
+                                  <span className="text-sm font-semibold text-foreground">
+                                    {q.title}
+                                  </span>
                                   {q.required && (
-                                    <span className="text-destructive text-[10px] font-bold">*</span>
+                                    <span className="text-destructive text-[10px] font-bold">
+                                      *
+                                    </span>
                                   )}
                                 </div>
                                 <div className="text-sm text-foreground">
                                   {Array.isArray(response.answers[q.id])
                                     ? (response.answers[q.id] as string[]).join(", ")
-                                    : response.answers[q.id] ?? "—"}
+                                    : (response.answers[q.id] ?? "—")}
                                 </div>
                               </div>
                             );
@@ -885,7 +899,9 @@ export function MEALCustomizer() {
                                 </div>
                               </td>
                               <td className="p-3 font-medium">{r.employeeName}</td>
-                              <td className="p-3 font-mono text-muted-foreground">{r.submittedAt}</td>
+                              <td className="p-3 font-mono text-muted-foreground">
+                                {r.submittedAt}
+                              </td>
                               <td className="p-3 text-right">
                                 <button
                                   onClick={() => {
@@ -928,7 +944,10 @@ export function MEALCustomizer() {
                       id="allowAllStaff"
                       className="mt-1 rounded border-input text-primary"
                     />
-                    <label htmlFor="allowAllStaff" className="text-sm text-foreground cursor-pointer">
+                    <label
+                      htmlFor="allowAllStaff"
+                      className="text-sm text-foreground cursor-pointer"
+                    >
                       All staff can respond to published MEAL forms
                     </label>
                   </div>
@@ -938,7 +957,10 @@ export function MEALCustomizer() {
                       id="routeOnSubmit"
                       className="mt-1 rounded border-input text-primary"
                     />
-                    <label htmlFor="routeOnSubmit" className="text-sm text-foreground cursor-pointer">
+                    <label
+                      htmlFor="routeOnSubmit"
+                      className="text-sm text-foreground cursor-pointer"
+                    >
                       Auto-route submissions to configured MEAL reviewer
                     </label>
                   </div>

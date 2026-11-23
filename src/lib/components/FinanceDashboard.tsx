@@ -41,7 +41,8 @@ import { toast } from "sonner";
 
 type DashboardTab = "overview" | "requests" | "approvals" | "payments" | "records";
 
-type StatusFilterValue = "all" | "Submitted" | "Review" | "Approved" | "Paid" | "Rejected" | "Returned";
+type StatusFilterValue =
+  "all" | "Submitted" | "Review" | "Approved" | "Paid" | "Rejected" | "Returned";
 type PaymentMethod = "Bank Wire / EFT" | "Cheque" | "Mobile Money" | "Petty Cash";
 type PaymentOutcome = "confirmed" | "failed" | "investigating";
 type FormCode = "F01" | "F04" | "F05" | "F06" | "F07";
@@ -74,11 +75,7 @@ function designationLabel(d: string | undefined): string {
 /* FinanceDashboard                                                   */
 /* ------------------------------------------------------------------ */
 
-export function FinanceDashboard({
-  selectedEntity = "ALL",
-}: {
-  selectedEntity?: string | "ALL";
-}) {
+export function FinanceDashboard({ selectedEntity = "ALL" }: { selectedEntity?: string | "ALL" }) {
   const {
     currentUser,
     state,
@@ -119,15 +116,15 @@ export function FinanceDashboard({
   const [reqStatusFilter, setReqStatusFilter] = useState<StatusFilterValue>("all");
 
   const isSuperAdmin = currentUser.role === "system_admin";
-  const isFinanceLead = isFinanceStaff(currentUser.role) && currentUser.financeDesignation === "lead";
+  const isFinanceLead =
+    isFinanceStaff(currentUser.role) && currentUser.financeDesignation === "lead";
   const isFinanceAssistant =
     isFinanceStaff(currentUser.role) && currentUser.financeDesignation === "assistant";
   const isFinanceVolunteer =
     isFinanceStaff(currentUser.role) && currentUser.financeDesignation === "volunteer";
   const isAuthorisedApprover =
     isFinanceStaff(currentUser.role) && currentUser.financeDesignation === "approver";
-  const canApprovePayments =
-    isAuthorisedApprover || currentUser.role === "executive_director";
+  const canApprovePayments = isAuthorisedApprover || currentUser.role === "executive_director";
 
   const requests = state.financialRequests;
 
@@ -151,7 +148,11 @@ export function FinanceDashboard({
     (r) => r.status === "Returned for Correction" || r.supportingDocsCount === 0,
   ).length;
 
-  const tabs: { id: DashboardTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  const tabs: {
+    id: DashboardTab;
+    label: string;
+    icon: React.ComponentType<{ className?: string }>;
+  }[] = [
     { id: "overview", label: "Overview", icon: PieChart },
     { id: "requests", label: "Requests", icon: FileText },
     { id: "approvals", label: "Approvals", icon: CreditCard },
@@ -234,7 +235,10 @@ export function FinanceDashboard({
         actions={
           <div className="flex gap-2 flex-wrap">
             {!isFinanceVolunteer && (
-              <PrimaryButton onClick={() => setCreateOpen(true)} icon={<Plus className="w-4 h-4" />}>
+              <PrimaryButton
+                onClick={() => setCreateOpen(true)}
+                icon={<Plus className="w-4 h-4" />}
+              >
                 New Financial Request
               </PrimaryButton>
             )}
@@ -246,37 +250,53 @@ export function FinanceDashboard({
                 Process Payments
               </SecondaryButton>
             )}
-            {pendingApproval > 0 && canAct(requests.find((r) => r.status === "Submitted to Staff Finance")! ?? requests[0]!) && (
-              <SecondaryButton
-                onClick={() => setActiveTab("approvals")}
-                icon={<CreditCard className="w-4 h-4" />}
-              >
-                Review Approvals
-              </SecondaryButton>
-            )}
+            {pendingApproval > 0 &&
+              canAct(
+                requests.find((r) => r.status === "Submitted to Staff Finance")! ?? requests[0]!,
+              ) && (
+                <SecondaryButton
+                  onClick={() => setActiveTab("approvals")}
+                  icon={<CreditCard className="w-4 h-4" />}
+                >
+                  Review Approvals
+                </SecondaryButton>
+              )}
           </div>
         }
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
           <div className="bg-muted/30 rounded-lg p-4 border border-border">
-            <div className="text-muted-foreground text-[11px] uppercase tracking-wide mb-1">Your Role</div>
-            <div className="font-semibold text-foreground">{currentUser.role.replace(/_/g, " ")}</div>
+            <div className="text-muted-foreground text-[11px] uppercase tracking-wide mb-1">
+              Your Role
+            </div>
+            <div className="font-semibold text-foreground">
+              {currentUser.role.replace(/_/g, " ")}
+            </div>
             <div className="text-[11px] text-muted-foreground mt-1">
               Designation: {designationLabel(currentUser.financeDesignation)}
             </div>
             <div className="text-[11px] text-muted-foreground mt-1">
-              Department: {state.departments.find((d) => d.id === currentUser.departmentId)?.name ?? "—"}
+              Department:{" "}
+              {state.departments.find((d) => d.id === currentUser.departmentId)?.name ?? "—"}
             </div>
           </div>
           <div className="bg-muted/30 rounded-lg p-4 border border-border">
-            <div className="text-muted-foreground text-[11px] uppercase tracking-wide mb-1">Can Create Requests</div>
-            <div className={`font-semibold ${isFinanceVolunteer ? "text-destructive" : "text-emerald-600"}`}>
+            <div className="text-muted-foreground text-[11px] uppercase tracking-wide mb-1">
+              Can Create Requests
+            </div>
+            <div
+              className={`font-semibold ${isFinanceVolunteer ? "text-destructive" : "text-emerald-600"}`}
+            >
               {isFinanceVolunteer ? "No — Documentation Only" : "Yes"}
             </div>
           </div>
           <div className="bg-muted/30 rounded-lg p-4 border border-border">
-            <div className="text-muted-foreground text-[11px] uppercase tracking-wide mb-1">Can Approve Payments</div>
-            <div className={`font-semibold ${canApprovePayments ? "text-emerald-600" : "text-destructive"}`}>
+            <div className="text-muted-foreground text-[11px] uppercase tracking-wide mb-1">
+              Can Approve Payments
+            </div>
+            <div
+              className={`font-semibold ${canApprovePayments ? "text-emerald-600" : "text-destructive"}`}
+            >
               {canApprovePayments ? "Yes — Authorised Approver" : "No — Restricted"}
             </div>
           </div>
@@ -296,7 +316,12 @@ export function FinanceDashboard({
   /* ------------------------------------------------------------------ */
   const renderRequests = () => {
     const filtered = requests.filter((r) => {
-      if (reqSearch && !r.reference.toLowerCase().includes(reqSearch.toLowerCase()) && !r.payee.toLowerCase().includes(reqSearch.toLowerCase())) return false;
+      if (
+        reqSearch &&
+        !r.reference.toLowerCase().includes(reqSearch.toLowerCase()) &&
+        !r.payee.toLowerCase().includes(reqSearch.toLowerCase())
+      )
+        return false;
       if (reqStatusFilter !== "all" && !r.status.includes(reqStatusFilter)) return false;
       return true;
     });
@@ -412,7 +437,9 @@ export function FinanceDashboard({
                     <div className="flex items-center gap-2 flex-wrap">
                       {canActOnReq && !isOwn && (
                         <SecondaryButton
-                          onClick={() => advanceFinancialRequest(req.id, "Returned", "Returned for correction.")}
+                          onClick={() =>
+                            advanceFinancialRequest(req.id, "Returned", "Returned for correction.")
+                          }
                           className="text-[11px] px-2.5 py-1.5"
                         >
                           Return
@@ -480,7 +507,9 @@ export function FinanceDashboard({
   /* Approvals                                                          */
   /* ------------------------------------------------------------------ */
   const renderApprovals = () => {
-    const approvable = requests.filter((r) => canAct(r) && r.requesterId !== currentUser.employeeId);
+    const approvable = requests.filter(
+      (r) => canAct(r) && r.requesterId !== currentUser.employeeId,
+    );
 
     return (
       <div className="space-y-5">
@@ -588,19 +617,31 @@ export function FinanceDashboard({
                           Management Recommend → ED
                         </PrimaryButton>
                       )}
-                      {req.status === "Awaiting Executive Director Approval" && canApprovePayments && !isOwn && (
-                        <PrimaryButton
-                          onClick={() =>
-                            advanceFinancialRequest(req.id, "ED Approved", "Approved under authority matrix.")
-                          }
-                          className="bg-emerald-600 hover:bg-emerald-700 text-[11px] px-3 py-1.5"
-                        >
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Executive Director Approve
-                        </PrimaryButton>
-                      )}
+                      {req.status === "Awaiting Executive Director Approval" &&
+                        canApprovePayments &&
+                        !isOwn && (
+                          <PrimaryButton
+                            onClick={() =>
+                              advanceFinancialRequest(
+                                req.id,
+                                "ED Approved",
+                                "Approved under authority matrix.",
+                              )
+                            }
+                            className="bg-emerald-600 hover:bg-emerald-700 text-[11px] px-3 py-1.5"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" /> Executive Director Approve
+                          </PrimaryButton>
+                        )}
                       {canAct(req) && !isOwn && req.status !== "Approved by Executive Director" && (
                         <SecondaryButton
-                          onClick={() => advanceFinancialRequest(req.id, "Rejected", "Declined by authorised approver.")}
+                          onClick={() =>
+                            advanceFinancialRequest(
+                              req.id,
+                              "Rejected",
+                              "Declined by authorised approver.",
+                            )
+                          }
                           className="text-destructive text-[11px] px-3 py-1.5 hover:bg-destructive/10"
                         >
                           <Ban className="w-3 h-3" /> Reject
@@ -608,7 +649,13 @@ export function FinanceDashboard({
                       )}
                       {canAct(req) && !isOwn && (
                         <SecondaryButton
-                          onClick={() => advanceFinancialRequest(req.id, "Returned", "Returned for correction or additional information.")}
+                          onClick={() =>
+                            advanceFinancialRequest(
+                              req.id,
+                              "Returned",
+                              "Returned for correction or additional information.",
+                            )
+                          }
                           className="text-[11px] px-3 py-1.5"
                         >
                           Return for Correction
@@ -639,9 +686,9 @@ export function FinanceDashboard({
         )}
 
         <InfoCallout tone="info" icon={Info}>
-          Approval and payment confirmation are separate steps. Approving a request does not
-          confirm payment — payment must be separately disbursed and its outcome recorded in the
-          Payments section.
+          Approval and payment confirmation are separate steps. Approving a request does not confirm
+          payment — payment must be separately disbursed and its outcome recorded in the Payments
+          section.
         </InfoCallout>
       </div>
     );
@@ -699,7 +746,9 @@ export function FinanceDashboard({
                         <Field label="Voucher Number">
                           <input
                             value={disburseForm.voucherNo}
-                            onChange={(e) => setDisburseForm({ ...disburseForm, voucherNo: e.target.value })}
+                            onChange={(e) =>
+                              setDisburseForm({ ...disburseForm, voucherNo: e.target.value })
+                            }
                             className="w-full text-xs p-2 rounded border border-input bg-background"
                             placeholder="e.g. PV-2025-001"
                           />
@@ -707,7 +756,9 @@ export function FinanceDashboard({
                         <Field label="Payment Evidence Ref">
                           <input
                             value={disburseForm.evidenceRef}
-                            onChange={(e) => setDisburseForm({ ...disburseForm, evidenceRef: e.target.value })}
+                            onChange={(e) =>
+                              setDisburseForm({ ...disburseForm, evidenceRef: e.target.value })
+                            }
                             className="w-full text-xs p-2 rounded border border-input bg-background"
                             placeholder="e.g. EFT-REF-12345"
                           />
@@ -716,7 +767,10 @@ export function FinanceDashboard({
                           <select
                             value={disburseForm.paymentMethod}
                             onChange={(e) =>
-                              setDisburseForm({ ...disburseForm, paymentMethod: e.target.value as PaymentMethod })
+                              setDisburseForm({
+                                ...disburseForm,
+                                paymentMethod: e.target.value as PaymentMethod,
+                              })
                             }
                             className="w-full text-xs p-2 rounded border border-input bg-background"
                           >
@@ -736,7 +790,11 @@ export function FinanceDashboard({
                                 disburseForm.evidenceRef,
                               );
                               setDisburseOpen(null);
-                              setDisburseForm({ paymentMethod: "Bank Wire / EFT", voucherNo: "", evidenceRef: "" });
+                              setDisburseForm({
+                                paymentMethod: "Bank Wire / EFT",
+                                voucherNo: "",
+                                evidenceRef: "",
+                              });
                             }}
                             className="flex-1 text-[11px] px-3 py-1.5"
                           >
@@ -754,7 +812,11 @@ export function FinanceDashboard({
                       <PrimaryButton
                         onClick={() => {
                           setDisburseOpen(req.id);
-                          setDisburseForm({ paymentMethod: "Bank Wire / EFT", voucherNo: "", evidenceRef: "" });
+                          setDisburseForm({
+                            paymentMethod: "Bank Wire / EFT",
+                            voucherNo: "",
+                            evidenceRef: "",
+                          });
                         }}
                         className="w-full text-[11px] px-3 py-1.5"
                         icon={<CreditCard className="w-3 h-3" />}
@@ -780,7 +842,9 @@ export function FinanceDashboard({
             ) : (
               <div className="space-y-3">
                 {[...readyForPayment, ...paid].map((req) => {
-                  const alreadyRecorded = Boolean(req.paymentDetails && req.status === "Paid & Reconciled");
+                  const alreadyRecorded = Boolean(
+                    req.paymentDetails && req.status === "Paid & Reconciled",
+                  );
                   return (
                     <div
                       key={req.id}
@@ -793,7 +857,9 @@ export function FinanceDashboard({
                         </span>
                       </div>
                       <div className="text-muted-foreground text-[11px] mb-2">
-                        {req.paymentDetails?.voucherNo ? `Voucher: ${req.paymentDetails.voucherNo}` : "Not yet disbursed"}
+                        {req.paymentDetails?.voucherNo
+                          ? `Voucher: ${req.paymentDetails.voucherNo}`
+                          : "Not yet disbursed"}
                       </div>
                       {alreadyRecorded ? (
                         <span className="text-[11px] text-emerald-600 font-semibold">
@@ -804,7 +870,12 @@ export function FinanceDashboard({
                           <Field label="Outcome">
                             <select
                               value={outcomeForm.outcome}
-                              onChange={(e) => setOutcomeForm({ ...outcomeForm, outcome: e.target.value as PaymentOutcome })}
+                              onChange={(e) =>
+                                setOutcomeForm({
+                                  ...outcomeForm,
+                                  outcome: e.target.value as PaymentOutcome,
+                                })
+                              }
                               className="w-full text-xs p-2 rounded border border-input bg-background"
                             >
                               <option value="confirmed">Confirmed (Paid & Reconciled)</option>
@@ -815,7 +886,9 @@ export function FinanceDashboard({
                           <Field label="Confirmation Reference (optional)">
                             <input
                               value={outcomeForm.confirmationRef}
-                              onChange={(e) => setOutcomeForm({ ...outcomeForm, confirmationRef: e.target.value })}
+                              onChange={(e) =>
+                                setOutcomeForm({ ...outcomeForm, confirmationRef: e.target.value })
+                              }
                               className="w-full text-xs p-2 rounded border border-input bg-background"
                               placeholder="Bank confirmation / transaction ref"
                             />
@@ -823,7 +896,9 @@ export function FinanceDashboard({
                           <Field label="Notes (optional)">
                             <textarea
                               value={outcomeForm.notes}
-                              onChange={(e) => setOutcomeForm({ ...outcomeForm, notes: e.target.value })}
+                              onChange={(e) =>
+                                setOutcomeForm({ ...outcomeForm, notes: e.target.value })
+                              }
                               rows={2}
                               className="w-full text-xs p-2 rounded border border-input bg-background"
                               placeholder="Any payment confirmation details..."
@@ -839,7 +914,11 @@ export function FinanceDashboard({
                                   outcomeForm.notes || undefined,
                                 );
                                 setOutcomeOpen(null);
-                                setOutcomeForm({ outcome: "confirmed", confirmationRef: "", notes: "" });
+                                setOutcomeForm({
+                                  outcome: "confirmed",
+                                  confirmationRef: "",
+                                  notes: "",
+                                });
                               }}
                               className="flex-1 text-[11px] px-3 py-1.5"
                               disabled={outcomeOpen !== req.id}
@@ -868,8 +947,8 @@ export function FinanceDashboard({
         </div>
 
         <InfoCallout tone="info" icon={Info}>
-          Duplicate payment recording is prevented — the same reference cannot be paid twice. Once
-          a payment outcome is recorded, the request status is updated and the requester sees the
+          Duplicate payment recording is prevented — the same reference cannot be paid twice. Once a
+          payment outcome is recorded, the request status is updated and the requester sees the
           updated status on their dashboard.
         </InfoCallout>
       </div>
@@ -906,9 +985,7 @@ export function FinanceDashboard({
           />
           <StatCard
             label="Total Disbursed"
-            value={
-              withPayments.reduce((sum, r) => sum + r.amount, 0).toLocaleString()
-            }
+            value={withPayments.reduce((sum, r) => sum + r.amount, 0).toLocaleString()}
             hint={requests.length > 0 ? `${requests[0]!.currency}` : ""}
             icon={Wallet}
             tone="positive"
@@ -943,7 +1020,9 @@ export function FinanceDashboard({
                     <tr key={r.id} className="hover:bg-muted/30">
                       <td className="p-3 font-mono font-bold">{r.reference}</td>
                       <td className="p-3">{r.payee}</td>
-                      <td className="p-3 font-semibold">{r.currency} {r.amount.toLocaleString()}</td>
+                      <td className="p-3 font-semibold">
+                        {r.currency} {r.amount.toLocaleString()}
+                      </td>
                       <td className="p-3 font-mono">{r.paymentDetails!.voucherNo}</td>
                       <td className="p-3">{r.paymentDetails!.paymentMethod}</td>
                       <td className="p-3">{r.paymentDetails!.processedBy}</td>
@@ -1017,34 +1096,41 @@ export function FinanceDashboard({
             One reference is assigned per request and retained throughout its lifecycle — from
             submission through approval, payment, and records.
           </p>
-          <form onSubmit={(e) => {
-            e.preventDefault();
-            submitFinancialRequest({
-              formCode: createForm.formCode,
-              formName: createForm.formName,
-              amount: createForm.amount,
-              currency: createForm.currency,
-              payee: createForm.payee,
-              purpose: createForm.purpose,
-              budgetLine: createForm.budgetLine,
-              ...(createForm.projectOrGrantId ? { projectOrGrantId: createForm.projectOrGrantId } : {}),
-            });
-            setCreateOpen(false);
-            setCreateForm({
-              formCode: "F01",
-              formName: "Financial Request and Approval",
-              amount: 0,
-              currency: "MWK",
-              payee: "",
-              purpose: "",
-              budgetLine: "",
-              projectOrGrantId: "",
-            });
-          }} className="space-y-3">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              submitFinancialRequest({
+                formCode: createForm.formCode,
+                formName: createForm.formName,
+                amount: createForm.amount,
+                currency: createForm.currency,
+                payee: createForm.payee,
+                purpose: createForm.purpose,
+                budgetLine: createForm.budgetLine,
+                ...(createForm.projectOrGrantId
+                  ? { projectOrGrantId: createForm.projectOrGrantId }
+                  : {}),
+              });
+              setCreateOpen(false);
+              setCreateForm({
+                formCode: "F01",
+                formName: "Financial Request and Approval",
+                amount: 0,
+                currency: "MWK",
+                payee: "",
+                purpose: "",
+                budgetLine: "",
+                projectOrGrantId: "",
+              });
+            }}
+            className="space-y-3"
+          >
             <Field label="Form Code" required>
               <select
                 value={createForm.formCode}
-                onChange={(e) => setCreateForm({ ...createForm, formCode: e.target.value as FormCode })}
+                onChange={(e) =>
+                  setCreateForm({ ...createForm, formCode: e.target.value as FormCode })
+                }
                 className="w-full text-xs p-2 rounded border border-input bg-background"
               >
                 <option value="F01">F01 — Financial Request and Approval</option>
@@ -1058,7 +1144,9 @@ export function FinanceDashboard({
               <input
                 type="number"
                 value={createForm.amount}
-                onChange={(e) => setCreateForm({ ...createForm, amount: Number(e.target.value) || 0 })}
+                onChange={(e) =>
+                  setCreateForm({ ...createForm, amount: Number(e.target.value) || 0 })
+                }
                 className="w-full text-xs p-2 rounded border border-input bg-background"
                 placeholder="0"
               />
@@ -1096,14 +1184,8 @@ export function FinanceDashboard({
               />
             </Field>
             <div className="flex justify-end gap-2 pt-3 border-t border-border">
-              <SecondaryButton
-                onClick={() => setCreateOpen(false)}
-              >
-                Cancel
-              </SecondaryButton>
-              <PrimaryButton type="submit">
-                Submit Request
-              </PrimaryButton>
+              <SecondaryButton onClick={() => setCreateOpen(false)}>Cancel</SecondaryButton>
+              <PrimaryButton type="submit">Submit Request</PrimaryButton>
             </div>
           </form>
           <button
