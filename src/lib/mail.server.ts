@@ -1,17 +1,18 @@
 /**
  * Email Transport — server-only.
  *
- * Supports two production transports:
+ * Transport priority:
  *
- *   1. Resend HTTP API  — production path on Cloudflare Workers edge runtime.
- *      Activated when RESEND_API_KEY is set. Uses fetch(); no TCP required.
+ *   1. Hostinger Mail API (HTTP) — primary production path. Uses the mailbox
+ *      API token + mailbox resource ID stored in Cloud Secrets
+ *      (HOSTINGER_MAIL_API_TOKEN / HOSTINGER_MAILBOX_ID). Pure fetch(); no TCP.
  *
- *   2. Hostinger SMTP   — direct SMTP delivery with TLS/SSL.
- *      Activated when MAIL_API_KEY / HOSTINGER_PASSWORD / SMTP_PASSWORD is set.
- *      Also serves as an automatic fallback if Resend encounters domain or quota limits.
+ *   2. Resend HTTP API — secondary/fallback transport, activated when
+ *      RESEND_API_KEY is set. Uses fetch(); no TCP required.
  *
- * From address: invitations@notify.edunite2serve.org (for Resend) or emis@edunite2serve.org (for Hostinger)
- * Reply-to:     info@edunite2serve.org / emis@edunite2serve.org
+ *   3. Hostinger SMTP — direct SMTP delivery with TLS/SSL as a final fallback.
+ *
+ * Secrets are read only inside server handlers — never exposed to the browser.
  */
 import nodemailer from "nodemailer";
 
@@ -42,82 +43,111 @@ function getReplyTo(): string | undefined {
 }
 
 /* ------------------------------------------------------------------ */
-/* 1. Resend HTTP API (production edge-safe)                           */
+/* 1. Hostinger Mail API (HTTP) — primary production transport         */
 /* ------------------------------------------------------------------ */
 
-async function sendViaResend(opts: {
+const HOSTINGER_API_BASE = "https://api.mail.hostinger.com";
+const SENDER_DISPLAY_NAME = "EDUNITE2SERVE MANAGEMENT INTEGRATED SYSTEM";
+const SENDER_ADDRESS = "info@edunite2serve.org";
+
+async function sendViaHostingerApi(opts: {
   to: string;
   subject: string;
   html: string;
   text?: string | undefined;
 }): Promise<SendMailResult> {
-  const apiKey = process.env["RESEND_API_KEY"];
-  if (!apiKey) {
+  const token = process.env["HOSTINGER_MAIL_API_TOKEN"];
+  const mailboxId = (process.env["HOSTINGER_MAILBOX_ID"] || "").trim();
+
+  if (!token || !mailboxId) {
     return {
       success: false,
-      error: "Email delivery is not configured. Add RESEND_API_KEY to Cloud Secrets.",
+      error:
+        "Email delivery is not configured. Add HOSTINGER_MAIL_API_TOKEN and HOSTINGER_MAILBOX_ID to Cloud Secrets.",
     };
   }
 
-  const from = getFromAddress();
   const body: Record<string, unknown> = {
-    from,
-    to: opts.to,
-    reply_to: getReplyTo(),
+    // Hostinger schema: "to" is an array of plain email address strings.
+    to: [opts.to],
     subject: opts.subject,
     html: opts.html,
+    displayName: SENDER_DISPLAY_NAME,
   };
-  if (opts.text) body["text"] = opts.text;
+  const plain = opts.text || opts.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  if (plain) body["text"] = plain;
+  if (getReplyTo()) body["replyTo"] = getReplyTo();
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 20000);
 
   try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
+    const res = await fetch(
+      `${HOSTINGER_API_BASE}/api/v1/mailboxes/${encodeURIComponent(mailboxId)}/send`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(body),
+        signal: controller.signal,
       },
-      body: JSON.stringify(body),
-      signal: controller.signal,
-    });
+    );
 
-    const text = await res.text();
-    let parsed: any = null;
-    try {
-      parsed = text ? JSON.parse(text) : null;
-    } catch {
-      /* non-JSON response */
-    }
-
-    if (res.ok) {
-      const messageId = parsed?.id || parsed?.messageId || undefined;
+    const raw = await res.text();
+    if (res.ok || res.status === 204) {
+      let messageId: string | undefined;
+      try {
+        const parsed = raw ? JSON.parse(raw) : null;
+        messageId = parsed?.id || parsed?.messageId || parsed?.data?.id || undefined;
+      } catch {
+        /* non-JSON success body */
+      }
       return { success: true, messageId };
     }
 
-    const message =
-      parsed?.message ||
-      parsed?.error ||
-      text ||
-      `Resend API rejected the request (HTTP ${res.status}).`;
-    return { success: false, error: message };
+    // Sanitised, non-JSON-safe error extraction. Never echoes the token.
+    let message = "";
+    try {
+      const parsed = raw ? JSON.parse(raw) : null;
+      message = parsed?.message || parsed?.error?.message || parsed?.error || "";
+    } catch {
+      message = raw ? raw.slice(0, 180) : "";
+    }
+    if (res.status === 401 || res.status === 403) {
+      return {
+        success: false,
+        error: "The mail service rejected the credentials. Please check the email configuration.",
+      };
+    }
+    if (res.status === 429) {
+      return {
+        success: false,
+        error: "The mail service is rate-limiting messages. Please try again shortly.",
+      };
+    }
+    return {
+      success: false,
+      error: message || `The mail service rejected the message (HTTP ${res.status}).`,
+    };
   } catch (err: unknown) {
     if (err instanceof Error && err.name === "AbortError") {
       return {
         success: false,
-        error: "The email service took too long to respond. Please try again.",
+        error: "The mail service took too long to respond. Please try again.",
       };
     }
     const msg = err instanceof Error ? err.message : String(err);
-    return { success: false, error: `We couldn't reach the email service: ${msg}` };
+    return { success: false, error: `We couldn't reach the mail service: ${msg}` };
   } finally {
     clearTimeout(timeout);
   }
 }
 
 /* ------------------------------------------------------------------ */
-/* 2. Hostinger SMTP (direct delivery & dev fallback)                 */
+/* 2. Resend HTTP API (secondary / fallback, edge-safe)                */
 /* ------------------------------------------------------------------ */
 
 function createSmtpTransporter(port: number, password: string) {
@@ -182,7 +212,7 @@ async function sendViaSmtp(opts: {
 }
 
 /* ------------------------------------------------------------------ */
-/* Public sendMail Entry Point (Resend + Hostinger Dual Transport)    */
+/* Public sendMail Entry Point (Hostinger API primary + Resend/SMTP fallback) */
 /* ------------------------------------------------------------------ */
 
 export async function sendMail(opts: {
@@ -191,6 +221,9 @@ export async function sendMail(opts: {
   html: string;
   text?: string | undefined;
 }): Promise<SendMailResult> {
+  const hasHostingerApi = Boolean(
+    process.env["HOSTINGER_MAIL_API_TOKEN"] && process.env["HOSTINGER_MAILBOX_ID"],
+  );
   const hasResend = Boolean(process.env["RESEND_API_KEY"]);
   const hasSmtp = Boolean(
     process.env["MAIL_API_KEY"] ||
@@ -198,28 +231,32 @@ export async function sendMail(opts: {
     process.env["SMTP_PASSWORD"],
   );
 
+  if (hasHostingerApi) {
+    const primary = await sendViaHostingerApi(opts);
+    if (primary.success) return primary;
+    console.warn(
+      `[sendMail] Hostinger Mail API attempt failed (${primary.error}); trying fallback transport.`,
+    );
+    if (hasResend) {
+      const resend = await sendViaResend(opts);
+      if (resend.success) return resend;
+    }
+    if (hasSmtp) return sendViaSmtp(opts);
+    return primary;
+  }
+
   if (hasResend) {
     const resendResult = await sendViaResend(opts);
-    if (resendResult.success) {
-      return resendResult;
-    }
-    // If Resend failed (e.g. domain not verified or quota) and Hostinger SMTP is configured, fall back
-    if (hasSmtp) {
-      console.warn(
-        `[sendMail] Resend attempt failed (${resendResult.error}); attempting Hostinger SMTP fallback.`,
-      );
-      return sendViaSmtp(opts);
-    }
+    if (resendResult.success) return resendResult;
+    if (hasSmtp) return sendViaSmtp(opts);
     return resendResult;
   }
 
-  if (hasSmtp) {
-    return sendViaSmtp(opts);
-  }
+  if (hasSmtp) return sendViaSmtp(opts);
 
   return {
     success: false,
     error:
-      "Email delivery is not configured. Add RESEND_API_KEY or Hostinger SMTP credentials (MAIL_API_KEY / HOSTINGER_PASSWORD) to environment secrets.",
+      "Email delivery is not configured. Add the mail API credentials to the server settings.",
   };
 }
