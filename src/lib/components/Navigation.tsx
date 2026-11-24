@@ -3,42 +3,10 @@ import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useIMS, BRAND_LOGO_URL } from "../ims-context";
-import { SystemNotification, LeaveRequest, FinancialRequest, UserRole } from "../ims-types";
-import { isHRAdmin, isComplianceAdmin, isFinanceRole, isSupervisorRole } from "../data/roles";
+import { SystemNotification, UserRole } from "../ims-types";
 import { displayNameFromEmail, initialsFromDisplayName } from "../display-name";
-import {
-  Bell,
-  Boxes,
-  LogOut,
-  LayoutDashboard,
-  ListTodo,
-  UserRound,
-  FileText,
-  Users,
-  Wallet,
-  ShoppingCart,
-  Landmark,
-  Building2,
-  ShieldCheck,
-  Settings,
-  FolderKanban,
-  Mail,
-  Lock,
-  Wrench,
-  CheckCheck,
-  X,
-  Sun,
-  Moon,
-  Target,
-  Clock,
-  CalendarClock,
-  CreditCard,
-  Banknote,
-  Network,
-  Briefcase,
-} from "lucide-react";
-
-import { HR_APPS } from "./hr-apps";
+import { Bell, Boxes, LogOut, CheckCheck, X, Sun, Moon } from "lucide-react";
+import { resolveLauncherModules, type LauncherModule } from "./launcher-modules";
 
 export interface NavItem {
   id: string;
@@ -48,8 +16,8 @@ export interface NavItem {
 }
 
 /* ------------------------------------------------------------------ */
-/* Module catalogue for the cube launcher. Each entry carries the      */
-/* distinct colour used for its tile icon (DHIS2-inspired).             */
+/* LauncherModule is the shared shape for application tiles. The        */
+/* catalogues and role-based resolution live in ./launcher-modules.      */
 /* ------------------------------------------------------------------ */
 export interface LauncherModule {
   id: string;
@@ -59,257 +27,6 @@ export interface LauncherModule {
   tile: string;
   /** Optional sub-items (e.g. Organisation & Access Management). */
   children?: { id: string; label: string }[];
-}
-
-const ALL_MODULES: LauncherModule[] = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, tile: "bg-brand text-white" },
-  {
-    id: "emis-workflows",
-    label: "EMIS Workflows",
-    icon: Users,
-    tile: "bg-emerald-600 text-white",
-  },
-  { id: "my-tasks", label: "My Tasks", icon: ListTodo, tile: "bg-brand-cyan text-white" },
-  { id: "self-service", label: "My Profile", icon: UserRound, tile: "bg-brand-green text-white" },
-  { id: "policies", label: "Policies", icon: FileText, tile: "bg-brand-gold text-white" },
-  { id: "hr-module", label: "HR & People", icon: Users, tile: "bg-brand-magenta text-white" },
-  { id: "hr-workspace", label: "HR workspace", icon: Users, tile: "bg-brand-magenta text-white" },
-  { id: "finance-module", label: "Finance", icon: Wallet, tile: "bg-brand text-white" },
-  {
-    id: "procurement",
-    label: "Procurement",
-    icon: ShoppingCart,
-    tile: "bg-brand-orange text-white",
-  },
-  {
-    id: "grants-assets",
-    label: "Grants & Assets",
-    icon: Landmark,
-    tile: "bg-brand-cyan text-white",
-  },
-  { id: "departments", label: "Departments", icon: Building2, tile: "bg-brand-green text-white" },
-  { id: "forms", label: "Forms", icon: FolderKanban, tile: "bg-brand-gold text-white" },
-  { id: "meal-module", label: "MEAL", icon: Target, tile: "bg-brand-purple text-white" },
-  {
-    id: "meal-lead",
-    label: "MEAL Lead",
-    icon: Target,
-    tile: "bg-brand-purple text-white",
-  },
-  {
-    id: "audit-logs",
-    label: "Audit & Compliance",
-    icon: ShieldCheck,
-    tile: "bg-brand-magenta text-white",
-  },
-  { id: "notifications", label: "Notifications", icon: Bell, tile: "bg-brand-orange text-white" },
-  {
-    id: "reporting",
-    label: "Reporting",
-    icon: Network,
-    tile: "bg-brand-purple text-white",
-  },
-  {
-    id: "executive-dashboard",
-    label: "Executive Dashboard",
-    icon: Briefcase,
-    tile: "bg-brand-deepgreen text-white",
-  },
-];
-
-/**
- * The nine approved Super Admin applications. These are the ONLY tiles shown in
- * the Super Admin launcher. Each maps to an existing working module rendered
- * inside the Super Admin Control Centre (see AppShell tab routing).
- */
-const SUPER_ADMIN_APPS: LauncherModule[] = [
-  { id: "super-admin", label: "Overview", icon: LayoutDashboard, tile: "bg-brand text-white" },
-  { id: "admin-users", label: "User Management", icon: Users, tile: "bg-brand-teal text-white" },
-  {
-    id: "admin-departments",
-    label: "Departments & Roles",
-    icon: Building2,
-    tile: "bg-brand-sky text-white",
-  },
-  {
-    id: "admin-org",
-    label: "Organisation & Access",
-    icon: ShieldCheck,
-    tile: "bg-brand-deepgreen text-white",
-  },
-  {
-    id: "admin-invitations",
-    label: "Invitations & Notifications",
-    icon: Mail,
-    tile: "bg-brand-gold text-white",
-  },
-  {
-    id: "admin-security",
-    label: "Security & Auditing",
-    icon: Lock,
-    tile: "bg-brand-magenta text-white",
-  },
-  {
-    id: "admin-settings",
-    label: "System Settings",
-    icon: Settings,
-    tile: "bg-brand text-white",
-  },
-  {
-    id: "admin-workflows",
-    label: "Workflow Management",
-    icon: FolderKanban,
-    tile: "bg-brand-orange text-white",
-  },
-  {
-    id: "admin-maintenance",
-    label: "System Maintenance",
-    icon: Wrench,
-    tile: "bg-brand-teal text-white",
-  },
-];
-
-/** HR launcher apps live in a focused module (hr-apps.ts). */
-// HR_APPS imported below.
-
-/**
- * Finance Applications catalogue for the cube launcher.
- * Displayed when user is inside the Finance Dashboard.
- * Replaces the Super Admin / system applications with the 5 Finance operations:
- * Overview, Requests, Approvals, Payments, and Records.
- */
-const FINANCE_APPS: LauncherModule[] = [
-  { id: "finance-overview", label: "Overview", icon: Clock, tile: "bg-emerald-700 text-white" },
-  { id: "finance-requests", label: "Requests", icon: FileText, tile: "bg-sky-600 text-white" },
-  {
-    id: "finance-approvals",
-    label: "Approvals",
-    icon: CreditCard,
-    tile: "bg-amber-600 text-white",
-  },
-  { id: "finance-payments", label: "Payments", icon: Wallet, tile: "bg-teal-600 text-white" },
-  { id: "finance-records", label: "Records", icon: Banknote, tile: "bg-purple-600 text-white" },
-];
-
-/* ------------------------------------------------------------------ */
-/* Role-based module visibility. Hiding a tile is presentation only —  */
-/* backend permission enforcement remains authoritative.               */
-/* ------------------------------------------------------------------ */
-function visibleModules(
-  role: UserRole,
-  mealDesignation?: "lead" | "monitor" | "collector" | "reviewer",
-): LauncherModule[] {
-  const isSuperAdmin = role === "system_admin" || role === "platform_admin";
-
-  if (isSuperAdmin) {
-    // Super Admin sees exactly the nine approved administrative applications.
-    // No operational/departmental tiles, no legacy duplicates.
-    return SUPER_ADMIN_APPS;
-  }
-
-  const modules: LauncherModule[] = [];
-
-  const addModuleById = (id: string) => {
-    const found = ALL_MODULES.find((m) => m.id === id);
-    if (found && !modules.some((m) => m.id === id)) {
-      modules.push(found);
-    }
-  };
-
-  // Dashboard always
-  addModuleById("dashboard");
-
-  // Executive Dashboard — Executive Lead & Director
-  if (
-    role === "executive_director" ||
-    role === "board" ||
-    (role as string) === "executive_support"
-  ) {
-    addModuleById("executive-dashboard");
-  }
-
-  // EMIS Workflows — everyone
-  addModuleById("emis-workflows");
-
-  // My Tasks — everyone with a workflow role
-  addModuleById("my-tasks");
-
-  // My Profile — everyone
-  addModuleById("self-service");
-  addModuleById("hr-workspace");
-
-  // Policies — everyone (read-only)
-  addModuleById("policies");
-
-  // HR — HR administration (COO + legacy hr_admin)
-  if (isHRAdmin(role)) addModuleById("hr-module");
-
-  // Finance — finance roles + ED
-  if (isFinanceRole(role)) addModuleById("finance-module");
-
-  // Procurement — procurement officer + finance roles + ED + COO + lead admin
-  if (
-    role === "procurement_officer" ||
-    isFinanceRole(role) ||
-    role === "coo" ||
-    role === "lead_admin" ||
-    role === "executive_director"
-  ) {
-    addModuleById("procurement");
-  }
-
-  // Grants & Assets — grant owner, asset custodian, partner, finance, ED, COO, lead admin
-  if (
-    role === "grant_owner" ||
-    role === "asset_custodian" ||
-    role === "partner" ||
-    isFinanceRole(role) ||
-    role === "coo" ||
-    role === "lead_admin" ||
-    role === "executive_director"
-  ) {
-    addModuleById("grants-assets");
-  }
-
-  // Departments — supervisors, leads, COO, ED
-  if (
-    isSupervisorRole(role) ||
-    role === "coo" ||
-    role === "lead_admin" ||
-    role === "executive_director"
-  ) {
-    addModuleById("departments");
-  }
-
-  // Forms — everyone
-  addModuleById("forms");
-
-  // MEAL — MEAL-designated staff, COO, ED, lead admin
-  if (role === "coo" || role === "executive_director" || role === "lead_admin" || mealDesignation) {
-    addModuleById("meal-module");
-  }
-  // MEAL Lead dashboard — MEAL Lead designation only
-  if (mealDesignation === "lead") {
-    addModuleById("meal-lead");
-  }
-
-  // Audit & Compliance — compliance admin, auditor, independent reviewer, ED
-  if (
-    isComplianceAdmin(role) ||
-    role === "auditor" ||
-    role === "independent_reviewer" ||
-    role === "executive_director"
-  ) {
-    addModuleById("audit-logs");
-  }
-
-  // Notifications — everyone
-  addModuleById("notifications");
-
-  // Reporting — everyone (all staff have HR + operational reporting obligations)
-  addModuleById("reporting");
-
-  return modules;
 }
 
 /* ------------------------------------------------------------------ */
@@ -385,42 +102,11 @@ export function IMSNavbar({
   const displayName = displayNameFromEmail(effectiveEmail);
   const initials = initialsFromDisplayName(displayName);
 
-  const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance-");
-  const isHRContext = activeTab === "hr-module" || activeTab.startsWith("hr-");
-  const isSuperAdmin = role === "system_admin" || role === "platform_admin";
-
-  const modules: LauncherModule[] = isHRContext
-    ? [
-        ...HR_APPS,
-        ...(isSuperAdmin
-          ? [
-              {
-                id: "super-admin",
-                label: "System Admin",
-                icon: Boxes,
-                tile: "bg-slate-700 text-white",
-              },
-            ]
-          : []),
-      ]
-    : isFinanceContext
-      ? [
-          ...FINANCE_APPS,
-          isSuperAdmin
-            ? {
-                id: "super-admin",
-                label: "System Admin",
-                icon: Boxes,
-                tile: "bg-slate-700 text-white",
-              }
-            : {
-                id: "dashboard",
-                label: "All Modules",
-                icon: Boxes,
-                tile: "bg-slate-700 text-white",
-              },
-        ]
-      : visibleModules(role, currentUser.mealDesignation);
+  const modules: LauncherModule[] = resolveLauncherModules(
+    activeTab,
+    role,
+    currentUser.mealDesignation,
+  );
 
   const myNotifications = state.notifications.filter(
     (n: SystemNotification) =>
