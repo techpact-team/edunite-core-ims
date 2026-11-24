@@ -6,7 +6,7 @@ import { useIMS, BRAND_LOGO_URL } from "../ims-context";
 import { SystemNotification, UserRole } from "../ims-types";
 import { displayNameFromEmail, initialsFromDisplayName } from "../display-name";
 import { Bell, Boxes, LogOut, CheckCheck, X, Sun, Moon } from "lucide-react";
-import { resolveLauncherModules, type LauncherModule } from "./launcher-modules";
+import { resolveLauncherModules } from "./launcher-modules";
 
 export interface NavItem {
   id: string;
@@ -101,6 +101,8 @@ export function IMSNavbar({
   const effectiveEmail = authEmail ?? currentUser.email;
   const displayName = displayNameFromEmail(effectiveEmail);
   const initials = initialsFromDisplayName(displayName);
+
+  const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance-");
 
   const modules: LauncherModule[] = resolveLauncherModules(
     activeTab,
@@ -353,7 +355,7 @@ export function IMSNavbar({
 
                           {hasChildren && isExpanded && (
                             <div className="w-full mt-1 mb-1 space-y-0.5 bg-muted/50 rounded-lg p-1.5">
-                              {m.children!.map((c) => (
+                              {m.children!.map((c: { id: string; label: string }) => (
                                 <button
                                   key={c.id}
                                   onClick={() => handleSelect(c.id)}

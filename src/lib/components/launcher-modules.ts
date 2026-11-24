@@ -247,11 +247,7 @@ export function visibleModules(
   }
 
   // Audit & Compliance — compliance admin, auditor, independent reviewer
-  if (
-    isComplianceAdmin(role) ||
-    role === "auditor" ||
-    role === "independent_reviewer"
-  ) {
+  if (isComplianceAdmin(role) || role === "auditor" || role === "independent_reviewer") {
     addModuleById("audit-logs");
   }
 
