@@ -366,10 +366,10 @@ export function ExecutiveDepartmentDashboard({
       r.hasExecRoute ? "Yes" : "No",
       r.latestReportStatus,
       r.latestReportPeriod,
-      r.pendingReports,
-      r.reviewedReports,
-      r.openActions,
-      r.overdueActions,
+      String(r.pendingReports),
+      String(r.reviewedReports),
+      String(r.openActions),
+      String(r.overdueActions),
       r.description,
     ]);
     const stamp = new Date().toISOString().split("T")[0];
