@@ -20,3 +20,20 @@ export interface SuperAdminState {
   refreshing: boolean;
   error: string | null;
 }
+
+export interface EmisOrgRoleItem {
+  roleId: string;
+  roleName: string;
+  description: string;
+  departmentCode: string;
+  departmentName?: string | null;
+  dashboardKey?: string | null;
+  dashboardName?: string | null;
+  status: string;
+  permittedApps?: string[];
+  allowedActions?: string[];
+  staffCount?: number;
+  createdAt?: string;
+}
+
+export type { SuperAdminStaffItem };

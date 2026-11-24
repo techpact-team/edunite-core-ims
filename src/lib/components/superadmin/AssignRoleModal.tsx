@@ -29,10 +29,7 @@ export const AssignRoleModal = memo(function AssignRoleModal({
       <div className="bg-card border border-border rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-bold text-foreground">Assign Role to Staff</h3>
-          <button
-            onClick={onClose}
-            className="text-muted-foreground hover:text-foreground"
-          >
+          <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -56,7 +53,8 @@ export const AssignRoleModal = memo(function AssignRoleModal({
             </label>
             {staffList.length === 0 ? (
               <p className="text-xs text-amber-600 dark:text-amber-400 p-2 border border-amber-200 dark:border-amber-800 rounded bg-amber-50 dark:bg-amber-950/20">
-                No staff members currently in the directory. Please add staff first in User Management.
+                No staff members currently in the directory. Please add staff first in User
+                Management.
               </p>
             ) : (
               <select
