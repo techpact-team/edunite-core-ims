@@ -1,20 +1,8 @@
-import {
-  LayoutDashboard,
-  Users,
-  FileText,
-  ListTodo,
-  ShieldAlert,
-  TrendingUp,
-} from "lucide-react";
+import { LayoutDashboard, Users, FileText, ListTodo, ShieldAlert, TrendingUp } from "lucide-react";
 import type { LauncherModule } from "./Navigation";
 
 export type ExecutiveViewId =
-  | "overview"
-  | "leads"
-  | "reports"
-  | "tasks"
-  | "escalations"
-  | "org_reports";
+  "overview" | "leads" | "reports" | "tasks" | "escalations" | "org_reports";
 
 /**
  * Executive Lead Applications catalogue for the Cube Launcher.

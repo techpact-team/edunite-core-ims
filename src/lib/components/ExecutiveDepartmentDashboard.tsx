@@ -74,8 +74,11 @@ interface DepartmentLeadSummary {
 }
 
 export interface ExecutiveDepartmentDashboardProps {
-  activeSection?: "overview" | "departments" | "submissions" | "tasks" | "escalations" | "org-reports";
-  onSectionChange?: (section: "overview" | "departments" | "submissions" | "tasks" | "escalations" | "org-reports") => void;
+  activeSection?:
+    "overview" | "departments" | "submissions" | "tasks" | "escalations" | "org-reports";
+  onSectionChange?: (
+    section: "overview" | "departments" | "submissions" | "tasks" | "escalations" | "org-reports",
+  ) => void;
 }
 
 export function ExecutiveDepartmentDashboard({
