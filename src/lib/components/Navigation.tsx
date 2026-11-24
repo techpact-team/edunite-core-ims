@@ -91,6 +91,12 @@ const ALL_MODULES: LauncherModule[] = [
   { id: "forms", label: "Forms", icon: FolderKanban, tile: "bg-brand-gold text-white" },
   { id: "meal-module", label: "MEAL", icon: Target, tile: "bg-brand-purple text-white" },
   {
+    id: "meal-lead",
+    label: "MEAL Lead",
+    icon: Target,
+    tile: "bg-brand-purple text-white",
+  },
+  {
     id: "audit-logs",
     label: "Audit & Compliance",
     icon: ShieldCheck,
@@ -277,6 +283,10 @@ function visibleModules(
   // MEAL — MEAL-designated staff, COO, ED, lead admin
   if (role === "coo" || role === "executive_director" || role === "lead_admin" || mealDesignation) {
     addModuleById("meal-module");
+  }
+  // MEAL Lead dashboard — MEAL Lead designation only
+  if (mealDesignation === "lead") {
+    addModuleById("meal-lead");
   }
 
   // Audit & Compliance — compliance admin, auditor, independent reviewer, ED

@@ -8,6 +8,7 @@ import { HRWorkspace } from "./HRWorkspace";
 import type { UserRole } from "../ims-types";
 import { FinanceDashboard } from "./FinanceDashboard";
 import { MEALModule } from "./MEALModule";
+import { MEALLeadDashboard } from "./MEALLeadDashboard";
 import { OperationsModule } from "./OperationsModule";
 import { GovernanceAndReports } from "./GovernanceAndReports";
 import { ExecutiveDashboard } from "./ExecutiveDashboard";
@@ -193,6 +194,7 @@ function ShellWithAuth() {
               />
             )}
             {activeTab === "meal-module" && <MEALModule />}
+            {activeTab === "meal-lead" && <MEALLeadDashboard />}
             {activeTab === "procurement" && (
               <OperationsModule defaultSection="procurement" selectedEntity={selectedEntity} />
             )}
