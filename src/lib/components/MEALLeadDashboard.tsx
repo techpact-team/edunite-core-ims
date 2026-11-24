@@ -49,13 +49,7 @@ import {
   type ExecutiveReport,
   type ReportingWorkspace,
 } from "../types/reporting-framework";
-import {
-  errorMsg,
-  loadInbox,
-  loadWorkspace,
-  Badge,
-  FieldRow,
-} from "./meal-lead/MealLeadHelpers";
+import { errorMsg, loadInbox, loadWorkspace, Badge, FieldRow } from "./meal-lead/MealLeadHelpers";
 import { OprReviewCard } from "./meal-lead/OprReviewCard";
 import { ExecReportForm } from "./meal-lead/ExecReportForm";
 import { ActionCard } from "./meal-lead/ActionCard";
@@ -111,8 +105,7 @@ export function MEALLeadDashboard() {
   const overdueActions = useMemo(() => {
     const today = new Date().toISOString().split("T")[0]!;
     return myActions.filter(
-      (a) =>
-        (a.status === "pending" || a.status === "in_progress") && a.due_at && a.due_at < today,
+      (a) => (a.status === "pending" || a.status === "in_progress") && a.due_at && a.due_at < today,
     );
   }, [myActions]);
 
@@ -120,7 +113,7 @@ export function MEALLeadDashboard() {
     id: LeadTab;
     label: string;
     icon: React.ComponentType<{ className?: string }>;
-    badge?: number;
+    badge?: number | undefined;
   }[] = [
     { id: "overview", label: "Overview", icon: Target },
     { id: "inbox", label: "Team Reports", icon: Inbox, badge: pendingOpr.length || undefined },
@@ -128,8 +121,7 @@ export function MEALLeadDashboard() {
       id: "executive",
       label: "Report to Executive",
       icon: Send,
-      badge:
-        myExecReports.filter((r) => r.status === "changes_requested").length || undefined,
+      badge: myExecReports.filter((r) => r.status === "changes_requested").length || undefined,
     },
     {
       id: "actions",
@@ -178,12 +170,48 @@ export function MEALLeadDashboard() {
       {activeTab === "overview" && (
         <div className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <StatCard label="MEAL Plans" value={mealPlans.length} hint="Total plans" icon={Target} tone="neutral" />
-            <StatCard label="Monitoring" value={mealMonitoring.length} hint="Records collected" icon={BarChart3} tone="info" />
-            <StatCard label="Evaluations" value={mealEvaluations.length} hint="Completed" icon={PieChart} tone="review" />
-            <StatCard label="Learning" value={mealLearning.length} hint="Lessons logged" icon={Lightbulb} tone="neutral" />
-            <StatCard label="Pending Review" value={pendingOpr.length} hint="Team reports awaiting you" icon={Clock} tone="pending" />
-            <StatCard label="Overdue Actions" value={overdueActions.length} hint="Executive follow-ups overdue" icon={AlertTriangle} tone="danger" />
+            <StatCard
+              label="MEAL Plans"
+              value={mealPlans.length}
+              hint="Total plans"
+              icon={Target}
+              tone="neutral"
+            />
+            <StatCard
+              label="Monitoring"
+              value={mealMonitoring.length}
+              hint="Records collected"
+              icon={BarChart3}
+              tone="info"
+            />
+            <StatCard
+              label="Evaluations"
+              value={mealEvaluations.length}
+              hint="Completed"
+              icon={PieChart}
+              tone="review"
+            />
+            <StatCard
+              label="Learning"
+              value={mealLearning.length}
+              hint="Lessons logged"
+              icon={Lightbulb}
+              tone="neutral"
+            />
+            <StatCard
+              label="Pending Review"
+              value={pendingOpr.length}
+              hint="Team reports awaiting you"
+              icon={Clock}
+              tone="pending"
+            />
+            <StatCard
+              label="Overdue Actions"
+              value={overdueActions.length}
+              hint="Executive follow-ups overdue"
+              icon={AlertTriangle}
+              tone="danger"
+            />
           </div>
 
           <SectionCard

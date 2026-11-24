@@ -1,10 +1,7 @@
 import { useState } from "react";
 import { Send } from "lucide-react";
 import { PrimaryButton, SecondaryButton } from "../ui-primitives";
-import {
-  type ExecutiveReport,
-  type ReportingWorkspace,
-} from "../../types/reporting-framework";
+import { type ExecutiveReport, type ReportingWorkspace } from "../../types/reporting-framework";
 import { errorMsg, saveAction } from "./MealLeadHelpers";
 
 export function ExecReportForm({
@@ -35,8 +32,8 @@ export function ExecReportForm({
     return (
       <div className="p-4 border border-border rounded-xl bg-card text-sm text-muted-foreground">
         No executive reporting route has been configured for your account. The Super Admin must
-        configure a reporting relationship from you (MEAL Lead) to the Executive Lead before you
-        can submit a consolidated MEAL report.
+        configure a reporting relationship from you (MEAL Lead) to the Executive Lead before you can
+        submit a consolidated MEAL report.
       </div>
     );
   }

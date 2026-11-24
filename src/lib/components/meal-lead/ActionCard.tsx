@@ -28,10 +28,11 @@ export function ActionCard({
     }
   };
 
+  const today = new Date().toISOString().split("T")[0] ?? "";
   const overdue =
     (action.status === "pending" || action.status === "in_progress") &&
-    action.due_at &&
-    action.due_at < new Date().toISOString().split("T")[0];
+    action.due_at !== null &&
+    action.due_at < today;
 
   return (
     <div className="border border-border rounded-xl bg-card p-4 space-y-3">
@@ -53,7 +54,9 @@ export function ActionCard({
           <AlertTriangle className="w-3 h-3" /> Overdue
         </p>
       )}
-      {action.resolution_note && <FieldRow label="Resolution Note" value={action.resolution_note} />}
+      {action.resolution_note && (
+        <FieldRow label="Resolution Note" value={action.resolution_note} />
+      )}
       {action.status !== "completed" && action.status !== "closed" && (
         <div className="space-y-2 pt-1 border-t border-border">
           <input

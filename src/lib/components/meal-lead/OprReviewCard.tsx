@@ -1,20 +1,8 @@
 import { useState } from "react";
-import {
-  FileText,
-  ChevronDown,
-  ChevronRight,
-  CheckCircle2,
-  RotateCcw,
-} from "lucide-react";
+import { FileText, ChevronDown, ChevronRight, CheckCircle2, RotateCcw } from "lucide-react";
 import { PrimaryButton, SecondaryButton } from "../ui-primitives";
 import type { OperationalReport } from "../../types/reporting-framework";
-import {
-  Badge,
-  FieldRow,
-  errorMsg,
-  saveAction,
-  FeedbackModal,
-} from "./MealLeadHelpers";
+import { Badge, FieldRow, errorMsg, saveAction, FeedbackModal } from "./MealLeadHelpers";
 
 export function OprReviewCard({
   report,

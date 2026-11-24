@@ -138,11 +138,13 @@ export function ExecutiveDepartmentDashboard({
       // 1. Fetch Executive reports where recipient is current staff or Executive Lead
       const { data: exrData, error: exrErr } = await (supabase as any)
         .from("emis_executive_reports")
-        .select(`
+        .select(
+          `
           *,
           author:author_staff_id (staff_id, full_name, position, department_code, department_name),
           recipient:recipient_staff_id (staff_id, full_name, position)
-        `)
+        `,
+        )
         .order("created_at", { ascending: false });
 
       if (exrErr) throw exrErr;
@@ -150,11 +152,13 @@ export function ExecutiveDepartmentDashboard({
       // 2. Fetch Executive actions
       const { data: actData, error: actErr } = await (supabase as any)
         .from("emis_executive_actions")
-        .select(`
+        .select(
+          `
           *,
           report:executive_report_id (id, reference, title, department_code),
           assignee:assigned_to_staff_id (staff_id, full_name, position, department_name)
-        `)
+        `,
+        )
         .order("due_at", { ascending: true });
 
       if (actErr) throw actErr;
@@ -245,14 +249,8 @@ export function ExecutiveDepartmentDashboard({
   }, [loadDashboardData]);
 
   // Derived KPI calculations
-  const pendingReports = useMemo(
-    () => reports.filter((r) => r.status === "submitted"),
-    [reports],
-  );
-  const reviewedReports = useMemo(
-    () => reports.filter((r) => r.status === "reviewed"),
-    [reports],
-  );
+  const pendingReports = useMemo(() => reports.filter((r) => r.status === "submitted"), [reports]);
+  const reviewedReports = useMemo(() => reports.filter((r) => r.status === "reviewed"), [reports]);
   const pendingActions = useMemo(
     () => actions.filter((a) => a.status === "pending" || a.status === "in_progress"),
     [actions],
@@ -260,10 +258,7 @@ export function ExecutiveDepartmentDashboard({
   const overdueActions = useMemo(() => {
     const today = new Date().toISOString().split("T")[0]!;
     return actions.filter(
-      (a) =>
-        (a.status === "pending" || a.status === "in_progress") &&
-        a.due_at &&
-        a.due_at < today,
+      (a) => (a.status === "pending" || a.status === "in_progress") && a.due_at && a.due_at < today,
     );
   }, [actions]);
 
@@ -345,18 +340,17 @@ export function ExecutiveDepartmentDashboard({
   // Direct Team Lead Authorized Routes (Section 2-C / 4-E / 8)
   const directRoutes = useMemo<DirectRouteConfig[]>(() => {
     return staffList
-      .filter((s) => s.position.toLowerCase().includes("lead") || s.position.toLowerCase().includes("assistant"))
+      .filter(
+        (s) =>
+          s.position.toLowerCase().includes("lead") ||
+          s.position.toLowerCase().includes("assistant"),
+      )
       .map((s) => {
         const isAuthorized = relationships.some(
-          (r) =>
-            r.category === "executive" &&
-            r.is_active &&
-            r.reporter_staff_id === s.staff_id,
+          (r) => r.category === "executive" && r.is_active && r.reporter_staff_id === s.staff_id,
         );
         const rel = relationships.find(
-          (r) =>
-            r.category === "executive" &&
-            r.reporter_staff_id === s.staff_id,
+          (r) => r.category === "executive" && r.reporter_staff_id === s.staff_id,
         );
         return {
           id: s.staff_id,
@@ -460,9 +454,7 @@ export function ExecutiveDepartmentDashboard({
     if (actionFilter === "overdue") {
       return actions.filter(
         (a) =>
-          (a.status === "pending" || a.status === "in_progress") &&
-          a.due_at &&
-          a.due_at < today,
+          (a.status === "pending" || a.status === "in_progress") && a.due_at && a.due_at < today,
       );
     }
     if (actionFilter === "pending") {
@@ -615,21 +607,28 @@ export function ExecutiveDepartmentDashboard({
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-1">
-                <span className="text-xs font-bold text-foreground">1. Technical & Analytical Lead</span>
+                <span className="text-xs font-bold text-foreground">
+                  1. Technical & Analytical Lead
+                </span>
                 <p className="text-xs text-muted-foreground">
-                  Submits support achievements, bug resolutions, and system assistance requirements to VLC Lead.
+                  Submits support achievements, bug resolutions, and system assistance requirements
+                  to VLC Lead.
                 </p>
               </div>
               <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-1">
-                <span className="text-xs font-bold text-foreground">2. Learner Engagement Lead</span>
+                <span className="text-xs font-bold text-foreground">
+                  2. Learner Engagement Lead
+                </span>
                 <p className="text-xs text-muted-foreground">
-                  Submits weekly reports on learner participation, outstanding quizzes, and student follow-ups.
+                  Submits weekly reports on learner participation, outstanding quizzes, and student
+                  follow-ups.
                 </p>
               </div>
               <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-1">
                 <span className="text-xs font-bold text-foreground">3. ICT & Marketing Lead</span>
                 <p className="text-xs text-muted-foreground">
-                  Submits outreach campaigns, recruitment numbers, ICT infrastructure updates, and bottlenecks.
+                  Submits outreach campaigns, recruitment numbers, ICT infrastructure updates, and
+                  bottlenecks.
                 </p>
               </div>
             </div>
@@ -715,7 +714,8 @@ export function ExecutiveDepartmentDashboard({
                 All departmental reports have been reviewed!
               </p>
               <p className="text-xs text-muted-foreground">
-                When Department Leads submit their period reports, they will appear here for executive sign-off.
+                When Department Leads submit their period reports, they will appear here for
+                executive sign-off.
               </p>
             </div>
           ) : (
@@ -734,8 +734,8 @@ export function ExecutiveDepartmentDashboard({
                       <Badge status={report.status} />
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      Submitted by: <strong>{report.author_name}</strong> ({report.author_position}) ·{" "}
-                      {report.department_code} · {report.period_label}
+                      Submitted by: <strong>{report.author_name}</strong> ({report.author_position})
+                      · {report.department_code} · {report.period_label}
                     </p>
                   </div>
                   <span className="text-xs text-muted-foreground">
@@ -767,7 +767,8 @@ export function ExecutiveDepartmentDashboard({
                   {report.challenges && (
                     <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
                       <h5 className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 mb-1 flex items-center gap-1.5">
-                        <AlertTriangle className="w-3.5 h-3.5" /> Departmental Challenges &amp; Bottlenecks
+                        <AlertTriangle className="w-3.5 h-3.5" /> Departmental Challenges &amp;
+                        Bottlenecks
                       </h5>
                       <p className="text-amber-900 dark:text-amber-100 whitespace-pre-wrap leading-relaxed text-xs">
                         {report.challenges}
@@ -850,7 +851,10 @@ export function ExecutiveDepartmentDashboard({
 
           <div className="divide-y divide-border border border-border rounded-2xl bg-card overflow-hidden shadow-sm">
             {departmentSummaries.map((dept) => (
-              <div key={dept.code} className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div
+                key={dept.code}
+                className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
+              >
                 <div className="space-y-1.5 min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-muted text-foreground">
@@ -870,7 +874,8 @@ export function ExecutiveDepartmentDashboard({
                   <p className="text-xs text-muted-foreground">{dept.description}</p>
                   <div className="text-xs text-muted-foreground flex items-center gap-3 pt-1">
                     <span>
-                      Lead: <strong className="text-foreground">{dept.leadName}</strong> ({dept.leadPosition})
+                      Lead: <strong className="text-foreground">{dept.leadName}</strong> (
+                      {dept.leadPosition})
                     </span>
                     {dept.hasHrRoute && (
                       <span className="text-blue-600 font-semibold">• HR Route Configured</span>
@@ -885,9 +890,7 @@ export function ExecutiveDepartmentDashboard({
                     </span>
                     <span className="text-muted-foreground text-[11px]">Latest Report</span>
                   </div>
-                  {dept.latestReport && (
-                    <Badge status={dept.latestReport.status} />
-                  )}
+                  {dept.latestReport && <Badge status={dept.latestReport.status} />}
                 </div>
               </div>
             ))}
@@ -953,7 +956,8 @@ export function ExecutiveDepartmentDashboard({
                         )}
                       </div>
                       <p className="text-xs text-muted-foreground">
-                        Assigned to: <strong className="text-foreground">{act.assignee_name}</strong>
+                        Assigned to:{" "}
+                        <strong className="text-foreground">{act.assignee_name}</strong>
                         {act.report_title ? ` · From report: "${act.report_title}"` : ""}
                       </p>
                       {act.resolution_note && (
@@ -978,10 +982,7 @@ export function ExecutiveDepartmentDashboard({
                       )}
 
                       {act.status !== "closed" && (
-                        <SecondaryButton
-                          onClick={() => handleCloseAction(act.id)}
-                          disabled={busy}
-                        >
+                        <SecondaryButton onClick={() => handleCloseAction(act.id)} disabled={busy}>
                           <CheckCheck className="w-3.5 h-3.5" />
                           Close Action
                         </SecondaryButton>
@@ -1068,9 +1069,9 @@ export function ExecutiveDepartmentDashboard({
             </h4>
             <p>
               By default, functional Leads report exclusively to their designated Department Lead
-              (e.g., Technical, Learner Engagement, and ICT Leads report to the VLC Lead). Team Leads
-              may only submit directly to the Executive Lead when an explicit authorized route is
-              configured by the Super Admin in the Reporting Relationships console.
+              (e.g., Technical, Learner Engagement, and ICT Leads report to the VLC Lead). Team
+              Leads may only submit directly to the Executive Lead when an explicit authorized route
+              is configured by the Super Admin in the Reporting Relationships console.
             </p>
           </div>
 

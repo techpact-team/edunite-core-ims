@@ -220,7 +220,11 @@ function visibleModules(
   addModuleById("dashboard");
 
   // Executive Dashboard — Executive Lead & Director
-  if (role === "executive_director" || role === "board" || (role as string) === "executive_support") {
+  if (
+    role === "executive_director" ||
+    role === "board" ||
+    (role as string) === "executive_support"
+  ) {
     addModuleById("executive-dashboard");
   }
 
