@@ -193,8 +193,12 @@ export type Database = {
           created_at: string
           record_type: string
           recorded_by_staff_id: string | null
+          signature_data: string | null
           source_note: string
           staff_id: string | null
+          status: string
+          time_in: string | null
+          time_out: string | null
         }
         Insert: {
           attendance_date: string
@@ -202,8 +206,12 @@ export type Database = {
           created_at?: string
           record_type: string
           recorded_by_staff_id?: string | null
+          signature_data?: string | null
           source_note?: string
           staff_id?: string | null
+          status?: string
+          time_in?: string | null
+          time_out?: string | null
         }
         Update: {
           attendance_date?: string
@@ -211,8 +219,12 @@ export type Database = {
           created_at?: string
           record_type?: string
           recorded_by_staff_id?: string | null
+          signature_data?: string | null
           source_note?: string
           staff_id?: string | null
+          status?: string
+          time_in?: string | null
+          time_out?: string | null
         }
         Relationships: [
           {

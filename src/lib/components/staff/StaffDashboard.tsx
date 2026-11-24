@@ -12,9 +12,8 @@
  * Driven by real data from the EMIS Integrated Core. Reuses existing
  * components (OperationalReporting, ReportingHub, EmployeeSelfService).
  */
-import { useState, useEffect, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { useIMS } from "../ims-context";
+import { useState, useEffect } from "react";
+import { useIMS } from "../../ims-context";
 import { StaffAttendanceTab } from "./StaffAttendanceTab";
 import { StaffOverview } from "./StaffOverview";
 import { StaffScopeOfWorkTab } from "./StaffScopeOfWorkTab";
@@ -24,12 +23,7 @@ import { EmployeeSelfService } from "../EmployeeSelfService";
 import { PageHeader } from "../ui-primitives";
 
 export type StaffTab =
-  | "overview"
-  | "attendance"
-  | "scope-of-work"
-  | "my-tasks"
-  | "reports"
-  | "leave";
+  "overview" | "attendance" | "scope-of-work" | "my-tasks" | "reports" | "leave";
 
 interface StaffDashboardProps {
   activeSection?: StaffTab;
@@ -54,13 +48,15 @@ export function StaffDashboard({ activeSection, onSectionChange }: StaffDashboar
     <div className="space-y-5">
       <PageHeader
         title="My Dashboard"
-        subtitle={`Welcome, ${currentUser.name}. Manage your work, attendance, and reporting from one place.`}
+        description={`Welcome, ${currentUser.name}. Manage your work, attendance, and reporting from one place.`}
       />
 
       {tab === "overview" && <StaffOverview onNavigate={setTab} />}
       {tab === "attendance" && <StaffAttendanceTab />}
       {tab === "scope-of-work" && <StaffScopeOfWorkTab />}
-      {tab === "my-tasks" && <MyTasksView selectedEntity="ALL" onNavigate={() => setTab("my-tasks")} />}
+      {tab === "my-tasks" && (
+        <MyTasksView selectedEntity="ALL" onNavigate={() => setTab("my-tasks")} />
+      )}
       {tab === "reports" && <ReportingHub />}
       {tab === "leave" && <EmployeeSelfService />}
     </div>

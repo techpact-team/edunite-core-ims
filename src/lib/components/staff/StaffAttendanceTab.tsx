@@ -40,7 +40,6 @@ export function StaffAttendanceTab() {
   const [success, setSuccess] = useState("");
   const [existing, setExisting] = useState<AttendanceRecord | null>(null);
   const [history, setHistory] = useState<AttendanceRecord[]>([]);
-  const [draftSaved, setDraftSaved] = useState(false);
 
   const staffId = currentUser.employeeId || currentUser.id;
 
@@ -102,7 +101,7 @@ export function StaffAttendanceTab() {
     }
     setBusy(true);
     try {
-      const record: Record<string, unknown> = {
+      const payload = {
         staff_id: staffId,
         attendance_date: date,
         record_type: "daily_signin",
@@ -117,10 +116,10 @@ export function StaffAttendanceTab() {
       if (existing?.attendance_id) {
         result = await supabase
           .from("emis_attendance_records")
-          .update({ ...record, created_at: undefined })
+          .update(payload)
           .eq("attendance_id", existing.attendance_id);
       } else {
-        result = await supabase.from("emis_attendance_records").insert(record);
+        result = await supabase.from("emis_attendance_records").insert(payload);
       }
       if (result.error) throw result.error;
       setSuccess("Attendance submitted successfully. It has been sent to HR for review.");
@@ -140,7 +139,7 @@ export function StaffAttendanceTab() {
     setError("");
     setBusy(true);
     try {
-      const record: Record<string, unknown> = {
+      const payload = {
         staff_id: staffId,
         attendance_date: date,
         record_type: "daily_signin",
@@ -155,16 +154,15 @@ export function StaffAttendanceTab() {
       if (existing?.attendance_id) {
         result = await supabase
           .from("emis_attendance_records")
-          .update({ ...record, created_at: undefined })
+          .update(payload)
           .eq("attendance_id", existing.attendance_id);
       } else {
-        result = await supabase.from("emis_attendance_records").insert(record);
+        result = await supabase.from("emis_attendance_records").insert(payload);
       }
       if (result.error) throw result.error;
-      setDraftSaved(true);
       setSuccess("Draft saved. You can complete and submit it later.");
       await loadExisting();
-    } catch (e: unknown) {
+    } catch {
       setError("We couldn't save your draft. Please try again.");
     } finally {
       setBusy(false);
@@ -182,7 +180,7 @@ export function StaffAttendanceTab() {
     return (
       <span
         className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-          colors[s] || colors.draft
+          colors[s] ?? colors["draft"]
         }`}
       >
         {s.charAt(0).toUpperCase() + s.slice(1)}
@@ -194,7 +192,7 @@ export function StaffAttendanceTab() {
     <div className="space-y-5">
       <PageHeader
         title="Daily Attendance"
-        subtitle="Sign in and submit your daily attendance form to HR."
+        description="Sign in and submit your daily attendance form to HR."
       />
 
       {success && (
@@ -233,7 +231,7 @@ export function StaffAttendanceTab() {
           <div className="space-y-1">
             <label className="text-xs font-semibold text-muted-foreground">Department</label>
             <div className="h-10 rounded-lg bg-muted/50 border border-border/80 px-3 flex items-center text-sm text-foreground">
-              {currentUser.department || "—"}
+              {currentUser.position || currentUser.departmentId || "—"}
             </div>
           </div>
           <div className="space-y-1">

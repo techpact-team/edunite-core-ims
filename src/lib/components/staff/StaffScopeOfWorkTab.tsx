@@ -6,15 +6,9 @@
  */
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  FileText,
-  Send,
-  CheckCircle2,
-  AlertCircle,
-  ClipboardList,
-} from "lucide-react";
+import { FileText, Send, CheckCircle2, AlertCircle, ClipboardList } from "lucide-react";
 import { useIMS } from "../../ims-context";
-import { PageHeader, PrimaryButton, Field } from "../ui-primitives";
+import { PageHeader, PrimaryButton, SecondaryButton, Field } from "../ui-primitives";
 
 interface SoWRecord {
   id: string;
@@ -197,10 +191,7 @@ export function StaffScopeOfWorkTab() {
         ) : (
           <div className="space-y-3">
             {sowList.map((sow) => (
-              <div
-                key={sow.id}
-                className="rounded-lg border border-border/60 p-4 space-y-2"
-              >
+              <div key={sow.id} className="rounded-lg border border-border/60 p-4 space-y-2">
                 <div className="flex items-start justify-between gap-2">
                   <div className="space-y-1">
                     <p className="text-sm font-semibold text-foreground">{sow.title}</p>
@@ -213,8 +204,7 @@ export function StaffScopeOfWorkTab() {
                     <span className="font-medium">Period:</span> {sow.period_label}
                   </p>
                   <p>
-                    <span className="font-medium">Responsibilities:</span>{" "}
-                    {sow.responsibilities}
+                    <span className="font-medium">Responsibilities:</span> {sow.responsibilities}
                   </p>
                   {sow.deliverables && (
                     <p>
@@ -302,9 +292,9 @@ export function StaffScopeOfWorkTab() {
             />
           </Field>
           <div className="flex gap-2 justify-end">
-            <PrimaryButton type="button" variant="secondary" onClick={() => setShowForm(false)}>
+            <SecondaryButton type="button" onClick={() => setShowForm(false)}>
               Cancel
-            </PrimaryButton>
+            </SecondaryButton>
             <PrimaryButton type="submit" disabled={busy}>
               <Send className="w-4 h-4" /> Submit Work Plan
             </PrimaryButton>

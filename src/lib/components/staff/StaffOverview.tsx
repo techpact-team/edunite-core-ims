@@ -7,16 +7,9 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useIMS } from "../../ims-context";
-import { PageHeader, PrimaryButton } from "../ui-primitives";
-import {
-  CalendarClock,
-  CheckSquare,
-  FileText,
-  Clock,
-  TrendingUp,
-  ArrowRight,
-} from "lucide-react";
-import type { StaffTab } from "../StaffDashboard";
+import { PageHeader } from "../ui-primitives";
+import { CalendarClock, CheckSquare, FileText, Clock, TrendingUp, ArrowRight } from "lucide-react";
+import type { StaffTab } from "./StaffDashboard";
 
 interface OverviewData {
   pendingTasks: number;
@@ -44,7 +37,7 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
         const [att, sow, opr] = await Promise.all([
           supabase
             .from("emis_attendance_records")
-            .select("attendance_date, status")
+            .select("attendance_date, source_note")
             .eq("staff_id", staffId)
             .order("attendance_date", { ascending: false })
             .limit(5),
@@ -64,7 +57,7 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
           pendingTasks: 0,
           recentAttendance: (att.data || []).map((r) => ({
             date: (r as { attendance_date: string }).attendance_date,
-            status: (r as { status?: string })?.status || "submitted",
+            status: "submitted",
           })),
           reportsPending: opr.data?.length ?? 0,
           sowDrafts: sow.data?.length ?? 0,
@@ -117,7 +110,8 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
       <div className="rounded-xl border border-border bg-gradient-to-br from-brand/5 to-brand-cyan/5 p-5">
         <h2 className="text-xl font-extrabold text-foreground">Welcome, {currentUser.name}</h2>
         <p className="text-sm text-muted-foreground mt-1">
-          {currentUser.department || "Staff"} · {currentUser.position || "Team Member"}
+          {currentUser.position || currentUser.departmentId || "Staff"} ·{" "}
+          {currentUser.jobTitle || "Team Member"}
         </p>
       </div>
 
@@ -129,14 +123,10 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
             onClick={() => onNavigate(c.tab)}
             className="rounded-xl border border-border bg-card p-4 text-left hover:border-primary/40 hover:shadow-sm transition-all group"
           >
-            <div
-              className={`w-9 h-9 rounded-lg ${c.color} flex items-center justify-center mb-2`}
-            >
+            <div className={`w-9 h-9 rounded-lg ${c.color} flex items-center justify-center mb-2`}>
               <c.icon className="w-5 h-5" />
             </div>
-            <p className="text-2xl font-extrabold text-foreground">
-              {loading ? "—" : c.value}
-            </p>
+            <p className="text-2xl font-extrabold text-foreground">{loading ? "—" : c.value}</p>
             <p className="text-xs text-muted-foreground">{c.label}</p>
           </button>
         ))}
@@ -191,15 +181,7 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
                     timeZone: "Africa/Blantyre",
                   })}
                 </span>
-                <span
-                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                    a.status === "reviewed"
-                      ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300"
-                      : a.status === "returned"
-                        ? "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
-                        : "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300"
-                  }`}
-                >
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">
                   {a.status ? a.status.charAt(0).toUpperCase() + a.status.slice(1) : "Submitted"}
                 </span>
               </div>
