@@ -46,6 +46,13 @@ export interface OperationalDashboardOption {
 
 export const OPERATIONAL_DASHBOARDS: OperationalDashboardOption[] = [
   {
+    key: "executive-dashboard",
+    name: "Executive Lead Dashboard",
+    description:
+      "Organizational oversight: receive departmental reports, assign executive tasks, monitor performance, and make executive decisions.",
+    departmentCategory: "ADMIN",
+  },
+  {
     key: "emis-workflows",
     name: "EMIS Workflows & Task Dashboard",
     description:
