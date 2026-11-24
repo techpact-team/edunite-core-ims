@@ -133,12 +133,10 @@ function ShellWithAuth() {
               )}
 
             {/* Operational Dashboards for Assigned Staff Roles */}
-            {activeTab === "executive-dashboard" && (
-              <ExecutiveDepartmentDashboard onNavigate={(t: string) => setActiveTab(t)} />
-            )}
+            {activeTab === "executive-dashboard" && <ExecutiveDepartmentDashboard />}
             {activeTab === "dashboard" &&
               (currentUser.role === "executive_director" || role === "executive_director" ? (
-                <ExecutiveDepartmentDashboard onNavigate={(t: string) => setActiveTab(t)} />
+                <ExecutiveDepartmentDashboard />
               ) : (
                 <ExecutiveDashboard onNavigate={(t: string) => setActiveTab(t)} />
               ))}

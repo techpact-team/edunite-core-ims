@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { useIMS, BRAND_LOGO_URL } from "../ims-context";
 import { SystemNotification, UserRole } from "../ims-types";
 import { displayNameFromEmail, initialsFromDisplayName } from "../display-name";
-import { Bell, Boxes, LogOut, CheckCheck, X, Sun, Moon } from "lucide-react";
+import { Bell, Boxes, LogOut, CheckCheck, X, Sun, Moon, UserRound, FileText } from "lucide-react";
 import { resolveLauncherModules } from "./launcher-modules";
 
 export interface NavItem {
@@ -103,6 +103,7 @@ export function IMSNavbar({
   const initials = initialsFromDisplayName(displayName);
 
   const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance-");
+  const isExecutiveRole = (role as string) === "executive_director" || (role as string) === "board";
 
   const modules: LauncherModule[] = resolveLauncherModules(
     activeTab,
@@ -284,95 +285,122 @@ export function IMSNavbar({
               )}
             </div>
 
-            {/* Cube application launcher */}
-            <div className="relative" ref={launcherRef}>
-              <button
-                onClick={() => setLauncherOpen((o) => !o)}
-                title="All Modules"
-                className={`group relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg border transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background ${
-                  launcherOpen
-                    ? "bg-brand/15 text-brand border-brand/40 shadow-sm"
-                    : "bg-brand/8 text-brand border-brand/20 hover:bg-brand/15 hover:border-brand/40 hover:shadow-sm active:scale-95"
-                }`}
-                aria-label="All Modules"
-                aria-expanded={launcherOpen}
-                aria-haspopup="dialog"
-              >
-                <Boxes className="w-5 h-5 sm:w-[22px] sm:h-[22px] transition-transform group-hover:scale-105" />
-                <span className="sr-only">All Modules</span>
-              </button>
-
-              {launcherOpen && (
-                <div
-                  role="dialog"
-                  aria-label="Application launcher"
-                  className="absolute right-0 mt-2 w-[20rem] sm:w-[26rem] max-w-[calc(100vw-1rem)] bg-popover border border-border rounded-xl shadow-lg p-3 sm:p-4 animate-in fade-in-0 zoom-in-95 origin-top-right"
+            {/* Executive shared utility controls: My Profile + Policies (shared org resources).
+                The Executive Lead does not get the cube Applications popup — they work from the
+                six-section Executive Lead Dashboard. Notifications stays on the bell above. */}
+            {isExecutiveRole && (
+              <>
+                <button
+                  onClick={() => setActiveTab("self-service")}
+                  className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="My Profile"
+                  title="My Profile"
                 >
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-sm font-bold text-foreground">
-                      {isFinanceContext ? "Finance Applications" : "Applications"}
-                    </span>
-                    <button
-                      onClick={() => setLauncherOpen(false)}
-                      className="p-1 rounded-md hover:bg-muted text-muted-foreground"
-                      aria-label="Close launcher"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-2.5 max-h-[60vh] overflow-y-auto pr-1">
-                    {modules.map((m) => {
-                      const Icon = m.icon;
-                      const isActive =
-                        activeTab === m.id ||
-                        (m.id === "finance-overview" &&
-                          (activeTab === "finance-module" || activeTab === "finance-overview"));
-                      const hasChildren = !!m.children?.length;
-                      const isExpanded = expandedAdmin === m.id;
-                      return (
-                        <div key={m.id} className="flex flex-col items-center">
-                          <button
-                            onClick={() => {
-                              if (hasChildren) {
-                                setExpandedAdmin((cur) => (cur === m.id ? null : m.id));
-                              } else {
-                                handleSelect(m.id);
-                              }
-                            }}
-                            className={`group flex flex-col items-center gap-1.5 w-full p-2 rounded-lg transition-all ${
-                              isActive ? "bg-primary/10 ring-1 ring-primary/30" : "hover:bg-muted"
-                            }`}
-                          >
-                            <span
-                              className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shadow-sm ${m.tile}`}
-                            >
-                              <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
-                            </span>
-                            <span className="text-[11px] sm:text-[12px] font-medium text-foreground text-center leading-tight line-clamp-2">
-                              {m.label}
-                            </span>
-                          </button>
+                  <UserRound className="w-5 h-5" />
+                </button>
+                <button
+                  onClick={() => setActiveTab("policies")}
+                  className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Policies"
+                  title="Organizational Policies"
+                >
+                  <FileText className="w-5 h-5" />
+                </button>
+              </>
+            )}
 
-                          {hasChildren && isExpanded && (
-                            <div className="w-full mt-1 mb-1 space-y-0.5 bg-muted/50 rounded-lg p-1.5">
-                              {m.children!.map((c: { id: string; label: string }) => (
-                                <button
-                                  key={c.id}
-                                  onClick={() => handleSelect(c.id)}
-                                  className="w-full text-left text-[11px] font-medium text-foreground hover:text-primary hover:bg-card rounded px-2 py-1.5 transition-colors"
-                                >
-                                  {c.label}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+            {/* Cube application launcher — hidden for the Executive Lead, who works from the
+                six-section Executive Lead Dashboard instead of scattered operational tiles. */}
+            {!isExecutiveRole && (
+              <div className="relative" ref={launcherRef}>
+                <button
+                  onClick={() => setLauncherOpen((o) => !o)}
+                  title="All Modules"
+                  className={`group relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg border transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background ${
+                    launcherOpen
+                      ? "bg-brand/15 text-brand border-brand/40 shadow-sm"
+                      : "bg-brand/8 text-brand border-brand/20 hover:bg-brand/15 hover:border-brand/40 hover:shadow-sm active:scale-95"
+                  }`}
+                  aria-label="All Modules"
+                  aria-expanded={launcherOpen}
+                  aria-haspopup="dialog"
+                >
+                  <Boxes className="w-5 h-5 sm:w-[22px] sm:h-[22px] transition-transform group-hover:scale-105" />
+                  <span className="sr-only">All Modules</span>
+                </button>
+
+                {launcherOpen && (
+                  <div
+                    role="dialog"
+                    aria-label="Application launcher"
+                    className="absolute right-0 mt-2 w-[20rem] sm:w-[26rem] max-w-[calc(100vw-1rem)] bg-popover border border-border rounded-xl shadow-lg p-3 sm:p-4 animate-in fade-in-0 zoom-in-95 origin-top-right"
+                  >
+                    <div className="flex items-center justify-between mb-3">
+                      <span className="text-sm font-bold text-foreground">
+                        {isFinanceContext ? "Finance Applications" : "Applications"}
+                      </span>
+                      <button
+                        onClick={() => setLauncherOpen(false)}
+                        className="p-1 rounded-md hover:bg-muted text-muted-foreground"
+                        aria-label="Close launcher"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-2.5 max-h-[60vh] overflow-y-auto pr-1">
+                      {modules.map((m) => {
+                        const Icon = m.icon;
+                        const isActive =
+                          activeTab === m.id ||
+                          (m.id === "finance-overview" &&
+                            (activeTab === "finance-module" || activeTab === "finance-overview"));
+                        const hasChildren = !!m.children?.length;
+                        const isExpanded = expandedAdmin === m.id;
+                        return (
+                          <div key={m.id} className="flex flex-col items-center">
+                            <button
+                              onClick={() => {
+                                if (hasChildren) {
+                                  setExpandedAdmin((cur) => (cur === m.id ? null : m.id));
+                                } else {
+                                  handleSelect(m.id);
+                                }
+                              }}
+                              className={`group flex flex-col items-center gap-1.5 w-full p-2 rounded-lg transition-all ${
+                                isActive ? "bg-primary/10 ring-1 ring-primary/30" : "hover:bg-muted"
+                              }`}
+                            >
+                              <span
+                                className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shadow-sm ${m.tile}`}
+                              >
+                                <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
+                              </span>
+                              <span className="text-[11px] sm:text-[12px] font-medium text-foreground text-center leading-tight line-clamp-2">
+                                {m.label}
+                              </span>
+                            </button>
+
+                            {hasChildren && isExpanded && (
+                              <div className="w-full mt-1 mb-1 space-y-0.5 bg-muted/50 rounded-lg p-1.5">
+                                {m.children!.map((c: { id: string; label: string }) => (
+                                  <button
+                                    key={c.id}
+                                    onClick={() => handleSelect(c.id)}
+                                    className="w-full text-left text-[11px] font-medium text-foreground hover:text-primary hover:bg-card rounded px-2 py-1.5 transition-colors"
+                                  >
+                                    {c.label}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            )}
 
             {/* Sign out */}
             <button

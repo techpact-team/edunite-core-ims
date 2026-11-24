@@ -32,7 +32,6 @@ import {
   Target,
   CheckCheck,
   Briefcase,
-  Network,
   Download,
   BarChart3,
 } from "lucide-react";
@@ -74,11 +73,7 @@ interface DepartmentLeadSummary {
   overdueActionCount: number;
 }
 
-export function ExecutiveDepartmentDashboard({
-  onNavigate,
-}: {
-  onNavigate?: (tab: string) => void;
-}) {
+export function ExecutiveDepartmentDashboard() {
   const { currentUser } = useIMS();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -487,12 +482,6 @@ export function ExecutiveDepartmentDashboard({
               <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
               Refresh
             </SecondaryButton>
-            {onNavigate && (
-              <PrimaryButton onClick={() => onNavigate("reporting")}>
-                <Network className="w-4 h-4" />
-                Reporting Hub
-              </PrimaryButton>
-            )}
           </div>
         }
       />
