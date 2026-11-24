@@ -1,57 +1,62 @@
 /**
- * ExecutiveDepartmentDashboard — Dedicated Executive Oversight Dashboard for the Executive Lead / CEO.
+ * ExecutiveDepartmentDashboard — Executive Lead Dashboard.
  *
- * Implements Section 4-E, 2-C, 7, and 9 of the EMIS Organizational Reporting Framework:
+ * Implements the EMIS Executive Lead Dashboard specification (6 sections):
+ *   1. Overview               — org-wide summaries, pending actions, urgent issues.
+ *   2. Department Leads       — configured leads, responsibilities, reporting status, progress.
+ *   3. Reports & Submissions   — receive, review, and respond to Department Lead reports.
+ *   4. Executive Tasks         — assign priorities/deadlines to Leads and monitor progress.
+ *   5. Escalations & Decisions — departmental challenges, executive direction, resolution.
+ *   6. Organizational Reports  — consolidated cross-department performance + export.
  *
- * Required features:
- *  - Organization overview across configured departments
- *  - Configured departments and reporting Leads
- *  - Departmental reports awaiting executive review
- *  - Consolidated departmental performance summaries
- *  - Executive task assignments & overdue tracking
- *  - Challenges and escalations feed
- *  - Feedback and review decision history
- *  - Direct Team Lead reporting authorization enforcement
+ * Every section is driven by real records from Cloud (`emis_departments`,
+ * `emis_staff`, `emis_reporting_relationships`, `emis_executive_reports`,
+ * `emis_executive_actions`). No fictional users, roles, departments, or
+ * reports are seeded or hard-coded. HR and Finance dashboards remain
+ * separate and independent.
+ *
+ * Report lifecycle: draft → submitted → (accept → reviewed) | (return →
+ * changes_requested) → follow-up actions → closed.
+ * Task lifecycle:    pending → in_progress → completed → closed.
  */
 import { useState, useCallback, useEffect, useMemo } from "react";
 import {
   Building2,
-  Users,
   CheckCircle2,
   Clock,
   AlertTriangle,
   RotateCcw,
-  FileText,
-  ChevronDown,
-  ChevronRight,
-  Plus,
   RefreshCw,
   Send,
   ShieldCheck,
-  ShieldAlert,
-  ArrowUpRight,
-  TrendingUp,
-  Landmark,
-  Layers,
-  Calendar,
-  AlertCircle,
-  ExternalLink,
   Target,
   CheckCheck,
   Briefcase,
+  Network,
+  Download,
+  BarChart3,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useIMS } from "../ims-context";
 import { PageHeader, SubTabs, PrimaryButton, SecondaryButton } from "./ui-primitives";
+import type { ExecutiveReport, ExecutiveAction } from "../types/reporting-framework";
 import {
-  type ExecutiveReport,
-  type ExecutiveAction,
-  type OperationalReport,
-  STATUS_COLORS,
-  statusLabel,
-} from "../types/reporting-framework";
-
-// ── Types ─────────────────────────────────────────────────────────────────────
+  Badge,
+  Field,
+  EmptyCard,
+  EmptyHint,
+  SectionHeader,
+  MiniStat,
+  KpiTile,
+  FilterBar,
+  errorMsg,
+  todayISO,
+  downloadCSV,
+  type DeptRow,
+  type StaffRow,
+  type RelationshipRow,
+} from "./exec-lead/execHelpers";
+import { ExecutiveActionsList } from "./exec-lead/ExecutiveActionsList";
 
 interface DepartmentLeadSummary {
   code: string;
@@ -64,41 +69,10 @@ interface DepartmentLeadSummary {
   hasHrRoute: boolean;
   latestReport?: ExecutiveReport | null;
   pendingCount: number;
+  reviewedCount: number;
   openActionCount: number;
+  overdueActionCount: number;
 }
-
-interface DirectRouteConfig {
-  id: string;
-  staffId: string;
-  staffName: string;
-  position: string;
-  departmentCode: string;
-  departmentName: string;
-  isAuthorized: boolean;
-  notes: string;
-}
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-function Badge({ status }: { status: string }) {
-  return (
-    <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${
-        STATUS_COLORS[status] ?? "bg-muted text-muted-foreground"
-      }`}
-    >
-      {statusLabel(status)}
-    </span>
-  );
-}
-
-function errorMsg(e: unknown): string {
-  if (e && typeof e === "object" && "message" in e)
-    return String((e as { message: string }).message);
-  return "An error occurred.";
-}
-
-// ── Main Component ────────────────────────────────────────────────────────────
 
 export function ExecutiveDepartmentDashboard({
   onNavigate,
@@ -111,14 +85,15 @@ export function ExecutiveDepartmentDashboard({
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<string>("overview");
 
-  // Executive Data State
   const [reports, setReports] = useState<ExecutiveReport[]>([]);
   const [actions, setActions] = useState<ExecutiveAction[]>([]);
-  const [departments, setDepartments] = useState<any[]>([]);
-  const [staffList, setStaffList] = useState<any[]>([]);
-  const [relationships, setRelationships] = useState<any[]>([]);
+  const [departments, setDepartments] = useState<DeptRow[]>([]);
+  const [staffList, setStaffList] = useState<StaffRow[]>([]);
+  const [relationships, setRelationships] = useState<RelationshipRow[]>([]);
 
-  // Action / Feedback Modal State
+  const [deptFilter, setDeptFilter] = useState<string>("all");
+  const [periodFilter, setPeriodFilter] = useState<string>("all");
+
   const [selectedReport, setSelectedReport] = useState<ExecutiveReport | null>(null);
   const [reviewModalMode, setReviewModalMode] = useState<"accept" | "return" | null>(null);
   const [feedbackText, setFeedbackText] = useState("");
@@ -126,71 +101,36 @@ export function ExecutiveDepartmentDashboard({
   const [actionDesc, setActionDesc] = useState("");
   const [actionAssignee, setActionAssignee] = useState("");
   const [actionDue, setActionDue] = useState("");
-  const [actionDepartment, setActionDepartment] = useState("");
-  const [actionFilter, setActionFilter] = useState<string>("all");
   const [busy, setBusy] = useState(false);
 
-  // Load authoritative data from Cloud Postgres
   const loadDashboardData = useCallback(async () => {
     try {
       setError(null);
+      const [exrRes, actRes, deptRes, stfRes, relRes] = await Promise.all([
+        (supabase as any)
+          .from("emis_executive_reports")
+          .select(
+            "*, author:author_staff_id (staff_id, full_name, position, department_code, department_name), recipient:recipient_staff_id (staff_id, full_name, position)",
+          )
+          .order("created_at", { ascending: false }),
+        (supabase as any)
+          .from("emis_executive_actions")
+          .select(
+            "*, report:executive_report_id (id, reference, title, department_code), assignee:assigned_to_staff_id (staff_id, full_name, position, department_name)",
+          )
+          .order("due_at", { ascending: true }),
+        (supabase as any).from("emis_departments").select("*").eq("status", "active").order("name"),
+        (supabase as any).from("emis_staff").select("*").eq("status", "active").order("full_name"),
+        (supabase as any).from("emis_reporting_relationships").select("*").eq("is_active", true),
+      ]);
 
-      // 1. Fetch Executive reports where recipient is current staff or Executive Lead
-      const { data: exrData, error: exrErr } = await (supabase as any)
-        .from("emis_executive_reports")
-        .select(
-          `
-          *,
-          author:author_staff_id (staff_id, full_name, position, department_code, department_name),
-          recipient:recipient_staff_id (staff_id, full_name, position)
-        `,
-        )
-        .order("created_at", { ascending: false });
+      if (exrRes.error) throw exrRes.error;
+      if (actRes.error) throw actRes.error;
+      if (deptRes.error) throw deptRes.error;
+      if (stfRes.error) throw stfRes.error;
+      if (relRes.error) throw relRes.error;
 
-      if (exrErr) throw exrErr;
-
-      // 2. Fetch Executive actions
-      const { data: actData, error: actErr } = await (supabase as any)
-        .from("emis_executive_actions")
-        .select(
-          `
-          *,
-          report:executive_report_id (id, reference, title, department_code),
-          assignee:assigned_to_staff_id (staff_id, full_name, position, department_name)
-        `,
-        )
-        .order("due_at", { ascending: true });
-
-      if (actErr) throw actErr;
-
-      // 3. Fetch Departments
-      const { data: deptData, error: deptErr } = await (supabase as any)
-        .from("emis_departments")
-        .select("*")
-        .eq("status", "active")
-        .order("name");
-
-      if (deptErr) throw deptErr;
-
-      // 4. Fetch Staff directory
-      const { data: stfData, error: stfErr } = await (supabase as any)
-        .from("emis_staff")
-        .select("*")
-        .eq("status", "active")
-        .order("full_name");
-
-      if (stfErr) throw stfErr;
-
-      // 5. Fetch configured reporting relationships
-      const { data: relData, error: relErr } = await (supabase as any)
-        .from("emis_reporting_relationships")
-        .select("*")
-        .eq("is_active", true);
-
-      if (relErr) throw relErr;
-
-      // Format reports
-      const mappedReports: ExecutiveReport[] = (exrData ?? []).map((r: any) => ({
+      const mappedReports: ExecutiveReport[] = (exrRes.data ?? []).map((r: any) => ({
         id: r.id,
         reference: r.reference,
         author_staff_id: r.author_staff_id,
@@ -215,8 +155,7 @@ export function ExecutiveDepartmentDashboard({
         recipient_name: r.recipient?.full_name,
       }));
 
-      // Format actions
-      const mappedActions: ExecutiveAction[] = (actData ?? []).map((a: any) => ({
+      const mappedActions: ExecutiveAction[] = (actRes.data ?? []).map((a: any) => ({
         id: a.id,
         executive_report_id: a.executive_report_id,
         report_title: a.report?.title,
@@ -233,9 +172,9 @@ export function ExecutiveDepartmentDashboard({
 
       setReports(mappedReports);
       setActions(mappedActions);
-      setDepartments(deptData ?? []);
-      setStaffList(stfData ?? []);
-      setRelationships(relData ?? []);
+      setDepartments(deptRes.data ?? []);
+      setStaffList(stfRes.data ?? []);
+      setRelationships(relRes.data ?? []);
     } catch (err) {
       setError(errorMsg(err));
     } finally {
@@ -248,7 +187,6 @@ export function ExecutiveDepartmentDashboard({
     void loadDashboardData();
   }, [loadDashboardData]);
 
-  // Derived KPI calculations
   const pendingReports = useMemo(() => reports.filter((r) => r.status === "submitted"), [reports]);
   const reviewedReports = useMemo(() => reports.filter((r) => r.status === "reviewed"), [reports]);
   const pendingActions = useMemo(
@@ -256,41 +194,44 @@ export function ExecutiveDepartmentDashboard({
     [actions],
   );
   const overdueActions = useMemo(() => {
-    const today = new Date().toISOString().split("T")[0]!;
+    const t = todayISO();
     return actions.filter(
-      (a) => (a.status === "pending" || a.status === "in_progress") && a.due_at && a.due_at < today,
+      (a) => (a.status === "pending" || a.status === "in_progress") && a.due_at && a.due_at < t,
     );
   }, [actions]);
 
-  // All extracted departmental challenges & escalations
-  const escalations = useMemo(() => {
-    return reports
-      .filter((r) => r.challenges && r.challenges.trim().length > 0)
-      .map((r) => ({
-        id: r.id,
-        reportRef: r.reference,
-        reportTitle: r.title,
-        departmentCode: r.department_code,
-        authorName: r.author_name || "Lead",
-        challenges: r.challenges,
-        date: r.created_at,
-        reportStatus: r.status,
-      }));
-  }, [reports]);
+  const escalations = useMemo(
+    () =>
+      reports
+        .filter((r) => r.challenges && r.challenges.trim().length > 0)
+        .map((r) => ({
+          id: r.id,
+          reportRef: r.reference,
+          reportTitle: r.title,
+          departmentCode: r.department_code,
+          authorName: r.author_name || "Lead",
+          challenges: r.challenges,
+          resourceNeeds: r.resource_needs,
+          date: r.created_at,
+          reportStatus: r.status,
+          hasOpenAction: actions.some(
+            (a) =>
+              a.executive_report_id === r.id &&
+              (a.status === "pending" || a.status === "in_progress"),
+          ),
+        })),
+    [reports, actions],
+  );
 
-  // Department Summaries map
   const departmentSummaries = useMemo<DepartmentLeadSummary[]>(() => {
+    const t = todayISO();
     return departments.map((dept) => {
-      // Find configured Lead for this department
       const leadStaff = staffList.find(
         (s) =>
           s.department_code === dept.code &&
-          (s.position.toLowerCase().includes("lead") ||
-            s.position.toLowerCase().includes("coordinator") ||
-            s.staff_id === dept.lead_staff_id),
+          (s.staff_id === dept.lead_staff_id ||
+            /lead|coordinator|director/i.test(s.position || "")),
       );
-
-      // Check if lead has active executive route to Executive Lead
       const hasExec = relationships.some(
         (r) =>
           r.category === "executive" &&
@@ -298,8 +239,6 @@ export function ExecutiveDepartmentDashboard({
           (r.department_code === dept.code ||
             (leadStaff && r.reporter_staff_id === leadStaff.staff_id)),
       );
-
-      // Check if lead has active HR route
       const hasHr = relationships.some(
         (r) =>
           r.category === "hr" &&
@@ -307,83 +246,149 @@ export function ExecutiveDepartmentDashboard({
           leadStaff &&
           r.reporter_staff_id === leadStaff.staff_id,
       );
-
-      // Find latest executive report from this department
       const deptReports = reports.filter((r) => r.department_code === dept.code);
-      const latest = deptReports[0] || null;
+      const latest = deptReports[0] ?? null;
       const pending = deptReports.filter((r) => r.status === "submitted").length;
-
-      // Count open actions targeting this department's lead
+      const reviewed = deptReports.filter((r) => r.status === "reviewed").length;
       const deptActions = actions.filter(
         (a) =>
-          (a.status === "pending" || a.status === "in_progress") &&
           leadStaff &&
-          a.assigned_to_staff_id === leadStaff.staff_id,
-      ).length;
-
+          a.assigned_to_staff_id === leadStaff.staff_id &&
+          (a.status === "pending" || a.status === "in_progress"),
+      );
+      const deptOverdue = deptActions.filter((a) => a.due_at && a.due_at < t);
       return {
         code: dept.code,
         name: dept.name,
-        description: dept.description,
-        leadName: leadStaff ? leadStaff.full_name : "Unassigned Lead",
-        leadPosition: leadStaff ? leadStaff.position : "Department Head Vacant",
-        leadStaffId: leadStaff ? leadStaff.staff_id : "",
+        description: dept.description ?? "",
+        leadName: leadStaff?.full_name ?? "Unassigned",
+        leadPosition: leadStaff?.position ?? "Lead Vacant",
+        leadStaffId: leadStaff?.staff_id ?? "",
         hasExecRoute: hasExec,
         hasHrRoute: hasHr,
         latestReport: latest,
         pendingCount: pending,
-        openActionCount: deptActions,
+        reviewedCount: reviewed,
+        openActionCount: deptActions.length,
+        overdueActionCount: deptOverdue.length,
       };
     });
   }, [departments, staffList, relationships, reports, actions]);
 
-  // Direct Team Lead Authorized Routes (Section 2-C / 4-E / 8)
-  const directRoutes = useMemo<DirectRouteConfig[]>(() => {
-    return staffList
-      .filter(
-        (s) =>
-          s.position.toLowerCase().includes("lead") ||
-          s.position.toLowerCase().includes("assistant"),
-      )
-      .map((s) => {
-        const isAuthorized = relationships.some(
-          (r) => r.category === "executive" && r.is_active && r.reporter_staff_id === s.staff_id,
-        );
-        const rel = relationships.find(
-          (r) => r.category === "executive" && r.reporter_staff_id === s.staff_id,
-        );
-        return {
-          id: s.staff_id,
-          staffId: s.staff_id,
-          staffName: s.full_name,
-          position: s.position,
-          departmentCode: s.department_code || "GEN",
-          departmentName: s.department_name || "Unassigned",
-          isAuthorized,
-          notes: rel ? rel.notes : "Standard departmental hierarchy required (via Dept Lead)",
-        };
-      });
-  }, [staffList, relationships]);
+  const directRoutes = useMemo(
+    () =>
+      staffList
+        .filter((s) => /lead|coordinator/i.test(s.position || ""))
+        .map((s) => {
+          const rel = relationships.find(
+            (r) => r.category === "executive" && r.reporter_staff_id === s.staff_id,
+          );
+          return {
+            id: s.staff_id,
+            staffName: s.full_name,
+            position: s.position,
+            departmentCode: s.department_code ?? "—",
+            departmentName: s.department_name ?? "Unassigned",
+            isAuthorized: Boolean(rel && rel.is_active),
+            notes: rel?.notes ?? "Standard departmental hierarchy (via Department Lead)",
+          };
+        }),
+    [staffList, relationships],
+  );
 
-  // Review Report Handler
+  const availablePeriods = useMemo(
+    () => Array.from(new Set(reports.map((r) => r.period_label).filter(Boolean))).sort(),
+    [reports],
+  );
+
+  const filteredReports = useMemo(
+    () =>
+      reports.filter((r) => {
+        if (deptFilter !== "all" && r.department_code !== deptFilter) return false;
+        if (periodFilter !== "all" && r.period_label !== periodFilter) return false;
+        return true;
+      }),
+    [reports, deptFilter, periodFilter],
+  );
+
+  const filteredEscalations = useMemo(
+    () =>
+      escalations.filter((e) => {
+        if (deptFilter !== "all" && e.departmentCode !== deptFilter) return false;
+        if (periodFilter !== "all") {
+          const rep = reports.find((r) => r.id === e.id);
+          if (rep && rep.period_label !== periodFilter) return false;
+        }
+        return true;
+      }),
+    [escalations, deptFilter, periodFilter, reports],
+  );
+
+  const orgReportRows = useMemo(
+    () =>
+      departmentSummaries.map((d) => ({
+        code: d.code,
+        name: d.name,
+        leadName: d.leadName,
+        leadPosition: d.leadPosition,
+        hasExecRoute: d.hasExecRoute,
+        latestReportStatus: d.latestReport?.status ?? "—",
+        latestReportPeriod: d.latestReport?.period_label ?? "—",
+        pendingReports: d.pendingCount,
+        reviewedReports: d.reviewedCount,
+        openActions: d.openActionCount,
+        overdueActions: d.overdueActionCount,
+        description: d.description,
+      })),
+    [departmentSummaries],
+  );
+
+  const exportOrgReport = () => {
+    const header = [
+      "Department Code",
+      "Department Name",
+      "Lead Name",
+      "Lead Position",
+      "Exec Route Active",
+      "Latest Report Status",
+      "Latest Report Period",
+      "Pending Reports",
+      "Reviewed Reports",
+      "Open Actions",
+      "Overdue Actions",
+      "Description",
+    ];
+    const rows = orgReportRows.map((r) => [
+      r.code,
+      r.name,
+      r.leadName,
+      r.leadPosition,
+      r.hasExecRoute ? "Yes" : "No",
+      r.latestReportStatus,
+      r.latestReportPeriod,
+      r.pendingReports,
+      r.reviewedReports,
+      r.openActions,
+      r.overdueActions,
+      r.description,
+    ]);
+    const stamp = new Date().toISOString().split("T")[0];
+    downloadCSV(`emis-organizational-report_${stamp}.csv`, [header, ...rows]);
+  };
+
   const handleReviewSubmit = async () => {
     if (!selectedReport || !reviewModalMode) return;
     if (reviewModalMode === "return" && !feedbackText.trim()) {
       alert("Please provide required feedback before requesting changes.");
       return;
     }
-
     setBusy(true);
     try {
       const { error: err } = await (supabase.rpc as any)("emis_reporting_save", {
         p_action: reviewModalMode === "accept" ? "exr.review.accept" : "exr.review.return",
-        p_data: {
-          id: selectedReport.id,
-          feedback: feedbackText.trim(),
-        },
+        p_data: { id: selectedReport.id, feedback: feedbackText.trim() },
       });
       if (err) throw err;
-
       setReviewModalMode(null);
       setSelectedReport(null);
       setFeedbackText("");
@@ -395,13 +400,11 @@ export function ExecutiveDepartmentDashboard({
     }
   };
 
-  // Assign Follow-Up Action Handler
   const handleAssignActionSubmit = async () => {
     if (!actionAssignModal || !actionDesc.trim() || !actionAssignee) {
       alert("Please specify assignee and action description.");
       return;
     }
-
     setBusy(true);
     try {
       const { error: err } = await (supabase.rpc as any)("emis_reporting_save", {
@@ -414,7 +417,6 @@ export function ExecutiveDepartmentDashboard({
         },
       });
       if (err) throw err;
-
       setActionAssignModal(null);
       setActionDesc("");
       setActionAssignee("");
@@ -427,17 +429,12 @@ export function ExecutiveDepartmentDashboard({
     }
   };
 
-  // Close Action Handler
   const handleCloseAction = async (actionId: string) => {
     setBusy(true);
     try {
       const { error: err } = await (supabase.rpc as any)("emis_reporting_save", {
         p_action: "action.update",
-        p_data: {
-          id: actionId,
-          status: "closed",
-          resolution_note: "Closed by Executive Lead oversight.",
-        },
+        p_data: { id: actionId, status: "closed", resolution_note: "Closed by Executive Lead." },
       });
       if (err) throw err;
       await loadDashboardData();
@@ -448,48 +445,35 @@ export function ExecutiveDepartmentDashboard({
     }
   };
 
-  // Filtered Actions
-  const filteredActions = useMemo(() => {
-    const today = new Date().toISOString().split("T")[0]!;
-    if (actionFilter === "overdue") {
-      return actions.filter(
-        (a) =>
-          (a.status === "pending" || a.status === "in_progress") && a.due_at && a.due_at < today,
-      );
-    }
-    if (actionFilter === "pending") {
-      return actions.filter((a) => a.status === "pending" || a.status === "in_progress");
-    }
-    if (actionFilter === "completed") {
-      return actions.filter((a) => a.status === "completed" || a.status === "closed");
-    }
-    return actions;
-  }, [actions, actionFilter]);
-
   const tabs = [
-    { id: "overview", label: "Executive Overview" },
-    {
-      id: "pending",
-      label: "Reports Awaiting Review",
-      badge: pendingReports.length > 0 ? pendingReports.length : undefined,
-    },
+    { id: "overview", label: "Overview" },
     { id: "departments", label: "Department Leads" },
     {
-      id: "actions",
-      label: "Executive Tasks & Actions",
-      badge: overdueActions.length > 0 ? overdueActions.length : undefined,
+      id: "submissions",
+      label: "Reports & Submissions",
+      badge: pendingReports.length || undefined,
     },
-    { id: "escalations", label: "Challenges & Escalations" },
-    { id: "direct-routes", label: "Direct Reporting Routes" },
-    { id: "history", label: "Review Decision History" },
+    { id: "tasks", label: "Executive Tasks", badge: overdueActions.length || undefined },
+    { id: "escalations", label: "Escalations & Decisions", badge: escalations.length || undefined },
+    { id: "org-reports", label: "Organizational Reports" },
   ];
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <div className="text-center space-y-3">
+          <RefreshCw className="w-6 h-6 text-muted-foreground animate-spin mx-auto" />
+          <p className="text-sm text-muted-foreground">Loading executive dashboard…</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      {/* ── Page Header ────────────────────────────────────────────── */}
       <PageHeader
-        title="Executive Department Dashboard"
-        description="Comprehensive organizational oversight, departmental reports review, and executive follow-up management for the Executive Lead"
+        title="Executive Lead Dashboard"
+        description="Organizational oversight: receive departmental reports, assign executive tasks, monitor performance, and record executive decisions — from actual EMIS records."
         icon={Briefcase}
         actions={
           <div className="flex gap-2">
@@ -501,12 +485,12 @@ export function ExecutiveDepartmentDashboard({
               disabled={refreshing}
             >
               <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} />
-              Refresh Data
+              Refresh
             </SecondaryButton>
             {onNavigate && (
               <PrimaryButton onClick={() => onNavigate("reporting")}>
-                <ExternalLink className="w-4 h-4" />
-                Open Reporting Hub
+                <Network className="w-4 h-4" />
+                Reporting Hub
               </PrimaryButton>
             )}
           </div>
@@ -515,136 +499,152 @@ export function ExecutiveDepartmentDashboard({
 
       {error && (
         <div className="p-4 rounded-xl bg-destructive/10 border border-destructive/20 text-sm text-destructive flex items-center gap-2">
-          <AlertCircle className="w-5 h-5 shrink-0" />
+          <AlertTriangle className="w-5 h-5 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      {/* ── Executive KPI Summary Banner ────────────────────────────── */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-        <div className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold uppercase tracking-wider">Departments</span>
-            <Building2 className="w-4 h-4 text-primary" />
-          </div>
-          <div className="text-2xl font-black text-foreground">{departments.length}</div>
-          <p className="text-[11px] text-muted-foreground">Active organizational units</p>
-        </div>
-
-        <div className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold uppercase tracking-wider">Awaiting Review</span>
-            <Clock className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-          </div>
-          <div className="text-2xl font-black text-blue-600 dark:text-blue-400">
-            {pendingReports.length}
-          </div>
-          <p className="text-[11px] text-muted-foreground">Submitted by Department Leads</p>
-        </div>
-
-        <div className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold uppercase tracking-wider">Reviewed</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          </div>
-          <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
-            {reviewedReports.length}
-          </div>
-          <p className="text-[11px] text-muted-foreground">Department reports approved</p>
-        </div>
-
-        <div className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold uppercase tracking-wider">Open Actions</span>
-            <Target className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-          </div>
-          <div className="text-2xl font-black text-amber-600 dark:text-amber-400">
-            {pendingActions.length}
-          </div>
-          <p className="text-[11px] text-muted-foreground">Assigned to Department Leads</p>
-        </div>
-
-        <div className="p-4 rounded-xl border border-border bg-card shadow-sm space-y-1">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold uppercase tracking-wider">Overdue Actions</span>
-            <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
-          </div>
-          <div className="text-2xl font-black text-rose-600 dark:text-rose-400">
-            {overdueActions.length}
-          </div>
-          <p className="text-[11px] text-muted-foreground">Past committed deadline</p>
-        </div>
+        <KpiTile
+          label="Departments"
+          value={departments.length}
+          hint="Active org units"
+          icon={Building2}
+          tone="primary"
+        />
+        <KpiTile
+          label="Awaiting Review"
+          value={pendingReports.length}
+          hint="Submitted by Dept Leads"
+          icon={Clock}
+          tone="info"
+        />
+        <KpiTile
+          label="Reviewed"
+          value={reviewedReports.length}
+          hint="Reports approved"
+          icon={CheckCircle2}
+          tone="success"
+        />
+        <KpiTile
+          label="Open Tasks"
+          value={pendingActions.length}
+          hint="Assigned to Leads"
+          icon={Target}
+          tone="warning"
+        />
+        <KpiTile
+          label="Overdue"
+          value={overdueActions.length}
+          hint="Past deadline"
+          icon={AlertTriangle}
+          tone="danger"
+        />
       </div>
 
-      {/* ── Sub-tabs Navigation ────────────────────────────────────── */}
       <SubTabs tabs={tabs} active={activeTab} onChange={setActiveTab} />
 
-      {/* ── TAB 1: EXECUTIVE OVERVIEW ──────────────────────────────── */}
+      {/* SECTION 1: OVERVIEW */}
       {activeTab === "overview" && (
-        <div className="space-y-6">
-          {/* VLC Deep-Dive Operational Card */}
+        <div className="space-y-5">
           <div className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-3">
-              <div className="flex items-center gap-2.5">
-                <span className="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300">
-                  Core Programme
-                </span>
-                <h3 className="text-base font-bold text-foreground">
-                  Virtual Learning Community (VLC) Operations & Hierarchy
-                </h3>
-              </div>
-              <span className="text-xs font-semibold text-muted-foreground">
-                Technical → Engagement → ICT & Marketing → VLC Lead → Executive
-              </span>
+            <div className="flex items-center gap-2.5 border-b border-border pb-3">
+              <BarChart3 className="w-5 h-5 text-primary" />
+              <h3 className="text-base font-bold text-foreground">
+                Organization-Wide Operational Summary
+              </h3>
             </div>
-
-            <p className="text-xs text-muted-foreground leading-relaxed">
-              EMIS consolidates Virtual Learning Community functional reporting from Technical Lead,
-              Learner Engagement Lead, and ICT & Marketing Lead under the VLC Lead. The VLC Lead
-              reviews all three reports and submits one unified departmental report to the Executive
-              Lead.
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Consolidates departmental submissions configured to report to the Executive Lead. Only
+              departments and leads created by Super Admin appear here — reports flow through the
+              configured reporting hierarchy, while HR and Finance administrative functions remain
+              separate.
             </p>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-1">
-                <span className="text-xs font-bold text-foreground">
-                  1. Technical & Analytical Lead
-                </span>
-                <p className="text-xs text-muted-foreground">
-                  Submits support achievements, bug resolutions, and system assistance requirements
-                  to VLC Lead.
-                </p>
-              </div>
-              <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-1">
-                <span className="text-xs font-bold text-foreground">
-                  2. Learner Engagement Lead
-                </span>
-                <p className="text-xs text-muted-foreground">
-                  Submits weekly reports on learner participation, outstanding quizzes, and student
-                  follow-ups.
-                </p>
-              </div>
-              <div className="p-3.5 rounded-xl border border-border bg-muted/20 space-y-1">
-                <span className="text-xs font-bold text-foreground">3. ICT & Marketing Lead</span>
-                <p className="text-xs text-muted-foreground">
-                  Submits outreach campaigns, recruitment numbers, ICT infrastructure updates, and
-                  bottlenecks.
-                </p>
-              </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-1">
+              <MiniStat label="Configured Departments" value={departmentSummaries.length} />
+              <MiniStat
+                label="Leads w/ Exec Route"
+                value={departmentSummaries.filter((d) => d.hasExecRoute).length}
+              />
+              <MiniStat
+                label="Authorized Direct Routes"
+                value={directRoutes.filter((r) => r.isAuthorized).length}
+              />
+              <MiniStat label="Escalations Flagged" value={escalations.length} />
             </div>
           </div>
 
-          {/* Quick Overview of Department Leads */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-                Configured Department Leads Status
-              </h3>
-              <span className="text-xs text-muted-foreground">
-                {departmentSummaries.length} Configured Departments
-              </span>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-3">
+              <div className="flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                <h4 className="text-sm font-bold text-foreground">Urgent Issues</h4>
+              </div>
+              {overdueActions.length === 0 &&
+              reports.filter((r) => r.status === "changes_requested").length === 0 ? (
+                <EmptyHint text="No urgent issues — all caught up." />
+              ) : (
+                <ul className="space-y-2 text-sm">
+                  {overdueActions.slice(0, 4).map((a) => (
+                    <li key={a.id} className="flex items-start gap-2">
+                      <span className="text-rose-600 dark:text-rose-400 mt-0.5">•</span>
+                      <span className="text-foreground">
+                        <strong>{a.description}</strong> — overdue (due {a.due_at})
+                      </span>
+                    </li>
+                  ))}
+                  {reports
+                    .filter((r) => r.status === "changes_requested")
+                    .slice(0, 4)
+                    .map((r) => (
+                      <li key={r.id} className="flex items-start gap-2">
+                        <span className="text-amber-600 dark:text-amber-400 mt-0.5">•</span>
+                        <span className="text-foreground">
+                          Report <strong>{r.reference}</strong> returned for corrections (
+                          {r.author_name})
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              )}
             </div>
 
+            <div className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-3">
+              <div className="flex items-center gap-2">
+                <Clock className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                <h4 className="text-sm font-bold text-foreground">Pending Executive Actions</h4>
+              </div>
+              {pendingReports.length === 0 && pendingActions.length === 0 ? (
+                <EmptyHint text="No pending executive actions awaiting your attention." />
+              ) : (
+                <ul className="space-y-2 text-sm">
+                  <li className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Reports awaiting review</span>
+                    <span className="font-bold text-blue-600 dark:text-blue-400">
+                      {pendingReports.length}
+                    </span>
+                  </li>
+                  <li className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Open executive tasks</span>
+                    <span className="font-bold text-amber-600 dark:text-amber-400">
+                      {pendingActions.length}
+                    </span>
+                  </li>
+                  <li className="flex items-center justify-between">
+                    <span className="text-muted-foreground">Escalations needing direction</span>
+                    <span className="font-bold text-rose-600 dark:text-rose-400">
+                      {escalations.filter((e) => !e.hasOpenAction).length}
+                    </span>
+                  </li>
+                </ul>
+              )}
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+              Department Status At a Glance
+            </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
               {departmentSummaries.map((dept) => (
                 <div
@@ -655,366 +655,327 @@ export function ExecutiveDepartmentDashboard({
                     <span className="px-2 py-0.5 rounded text-[11px] font-bold uppercase bg-muted text-muted-foreground">
                       {dept.code}
                     </span>
-                    <div className="flex items-center gap-1.5">
-                      {dept.hasExecRoute ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
-                          <CheckCheck className="w-3 h-3" /> Exec Route Active
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                          Route Pending
-                        </span>
-                      )}
-                    </div>
+                    {dept.hasExecRoute ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+                        <CheckCheck className="w-3 h-3" /> Exec Route
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                        Route Pending
+                      </span>
+                    )}
                   </div>
-
                   <div>
                     <h4 className="font-bold text-sm text-foreground truncate">{dept.name}</h4>
                     <p className="text-xs text-muted-foreground truncate">
                       {dept.leadName} · {dept.leadPosition}
                     </p>
                   </div>
-
                   <div className="pt-2 border-t border-border flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">
                       {dept.pendingCount > 0 ? (
-                        <span className="text-blue-600 font-bold">
-                          {dept.pendingCount} report awaiting review
-                        </span>
+                        <span className="text-blue-600 font-bold">{dept.pendingCount} pending</span>
                       ) : (
                         <span>Up to date</span>
                       )}
                     </span>
-                    {dept.openActionCount > 0 && (
-                      <span className="text-amber-600 font-bold">
-                        {dept.openActionCount} open action
+                    {dept.overdueActionCount > 0 && (
+                      <span className="text-rose-600 font-bold">
+                        {dept.overdueActionCount} overdue
                       </span>
                     )}
                   </div>
                 </div>
               ))}
+              {departmentSummaries.length === 0 && (
+                <div className="col-span-full">
+                  <EmptyHint text="No active departments configured yet. Super Admin can add departments and assign leads." />
+                </div>
+              )}
             </div>
           </div>
         </div>
       )}
 
-      {/* ── TAB 2: REPORTS AWAITING REVIEW ────────────────────────── */}
-      {activeTab === "pending" && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-              Departmental Reports Awaiting Executive Decision ({pendingReports.length})
-            </h3>
-          </div>
-
-          {pendingReports.length === 0 ? (
-            <div className="p-12 text-center border border-dashed border-border rounded-2xl bg-card space-y-2">
-              <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
-              <p className="text-sm font-semibold text-foreground">
-                All departmental reports have been reviewed!
-              </p>
-              <p className="text-xs text-muted-foreground">
-                When Department Leads submit their period reports, they will appear here for
-                executive sign-off.
-              </p>
-            </div>
-          ) : (
-            pendingReports.map((report) => (
-              <div
-                key={report.id}
-                className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-4"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-primary/10 text-primary">
-                        {report.reference}
-                      </span>
-                      <h4 className="font-bold text-base text-foreground">{report.title}</h4>
-                      <Badge status={report.status} />
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Submitted by: <strong>{report.author_name}</strong> ({report.author_position})
-                      · {report.department_code} · {report.period_label}
-                    </p>
-                  </div>
-                  <span className="text-xs text-muted-foreground">
-                    {new Date(report.created_at).toLocaleDateString()}
-                  </span>
-                </div>
-
-                <div className="space-y-3 text-sm">
-                  <div>
-                    <h5 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                      Executive Summary
-                    </h5>
-                    <p className="text-foreground whitespace-pre-wrap leading-relaxed bg-muted/20 p-3 rounded-lg border border-border/50">
-                      {report.executive_summary}
-                    </p>
-                  </div>
-
-                  {report.key_achievements && (
-                    <div>
-                      <h5 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                        Key Achievements
-                      </h5>
-                      <p className="text-foreground whitespace-pre-wrap leading-relaxed">
-                        {report.key_achievements}
-                      </p>
-                    </div>
-                  )}
-
-                  {report.challenges && (
-                    <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                      <h5 className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 mb-1 flex items-center gap-1.5">
-                        <AlertTriangle className="w-3.5 h-3.5" /> Departmental Challenges &amp;
-                        Bottlenecks
-                      </h5>
-                      <p className="text-amber-900 dark:text-amber-100 whitespace-pre-wrap leading-relaxed text-xs">
-                        {report.challenges}
-                      </p>
-                    </div>
-                  )}
-
-                  {report.resource_needs && (
-                    <div>
-                      <h5 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1">
-                        Resource Needs &amp; Support Required
-                      </h5>
-                      <p className="text-foreground whitespace-pre-wrap leading-relaxed text-xs">
-                        {report.resource_needs}
-                      </p>
-                    </div>
-                  )}
-
-                  {report.source_report_ids && report.source_report_ids.length > 0 && (
-                    <div className="pt-2 text-xs text-muted-foreground">
-                      <span>Source operational reports consolidated: </span>
-                      <strong className="text-foreground font-mono">
-                        {report.source_report_ids.length} linked reports
-                      </strong>
-                    </div>
-                  )}
-                </div>
-
-                <div className="pt-3 border-t border-border flex flex-wrap gap-2 justify-end">
-                  <SecondaryButton
-                    onClick={() => {
-                      setSelectedReport(report);
-                      setReviewModalMode("return");
-                    }}
-                    disabled={busy}
-                  >
-                    <RotateCcw className="w-4 h-4 text-amber-600" />
-                    Request Changes
-                  </SecondaryButton>
-
-                  <SecondaryButton
-                    onClick={() => {
-                      setActionAssignModal(report);
-                      setActionAssignee(report.author_staff_id);
-                    }}
-                    disabled={busy}
-                  >
-                    <Target className="w-4 h-4 text-primary" />
-                    Assign Follow-up Action
-                  </SecondaryButton>
-
-                  <PrimaryButton
-                    onClick={() => {
-                      setSelectedReport(report);
-                      setReviewModalMode("accept");
-                    }}
-                    disabled={busy}
-                  >
-                    <CheckCircle2 className="w-4 h-4" />
-                    Review &amp; Accept Report
-                  </PrimaryButton>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-      )}
-
-      {/* ── TAB 3: DEPARTMENT LEADS DIRECTORY & HEALTH ──────────────── */}
+      {/* SECTION 2: DEPARTMENT LEADS */}
       {activeTab === "departments" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-              Configured Departmental Leadership Directory
-            </h3>
-            <span className="text-xs text-muted-foreground">
-              {departmentSummaries.length} Departments
-            </span>
-          </div>
+          <SectionHeader
+            title="Configured Department Leads"
+            count={departmentSummaries.length}
+            hint="All departments created by Super Admin and their assigned Leads, with reporting status and progress"
+          />
+          {departmentSummaries.length === 0 ? (
+            <EmptyCard text="No departments configured. Super Admin must create departments and assign leads before the Executive Lead can oversee them." />
+          ) : (
+            <div className="divide-y divide-border border border-border rounded-2xl bg-card overflow-hidden shadow-sm">
+              {departmentSummaries.map((dept) => (
+                <div
+                  key={dept.code}
+                  className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                >
+                  <div className="space-y-1.5 min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-muted text-foreground">
+                        {dept.code}
+                      </span>
+                      <h4 className="font-bold text-base text-foreground truncate">{dept.name}</h4>
+                      {dept.hasExecRoute ? (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+                          Authorized to Executive
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                          Route Not Configured
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground">{dept.description}</p>
+                    <div className="text-xs text-muted-foreground flex items-center flex-wrap gap-3 pt-1">
+                      <span>
+                        Lead: <strong className="text-foreground">{dept.leadName}</strong> (
+                        {dept.leadPosition})
+                      </span>
+                      {dept.hasHrRoute && (
+                        <span className="text-blue-600 dark:text-blue-400 font-semibold">
+                          • HR Route Configured
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 shrink-0 text-xs">
+                    <div className="text-right">
+                      <span className="block font-bold text-foreground">
+                        {dept.latestReport ? dept.latestReport.period_label : "No reports yet"}
+                      </span>
+                      <span className="text-muted-foreground text-[11px]">Latest Report</span>
+                      {dept.latestReport && (
+                        <div className="mt-1">
+                          <Badge status={dept.latestReport.status} />
+                        </div>
+                      )}
+                    </div>
+                    <div className="text-right border-l border-border pl-4">
+                      <span className="block font-bold text-foreground">{dept.pendingCount}</span>
+                      <span className="text-muted-foreground text-[11px]">Pending</span>
+                      <span className="block font-bold text-foreground mt-1">
+                        {dept.reviewedCount}
+                      </span>
+                      <span className="text-muted-foreground text-[11px]">Reviewed</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
-          <div className="divide-y divide-border border border-border rounded-2xl bg-card overflow-hidden shadow-sm">
-            {departmentSummaries.map((dept) => (
-              <div
-                key={dept.code}
-                className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
-              >
-                <div className="space-y-1.5 min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-muted text-foreground">
-                      {dept.code}
-                    </span>
-                    <h4 className="font-bold text-base text-foreground truncate">{dept.name}</h4>
-                    {dept.hasExecRoute ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
-                        Authorized to Executive
+          <div className="p-4 rounded-xl border border-border bg-muted/30 text-xs text-muted-foreground space-y-1">
+            <h4 className="font-bold text-foreground text-sm flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-primary" />
+              Direct Team Lead Reporting Authorization
+            </h4>
+            <p>
+              Team Leads report to their Department Lead by default. Only Leads with an explicit
+              authorized executive route configured by Super Admin may submit directly to the
+              Executive Lead.
+            </p>
+            {directRoutes.length > 0 && (
+              <div className="mt-2 divide-y divide-border border border-border rounded-lg bg-card overflow-hidden">
+                {directRoutes.map((r) => (
+                  <div key={r.id} className="p-3 flex items-center justify-between gap-2 text-xs">
+                    <div>
+                      <span className="font-bold text-foreground">{r.staffName}</span>{" "}
+                      <span className="text-muted-foreground">
+                        — {r.position} · {r.departmentName}
+                      </span>
+                    </div>
+                    {r.isAuthorized ? (
+                      <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                        Direct route authorized
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                        Route Not Configured
-                      </span>
+                      <span className="text-muted-foreground">Via Department Lead</span>
                     )}
                   </div>
-                  <p className="text-xs text-muted-foreground">{dept.description}</p>
-                  <div className="text-xs text-muted-foreground flex items-center gap-3 pt-1">
-                    <span>
-                      Lead: <strong className="text-foreground">{dept.leadName}</strong> (
-                      {dept.leadPosition})
-                    </span>
-                    {dept.hasHrRoute && (
-                      <span className="text-blue-600 font-semibold">• HR Route Configured</span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-4 shrink-0 text-xs text-right">
-                  <div>
-                    <span className="block font-bold text-foreground">
-                      {dept.latestReport ? dept.latestReport.period_label : "No reports yet"}
-                    </span>
-                    <span className="text-muted-foreground text-[11px]">Latest Report</span>
-                  </div>
-                  {dept.latestReport && <Badge status={dept.latestReport.status} />}
-                </div>
+                ))}
               </div>
-            ))}
+            )}
           </div>
         </div>
       )}
 
-      {/* ── TAB 4: EXECUTIVE TASKS & ACTIONS ────────────────────────── */}
-      {activeTab === "actions" && (
+      {/* SECTION 3: REPORTS & SUBMISSIONS */}
+      {activeTab === "submissions" && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-              Executive Follow-Up Actions &amp; Assignments ({actions.length})
-            </h3>
-            <div className="flex gap-1.5">
-              {(["all", "overdue", "pending", "completed"] as const).map((filter) => (
-                <button
-                  key={filter}
-                  onClick={() => setActionFilter(filter)}
-                  className={`px-3 py-1 rounded-lg text-xs font-semibold capitalize transition-colors ${
-                    actionFilter === filter
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80"
-                  }`}
-                >
-                  {filter}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {filteredActions.length === 0 ? (
-            <div className="p-12 text-center border border-dashed border-border rounded-2xl bg-card space-y-2">
-              <CheckCheck className="w-8 h-8 text-emerald-600 mx-auto" />
-              <p className="text-sm font-semibold text-foreground">No actions matching filter.</p>
-              <p className="text-xs text-muted-foreground">
-                Actions assigned during report reviews will be tracked and monitored here.
-              </p>
-            </div>
+          <SectionHeader
+            title="Departmental Reports & Submissions"
+            count={filteredReports.length}
+            hint="Receive, review, and respond to reports submitted by configured Department Leads"
+          />
+          <FilterBar
+            deptFilter={deptFilter}
+            setDeptFilter={setDeptFilter}
+            periodFilter={periodFilter}
+            setPeriodFilter={setPeriodFilter}
+            departments={departments}
+            availablePeriods={availablePeriods}
+          />
+          {filteredReports.length === 0 ? (
+            <EmptyCard text="No reports match the selected filters. When Department Leads submit period reports, they appear here for executive review." />
           ) : (
-            <div className="divide-y divide-border border border-border rounded-2xl bg-card overflow-hidden shadow-sm">
-              {filteredActions.map((act) => {
-                const isOverdue =
-                  (act.status === "pending" || act.status === "in_progress") &&
-                  act.due_at &&
-                  act.due_at < new Date().toISOString().split("T")[0]!;
-
-                return (
-                  <div
-                    key={act.id}
-                    className={`p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors ${
-                      isOverdue ? "bg-rose-500/5" : ""
-                    }`}
-                  >
-                    <div className="space-y-1.5 min-w-0 flex-1">
+            <div className="space-y-4">
+              {filteredReports.map((report) => (
+                <div
+                  key={report.id}
+                  className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-4"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border pb-3">
+                    <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-sm text-foreground">{act.description}</span>
-                        <Badge status={act.status} />
-                        {isOverdue && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300">
-                            Overdue
-                          </span>
-                        )}
+                        <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-primary/10 text-primary">
+                          {report.reference}
+                        </span>
+                        <h4 className="font-bold text-base text-foreground">{report.title}</h4>
+                        <Badge status={report.status} />
                       </div>
-                      <p className="text-xs text-muted-foreground">
-                        Assigned to:{" "}
-                        <strong className="text-foreground">{act.assignee_name}</strong>
-                        {act.report_title ? ` · From report: "${act.report_title}"` : ""}
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Submitted by: <strong>{report.author_name ?? "—"}</strong> (
+                        {report.author_position ?? "—"}) · Dept: {report.department_code} · Period:{" "}
+                        {report.period_label}
                       </p>
-                      {act.resolution_note && (
-                        <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
-                          Resolution: {act.resolution_note}
-                        </p>
-                      )}
                     </div>
-
-                    <div className="flex items-center gap-3 shrink-0">
-                      {act.due_at && (
-                        <div className="text-right text-xs">
-                          <span className="text-muted-foreground block text-[11px]">Due Date</span>
-                          <span
-                            className={`font-semibold ${
-                              isOverdue ? "text-rose-600 dark:text-rose-400" : "text-foreground"
-                            }`}
-                          >
-                            {new Date(act.due_at).toLocaleDateString()}
-                          </span>
-                        </div>
-                      )}
-
-                      {act.status !== "closed" && (
-                        <SecondaryButton onClick={() => handleCloseAction(act.id)} disabled={busy}>
-                          <CheckCheck className="w-3.5 h-3.5" />
-                          Close Action
-                        </SecondaryButton>
-                      )}
-                    </div>
+                    <span className="text-xs text-muted-foreground shrink-0">
+                      {new Date(report.created_at).toLocaleDateString()}
+                    </span>
                   </div>
-                );
-              })}
+
+                  <div className="space-y-3 text-sm">
+                    <Field label="Executive Summary" value={report.executive_summary} />
+                    {report.key_achievements && (
+                      <Field label="Key Achievements" value={report.key_achievements} />
+                    )}
+                    {report.challenges && (
+                      <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                        <p className="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 mb-1 flex items-center gap-1.5">
+                          <AlertTriangle className="w-3.5 h-3.5" /> Challenges & Bottlenecks
+                        </p>
+                        <p className="text-amber-900 dark:text-amber-100 whitespace-pre-wrap text-xs">
+                          {report.challenges}
+                        </p>
+                      </div>
+                    )}
+                    {report.resource_needs && (
+                      <Field
+                        label="Resource Needs & Support Required"
+                        value={report.resource_needs}
+                      />
+                    )}
+                    {report.feedback && (
+                      <div className="p-3 rounded-lg bg-muted/40 border border-border/50">
+                        <p className="text-xs font-semibold text-muted-foreground mb-0.5">
+                          Your Previous Feedback
+                        </p>
+                        <p className="text-foreground text-xs whitespace-pre-wrap">
+                          {report.feedback}
+                        </p>
+                      </div>
+                    )}
+                    {report.source_report_ids && report.source_report_ids.length > 0 && (
+                      <p className="text-xs text-muted-foreground">
+                        Consolidated from{" "}
+                        <strong className="text-foreground">
+                          {report.source_report_ids.length}
+                        </strong>{" "}
+                        source operational reports.
+                      </p>
+                    )}
+                  </div>
+
+                  {report.status === "submitted" && (
+                    <div className="pt-3 border-t border-border flex flex-wrap gap-2 justify-end">
+                      <SecondaryButton
+                        onClick={() => {
+                          setSelectedReport(report);
+                          setReviewModalMode("return");
+                        }}
+                        disabled={busy}
+                      >
+                        <RotateCcw className="w-4 h-4" />
+                        Request Changes
+                      </SecondaryButton>
+                      <SecondaryButton
+                        onClick={() => {
+                          setActionAssignModal(report);
+                          setActionAssignee(report.author_staff_id);
+                        }}
+                        disabled={busy}
+                      >
+                        <Target className="w-4 h-4" />
+                        Assign Follow-up
+                      </SecondaryButton>
+                      <PrimaryButton
+                        onClick={() => {
+                          setSelectedReport(report);
+                          setReviewModalMode("accept");
+                        }}
+                        disabled={busy}
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        Review & Accept
+                      </PrimaryButton>
+                    </div>
+                  )}
+
+                  {report.status === "changes_requested" && (
+                    <div className="pt-3 border-t border-border text-xs text-amber-700 dark:text-amber-400">
+                      Returned for correction — the Department Lead can revise and resubmit.
+                    </div>
+                  )}
+                </div>
+              ))}
             </div>
           )}
         </div>
       )}
 
-      {/* ── TAB 5: CHALLENGES & ESCALATIONS FEED ────────────────────── */}
+      {/* SECTION 4: EXECUTIVE TASKS */}
+      {activeTab === "tasks" && (
+        <div className="space-y-4">
+          <SectionHeader
+            title="Executive Tasks & Assignments"
+            count={actions.length}
+            hint="Assign priorities, responsibilities, and deadlines to Department Leads; monitor pending, completed, and overdue work"
+          />
+          <ExecutiveActionsList
+            actions={actions}
+            busy={busy}
+            onAssign={() => void loadDashboardData()}
+            onClose={handleCloseAction}
+          />
+        </div>
+      )}
+
+      {/* SECTION 5: ESCALATIONS & DECISIONS */}
       {activeTab === "escalations" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-              Departmental Operational Bottlenecks &amp; Escalations ({escalations.length})
-            </h3>
-          </div>
-
-          {escalations.length === 0 ? (
-            <div className="p-12 text-center border border-dashed border-border rounded-2xl bg-card space-y-2">
-              <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
-              <p className="text-sm font-semibold text-foreground">
-                No active operational bottlenecks flagged in reports.
-              </p>
-            </div>
+          <SectionHeader
+            title="Departmental Escalations & Executive Decisions"
+            count={filteredEscalations.length}
+            hint="Departmental challenges awaiting executive direction; provide feedback and track resolution"
+          />
+          <FilterBar
+            deptFilter={deptFilter}
+            setDeptFilter={setDeptFilter}
+            periodFilter={periodFilter}
+            setPeriodFilter={setPeriodFilter}
+            departments={departments}
+            availablePeriods={availablePeriods}
+          />
+          {filteredEscalations.length === 0 ? (
+            <EmptyCard text="No departmental challenges flagged in the selected period. Escalations reported by Department Leads will appear here." />
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {escalations.map((esc) => (
+              {filteredEscalations.map((esc) => (
                 <div
                   key={esc.id}
                   className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-3 flex flex-col justify-between"
@@ -1035,8 +996,24 @@ export function ExecutiveDepartmentDashboard({
                     <div className="p-3 rounded-lg bg-muted/40 text-xs text-foreground whitespace-pre-wrap leading-relaxed border border-border/50">
                       {esc.challenges}
                     </div>
+                    {esc.resourceNeeds && (
+                      <p className="text-xs text-muted-foreground">
+                        <span className="font-semibold">Resource needs:</span> {esc.resourceNeeds}
+                      </p>
+                    )}
+                    <div className="flex items-center gap-2 text-xs">
+                      <Badge status={esc.reportStatus} />
+                      {esc.hasOpenAction ? (
+                        <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+                          Follow-up assigned
+                        </span>
+                      ) : (
+                        <span className="text-amber-700 dark:text-amber-400 font-medium">
+                          Awaiting executive direction
+                        </span>
+                      )}
+                    </div>
                   </div>
-
                   <div className="pt-2 flex justify-end">
                     <PrimaryButton
                       onClick={() => {
@@ -1044,7 +1021,7 @@ export function ExecutiveDepartmentDashboard({
                         if (rep) {
                           setActionAssignModal(rep);
                           setActionAssignee(rep.author_staff_id);
-                          setActionDesc(`Address challenge: ${esc.challenges.slice(0, 120)}...`);
+                          setActionDesc(`Address escalation: ${esc.challenges.slice(0, 120)}…`);
                         }
                       }}
                     >
@@ -1059,130 +1036,141 @@ export function ExecutiveDepartmentDashboard({
         </div>
       )}
 
-      {/* ── TAB 6: DIRECT REPORTING ROUTES AUTHORIZATION ───────────── */}
-      {activeTab === "direct-routes" && (
+      {/* SECTION 6: ORGANIZATIONAL REPORTS */}
+      {activeTab === "org-reports" && (
         <div className="space-y-4">
-          <div className="p-4 rounded-xl border border-border bg-muted/30 text-xs text-muted-foreground space-y-1">
-            <h4 className="font-bold text-foreground text-sm flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-primary" />
-              Executive Direct Reporting Boundary Rule
-            </h4>
+          <SectionHeader
+            title="Organizational Reports"
+            count={orgReportRows.length}
+            hint="Consolidated performance and operational report across all authorized departments — generated from actual EMIS records"
+          />
+          <div className="flex items-center justify-end gap-2">
+            <SecondaryButton onClick={exportOrgReport} disabled={orgReportRows.length === 0}>
+              <Download className="w-4 h-4" />
+              Export Consolidated Report (CSV)
+            </SecondaryButton>
+          </div>
+          {orgReportRows.length === 0 ? (
+            <EmptyCard text="No departmental data available yet. Once departments are configured and reports flow in, a consolidated organizational report is generated here." />
+          ) : (
+            <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-sm">
+              <table className="w-full text-sm">
+                <thead className="bg-muted/40 text-xs uppercase tracking-wider text-muted-foreground">
+                  <tr>
+                    <th className="text-left font-bold px-3 py-2.5">Department</th>
+                    <th className="text-left font-bold px-3 py-2.5">Lead</th>
+                    <th className="text-center font-bold px-3 py-2.5">Exec Route</th>
+                    <th className="text-left font-bold px-3 py-2.5">Latest Report</th>
+                    <th className="text-center font-bold px-3 py-2.5">Pending</th>
+                    <th className="text-center font-bold px-3 py-2.5">Reviewed</th>
+                    <th className="text-center font-bold px-3 py-2.5">Open</th>
+                    <th className="text-center font-bold px-3 py-2.5">Overdue</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {orgReportRows.map((r) => (
+                    <tr key={r.code} className="hover:bg-muted/20">
+                      <td className="px-3 py-3">
+                        <div className="font-semibold text-foreground">{r.name}</div>
+                        <div className="text-[11px] text-muted-foreground font-mono">{r.code}</div>
+                      </td>
+                      <td className="px-3 py-3">
+                        <div className="text-foreground">{r.leadName}</div>
+                        <div className="text-[11px] text-muted-foreground">{r.leadPosition}</div>
+                      </td>
+                      <td className="px-3 py-3 text-center">
+                        {r.hasExecRoute ? (
+                          <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                            Yes
+                          </span>
+                        ) : (
+                          <span className="text-amber-600 dark:text-amber-400">No</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-3">
+                        <div className="text-foreground">{r.latestReportPeriod}</div>
+                        <div className="text-[11px]">
+                          <Badge status={String(r.latestReportStatus)} />
+                        </div>
+                      </td>
+                      <td className="px-3 py-3 text-center">
+                        <span
+                          className={
+                            r.pendingReports > 0
+                              ? "font-bold text-blue-600 dark:text-blue-400"
+                              : "text-muted-foreground"
+                          }
+                        >
+                          {r.pendingReports}
+                        </span>
+                      </td>
+                      <td className="px-3 py-3 text-center">
+                        <span
+                          className={
+                            r.reviewedReports > 0
+                              ? "font-bold text-emerald-600 dark:text-emerald-400"
+                              : "text-muted-foreground"
+                          }
+                        >
+                          {r.reviewedReports}
+                        </span>
+                      </td>
+                      <td className="px-3 py-3 text-center">
+                        <span
+                          className={
+                            r.openActions > 0
+                              ? "font-bold text-amber-600 dark:text-amber-400"
+                              : "text-muted-foreground"
+                          }
+                        >
+                          {r.openActions}
+                        </span>
+                      </td>
+                      <td className="px-3 py-3 text-center">
+                        <span
+                          className={
+                            r.overdueActions > 0
+                              ? "font-bold text-rose-600 dark:text-rose-400"
+                              : "text-muted-foreground"
+                          }
+                        >
+                          {r.overdueActions}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <div className="p-4 rounded-xl border border-border bg-muted/30 text-xs text-muted-foreground">
             <p>
-              By default, functional Leads report exclusively to their designated Department Lead
-              (e.g., Technical, Learner Engagement, and ICT Leads report to the VLC Lead). Team
-              Leads may only submit directly to the Executive Lead when an explicit authorized route
-              is configured by the Super Admin in the Reporting Relationships console.
+              Generated live from actual EMIS records — no fictional departments, leads, or figures.
+              Reflects the departments and reporting relationships configured by Super Admin.
             </p>
           </div>
-
-          <div className="divide-y divide-border border border-border rounded-2xl bg-card overflow-hidden shadow-sm">
-            {directRoutes.map((route) => (
-              <div
-                key={route.id}
-                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-              >
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-sm text-foreground">{route.staffName}</span>
-                    <span className="text-muted-foreground font-mono">({route.staffId})</span>
-                    {route.isAuthorized ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
-                        Direct Route Authorized
-                      </span>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-muted text-muted-foreground">
-                        Standard Hierarchy
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-muted-foreground mt-0.5">
-                    {route.position} · {route.departmentName} ({route.departmentCode})
-                  </p>
-                  <p className="text-[11px] text-muted-foreground italic mt-0.5">{route.notes}</p>
-                </div>
-
-                <div className="shrink-0 text-right">
-                  {route.isAuthorized ? (
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                      Permitted to submit directly to CEO
-                    </span>
-                  ) : (
-                    <span className="text-muted-foreground">
-                      Submissions route through Department Lead
-                    </span>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
       )}
 
-      {/* ── TAB 7: REVIEW DECISION HISTORY ────────────────────────── */}
-      {activeTab === "history" && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
-              Executive Review &amp; Decision History ({reports.length})
-            </h3>
-          </div>
-
-          <div className="divide-y divide-border border border-border rounded-2xl bg-card overflow-hidden shadow-sm">
-            {reports.map((report) => (
-              <div key={report.id} className="p-4 sm:p-5 space-y-2">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-primary">
-                      {report.reference}
-                    </span>
-                    <span className="font-bold text-sm text-foreground">{report.title}</span>
-                    <Badge status={report.status} />
-                  </div>
-                  <span className="text-xs text-muted-foreground">
-                    {new Date(report.created_at).toLocaleString()}
-                  </span>
-                </div>
-
-                <p className="text-xs text-muted-foreground">
-                  Department: <strong>{report.department_code}</strong> · Author:{" "}
-                  <strong>{report.author_name}</strong> ({report.author_position}) · Period:{" "}
-                  {report.period_label}
-                </p>
-
-                {report.feedback && (
-                  <div className="p-2.5 rounded-lg bg-muted/40 text-xs text-foreground border border-border/50">
-                    <span className="font-semibold text-muted-foreground block mb-0.5">
-                      Review Decision Note:
-                    </span>
-                    {report.feedback}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* ── MODAL: Review & Decision (Accept / Return) ────────────── */}
+      {/* MODAL: Review & Decision */}
       {reviewModalMode && selectedReport && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
           <div className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl p-6 space-y-4">
             <div className="space-y-1">
               <h4 className="text-base font-bold text-foreground">
                 {reviewModalMode === "accept"
-                  ? `Review and Accept Report: ${selectedReport.title}`
-                  : `Request Changes on Report: ${selectedReport.title}`}
+                  ? `Review and Accept: ${selectedReport.title}`
+                  : `Request Changes: ${selectedReport.title}`}
               </h4>
               <p className="text-xs text-muted-foreground">
                 {reviewModalMode === "accept"
-                  ? "Record your executive acceptance. You may provide optional feedback or commendations."
-                  : "Specify required corrections or additions. The department lead will be notified to revise and resubmit."}
+                  ? "Record your executive acceptance. Feedback is optional."
+                  : "Specify required corrections. The Department Lead will be notified to revise and resubmit."}
               </p>
             </div>
-
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-muted-foreground">
-                Executive Feedback &amp; Decision Notes{" "}
+                Executive Feedback & Decision Notes{" "}
                 {reviewModalMode === "return" ? "(Required)" : "(Optional)"}
               </label>
               <textarea
@@ -1190,14 +1178,13 @@ export function ExecutiveDepartmentDashboard({
                 className="w-full border border-input rounded-xl px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none"
                 placeholder={
                   reviewModalMode === "return"
-                    ? "Explain what information requires correction or expansion..."
-                    : "Add optional feedback for the department lead..."
+                    ? "Explain what requires correction or expansion…"
+                    : "Add optional feedback for the Department Lead…"
                 }
                 value={feedbackText}
                 onChange={(e) => setFeedbackText(e.target.value)}
               />
             </div>
-
             <div className="flex gap-2 justify-end pt-2">
               <SecondaryButton
                 onClick={() => {
@@ -1227,32 +1214,31 @@ export function ExecutiveDepartmentDashboard({
         </div>
       )}
 
-      {/* ── MODAL: Assign Executive Follow-up Action ──────────────── */}
+      {/* MODAL: Assign Follow-up Action */}
       {actionAssignModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
           <div className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl p-6 space-y-4">
             <div className="space-y-1">
               <h4 className="text-base font-bold text-foreground">
-                Assign Executive Follow-Up Action
+                Assign Executive Follow-Up Task
               </h4>
               <p className="text-xs text-muted-foreground">
                 From report: <strong>{actionAssignModal.title}</strong> (
                 {actionAssignModal.reference})
               </p>
             </div>
-
             <div className="space-y-3 text-sm">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-muted-foreground">
-                    Assignee (Responsible Lead) *
+                    Responsible Lead *
                   </label>
                   <select
                     className="w-full border border-input rounded-xl px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-primary/20"
                     value={actionAssignee}
                     onChange={(e) => setActionAssignee(e.target.value)}
                   >
-                    <option value="">Select responsible lead...</option>
+                    <option value="">Select a Lead…</option>
                     {staffList.map((s) => (
                       <option key={s.staff_id} value={s.staff_id}>
                         {s.full_name} — {s.position}
@@ -1260,7 +1246,6 @@ export function ExecutiveDepartmentDashboard({
                     ))}
                   </select>
                 </div>
-
                 <div className="space-y-1">
                   <label className="text-xs font-medium text-muted-foreground">Due Date</label>
                   <input
@@ -1271,21 +1256,19 @@ export function ExecutiveDepartmentDashboard({
                   />
                 </div>
               </div>
-
               <div className="space-y-1">
                 <label className="text-xs font-medium text-muted-foreground">
-                  Action Description &amp; Instructions *
+                  Action Description & Instructions *
                 </label>
                 <textarea
                   rows={4}
                   className="w-full border border-input rounded-xl px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-primary/20 resize-none"
-                  placeholder="Describe the required follow-up action and expected outcomes..."
+                  placeholder="Describe the required follow-up action and expected outcomes…"
                   value={actionDesc}
                   onChange={(e) => setActionDesc(e.target.value)}
                 />
               </div>
             </div>
-
             <div className="flex gap-2 justify-end pt-2">
               <SecondaryButton
                 onClick={() => {
@@ -1300,7 +1283,7 @@ export function ExecutiveDepartmentDashboard({
               </SecondaryButton>
               <PrimaryButton onClick={handleAssignActionSubmit} disabled={busy}>
                 <Send className="w-4 h-4" />
-                Assign Action
+                Assign Task
               </PrimaryButton>
             </div>
           </div>
