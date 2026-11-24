@@ -271,7 +271,11 @@ export function resolveLauncherModules(
 ): LauncherModule[] {
   const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance-");
   const isHRContext = activeTab === "hr-module" || activeTab.startsWith("hr-");
-  const isExecContext = activeTab === "executive-dashboard" || activeTab.startsWith("exec-");
+  const isExecContext =
+    activeTab === "executive-dashboard" ||
+    activeTab.startsWith("exec-") ||
+    role === "executive_director" ||
+    role === "board";
   const isSuperAdmin = role === "system_admin" || role === "platform_admin";
 
   if (isHRContext) {

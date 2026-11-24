@@ -133,13 +133,42 @@ function ShellWithAuth() {
               )}
 
             {/* Operational Dashboards for Assigned Staff Roles */}
-            {activeTab === "executive-dashboard" && <ExecutiveDepartmentDashboard />}
+            {(activeTab === "executive-dashboard" ||
+              activeTab.startsWith("exec-") ||
+              (activeTab === "dashboard" &&
+                (currentUser.role === "executive_director" || role === "executive_director"))) && (
+              <ExecutiveDepartmentDashboard
+                activeSection={
+                  activeTab === "exec-leads"
+                    ? "departments"
+                    : activeTab === "exec-reports"
+                      ? "submissions"
+                      : activeTab === "exec-tasks"
+                        ? "tasks"
+                        : activeTab === "exec-escalations"
+                          ? "escalations"
+                          : activeTab === "exec-org-reports"
+                            ? "org-reports"
+                            : "overview"
+                }
+                onSectionChange={(sec) => {
+                  const map: Record<string, string> = {
+                    overview: "exec-overview",
+                    departments: "exec-leads",
+                    submissions: "exec-reports",
+                    tasks: "exec-tasks",
+                    escalations: "exec-escalations",
+                    "org-reports": "exec-org-reports",
+                  };
+                  setActiveTab(map[sec] ?? "exec-overview");
+                }}
+              />
+            )}
             {activeTab === "dashboard" &&
-              (currentUser.role === "executive_director" || role === "executive_director" ? (
-                <ExecutiveDepartmentDashboard />
-              ) : (
+              currentUser.role !== "executive_director" &&
+              role !== "executive_director" && (
                 <ExecutiveDashboard onNavigate={(t: string) => setActiveTab(t)} />
-              ))}
+              )}
             {activeTab === "emis-workflows" && (
               <EMISWorkflowsDashboard onNavigate={(t: string) => setActiveTab(t)} />
             )}

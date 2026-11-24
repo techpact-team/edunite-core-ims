@@ -37,7 +37,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useIMS } from "../ims-context";
-import { PageHeader, SubTabs, PrimaryButton, SecondaryButton } from "./ui-primitives";
+import { PageHeader, PrimaryButton, SecondaryButton } from "./ui-primitives";
 import type { ExecutiveReport, ExecutiveAction } from "../types/reporting-framework";
 import {
   Badge,
@@ -73,12 +73,28 @@ interface DepartmentLeadSummary {
   overdueActionCount: number;
 }
 
-export function ExecutiveDepartmentDashboard() {
+export interface ExecutiveDepartmentDashboardProps {
+  activeSection?: "overview" | "departments" | "submissions" | "tasks" | "escalations" | "org-reports";
+  onSectionChange?: (section: "overview" | "departments" | "submissions" | "tasks" | "escalations" | "org-reports") => void;
+}
+
+export function ExecutiveDepartmentDashboard({
+  activeSection,
+  onSectionChange,
+}: ExecutiveDepartmentDashboardProps = {}) {
   const { currentUser } = useIMS();
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<string>("overview");
+  const [internalTab, setInternalTab] = useState<string>("overview");
+  const activeTab = activeSection ?? internalTab;
+  const setActiveTab = useCallback(
+    (tab: string) => {
+      setInternalTab(tab);
+      onSectionChange?.(tab as any);
+    },
+    [onSectionChange],
+  );
 
   const [reports, setReports] = useState<ExecutiveReport[]>([]);
   const [actions, setActions] = useState<ExecutiveAction[]>([]);
@@ -531,7 +547,7 @@ export function ExecutiveDepartmentDashboard() {
         />
       </div>
 
-      <SubTabs tabs={tabs} active={activeTab} onChange={setActiveTab} />
+      {/* Horizontal SubTabs removed: Navigation is driven exclusively via the Application Launcher */}
 
       {/* SECTION 1: OVERVIEW */}
       {activeTab === "overview" && (

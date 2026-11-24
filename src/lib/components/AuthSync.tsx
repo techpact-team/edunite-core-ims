@@ -30,9 +30,10 @@ export function defaultTabForRole(
       return "super-admin";
     case "executive_director":
     case "executive-dashboard":
+    case "exec-overview":
     case "board":
     case "executive_support":
-      return "executive-dashboard";
+      return "exec-overview";
     case "hr_admin":
     case "hr-module":
       return "hr-module";

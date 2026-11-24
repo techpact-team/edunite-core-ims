@@ -286,8 +286,7 @@ export function IMSNavbar({
             </div>
 
             {/* Executive shared utility controls: My Profile + Policies (shared org resources).
-                The Executive Lead does not get the cube Applications popup — they work from the
-                six-section Executive Lead Dashboard. Notifications stays on the bell above. */}
+                Notifications stays on the bell above. Cube launcher provides the 6 executive sections. */}
             {isExecutiveRole && (
               <>
                 <button
@@ -335,7 +334,11 @@ export function IMSNavbar({
                   >
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-sm font-bold text-foreground">
-                        {isFinanceContext ? "Finance Applications" : "Applications"}
+                        {isFinanceContext
+                          ? "Finance Applications"
+                          : isExecutiveRole
+                            ? "Executive Applications"
+                            : "Applications"}
                       </span>
                       <button
                         onClick={() => setLauncherOpen(false)}
