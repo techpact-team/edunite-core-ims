@@ -94,17 +94,17 @@ export function StaffAttendanceTab() {
   }, [loadExisting]);
 
   useEffect(() => {
-    if (!staffId) return;
+    if (!effectiveStaffId) return;
     supabase
       .from("emis_attendance_records")
       .select("*")
-      .eq("staff_id", staffId)
+      .eq("staff_id", effectiveStaffId)
       .order("attendance_date", { ascending: false })
       .limit(15)
       .then(({ data }) => {
         if (data) setHistory(data as AttendanceRecord[]);
       });
-  }, [staffId, success]);
+  }, [effectiveStaffId, success]);
 
   async function handleSubmit() {
     setError("");
@@ -124,7 +124,7 @@ export function StaffAttendanceTab() {
     setBusy(true);
     try {
       const payload = {
-        staff_id: staffId,
+        staff_id: effectiveStaffId,
         attendance_date: date,
         record_type: "daily_signin",
         source_note: remarks || `Time In: ${timeIn}, Time Out: ${timeOut || "—"}`,
@@ -132,7 +132,7 @@ export function StaffAttendanceTab() {
         time_out: timeOut || null,
         status: "submitted",
         signature_data: signature,
-        recorded_by_staff_id: staffId,
+        recorded_by_staff_id: effectiveStaffId,
       };
       let result;
       if (existing?.attendance_id) {
@@ -162,7 +162,7 @@ export function StaffAttendanceTab() {
     setBusy(true);
     try {
       const payload = {
-        staff_id: staffId,
+        staff_id: effectiveStaffId,
         attendance_date: date,
         record_type: "daily_signin",
         source_note: remarks || `Draft — Time In: ${timeIn}`,
@@ -170,7 +170,7 @@ export function StaffAttendanceTab() {
         time_out: timeOut || null,
         status: "draft",
         signature_data: signature,
-        recorded_by_staff_id: staffId,
+        recorded_by_staff_id: effectiveStaffId,
       };
       let result;
       if (existing?.attendance_id) {
@@ -247,7 +247,7 @@ export function StaffAttendanceTab() {
           <div className="space-y-1">
             <label className="text-xs font-semibold text-muted-foreground">Staff ID</label>
             <div className="h-10 rounded-lg bg-muted/50 border border-border/80 px-3 flex items-center text-sm text-foreground">
-              {staffId || "—"}
+              {effectiveStaffId || "—"}
             </div>
           </div>
           <div className="space-y-1">
