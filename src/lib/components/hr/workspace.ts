@@ -79,7 +79,7 @@ export interface Workspace {
   }[];
 }
 export async function loadWorkspace() {
-  const { data, error } = await supabase.rpc("emis_hr_workspace");
+  const { data, error } = await (supabase.rpc as any)("emis_hr_workspace");
   if (error) throw error;
   return data as unknown as Workspace;
 }
@@ -120,7 +120,7 @@ export const errorMessage = (err: unknown) =>
     ? String(err.message)
     : "The request failed. Try again.";
 export async function downloadDocument(id: string) {
-  const { data, error } = await supabase.rpc("emis_hr_document", { p_id: id });
+  const { data, error } = await (supabase.rpc as any)("emis_hr_document", { p_id: id });
   if (error) throw error;
   if (!data) throw new Error("Document unavailable.");
   const file = data as { filename: string; content: string };

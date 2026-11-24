@@ -25,9 +25,8 @@ export function AdminSettingsModule() {
           icon={ShieldCheck}
         />
         <InfoCallout tone="danger" icon={AlertTriangle}>
-          Access denied. Only a Super Admin may access the Settings &
-          Administration centre. System administration is kept separate from business approval
-          authority.
+          Access denied. Only a Super Admin may access the Settings & Administration centre. System
+          administration is kept separate from business approval authority.
         </InfoCallout>
       </div>
     );

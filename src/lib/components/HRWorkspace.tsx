@@ -41,7 +41,10 @@ function Dashboard() {
     setError("");
     setNotice("");
     try {
-      const result = await supabase.rpc("emis_hr_save", { p_action: action, p_data: payload });
+      const result = await (supabase.rpc as any)("emis_hr_save", {
+        p_action: action,
+        p_data: payload,
+      });
       if (result.error) throw result.error;
       await refresh();
       setNotice("Saved.");

@@ -29,7 +29,7 @@ export function DepartmentAccess({
               setBusy(true);
               setMessage("");
               try {
-                const { error } = await supabase.rpc("emis_hr_assign", {
+                const { error } = await (supabase.rpc as any)("emis_hr_assign", {
                   p_staff: String(v.get("staff")),
                   p_department: String(v.get("dept")),
                   p_permission: String(v.get("permission")),

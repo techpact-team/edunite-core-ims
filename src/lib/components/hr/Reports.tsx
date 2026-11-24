@@ -28,7 +28,7 @@ export function Reports({ data }: { data: Workspace }) {
     setBusy(true);
     setError("");
     try {
-      const result = await supabase.rpc("emis_hr_report", {
+      const result = await (supabase.rpc as any)("emis_hr_report", {
         p_kind: kind,
         p_from: start,
         p_to: end,

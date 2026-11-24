@@ -389,6 +389,42 @@ export type Database = {
           },
         ]
       }
+      emis_email_delivery_log: {
+        Row: {
+          category: string
+          created_at: string
+          error: string | null
+          id: string
+          provider_message_id: string | null
+          recipient: string
+          related_ref: string | null
+          status: string
+          subject: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          provider_message_id?: string | null
+          recipient: string
+          related_ref?: string | null
+          status?: string
+          subject: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          error?: string | null
+          id?: string
+          provider_message_id?: string | null
+          recipient?: string
+          related_ref?: string | null
+          status?: string
+          subject?: string
+        }
+        Relationships: []
+      }
       emis_enrollment_decisions: {
         Row: {
           application_id: string
@@ -1790,11 +1826,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      emis_hr_report: { Args: { p_kind:string; p_from:string; p_to:string; p_department:string; p_export:boolean }; Returns: Json }
-      emis_hr_workspace: { Args: never; Returns: Json }
-      emis_hr_document: { Args: { p_id: string }; Returns: Json }
-      emis_hr_save: { Args: { p_action: string; p_data: Json }; Returns: undefined }
-      emis_hr_assign: { Args: { p_staff: string; p_department: string; p_permission: string; p_enable: boolean }; Returns: undefined }
       emis_can_create_work: {
         Args: { p_category: string; p_department: string; p_region: string }
         Returns: boolean
