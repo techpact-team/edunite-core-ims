@@ -30,6 +30,15 @@ const todayISO = () => new Date().toISOString().slice(0, 10);
 
 export function StaffAttendanceTab() {
   const { currentUser } = useIMS();
+  const staffIdFromUser = currentUser.employeeId || currentUser.id;
+
+  // Editable form fields: Full Name, Staff ID (optional), Department
+  const [fullName, setFullName] = useState(currentUser.name || "");
+  const [staffIdInput, setStaffIdInput] = useState(staffIdFromUser || "");
+  const [departmentInput, setDepartmentInput] = useState(
+    currentUser.departmentId || currentUser.position || "",
+  );
+
   const [date, setDate] = useState(todayISO());
   const [timeIn, setTimeIn] = useState("");
   const [timeOut, setTimeOut] = useState("");
@@ -41,14 +50,27 @@ export function StaffAttendanceTab() {
   const [existing, setExisting] = useState<AttendanceRecord | null>(null);
   const [history, setHistory] = useState<AttendanceRecord[]>([]);
 
-  const staffId = currentUser.employeeId || currentUser.id;
+  // Update defaults when currentUser loads or changes
+  useEffect(() => {
+    if (currentUser.name && !fullName) {
+      setFullName(currentUser.name);
+    }
+    if (staffIdFromUser && !staffIdInput) {
+      setStaffIdInput(staffIdFromUser);
+    }
+    if ((currentUser.departmentId || currentUser.position) && !departmentInput) {
+      setDepartmentInput(currentUser.departmentId || currentUser.position || "");
+    }
+  }, [currentUser, staffIdFromUser]);
+
+  const effectiveStaffId = staffIdInput.trim() || staffIdFromUser || null;
 
   const loadExisting = useCallback(async () => {
-    if (!staffId) return;
+    if (!effectiveStaffId) return;
     const { data } = await supabase
       .from("emis_attendance_records")
       .select("*")
-      .eq("staff_id", staffId)
+      .eq("staff_id", effectiveStaffId)
       .eq("attendance_date", date)
       .order("created_at", { ascending: false })
       .limit(1);
@@ -65,7 +87,7 @@ export function StaffAttendanceTab() {
       setRemarks("");
       setSignature(null);
     }
-  }, [staffId, date]);
+  }, [effectiveStaffId, date]);
 
   useEffect(() => {
     loadExisting();
