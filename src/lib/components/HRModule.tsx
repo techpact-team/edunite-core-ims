@@ -34,7 +34,7 @@ import {
   RefChip,
 } from "./ui-primitives";
 
-type HRTab = "overview" | "people" | "leave" | "attendance" | "records";
+type HRTab = "overview" | "people" | "leave" | "attendance";
 
 export function HRModule() {
   const {
@@ -104,7 +104,6 @@ export function HRModule() {
     { id: "people", label: "People", icon: Users, badge: state.users.length },
     { id: "leave", label: "Leave", icon: Clock, badge: pendingLeaves },
     { id: "attendance", label: "Attendance", icon: CalendarClock },
-    { id: "records", label: "Records", icon: FileText, badge: pendingDocs },
   ];
 
   return (
@@ -281,7 +280,7 @@ export function HRModule() {
                       {pendingResponses} new form response(s) awaiting review.
                     </div>
                     <SecondaryButton
-                      onClick={() => setActiveHRTab("records")}
+                      onClick={() => setActiveHRTab("people")}
                       className="mt-3 text-base px-5 py-2"
                     >
                       View Form Responses
