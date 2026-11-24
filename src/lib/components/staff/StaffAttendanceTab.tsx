@@ -162,11 +162,14 @@ export function StaffAttendanceTab() {
         },
       });
     } catch (e: unknown) {
-      setError(
-        e && typeof e === "object" && "message" in e
-          ? `We couldn't save your attendance: ${(e as { message: string }).message}`
-          : "We couldn't save your attendance. Please try again.",
-      );
+      const rawMsg =
+        e && typeof e === "object" && "message" in e ? (e as { message: string }).message : "";
+      const friendlyMsg = rawMsg.includes("record_type_check")
+        ? "Invalid attendance record type. Please try again."
+        : rawMsg
+          ? `We couldn't save your attendance: ${rawMsg}`
+          : "We couldn't save your attendance. Please try again.";
+      setError(friendlyMsg);
     } finally {
       setBusy(false);
     }
