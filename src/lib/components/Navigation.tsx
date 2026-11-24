@@ -111,7 +111,10 @@ export function IMSNavbar({
 
   const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance-");
   const isExecutiveRole = (role as string) === "executive_director" || (role as string) === "board";
-  const isStaffDashboard = activeTab === "staff-dashboard" || activeTab === "staff-attendance" || activeTab === "staff-sow";
+  const isStaffDashboard =
+    activeTab === "staff-dashboard" ||
+    activeTab === "staff-attendance" ||
+    activeTab === "staff-sow";
 
   const modules: LauncherModule[] = resolveLauncherModules(
     activeTab,
@@ -367,7 +370,6 @@ export function IMSNavbar({
 
                   {isStaffDashboard ? (
                     <div>
-                      {/* Exact 3x2 grid matching image.png visual reference */}
                       <div className="grid grid-cols-3 gap-y-4 gap-x-2 py-2">
                         {STAFF_APPS.map((app) => {
                           const IconComp = app.icon;
@@ -406,54 +408,55 @@ export function IMSNavbar({
                   ) : (
                     <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-2.5 max-h-[60vh] overflow-y-auto pr-1">
                       {modules.map((m) => {
-                      const Icon = m.icon;
-                      const isActive =
-                        activeTab === m.id ||
-                        (m.id === "finance-overview" &&
-                          (activeTab === "finance-module" || activeTab === "finance-overview"));
-                      const hasChildren = !!m.children?.length;
-                      const isExpanded = expandedAdmin === m.id;
-                      return (
-                        <div key={m.id} className="flex flex-col items-center">
-                          <button
-                            onClick={() => {
-                              if (hasChildren) {
-                                setExpandedAdmin((cur) => (cur === m.id ? null : m.id));
-                              } else {
-                                handleSelect(m.id);
-                              }
-                            }}
-                            className={`group flex flex-col items-center gap-1.5 w-full p-2 rounded-lg transition-all ${
-                              isActive ? "bg-primary/10 ring-1 ring-primary/30" : "hover:bg-muted"
-                            }`}
-                          >
-                            <span
-                              className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shadow-sm ${m.tile}`}
+                        const Icon = m.icon;
+                        const isActive =
+                          activeTab === m.id ||
+                          (m.id === "finance-overview" &&
+                            (activeTab === "finance-module" || activeTab === "finance-overview"));
+                        const hasChildren = !!m.children?.length;
+                        const isExpanded = expandedAdmin === m.id;
+                        return (
+                          <div key={m.id} className="flex flex-col items-center">
+                            <button
+                              onClick={() => {
+                                if (hasChildren) {
+                                  setExpandedAdmin((cur) => (cur === m.id ? null : m.id));
+                                } else {
+                                  handleSelect(m.id);
+                                }
+                              }}
+                              className={`group flex flex-col items-center gap-1.5 w-full p-2 rounded-lg transition-all ${
+                                isActive ? "bg-primary/10 ring-1 ring-primary/30" : "hover:bg-muted"
+                              }`}
                             >
-                              <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
-                            </span>
-                            <span className="text-[11px] sm:text-[12px] font-medium text-foreground text-center leading-tight line-clamp-2">
-                              {m.label}
-                            </span>
-                          </button>
+                              <span
+                                className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shadow-sm ${m.tile}`}
+                              >
+                                <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
+                              </span>
+                              <span className="text-[11px] sm:text-[12px] font-medium text-foreground text-center leading-tight line-clamp-2">
+                                {m.label}
+                              </span>
+                            </button>
 
-                          {hasChildren && isExpanded && (
-                            <div className="w-full mt-1 mb-1 space-y-0.5 bg-muted/50 rounded-lg p-1.5">
-                              {m.children!.map((c: { id: string; label: string }) => (
-                                <button
-                                  key={c.id}
-                                  onClick={() => handleSelect(c.id)}
-                                  className="w-full text-left text-[11px] font-medium text-foreground hover:text-primary hover:bg-card rounded px-2 py-1.5 transition-colors"
-                                >
-                                  {c.label}
-                                </button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
+                            {hasChildren && isExpanded && (
+                              <div className="w-full mt-1 mb-1 space-y-0.5 bg-muted/50 rounded-lg p-1.5">
+                                {m.children!.map((c: { id: string; label: string }) => (
+                                  <button
+                                    key={c.id}
+                                    onClick={() => handleSelect(c.id)}
+                                    className="w-full text-left text-[11px] font-medium text-foreground hover:text-primary hover:bg-card rounded px-2 py-1.5 transition-colors"
+                                  >
+                                    {c.label}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               )}
             </div>

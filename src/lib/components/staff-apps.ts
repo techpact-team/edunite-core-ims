@@ -1,4 +1,11 @@
-import { LayoutGrid, ClipboardCheck, Briefcase, ListTodo, FileText, CalendarDays } from "lucide-react";
+import {
+  LayoutGrid,
+  ClipboardCheck,
+  Briefcase,
+  ListTodo,
+  FileText,
+  CalendarDays,
+} from "lucide-react";
 import type { StaffTab } from "./staff/StaffDashboard";
 
 export interface StaffAppItem {
