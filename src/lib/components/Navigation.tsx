@@ -31,6 +31,7 @@ import {
   Moon,
   Target,
   Clock,
+  CalendarClock,
   CreditCard,
   Banknote,
 } from "lucide-react";
@@ -143,6 +144,24 @@ const SUPER_ADMIN_APPS: LauncherModule[] = [
     label: "System Maintenance",
     icon: Wrench,
     tile: "bg-brand-teal text-white",
+  },
+];
+
+/**
+ * HR Applications catalogue for the cube launcher.
+ * Displayed when user is inside the HR module.
+ * Replaces the horizontal menu with the 4 HR applications:
+ * Overview, People, Leave, and Attendance.
+ */
+const HR_APPS: LauncherModule[] = [
+  { id: "hr-overview", label: "Overview", icon: Landmark, tile: "bg-brand-teal text-white" },
+  { id: "hr-people", label: "People", icon: Users, tile: "bg-brand-deepgreen text-white" },
+  { id: "hr-leave", label: "Leave", icon: Clock, tile: "bg-brand-orange text-white" },
+  {
+    id: "hr-attendance",
+    label: "Attendance",
+    icon: CalendarClock,
+    tile: "bg-brand-sky text-white",
   },
 ];
 
@@ -343,12 +362,13 @@ export function IMSNavbar({
   const displayName = displayNameFromEmail(effectiveEmail);
   const initials = initialsFromDisplayName(displayName);
 
-  const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance");
+  const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance-");
+  const isHRContext = activeTab === "hr-module" || activeTab.startsWith("hr-");
   const isSuperAdmin = role === "system_admin" || role === "platform_admin";
 
-  const modules: LauncherModule[] = isFinanceContext
+  const modules: LauncherModule[] = isHRContext
     ? [
-        ...FINANCE_APPS,
+        ...HR_APPS,
         isSuperAdmin
           ? {
               id: "super-admin",
@@ -358,7 +378,24 @@ export function IMSNavbar({
             }
           : { id: "dashboard", label: "All Modules", icon: Boxes, tile: "bg-slate-700 text-white" },
       ]
-    : visibleModules(role, currentUser.mealDesignation);
+    : isFinanceContext
+      ? [
+          ...FINANCE_APPS,
+          isSuperAdmin
+            ? {
+                id: "super-admin",
+                label: "System Admin",
+                icon: Boxes,
+                tile: "bg-slate-700 text-white",
+              }
+            : {
+                id: "dashboard",
+                label: "All Modules",
+                icon: Boxes,
+                tile: "bg-slate-700 text-white",
+              },
+        ]
+      : visibleModules(role, currentUser.mealDesignation);
 
   const myNotifications = state.notifications.filter(
     (n: SystemNotification) =>

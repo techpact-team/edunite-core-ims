@@ -144,7 +144,22 @@ function ShellWithAuth() {
             )}
             {activeTab === "self-service" && <EmployeeSelfService />}
             {activeTab === "policies" && <GovernanceAndReports view="policies" />}
-            {activeTab === "hr-module" && <HRModule />}
+            {(activeTab === "hr-module" || activeTab.startsWith("hr-")) && (
+              <HRModule
+                activeSubTab={
+                  activeTab === "hr-people"
+                    ? "people"
+                    : activeTab === "hr-leave"
+                      ? "leave"
+                      : activeTab === "hr-attendance"
+                        ? "attendance"
+                        : "overview"
+                }
+                onSubTabChange={(subTab: string) => {
+                  setActiveTab(subTab === "overview" ? "hr-overview" : `hr-${subTab}`);
+                }}
+              />
+            )}
             {activeTab === "hr-workspace" && <HRWorkspace />}
             {(activeTab === "finance-module" || activeTab.startsWith("finance-")) && (
               <FinanceDashboard

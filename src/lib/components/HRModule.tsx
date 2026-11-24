@@ -34,9 +34,14 @@ import {
   RefChip,
 } from "./ui-primitives";
 
-type HRTab = "overview" | "people" | "leave" | "attendance";
+export type HRTab = "overview" | "people" | "leave" | "attendance";
 
-export function HRModule() {
+interface HRModuleProps {
+  activeSubTab?: HRTab;
+  onSubTabChange?: (tab: HRTab) => void;
+}
+
+export function HRModule({ activeSubTab, onSubTabChange }: HRModuleProps = {}) {
   const {
     currentUser,
     state,
@@ -47,7 +52,12 @@ export function HRModule() {
     removeAttachment,
     attachmentsForCategory,
   } = useIMS();
-  const [activeHRTab, setActiveHRTab] = useState<HRTab>("overview");
+  const [internalTab, setInternalTab] = useState<HRTab>("overview");
+  const activeHRTab = activeSubTab ?? internalTab;
+  const setActiveHRTab = (t: HRTab) => {
+    setInternalTab(t);
+    onSubTabChange?.(t);
+  };
 
   const [docEmployeeId, setDocEmployeeId] = useState("");
   const [docTitle, setDocTitle] = useState("");
@@ -108,28 +118,6 @@ export function HRModule() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap justify-center gap-2 border-b border-border pb-4">
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            onClick={() => setActiveHRTab(t.id)}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all font-medium text-base ${
-              activeHRTab === t.id
-                ? "bg-primary text-primary-foreground shadow-sm shadow-primary/20"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
-            }`}
-          >
-            <t.icon className="w-4 h-4" />
-            <span className="font-semibold">{t.label}</span>
-            {t.badge !== undefined && t.badge > 0 && (
-              <span className="ml-2 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-primary text-primary-foreground">
-                {t.badge}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
       {activeHRTab === "overview" && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-5 gap-4">
