@@ -299,7 +299,7 @@ export function HRModule() {
                       {pendingDocs} document(s) awaiting HR review.
                     </div>
                     <SecondaryButton
-                      onClick={() => setActiveHRTab("records")}
+                      onClick={() => setActiveHRTab("people")}
                       className="mt-3 text-base px-5 py-2"
                     >
                       Review Documents
@@ -477,7 +477,7 @@ export function HRModule() {
         </SectionCard>
       )}
 
-      {activeHRTab === "records" && (
+      {activeHRTab === "people" && (
         <div className="space-y-5">
           {/* HR Form Builder (Customizer) */}
           {isHRStaff && (
@@ -488,8 +488,10 @@ export function HRModule() {
               actions={
                 <PrimaryButton
                   onClick={() => {
-                    // Navigate to records tab which now includes form builder
-                    setActiveHRTab("records");
+                    // Scroll to form builder section below
+                    document
+                      .getElementById("hr-form-builder")
+                      ?.scrollIntoView({ behavior: "smooth" });
                   }}
                 >
                   Open Form Builder
@@ -579,6 +581,7 @@ export function HRModule() {
 
           {/* HR Form Builder (embedded) */}
           <SectionCard
+            id="hr-form-builder"
             title="Custom HR Forms"
             description="Published forms available for staff submission"
             icon={FileText}

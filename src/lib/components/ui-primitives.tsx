@@ -157,6 +157,7 @@ export function SectionCard({
   children,
   className = "",
   bodyClassName = "",
+  id,
 }: {
   title?: string;
   description?: string;
@@ -165,9 +166,10 @@ export function SectionCard({
   children: React.ReactNode;
   className?: string;
   bodyClassName?: string;
+  id?: string;
 }) {
   return (
-    <div className={`bg-card border border-border rounded-xl overflow-hidden ${className}`}>
+    <div id={id} className={`bg-card border border-border rounded-xl overflow-hidden ${className}`}>
       {(title || actions) && (
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 px-4 sm:px-5 py-3.5 sm:py-4 border-b border-border">
           <div className="space-y-1 min-w-0 w-full sm:w-auto">
