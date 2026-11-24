@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useIMS } from "../../ims-context";
+import { displayNameFromEmail } from "../../display-name";
 import { CalendarClock, CheckSquare, FileText, Clock, TrendingUp, ArrowRight } from "lucide-react";
 import type { StaffTab } from "./StaffDashboard";
 
@@ -27,6 +28,7 @@ interface StaffProfile {
 export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => void }) {
   const { currentUser } = useIMS();
   const staffId = currentUser.employeeId || currentUser.id;
+  const [authEmail, setAuthEmail] = useState<string | null>(null);
   const [profile, setProfile] = useState<StaffProfile | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
   const [data, setData] = useState<OverviewData>({
@@ -36,6 +38,33 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
     sowDrafts: 0,
   });
   const [loading, setLoading] = useState(true);
+
+  // Resolve the authoritative authenticated email so the greeting always
+  // reflects the signed-in account (e.g. lusungu@... -> "Lusungu").
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getUser().then(({ data }) => {
+      if (!active) return;
+      const email = data.user?.email ?? null;
+      if (email) setAuthEmail(email);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
+      const email = session?.user?.email ?? null;
+      if (email) setAuthEmail(email);
+      else setAuthEmail(null);
+    });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
+
+  // Prefer the verified official staff name; fall back to the email-derived
+  // display name (e.g. "Lusungu") so the greeting is never blank or stale.
+  const displayName =
+    profile?.full_name?.trim() ||
+    (authEmail ? displayNameFromEmail(authEmail) : currentUser.name) ||
+    "there";
 
   useEffect(() => {
     if (!staffId) {
@@ -149,23 +178,18 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
 
   return (
     <div className="space-y-5">
-      {/* Greeting — real linked staff profile only */}
+      {/* Greeting — verified staff name, or email-derived display name */}
       <div className="rounded-xl border border-border bg-gradient-to-br from-brand/5 to-brand-cyan/5 p-5">
-        {profile ? (
-          <>
-            <h2 className="text-xl font-extrabold text-foreground">Welcome, {profile.full_name}</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              {profile.position || "Staff"}
-              {profile.department_name ? ` · ${profile.department_name}` : ""}
-              {` · ${profile.staff_id}`}
-            </p>
-          </>
-        ) : loadingProfile ? (
+        {loadingProfile ? (
           <h2 className="text-xl font-extrabold text-foreground">Loading your profile…</h2>
         ) : (
           <>
-            <h2 className="text-xl font-extrabold text-foreground">Welcome</h2>
-            <p className="text-sm text-muted-foreground mt-1">No staff profile linked yet.</p>
+            <h2 className="text-xl font-extrabold text-foreground">Welcome, {displayName}</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              {profile?.position || "Staff"}
+              {profile?.department_name ? ` · ${profile.department_name}` : ""}
+              {profile?.staff_id ? ` · ${profile.staff_id}` : ""}
+            </p>
           </>
         )}
       </div>
