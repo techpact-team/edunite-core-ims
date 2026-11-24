@@ -39,7 +39,26 @@ interface WorkPlanDraft {
 
 export function StaffScopeOfWorkTab() {
   const { currentUser } = useIMS();
-  const staffId = currentUser.employeeId || currentUser.id;
+  // Resolve real text staff_id from auth binding, not the auth UUID
+  const [staffId, setStaffId] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const { data: authData } = await supabase.auth.getUser();
+      const authUid = authData.user?.id;
+      if (!authUid || !active) return;
+      const { data: binding } = await supabase
+        .from("emis_staff_auth_bindings")
+        .select("staff_id")
+        .eq("auth_user_id", authUid)
+        .eq("is_active", true)
+        .maybeSingle();
+      if (active && binding?.staff_id) setStaffId(binding.staff_id as string);
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
   const [sowList, setSowList] = useState<SoWRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -126,7 +145,7 @@ export function StaffScopeOfWorkTab() {
       await loadSoW();
       void notifyStaffSubmissionFn({
         data: {
-          staffId: currentUser.employeeId || currentUser.id,
+          staffId: staffId ?? "",
           kind: "operational_report",
           summary: `Work plan submitted: ${draft.title.trim()}`,
         },

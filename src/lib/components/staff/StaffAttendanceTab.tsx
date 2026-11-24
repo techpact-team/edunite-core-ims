@@ -31,7 +31,35 @@ const todayISO = () => new Date().toISOString().slice(0, 10);
 
 export function StaffAttendanceTab() {
   const { currentUser } = useIMS();
-  const staffIdFromUser = currentUser.employeeId || currentUser.id;
+
+  // Resolve the real staff_id (text key like "D01", "STF-005") from the
+  // emis_staff_auth_bindings table using the authenticated user's UUID.
+  // currentUser.id is the auth UUID; the FK on emis_attendance_records.staff_id
+  // references the text staff_id column in emis_staff — not the UUID.
+  const [resolvedStaffId, setResolvedStaffId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const { data: authData } = await supabase.auth.getUser();
+      const authUid = authData.user?.id;
+      if (!authUid || !active) return;
+      const { data: binding } = await supabase
+        .from("emis_staff_auth_bindings")
+        .select("staff_id")
+        .eq("auth_user_id", authUid)
+        .eq("is_active", true)
+        .maybeSingle();
+      if (active && binding?.staff_id) {
+        setResolvedStaffId(binding.staff_id as string);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const staffIdFromUser = resolvedStaffId || currentUser.employeeId || null;
 
   // Editable form fields: Full Name, Staff ID (optional), Department
   const [fullName, setFullName] = useState(currentUser.name || "");
@@ -51,7 +79,7 @@ export function StaffAttendanceTab() {
   const [existing, setExisting] = useState<AttendanceRecord | null>(null);
   const [history, setHistory] = useState<AttendanceRecord[]>([]);
 
-  // Update defaults when currentUser loads or changes
+  // Update defaults when resolvedStaffId / currentUser loads or changes
   useEffect(() => {
     if (currentUser.name && !fullName) {
       setFullName(currentUser.name);
@@ -62,7 +90,7 @@ export function StaffAttendanceTab() {
     if ((currentUser.departmentId || currentUser.position) && !departmentInput) {
       setDepartmentInput(currentUser.departmentId || currentUser.position || "");
     }
-  }, [currentUser, staffIdFromUser]);
+  }, [currentUser, staffIdFromUser, fullName, staffIdInput, departmentInput]);
 
   const effectiveStaffId = staffIdInput.trim() || staffIdFromUser || null;
 
@@ -156,7 +184,7 @@ export function StaffAttendanceTab() {
       // Fire-and-forget email + in-app notifications to staff and HR Lead
       void notifyStaffSubmissionFn({
         data: {
-          staffId: effectiveStaffId,
+          staffId: effectiveStaffId ?? "",
           kind: "attendance",
           summary: `${fullName.trim()} submitted attendance for ${date} (Time In: ${timeIn}, Time Out: ${timeOut || "—"}).`,
         },

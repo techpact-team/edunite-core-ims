@@ -43,7 +43,26 @@ function label(s: string) {
 
 export function StaffLeaveTab() {
   const { currentUser } = useIMS();
-  const staffId = currentUser.employeeId || currentUser.id;
+  // Resolve real text staff_id from auth binding, not the auth UUID
+  const [staffId, setStaffId] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const { data: authData } = await supabase.auth.getUser();
+      const authUid = authData.user?.id;
+      if (!authUid || !active) return;
+      const { data: binding } = await supabase
+        .from("emis_staff_auth_bindings")
+        .select("staff_id")
+        .eq("auth_user_id", authUid)
+        .eq("is_active", true)
+        .maybeSingle();
+      if (active && binding?.staff_id) setStaffId(binding.staff_id as string);
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const [leaveType, setLeaveType] = useState<string>(LEAVE_TYPES[0] ?? "Annual Leave");
   const [startDate, setStartDate] = useState("");
@@ -149,7 +168,7 @@ export function StaffLeaveTab() {
         end_date: endDate,
         employee_note: reason.trim(),
         status: "pending",
-        staff_id: staffId,
+        staff_id: staffId ?? "",
       });
       if (res.error) {
         setErr("Your leave request couldn't be submitted. Please try again.");
@@ -161,7 +180,7 @@ export function StaffLeaveTab() {
         void loadHistory();
         void notifyStaffSubmissionFn({
           data: {
-            staffId,
+            staffId: staffId ?? "",
             kind: "leave",
             summary: `Leave request (${leaveType}) for ${startDate} to ${endDate}: ${reason.trim().slice(0, 120)}`,
           },
@@ -184,7 +203,7 @@ export function StaffLeaveTab() {
     setBusy(true);
     try {
       const res = await supabase.from("emis_hr_requests").insert({
-        staff_id: staffId,
+        staff_id: staffId ?? "",
         request_type: hrType,
         subject: hrSubject.trim(),
         description: hrDesc.trim(),
@@ -199,7 +218,7 @@ export function StaffLeaveTab() {
         void loadHistory();
         void notifyStaffSubmissionFn({
           data: {
-            staffId,
+            staffId: staffId ?? "",
             kind: "hr_request",
             summary: `HR request (${hrType}): ${hrSubject.trim()}`,
           },
