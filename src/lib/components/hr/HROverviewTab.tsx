@@ -1,13 +1,23 @@
 import React from "react";
-import { Users, Calendar, Clock, Award, FileText, CheckCircle, ChevronRight, FolderLock, CalendarDays } from "lucide-react";
+import {
+  Users,
+  Calendar,
+  Clock,
+  FileText,
+  CheckCircle,
+  ChevronRight,
+  FolderLock,
+  CalendarDays,
+} from "lucide-react";
 import { StatCard, SectionCard } from "../ui-primitives";
 import type { HRTab } from "./hr-types";
-import type { IMSContextType } from "../../ims-types";
+import type { LeaveRequest } from "../../ims-types";
+import type { IMSState } from "../../ims-store";
 
 interface HROverviewTabProps {
-  state: IMSContextType["state"];
-  pendingLeaves: IMSContextType["state"]["leaveRequests"];
-  activeEmployees: IMSContextType["state"]["employeeProfiles"];
+  state: IMSState;
+  pendingLeaves: LeaveRequest[];
+  activeEmployees: IMSState["users"];
   onSelectTab: (tab: HRTab) => void;
   onApproveLeave: (id: string, note?: string) => void;
   onRejectLeave: (id: string, note?: string) => void;
@@ -22,41 +32,39 @@ export function HROverviewTab({
   onRejectLeave,
 }: HROverviewTabProps) {
   const todayStr = new Date().toISOString().split("T")[0];
-  const todayAttendanceCount =
-    state.attendanceRecords?.filter((a) => a.date === todayStr).length || 0;
-  const activeFormsCount =
-    state.customHRForms?.filter((f) => f.status === "Published").length || 0;
+  const todayAttendanceCount = 0; // attendance tracking not yet modelled in state
+  const activeFormsCount = state.hrForms?.filter((f) => f.status === "Published").length || 0;
 
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           label="Registered Staff"
-          value={state.employeeProfiles.length}
+          value={state.users.length}
           icon={Users}
-          tone="default"
-          description={`${activeEmployees.length} active personnel`}
+          tone="neutral"
+          hint={`${activeEmployees.length} active personnel`}
         />
         <StatCard
           label="Pending Leave"
           value={pendingLeaves.length}
           icon={Calendar}
           tone="warning"
-          description="Awaiting authorized sign-off"
+          hint="Awaiting authorized sign-off"
         />
         <StatCard
           label="Attendance (Today)"
           value={todayAttendanceCount}
           icon={Clock}
-          tone="success"
-          description="Checked in today"
+          tone="positive"
+          hint="Checked in today"
         />
         <StatCard
           label="Active Custom Forms"
           value={activeFormsCount}
           icon={FileText}
-          tone="default"
-          description="Digital forms in circulation"
+          tone="neutral"
+          hint="Digital forms in circulation"
         />
       </div>
 
@@ -73,12 +81,12 @@ export function HROverviewTab({
             </div>
           ) : (
             <div className="divide-y divide-border">
-              {pendingLeaves.slice(0, 5).map((l) => (
+              {pendingLeaves.slice(0, 5).map((l: LeaveRequest) => (
                 <div key={l.id} className="py-3 flex items-center justify-between gap-3">
                   <div>
-                    <div className="font-semibold text-sm">{l.staffName}</div>
+                    <div className="font-semibold text-sm">{l.employeeName}</div>
                     <div className="text-xs text-muted-foreground">
-                      {l.leaveType} • {l.startDate} to {l.endDate} ({l.days} days)
+                      {l.leaveType} • {l.startDate} to {l.endDate} ({l.daysRequested} days)
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -104,18 +112,38 @@ export function HROverviewTab({
         <SectionCard
           title="Quick HR Function Launch"
           description="Navigate to dedicated operational dashboards"
-          icon={Award}
+          icon={FileText}
         >
           <div className="grid grid-cols-2 gap-3">
             {[
-              { title: "Staff Records Vault", desc: "Contracts & IDs", tab: "staff-records", icon: FolderLock },
-              { title: "Leave Approvals", desc: "Route requests", tab: "leave", icon: CalendarDays },
-              { title: "Daily Attendance", desc: "Field & remote register", tab: "attendance", icon: Clock },
-              { title: "Form Builder", desc: "Google-Forms style", tab: "forms", icon: FileText },
+              {
+                title: "Staff Records Vault",
+                desc: "Contracts & IDs",
+                tab: "staff-records" as HRTab,
+                icon: FolderLock,
+              },
+              {
+                title: "Leave Approvals",
+                desc: "Route requests",
+                tab: "leave" as HRTab,
+                icon: CalendarDays,
+              },
+              {
+                title: "Daily Attendance",
+                desc: "Field & remote register",
+                tab: "attendance" as HRTab,
+                icon: Clock,
+              },
+              {
+                title: "Form Builder",
+                desc: "Google-Forms style",
+                tab: "forms" as HRTab,
+                icon: FileText,
+              },
             ].map((item) => (
               <button
                 key={item.tab}
-                onClick={() => onSelectTab(item.tab as HRTab)}
+                onClick={() => onSelectTab(item.tab)}
                 className="p-3.5 rounded-xl border border-border text-left hover:border-primary/50 hover:bg-muted/40 transition-all flex flex-col justify-between"
               >
                 <div className="flex items-center justify-between w-full">
