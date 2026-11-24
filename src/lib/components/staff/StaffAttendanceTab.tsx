@@ -12,6 +12,7 @@ import { Clock, Send, Save, FileText, CheckCircle2, AlertCircle } from "lucide-r
 import { useIMS } from "../../ims-context";
 import { SignaturePad } from "./SignaturePad";
 import { PageHeader, PrimaryButton, SecondaryButton } from "../ui-primitives";
+import { notifyStaffSubmissionFn } from "@/lib/staff-submission-notifications.functions";
 
 interface AttendanceRecord {
   attendance_id: string;
@@ -152,6 +153,14 @@ export function StaffAttendanceTab() {
       if (result.error) throw result.error;
       setSuccess("Attendance submitted successfully. It has been sent to HR for review.");
       await loadExisting();
+      // Fire-and-forget email + in-app notifications to staff and HR Lead
+      void notifyStaffSubmissionFn({
+        data: {
+          staffId: effectiveStaffId,
+          kind: "attendance",
+          summary: `${fullName.trim()} submitted attendance for ${date} (Time In: ${timeIn}, Time Out: ${timeOut || "—"}).`,
+        },
+      });
     } catch (e: unknown) {
       setError(
         e && typeof e === "object" && "message" in e

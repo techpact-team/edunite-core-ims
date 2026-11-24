@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useIMS } from "../../ims-context";
 import { PageHeader, PrimaryButton } from "../ui-primitives";
 import { CalendarDays, Inbox, Send } from "lucide-react";
+import { notifyStaffSubmissionFn } from "@/lib/staff-submission-notifications.functions";
 
 const LEAVE_TYPES = [
   "Annual Leave",
@@ -158,6 +159,13 @@ export function StaffLeaveTab() {
         setEndDate("");
         setReason("");
         void loadHistory();
+        void notifyStaffSubmissionFn({
+          data: {
+            staffId,
+            kind: "leave",
+            summary: `Leave request (${leaveType}) for ${startDate} to ${endDate}: ${reason.trim().slice(0, 120)}`,
+          },
+        });
       }
     } catch {
       setErr("Your leave request couldn't be submitted. Please try again.");
@@ -189,6 +197,13 @@ export function StaffLeaveTab() {
         setHrSubject("");
         setHrDesc("");
         void loadHistory();
+        void notifyStaffSubmissionFn({
+          data: {
+            staffId,
+            kind: "hr_request",
+            summary: `HR request (${hrType}): ${hrSubject.trim()}`,
+          },
+        });
       }
     } catch {
       setErr("Your request couldn't be submitted. Please try again.");

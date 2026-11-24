@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { FileText, Send, CheckCircle2, AlertCircle, ClipboardList } from "lucide-react";
 import { useIMS } from "../../ims-context";
 import { PageHeader, PrimaryButton, SecondaryButton, Field } from "../ui-primitives";
+import { notifyStaffSubmissionFn } from "@/lib/staff-submission-notifications.functions";
 
 interface SoWRecord {
   id: string;
@@ -123,6 +124,13 @@ export function StaffScopeOfWorkTab() {
       });
       setShowForm(false);
       await loadSoW();
+      void notifyStaffSubmissionFn({
+        data: {
+          staffId: currentUser.employeeId || currentUser.id,
+          kind: "operational_report",
+          summary: `Work plan submitted: ${draft.title.trim()}`,
+        },
+      });
     } catch {
       setError("We couldn't submit your work plan. Please try again.");
     } finally {
