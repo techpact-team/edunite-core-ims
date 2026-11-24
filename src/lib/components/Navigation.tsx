@@ -35,6 +35,7 @@ import {
   CreditCard,
   Banknote,
   Network,
+  Briefcase,
 } from "lucide-react";
 
 export interface NavItem {
@@ -99,6 +100,12 @@ const ALL_MODULES: LauncherModule[] = [
     label: "Reporting",
     icon: Network,
     tile: "bg-brand-purple text-white",
+  },
+  {
+    id: "executive-dashboard",
+    label: "Executive Dashboard",
+    icon: Briefcase,
+    tile: "bg-brand-deepgreen text-white",
   },
 ];
 
@@ -218,6 +225,11 @@ function visibleModules(
 
   // Dashboard always
   addModuleById("dashboard");
+
+  // Executive Dashboard — Executive Lead & Director
+  if (role === "executive_director" || role === "board" || (role as string) === "executive_support") {
+    addModuleById("executive-dashboard");
+  }
 
   // EMIS Workflows — everyone
   addModuleById("emis-workflows");

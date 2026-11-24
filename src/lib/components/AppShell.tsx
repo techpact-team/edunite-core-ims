@@ -20,6 +20,7 @@ import { ComplianceAuditView } from "./workflow/compliance/ComplianceAuditView";
 import { AuthSync, defaultTabForRole } from "./AuthSync";
 import type { LegalEntityId } from "../types/master-workflow";
 import { ReportingHub } from "./ReportingHub";
+import { ExecutiveDepartmentDashboard } from "./ExecutiveDepartmentDashboard";
 
 export function IMSAppShell() {
   return (
@@ -131,9 +132,15 @@ function ShellWithAuth() {
               )}
 
             {/* Operational Dashboards for Assigned Staff Roles */}
-            {activeTab === "dashboard" && (
-              <ExecutiveDashboard onNavigate={(t: string) => setActiveTab(t)} />
+            {activeTab === "executive-dashboard" && (
+              <ExecutiveDepartmentDashboard onNavigate={(t: string) => setActiveTab(t)} />
             )}
+            {activeTab === "dashboard" &&
+              (currentUser.role === "executive_director" || role === "executive_director" ? (
+                <ExecutiveDepartmentDashboard onNavigate={(t: string) => setActiveTab(t)} />
+              ) : (
+                <ExecutiveDashboard onNavigate={(t: string) => setActiveTab(t)} />
+              ))}
             {activeTab === "emis-workflows" && (
               <EMISWorkflowsDashboard onNavigate={(t: string) => setActiveTab(t)} />
             )}
