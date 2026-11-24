@@ -164,8 +164,10 @@ export const provisionUser = createServerFn({ method: "POST" })
     try {
       const { sendMail } = await import("./mail.server");
       const { invitationEmail } = await import("./mail-templates.server");
+      // Derive the recipient's display name from the invited email address.
+      const { displayNameFromEmail } = await import("@/lib/display-name");
       const { subject, html } = invitationEmail({
-        name: data.name,
+        name: displayNameFromEmail(data.email),
         email: data.email,
         role: data.role.replace(/_/g, " "),
         department: dept?.name ?? "—",

@@ -555,8 +555,11 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
       const { sendMail } = await import("@/lib/mail.server");
       const { invitationEmail } = await import("@/lib/mail-templates.server");
 
+      // Derive the recipient's display name from the invited email address
+      // (e.g. moses.supuni@example.com -> Moses Supuni).
+      const { displayNameFromEmail } = await import("@/lib/display-name");
       const template = invitationEmail({
-        name: staff.full_name,
+        name: displayNameFromEmail(data.email),
         email: data.email,
         role: staff.position || staff.dashboard_name || "Staff Member",
         department: staff.department_name || staff.department_code,
