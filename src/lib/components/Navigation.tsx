@@ -38,6 +38,8 @@ import {
   Briefcase,
 } from "lucide-react";
 
+import { HR_APPS } from "./hr-apps";
+
 export interface NavItem {
   id: string;
   label: string;
@@ -49,7 +51,7 @@ export interface NavItem {
 /* Module catalogue for the cube launcher. Each entry carries the      */
 /* distinct colour used for its tile icon (DHIS2-inspired).             */
 /* ------------------------------------------------------------------ */
-interface LauncherModule {
+export interface LauncherModule {
   id: string;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -161,23 +163,8 @@ const SUPER_ADMIN_APPS: LauncherModule[] = [
   },
 ];
 
-/**
- * HR Applications catalogue for the cube launcher.
- * Displayed when user is inside the HR module.
- * Replaces the horizontal menu with the 4 HR applications:
- * Overview, People, Leave, and Attendance.
- */
-const HR_APPS: LauncherModule[] = [
-  { id: "hr-overview", label: "Overview", icon: Landmark, tile: "bg-brand-teal text-white" },
-  { id: "hr-people", label: "People", icon: Users, tile: "bg-brand-deepgreen text-white" },
-  { id: "hr-leave", label: "Leave", icon: Clock, tile: "bg-brand-orange text-white" },
-  {
-    id: "hr-attendance",
-    label: "Attendance",
-    icon: CalendarClock,
-    tile: "bg-brand-sky text-white",
-  },
-];
+/** HR launcher apps live in a focused module (hr-apps.ts). */
+// HR_APPS imported below.
 
 /**
  * Finance Applications catalogue for the cube launcher.
@@ -391,14 +378,16 @@ export function IMSNavbar({
   const modules: LauncherModule[] = isHRContext
     ? [
         ...HR_APPS,
-        isSuperAdmin
-          ? {
-              id: "super-admin",
-              label: "System Admin",
-              icon: Boxes,
-              tile: "bg-slate-700 text-white",
-            }
-          : { id: "dashboard", label: "All Modules", icon: Boxes, tile: "bg-slate-700 text-white" },
+        ...(isSuperAdmin
+          ? [
+              {
+                id: "super-admin",
+                label: "System Admin",
+                icon: Boxes,
+                tile: "bg-slate-700 text-white",
+              },
+            ]
+          : []),
       ]
     : isFinanceContext
       ? [

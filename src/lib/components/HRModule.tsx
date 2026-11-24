@@ -20,6 +20,7 @@ import {
 } from "../ims-types";
 import { FileUploader } from "./FileUploader";
 import { HRCustomizer } from "./HRCustomizer";
+import { HRReportingTab } from "./hr/HRReportingTab";
 import {
   PageHeader,
   SectionCard,
@@ -34,7 +35,7 @@ import {
   RefChip,
 } from "./ui-primitives";
 
-export type HRTab = "overview" | "people" | "leave" | "attendance";
+export type HRTab = "overview" | "people" | "leave" | "attendance" | "reporting";
 
 interface HRModuleProps {
   activeSubTab?: HRTab;
@@ -114,6 +115,7 @@ export function HRModule({ activeSubTab, onSubTabChange }: HRModuleProps = {}) {
     { id: "people", label: "People", icon: Users, badge: state.users.length },
     { id: "leave", label: "Leave", icon: Clock, badge: pendingLeaves },
     { id: "attendance", label: "Attendance", icon: CalendarClock },
+    { id: "reporting", label: "Reporting", icon: FileText },
   ];
 
   return (
@@ -464,6 +466,8 @@ export function HRModule({ activeSubTab, onSubTabChange }: HRModuleProps = {}) {
           </div>
         </SectionCard>
       )}
+
+      {activeHRTab === "reporting" && <HRReportingTab />}
 
       {activeHRTab === "people" && (
         <div className="space-y-5">

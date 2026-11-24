@@ -67,7 +67,8 @@ function FieldRow({ label, value }: { label: string; value?: string }) {
 }
 
 function errorMsg(e: unknown): string {
-  if (e && typeof e === "object" && "message" in e) return String((e as { message: string }).message);
+  if (e && typeof e === "object" && "message" in e)
+    return String((e as { message: string }).message);
   return "An error occurred.";
 }
 
@@ -134,13 +135,7 @@ function FeedbackModal({
 
 // ── Operational Report review card ────────────────────────────────────────────
 
-function OprReviewCard({
-  report,
-  onAction,
-}: {
-  report: OperationalReport;
-  onAction: () => void;
-}) {
+function OprReviewCard({ report, onAction }: { report: OperationalReport; onAction: () => void }) {
   const [expanded, setExpanded] = useState(false);
   const [modal, setModal] = useState<"accept" | "return" | null>(null);
   const [busy, setBusy] = useState(false);
@@ -151,10 +146,10 @@ function OprReviewCard({
     setBusy(true);
     setErr("");
     try {
-      await saveAction(
-        action === "accept" ? "opr.review.accept" : "opr.review.return",
-        { id: report.id, feedback },
-      );
+      await saveAction(action === "accept" ? "opr.review.accept" : "opr.review.return", {
+        id: report.id,
+        feedback,
+      });
       onAction();
     } catch (e) {
       setErr(errorMsg(e));
@@ -236,13 +231,7 @@ function OprReviewCard({
 
 // ── SoW review card (HR Lead) ─────────────────────────────────────────────────
 
-function SoWReviewCard({
-  sow,
-  onAction,
-}: {
-  sow: ScopeOfWork;
-  onAction: () => void;
-}) {
+function SoWReviewCard({ sow, onAction }: { sow: ScopeOfWork; onAction: () => void }) {
   const [expanded, setExpanded] = useState(false);
   const [modal, setModal] = useState<"accept" | "return" | null>(null);
   const [busy, setBusy] = useState(false);
@@ -253,10 +242,10 @@ function SoWReviewCard({
     setBusy(true);
     setErr("");
     try {
-      await saveAction(
-        action === "accept" ? "sow.review.accept" : "sow.review.return",
-        { id: sow.id, feedback },
-      );
+      await saveAction(action === "accept" ? "sow.review.accept" : "sow.review.return", {
+        id: sow.id,
+        feedback,
+      });
       onAction();
     } catch (e) {
       setErr(errorMsg(e));
@@ -357,10 +346,10 @@ function ExrReviewCard({
     setBusy(true);
     setErr("");
     try {
-      await saveAction(
-        action === "accept" ? "exr.review.accept" : "exr.review.return",
-        { id: report.id, feedback },
-      );
+      await saveAction(action === "accept" ? "exr.review.accept" : "exr.review.return", {
+        id: report.id,
+        feedback,
+      });
       onAction();
     } catch (e) {
       setErr(errorMsg(e));
@@ -370,7 +359,10 @@ function ExrReviewCard({
   };
 
   const handleAssignAction = async () => {
-    if (!actionDesc.trim()) { setErr("Action description is required."); return; }
+    if (!actionDesc.trim()) {
+      setErr("Action description is required.");
+      return;
+    }
     setBusy(true);
     setErr("");
     try {
@@ -612,7 +604,9 @@ function ExrForm({
 
   return (
     <div className="space-y-4 p-4 border border-border rounded-xl bg-card">
-      <p className="text-sm font-semibold">{editing ? "Revise Executive Report" : "New Executive Report"}</p>
+      <p className="text-sm font-semibold">
+        {editing ? "Revise Executive Report" : "New Executive Report"}
+      </p>
       {err && <p className="text-sm text-destructive">{err}</p>}
 
       <div className="grid gap-3 sm:grid-cols-3">
@@ -691,7 +685,10 @@ function ExrForm({
             {sourceReports
               .filter((r) => r.status === "reviewed")
               .map((r) => (
-                <label key={r.id} className="flex items-center gap-2 cursor-pointer p-1.5 rounded hover:bg-muted/40">
+                <label
+                  key={r.id}
+                  className="flex items-center gap-2 cursor-pointer p-1.5 rounded hover:bg-muted/40"
+                >
                   <input
                     type="checkbox"
                     checked={selectedSources.includes(r.id)}
@@ -710,8 +707,12 @@ function ExrForm({
       )}
 
       <div className="flex gap-2 justify-end flex-wrap">
-        <SecondaryButton onClick={onDone} disabled={busy}>Cancel</SecondaryButton>
-        <SecondaryButton onClick={() => handleSave(false)} disabled={busy}>Save Draft</SecondaryButton>
+        <SecondaryButton onClick={onDone} disabled={busy}>
+          Cancel
+        </SecondaryButton>
+        <SecondaryButton onClick={() => handleSave(false)} disabled={busy}>
+          Save Draft
+        </SecondaryButton>
         <PrimaryButton onClick={() => handleSave(true)} disabled={busy}>
           <Send className="w-4 h-4" />
           Submit to Executive
@@ -767,11 +768,12 @@ export function LeadInboxView({ category, reportingWorkspace }: LeadInboxProps) 
     ...(category === "hr" ? [{ id: "sow", label: "Scope of Work" }] : []),
     ...(category !== "hr" ? [{ id: "reports", label: "All Reports" }] : []),
     ...(category === "executive"
-      ? [{ id: "actions", label: "Follow-up Actions" }, { id: "submit", label: "Submit Report" }]
+      ? [
+          { id: "actions", label: "Follow-up Actions" },
+          { id: "submit", label: "Submit Report" },
+        ]
       : []),
-    ...(category === "operational"
-      ? [{ id: "submit", label: "Submit to Executive" }]
-      : []),
+    ...(category === "operational" ? [{ id: "submit", label: "Submit to Executive" }] : []),
     { id: "reporters", label: "Reporters" },
   ];
 
@@ -790,8 +792,8 @@ export function LeadInboxView({ category, reportingWorkspace }: LeadInboxProps) 
           category === "operational"
             ? "Review operational reports from your functional leads"
             : category === "hr"
-            ? "Review scope of work, attendance, and HR submissions from authorized staff"
-            : "Review departmental reports and assign executive follow-up actions"
+              ? "Review scope of work, attendance, and HR submissions from authorized staff"
+              : "Review departmental reports and assign executive follow-up actions"
         }
         icon={Inbox}
         actions={
@@ -986,33 +988,39 @@ export function LeadInboxView({ category, reportingWorkspace }: LeadInboxProps) 
           {!reportingWorkspace && (showExrForm || reviseExr) && (
             <p className="text-sm text-muted-foreground">Loading workspace data...</p>
           )}
-          {reportingWorkspace && reportingWorkspace.executiveReports.map((r) => (
-            <div key={r.id} className="border border-border rounded-xl bg-card overflow-hidden">
-              <div className="px-4 py-3 flex items-center gap-3">
-                <FileText className="w-4 h-4 text-muted-foreground shrink-0" />
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-semibold truncate">{r.title}</span>
-                    <span
-                      className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold ${STATUS_COLORS[r.status] ?? ""}`}
-                    >
-                      {statusLabel(r.status)}
-                    </span>
+          {reportingWorkspace &&
+            reportingWorkspace.executiveReports.map((r) => (
+              <div key={r.id} className="border border-border rounded-xl bg-card overflow-hidden">
+                <div className="px-4 py-3 flex items-center gap-3">
+                  <FileText className="w-4 h-4 text-muted-foreground shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-semibold truncate">{r.title}</span>
+                      <span
+                        className={`inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold ${STATUS_COLORS[r.status] ?? ""}`}
+                      >
+                        {statusLabel(r.status)}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      {r.reference} · {r.period_label}
+                      {r.recipient_name ? ` → ${r.recipient_name}` : ""}
+                    </p>
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    {r.reference} · {r.period_label}
-                    {r.recipient_name ? ` → ${r.recipient_name}` : ""}
-                  </p>
+                  {r.status === "changes_requested" && (
+                    <SecondaryButton
+                      onClick={() => {
+                        setReviseExr(r);
+                        setShowExrForm(false);
+                      }}
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      Revise
+                    </SecondaryButton>
+                  )}
                 </div>
-                {(r.status === "changes_requested") && (
-                  <SecondaryButton onClick={() => { setReviseExr(r); setShowExrForm(false); }}>
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    Revise
-                  </SecondaryButton>
-                )}
               </div>
-            </div>
-          ))}
+            ))}
         </div>
       )}
 

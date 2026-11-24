@@ -591,6 +591,152 @@ export type Database = {
           },
         ]
       }
+      emis_executive_actions: {
+        Row: {
+          assigned_by_staff_id: string
+          assigned_to_staff_id: string
+          created_at: string
+          description: string
+          due_at: string | null
+          executive_report_id: string
+          id: string
+          resolution_note: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          assigned_by_staff_id: string
+          assigned_to_staff_id: string
+          created_at?: string
+          description: string
+          due_at?: string | null
+          executive_report_id: string
+          id?: string
+          resolution_note?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          assigned_by_staff_id?: string
+          assigned_to_staff_id?: string
+          created_at?: string
+          description?: string
+          due_at?: string | null
+          executive_report_id?: string
+          id?: string
+          resolution_note?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_executive_actions_assigned_by_staff_id_fkey"
+            columns: ["assigned_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_executive_actions_assigned_to_staff_id_fkey"
+            columns: ["assigned_to_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_executive_actions_executive_report_id_fkey"
+            columns: ["executive_report_id"]
+            isOneToOne: false
+            referencedRelation: "emis_executive_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      emis_executive_reports: {
+        Row: {
+          author_staff_id: string
+          challenges: string
+          created_at: string
+          department_code: string
+          executive_summary: string
+          feedback: string
+          id: string
+          key_achievements: string
+          period_label: string
+          recipient_staff_id: string
+          reference: string
+          resource_needs: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          source_report_ids: Json
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          author_staff_id: string
+          challenges?: string
+          created_at?: string
+          department_code: string
+          executive_summary: string
+          feedback?: string
+          id?: string
+          key_achievements?: string
+          period_label: string
+          recipient_staff_id: string
+          reference: string
+          resource_needs?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source_report_ids?: Json
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          author_staff_id?: string
+          challenges?: string
+          created_at?: string
+          department_code?: string
+          executive_summary?: string
+          feedback?: string
+          id?: string
+          key_achievements?: string
+          period_label?: string
+          recipient_staff_id?: string
+          reference?: string
+          resource_needs?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          source_report_ids?: Json
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_executive_reports_author_staff_id_fkey"
+            columns: ["author_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_executive_reports_recipient_staff_id_fkey"
+            columns: ["recipient_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_executive_reports_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_financial_requests: {
         Row: {
           amount: number
@@ -1072,6 +1218,101 @@ export type Database = {
           },
         ]
       }
+      emis_operational_reports: {
+        Row: {
+          achievements: string
+          author_staff_id: string
+          challenges: string
+          created_at: string
+          department_code: string
+          feedback: string
+          id: string
+          next_steps: string
+          parent_report_id: string | null
+          period_label: string
+          recipient_staff_id: string
+          reference: string
+          report_category: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          summary: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          achievements?: string
+          author_staff_id: string
+          challenges?: string
+          created_at?: string
+          department_code: string
+          feedback?: string
+          id?: string
+          next_steps?: string
+          parent_report_id?: string | null
+          period_label: string
+          recipient_staff_id: string
+          reference: string
+          report_category: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          summary: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          achievements?: string
+          author_staff_id?: string
+          challenges?: string
+          created_at?: string
+          department_code?: string
+          feedback?: string
+          id?: string
+          next_steps?: string
+          parent_report_id?: string | null
+          period_label?: string
+          recipient_staff_id?: string
+          reference?: string
+          report_category?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          summary?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_operational_reports_author_staff_id_fkey"
+            columns: ["author_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_operational_reports_parent_report_id_fkey"
+            columns: ["parent_report_id"]
+            isOneToOne: false
+            referencedRelation: "emis_operational_reports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "emis_operational_reports_recipient_staff_id_fkey"
+            columns: ["recipient_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_operational_reports_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_org_roles: {
         Row: {
           allowed_actions: Json
@@ -1244,6 +1485,132 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "emis_technical_referrals"
             referencedColumns: ["referral_id"]
+          },
+        ]
+      }
+      emis_reporting_relationships: {
+        Row: {
+          category: string
+          configured_by: string | null
+          created_at: string
+          department_code: string | null
+          id: string
+          is_active: boolean
+          notes: string
+          recipient_staff_id: string
+          reporter_staff_id: string
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          configured_by?: string | null
+          created_at?: string
+          department_code?: string | null
+          id?: string
+          is_active?: boolean
+          notes?: string
+          recipient_staff_id: string
+          reporter_staff_id: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          configured_by?: string | null
+          created_at?: string
+          department_code?: string | null
+          id?: string
+          is_active?: boolean
+          notes?: string
+          recipient_staff_id?: string
+          reporter_staff_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_reporting_relationships_recipient_staff_id_fkey"
+            columns: ["recipient_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_reporting_relationships_reporter_staff_id_fkey"
+            columns: ["reporter_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_scope_of_work: {
+        Row: {
+          created_at: string
+          deliverables: string
+          department_code: string | null
+          hr_feedback: string
+          id: string
+          key_activities: string
+          period_label: string
+          reference: string
+          reporting_period: string
+          responsibilities: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          staff_id: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          deliverables?: string
+          department_code?: string | null
+          hr_feedback?: string
+          id?: string
+          key_activities?: string
+          period_label: string
+          reference: string
+          reporting_period?: string
+          responsibilities: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          staff_id: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          deliverables?: string
+          department_code?: string | null
+          hr_feedback?: string
+          id?: string
+          key_activities?: string
+          period_label?: string
+          reference?: string
+          reporting_period?: string
+          responsibilities?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          staff_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_scope_of_work_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_scope_of_work_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
           },
         ]
       }
@@ -1826,6 +2193,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      emis_admin_reporting_relationships: { Args: never; Returns: Json }
       emis_can_create_work: {
         Args: { p_category: string; p_department: string; p_region: string }
         Returns: boolean
@@ -1876,6 +2244,7 @@ export type Database = {
         Returns: boolean
       }
       emis_is_system_admin: { Args: never; Returns: boolean }
+      emis_lead_inbox: { Args: { p_category: string }; Returns: Json }
       emis_link_enterprise_financial_request: {
         Args: {
           p_enterprise_request_id: string
@@ -1912,6 +2281,11 @@ export type Database = {
         }
         Returns: Json
       }
+      emis_reporting_save: {
+        Args: { p_action: string; p_data: Json }
+        Returns: Json
+      }
+      emis_reporting_workspace: { Args: never; Returns: Json }
       emis_update_application: {
         Args: {
           p_application_id: string

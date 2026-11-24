@@ -15,14 +15,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader, SubTabs } from "./ui-primitives";
-import {
-  Network,
-  Inbox,
-  Send,
-  Users,
-  Settings,
-  RefreshCw,
-} from "lucide-react";
+import { Network, Inbox, Send, Users, Settings, RefreshCw } from "lucide-react";
 import { OperationalReporting } from "./OperationalReporting";
 import { LeadInboxView } from "./LeadInboxView";
 import { ReportingRelationshipsAdmin } from "./ReportingRelationshipsAdmin";
@@ -50,20 +43,25 @@ async function getHubContext(): Promise<{
 }> {
   // Read from emis_reporting_relationships — if someone is a recipient for a category,
   // they have a lead role in that channel.
-  const me = (await (supabase.rpc as any)("emis_reporting_workspace")).data as unknown as ReportingWorkspace | null;
+  const me = (await (supabase.rpc as any)("emis_reporting_workspace"))
+    .data as unknown as ReportingWorkspace | null;
   if (!me) return { isVlcLead: false, isHrLead: false, isExecLead: false, isSuperAdmin: false };
 
-  const { data: inboxOpr } = await (supabase.rpc as any)("emis_lead_inbox", { p_category: "operational" });
+  const { data: inboxOpr } = await (supabase.rpc as any)("emis_lead_inbox", {
+    p_category: "operational",
+  });
   const { data: inboxHr } = await (supabase.rpc as any)("emis_lead_inbox", { p_category: "hr" });
-  const { data: inboxExec } = await (supabase.rpc as any)("emis_lead_inbox", { p_category: "executive" });
+  const { data: inboxExec } = await (supabase.rpc as any)("emis_lead_inbox", {
+    p_category: "executive",
+  });
 
   const hasReporters = (d: unknown): boolean =>
     Boolean(
       d &&
-        typeof d === "object" &&
-        "reporters" in d &&
-        Array.isArray((d as { reporters: unknown[] }).reporters) &&
-        (d as { reporters: unknown[] }).reporters.length > 0,
+      typeof d === "object" &&
+      "reporters" in d &&
+      Array.isArray((d as { reporters: unknown[] }).reporters) &&
+      (d as { reporters: unknown[] }).reporters.length > 0,
     );
 
   // Check super admin via has_permission
@@ -132,20 +130,14 @@ export function ReportingHub() {
     { id: "my-reporting", label: "My Reporting", icon: Send },
     ...(ctx?.isVlcLead || ctx?.isHrLead || ctx?.isExecLead
       ? [
-          ...(ctx.isVlcLead
-            ? [{ id: "dept-inbox", label: "Operational Inbox", icon: Inbox }]
-            : []),
-          ...(ctx.isHrLead
-            ? [{ id: "hr-inbox", label: "HR Inbox", icon: Users }]
-            : []),
+          ...(ctx.isVlcLead ? [{ id: "dept-inbox", label: "Operational Inbox", icon: Inbox }] : []),
+          ...(ctx.isHrLead ? [{ id: "hr-inbox", label: "HR Inbox", icon: Users }] : []),
           ...(ctx.isExecLead
             ? [{ id: "exec-inbox", label: "Executive Inbox", icon: Network }]
             : []),
         ]
       : []),
-    ...(ctx?.isSuperAdmin
-      ? [{ id: "admin", label: "Reporting Admin", icon: Settings }]
-      : []),
+    ...(ctx?.isSuperAdmin ? [{ id: "admin", label: "Reporting Admin", icon: Settings }] : []),
   ];
 
   return (
@@ -177,9 +169,7 @@ export function ReportingHub() {
       {tab === "dept-inbox" && (
         <LeadInboxView category="operational" reportingWorkspace={workspace} />
       )}
-      {tab === "hr-inbox" && (
-        <LeadInboxView category="hr" reportingWorkspace={workspace} />
-      )}
+      {tab === "hr-inbox" && <LeadInboxView category="hr" reportingWorkspace={workspace} />}
       {tab === "exec-inbox" && (
         <LeadInboxView category="executive" reportingWorkspace={workspace} />
       )}

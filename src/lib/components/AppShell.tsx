@@ -161,7 +161,9 @@ function ShellWithAuth() {
                       ? "leave"
                       : activeTab === "hr-attendance"
                         ? "attendance"
-                        : "overview"
+                        : activeTab === "hr-reporting"
+                          ? "reporting"
+                          : "overview"
                 }
                 onSubTabChange={(subTab: string) => {
                   setActiveTab(subTab === "overview" ? "hr-overview" : `hr-${subTab}`);

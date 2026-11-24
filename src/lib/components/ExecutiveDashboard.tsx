@@ -205,9 +205,7 @@ export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) =
       { label: "Audit", icon: ShieldAlert, go: "audit-logs" },
     );
   } else {
-    quickActions.push(
-      { label: "My Reporting", icon: Network, go: "reporting" },
-    );
+    quickActions.push({ label: "My Reporting", icon: Network, go: "reporting" });
   }
   if (isAuditor) {
     quickActions.push(
@@ -535,7 +533,8 @@ export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) =
                 Departmental Reports
               </p>
               <p className="text-sm text-muted-foreground mt-1">
-                Review consolidated submissions from VLC, Finance, HR and other configured Department Leads.
+                Review consolidated submissions from VLC, Finance, HR and other configured
+                Department Leads.
               </p>
             </div>
             <div className="p-3.5 rounded-lg border border-border bg-card">
@@ -543,7 +542,8 @@ export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) =
                 Executive Follow-Up Actions
               </p>
               <p className="text-sm text-muted-foreground mt-1">
-                Assign and monitor time-bound operational follow-up tasks to leads with status tracking.
+                Assign and monitor time-bound operational follow-up tasks to leads with status
+                tracking.
               </p>
             </div>
             <div className="p-3.5 rounded-lg border border-border bg-card">
@@ -551,7 +551,8 @@ export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) =
                 Authorized Direct Routing
               </p>
               <p className="text-sm text-muted-foreground mt-1">
-                Accept direct submissions from Team Leads only when authorized by Super Admin configuration.
+                Accept direct submissions from Team Leads only when authorized by Super Admin
+                configuration.
               </p>
             </div>
           </div>
