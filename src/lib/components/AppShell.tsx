@@ -19,6 +19,7 @@ import { EMISWorkflowsDashboard } from "./EMISWorkflowsDashboard";
 import { ComplianceAuditView } from "./workflow/compliance/ComplianceAuditView";
 import { AuthSync, defaultTabForRole } from "./AuthSync";
 import type { LegalEntityId } from "../types/master-workflow";
+import { ReportingHub } from "./ReportingHub";
 
 export function IMSAppShell() {
   return (
@@ -196,6 +197,7 @@ function ShellWithAuth() {
               </div>
             )}
             {activeTab === "notifications" && <GovernanceAndReports view="notifications" />}
+            {activeTab === "reporting" && <ReportingHub />}
           </div>
         </main>
 

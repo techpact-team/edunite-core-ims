@@ -18,6 +18,7 @@ import {
   Bell,
   Calendar,
   Briefcase,
+  Network,
 } from "lucide-react";
 import {
   roleDashboardTasks,
@@ -198,9 +199,14 @@ export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) =
   }
   if (isExec) {
     quickActions.push(
+      { label: "Executive Reporting", icon: Network, go: "reporting" },
       { label: "Approvals", icon: Landmark, go: "finance-module" },
       { label: "Departments", icon: Briefcase, go: "departments" },
       { label: "Audit", icon: ShieldAlert, go: "audit-logs" },
+    );
+  } else {
+    quickActions.push(
+      { label: "My Reporting", icon: Network, go: "reporting" },
     );
   }
   if (isAuditor) {
@@ -509,6 +515,48 @@ export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) =
           )}
         </SectionCard>
       </div>
+
+      {isExec && (
+        <SectionCard
+          title="Executive Reporting & Departmental Oversight"
+          description="Consolidated departmental reports, follow-up actions, and authorized reporting channels"
+          icon={Network}
+          actions={
+            <PrimaryButton onClick={() => onNavigate("reporting")}>
+              <ArrowUpRight className="w-4 h-4" />
+              Open Executive Inbox
+            </PrimaryButton>
+          }
+          bodyClassName="space-y-3"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="p-3.5 rounded-lg border border-border bg-card">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Departmental Reports
+              </p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Review consolidated submissions from VLC, Finance, HR and other configured Department Leads.
+              </p>
+            </div>
+            <div className="p-3.5 rounded-lg border border-border bg-card">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Executive Follow-Up Actions
+              </p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Assign and monitor time-bound operational follow-up tasks to leads with status tracking.
+              </p>
+            </div>
+            <div className="p-3.5 rounded-lg border border-border bg-card">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Authorized Direct Routing
+              </p>
+              <p className="text-sm text-muted-foreground mt-1">
+                Accept direct submissions from Team Leads only when authorized by Super Admin configuration.
+              </p>
+            </div>
+          </div>
+        </SectionCard>
+      )}
 
       {/* Your team & reporting line */}
       <SectionCard

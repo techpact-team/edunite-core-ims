@@ -35,6 +35,7 @@ import { DepartmentManagementTab } from "./DepartmentManagementTab";
 import { InvitationsTab } from "./InvitationsTab";
 import { OrgAndAccessTab } from "./OrgAndAccessTab";
 import { DepartmentAccess } from "../hr/DepartmentAccess";
+import { ReportingRelationshipsAdmin } from "../ReportingRelationshipsAdmin";
 import { SuperAdminWorkflowTab } from "./SuperAdminWorkflowTab";
 import { SystemMaintenanceTab } from "./SystemMaintenanceTab";
 import type { SuperAdminTab, SuperAdminState } from "./types";
@@ -392,7 +393,8 @@ export function SuperAdminDashboard({
         )}
 
         {tab === "rbac" && (
-          <>
+          <div className="space-y-6">
+            <ReportingRelationshipsAdmin />
             <DepartmentAccess staff={state.staffList} refresh={loadAll} />
             <OrgAndAccessTab
               staffList={state.staffList}
@@ -400,7 +402,7 @@ export function SuperAdminDashboard({
               onRefresh={loadAll}
               currentAuthEmail={effectiveEmail}
             />
-          </>
+          </div>
         )}
 
         {tab === "invitations" && (

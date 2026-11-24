@@ -34,6 +34,7 @@ import {
   CalendarClock,
   CreditCard,
   Banknote,
+  Network,
 } from "lucide-react";
 
 export interface NavItem {
@@ -93,6 +94,12 @@ const ALL_MODULES: LauncherModule[] = [
     tile: "bg-brand-magenta text-white",
   },
   { id: "notifications", label: "Notifications", icon: Bell, tile: "bg-brand-orange text-white" },
+  {
+    id: "reporting",
+    label: "Reporting",
+    icon: Network,
+    tile: "bg-brand-purple text-white",
+  },
 ];
 
 /**
@@ -285,6 +292,9 @@ function visibleModules(
 
   // Notifications — everyone
   addModuleById("notifications");
+
+  // Reporting — everyone (all staff have HR + operational reporting obligations)
+  addModuleById("reporting");
 
   return modules;
 }

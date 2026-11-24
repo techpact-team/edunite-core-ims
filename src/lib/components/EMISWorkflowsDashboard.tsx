@@ -35,6 +35,7 @@ import {
   Briefcase,
   AlertCircle,
   Info,
+  Network,
 } from "lucide-react";
 import { BlueprintOverviewModal } from "./BlueprintOverviewModal";
 
@@ -202,6 +203,16 @@ export function EMISWorkflowsDashboard({
                 <Info className="w-3.5 h-3.5" />
                 View 12-Section Blueprint Overview &amp; Diagrams
               </button>
+              {onNavigate && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate("reporting")}
+                  className="mt-1.5 inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-300 hover:bg-purple-200 transition-colors cursor-pointer ml-2"
+                >
+                  <Network className="w-3.5 h-3.5" />
+                  Open Reporting Hub
+                </button>
+              )}
             </div>
           </div>
 

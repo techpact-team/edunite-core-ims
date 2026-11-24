@@ -8,6 +8,7 @@ import { Records, Activities, Attendance } from "./hr/Registers";
 import { LeavePanel } from "./hr/LeavePanel";
 import { FormsPanel } from "./hr/FormsPanel";
 import { Reports } from "./hr/Reports";
+import { LeadInboxView } from "./LeadInboxView";
 export function HRWorkspace() {
   return (
     <StaffVerification>
@@ -60,6 +61,7 @@ function Dashboard() {
   const manager = data?.staff.some((s) => s.managed);
   const tabs = [
     ...(manager ? [{ id: "records", label: "Staff records" }] : []),
+    { id: "sow", label: "Scope of work" },
     { id: "leave", label: "Leave requests" },
     ...(manager
       ? [
@@ -113,6 +115,7 @@ function Dashboard() {
           )}
           <fieldset disabled={busy} className="min-w-0">
             {active === "records" && <Records data={data} save={save} />}
+            {active === "sow" && <LeadInboxView category="hr" />}
             {active === "activities" && <Activities data={data} save={save} />}
             {active === "attendance" && <Attendance data={data} save={save} />}
             {active === "leave" && <LeavePanel data={data} save={save} />}
