@@ -7,7 +7,6 @@
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useIMS } from "../../ims-context";
-import { PageHeader } from "../ui-primitives";
 import { CalendarClock, CheckSquare, FileText, Clock, TrendingUp, ArrowRight } from "lucide-react";
 import type { StaffTab } from "./StaffDashboard";
 
@@ -18,9 +17,18 @@ interface OverviewData {
   sowDrafts: number;
 }
 
+interface StaffProfile {
+  staff_id: string;
+  full_name: string;
+  position: string | null;
+  department_name: string | null;
+}
+
 export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => void }) {
   const { currentUser } = useIMS();
   const staffId = currentUser.employeeId || currentUser.id;
+  const [profile, setProfile] = useState<StaffProfile | null>(null);
+  const [loadingProfile, setLoadingProfile] = useState(true);
   const [data, setData] = useState<OverviewData>({
     pendingTasks: 0,
     recentAttendance: [],
@@ -28,6 +36,41 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
     sowDrafts: 0,
   });
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!staffId) {
+      setLoadingProfile(false);
+      return;
+    }
+    let active = true;
+    (async () => {
+      try {
+        const res = await supabase
+          .from("emis_staff")
+          .select("staff_id, full_name, position, department_name")
+          .eq("staff_id", staffId)
+          .maybeSingle();
+        if (!active) return;
+        setProfile(
+          res.data
+            ? (res.data as unknown as {
+                staff_id: string;
+                full_name: string;
+                position: string | null;
+                department_name: string | null;
+              })
+            : null,
+        );
+      } catch {
+        if (active) setProfile(null);
+      } finally {
+        if (active) setLoadingProfile(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [staffId]);
 
   useEffect(() => {
     if (!staffId) return;
@@ -106,13 +149,25 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
 
   return (
     <div className="space-y-5">
-      {/* Greeting */}
+      {/* Greeting — real linked staff profile only */}
       <div className="rounded-xl border border-border bg-gradient-to-br from-brand/5 to-brand-cyan/5 p-5">
-        <h2 className="text-xl font-extrabold text-foreground">Welcome, {currentUser.name}</h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          {currentUser.position || currentUser.departmentId || "Staff"} ·{" "}
-          {currentUser.jobTitle || "Team Member"}
-        </p>
+        {profile ? (
+          <>
+            <h2 className="text-xl font-extrabold text-foreground">Welcome, {profile.full_name}</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              {profile.position || "Staff"}
+              {profile.department_name ? ` · ${profile.department_name}` : ""}
+              {` · ${profile.staff_id}`}
+            </p>
+          </>
+        ) : loadingProfile ? (
+          <h2 className="text-xl font-extrabold text-foreground">Loading your profile…</h2>
+        ) : (
+          <>
+            <h2 className="text-xl font-extrabold text-foreground">Welcome</h2>
+            <p className="text-sm text-muted-foreground mt-1">No staff profile linked yet.</p>
+          </>
+        )}
       </div>
 
       {/* Quick stats */}

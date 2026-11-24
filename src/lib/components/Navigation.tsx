@@ -387,22 +387,16 @@ export function IMSNavbar({
                               }`}
                             >
                               <div
-                                className={`w-14 h-14 rounded-2xl ${app.iconBg} flex items-center justify-center shadow-md mb-2 transition-transform duration-150 group-hover:scale-105 group-active:scale-95`}
+                                className={`w-10 h-10 rounded-xl ${app.iconBg} flex items-center justify-center shadow-sm mb-1.5 transition-transform duration-150 group-hover:scale-105 group-active:scale-95`}
                               >
-                                <IconComp className="w-7 h-7" />
+                                <IconComp className="w-5 h-5" />
                               </div>
-                              <span className="text-[12px] font-medium text-white/95 leading-tight line-clamp-2 max-w-[100px]">
+                              <span className="text-[11px] font-medium text-white/95 leading-tight line-clamp-2 max-w-[92px]">
                                 {app.label}
                               </span>
                             </button>
                           );
                         })}
-                      </div>
-                      <div className="flex items-center justify-between pt-3 mt-1 border-t border-zinc-800/80 text-[11px] text-zinc-400">
-                        <span className="px-2.5 py-1 rounded-md bg-zinc-800/90 text-zinc-300 font-semibold text-[11px]">
-                          Edit
-                        </span>
-                        <span className="text-zinc-500 text-[10px]">Staff Workspace</span>
                       </div>
                     </div>
                   ) : (
