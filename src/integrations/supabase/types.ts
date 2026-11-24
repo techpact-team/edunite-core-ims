@@ -142,7 +142,7 @@ export type Database = {
           contact_email: string | null
           contact_phone: string | null
           created_at: string
-          created_by_staff_id: string
+          created_by_staff_id: string | null
           review_note: string | null
           status: string
           updated_at: string
@@ -156,7 +156,7 @@ export type Database = {
           contact_email?: string | null
           contact_phone?: string | null
           created_at?: string
-          created_by_staff_id: string
+          created_by_staff_id?: string | null
           review_note?: string | null
           status?: string
           updated_at?: string
@@ -170,7 +170,7 @@ export type Database = {
           contact_email?: string | null
           contact_phone?: string | null
           created_at?: string
-          created_by_staff_id?: string
+          created_by_staff_id?: string | null
           review_note?: string | null
           status?: string
           updated_at?: string
@@ -192,27 +192,27 @@ export type Database = {
           attendance_id: string
           created_at: string
           record_type: string
-          recorded_by_staff_id: string
+          recorded_by_staff_id: string | null
           source_note: string
-          staff_id: string
+          staff_id: string | null
         }
         Insert: {
           attendance_date: string
           attendance_id?: string
           created_at?: string
           record_type: string
-          recorded_by_staff_id: string
+          recorded_by_staff_id?: string | null
           source_note?: string
-          staff_id: string
+          staff_id?: string | null
         }
         Update: {
           attendance_date?: string
           attendance_id?: string
           created_at?: string
           record_type?: string
-          recorded_by_staff_id?: string
+          recorded_by_staff_id?: string | null
           source_note?: string
-          staff_id?: string
+          staff_id?: string | null
         }
         Relationships: [
           {
@@ -233,7 +233,7 @@ export type Database = {
       }
       emis_content_deliverables: {
         Row: {
-          assigned_to_staff_id: string
+          assigned_to_staff_id: string | null
           client_request_id: string
           content_id: string
           created_at: string
@@ -247,7 +247,7 @@ export type Database = {
           work_id: string
         }
         Insert: {
-          assigned_to_staff_id: string
+          assigned_to_staff_id?: string | null
           client_request_id: string
           content_id: string
           created_at?: string
@@ -261,7 +261,7 @@ export type Database = {
           work_id: string
         }
         Update: {
-          assigned_to_staff_id?: string
+          assigned_to_staff_id?: string | null
           client_request_id?: string
           content_id?: string
           created_at?: string
@@ -305,7 +305,7 @@ export type Database = {
           content_type: string
           created_at: string
           release_evidence: string | null
-          requested_by_staff_id: string
+          requested_by_staff_id: string | null
           source_description: string
           source_version: number
           status: string
@@ -318,7 +318,7 @@ export type Database = {
           content_type: string
           created_at?: string
           release_evidence?: string | null
-          requested_by_staff_id: string
+          requested_by_staff_id?: string | null
           source_description?: string
           source_version?: number
           status?: string
@@ -331,7 +331,7 @@ export type Database = {
           content_type?: string
           created_at?: string
           release_evidence?: string | null
-          requested_by_staff_id?: string
+          requested_by_staff_id?: string | null
           source_description?: string
           source_version?: number
           status?: string
@@ -429,7 +429,7 @@ export type Database = {
         Row: {
           application_id: string
           created_at: string
-          decided_by_staff_id: string
+          decided_by_staff_id: string | null
           decision: string
           decision_id: string
           idempotency_key: string
@@ -438,7 +438,7 @@ export type Database = {
         Insert: {
           application_id: string
           created_at?: string
-          decided_by_staff_id: string
+          decided_by_staff_id?: string | null
           decision: string
           decision_id?: string
           idempotency_key: string
@@ -447,7 +447,7 @@ export type Database = {
         Update: {
           application_id?: string
           created_at?: string
-          decided_by_staff_id?: string
+          decided_by_staff_id?: string | null
           decision?: string
           decision_id?: string
           idempotency_key?: string
@@ -517,7 +517,7 @@ export type Database = {
           assigned_to_staff_id: string | null
           client_request_id: string
           created_at: string
-          created_by_staff_id: string
+          created_by_staff_id: string | null
           delivery_acknowledged_at: string | null
           delivery_evidence_ref: string | null
           financial_status: string
@@ -535,7 +535,7 @@ export type Database = {
           assigned_to_staff_id?: string | null
           client_request_id: string
           created_at?: string
-          created_by_staff_id: string
+          created_by_staff_id?: string | null
           delivery_acknowledged_at?: string | null
           delivery_evidence_ref?: string | null
           financial_status?: string
@@ -553,7 +553,7 @@ export type Database = {
           assigned_to_staff_id?: string | null
           client_request_id?: string
           created_at?: string
-          created_by_staff_id?: string
+          created_by_staff_id?: string | null
           delivery_acknowledged_at?: string | null
           delivery_evidence_ref?: string | null
           financial_status?: string
@@ -601,7 +601,7 @@ export type Database = {
           payment_status: string
           purpose: string
           request_id: string
-          requester_staff_id: string
+          requester_staff_id: string | null
           status: string
           updated_at: string
           version: number
@@ -615,7 +615,7 @@ export type Database = {
           payment_status?: string
           purpose: string
           request_id?: string
-          requester_staff_id: string
+          requester_staff_id?: string | null
           status?: string
           updated_at?: string
           version?: number
@@ -629,7 +629,7 @@ export type Database = {
           payment_status?: string
           purpose?: string
           request_id?: string
-          requester_staff_id?: string
+          requester_staff_id?: string | null
           status?: string
           updated_at?: string
           version?: number
@@ -660,7 +660,7 @@ export type Database = {
           reason: string
           request_id: string
           review_id: string
-          reviewer_staff_id: string
+          reviewer_staff_id: string | null
         }
         Insert: {
           action: string
@@ -670,7 +670,7 @@ export type Database = {
           reason: string
           request_id: string
           review_id?: string
-          reviewer_staff_id: string
+          reviewer_staff_id?: string | null
         }
         Update: {
           action?: string
@@ -680,7 +680,7 @@ export type Database = {
           reason?: string
           request_id?: string
           review_id?: string
-          reviewer_staff_id?: string
+          reviewer_staff_id?: string | null
         }
         Relationships: [
           {
@@ -804,7 +804,7 @@ export type Database = {
           category: string
           concern: string
           created_at: string
-          created_by_staff_id: string
+          created_by_staff_id: string | null
           follow_up_at: string | null
           learner_id: string
           status: string
@@ -817,7 +817,7 @@ export type Database = {
           category: string
           concern: string
           created_at?: string
-          created_by_staff_id: string
+          created_by_staff_id?: string | null
           follow_up_at?: string | null
           learner_id: string
           status?: string
@@ -830,7 +830,7 @@ export type Database = {
           category?: string
           concern?: string
           created_at?: string
-          created_by_staff_id?: string
+          created_by_staff_id?: string | null
           follow_up_at?: string | null
           learner_id?: string
           status?: string
@@ -869,7 +869,7 @@ export type Database = {
           follow_up_at: string | null
           interaction_id: string
           outcome: string
-          recorded_by_staff_id: string
+          recorded_by_staff_id: string | null
         }
         Insert: {
           case_id: string
@@ -878,7 +878,7 @@ export type Database = {
           follow_up_at?: string | null
           interaction_id?: string
           outcome?: string
-          recorded_by_staff_id: string
+          recorded_by_staff_id?: string | null
         }
         Update: {
           case_id?: string
@@ -887,7 +887,7 @@ export type Database = {
           follow_up_at?: string | null
           interaction_id?: string
           outcome?: string
-          recorded_by_staff_id?: string
+          recorded_by_staff_id?: string | null
         }
         Relationships: [
           {
@@ -946,7 +946,7 @@ export type Database = {
           employee_note: string
           end_date: string
           leave_id: string
-          staff_id: string
+          staff_id: string | null
           start_date: string
           status: string
         }
@@ -957,7 +957,7 @@ export type Database = {
           employee_note?: string
           end_date: string
           leave_id?: string
-          staff_id: string
+          staff_id?: string | null
           start_date: string
           status?: string
         }
@@ -968,7 +968,7 @@ export type Database = {
           employee_note?: string
           end_date?: string
           leave_id?: string
-          staff_id?: string
+          staff_id?: string | null
           start_date?: string
           status?: string
         }
@@ -986,7 +986,7 @@ export type Database = {
         Row: {
           activity_id: string
           check_id: string
-          checked_by_staff_id: string
+          checked_by_staff_id: string | null
           created_at: string
           idempotency_key: string
           query_text: string
@@ -995,7 +995,7 @@ export type Database = {
         Insert: {
           activity_id: string
           check_id?: string
-          checked_by_staff_id: string
+          checked_by_staff_id?: string | null
           created_at?: string
           idempotency_key: string
           query_text: string
@@ -1004,7 +1004,7 @@ export type Database = {
         Update: {
           activity_id?: string
           check_id?: string
-          checked_by_staff_id?: string
+          checked_by_staff_id?: string | null
           created_at?: string
           idempotency_key?: string
           query_text?: string
@@ -1034,7 +1034,7 @@ export type Database = {
           notification_id: string
           notification_type: string
           read_at: string | null
-          recipient_staff_id: string
+          recipient_staff_id: string | null
           work_id: string | null
         }
         Insert: {
@@ -1043,7 +1043,7 @@ export type Database = {
           notification_id?: string
           notification_type: string
           read_at?: string | null
-          recipient_staff_id: string
+          recipient_staff_id?: string | null
           work_id?: string | null
         }
         Update: {
@@ -1052,7 +1052,7 @@ export type Database = {
           notification_id?: string
           notification_type?: string
           read_at?: string | null
-          recipient_staff_id?: string
+          recipient_staff_id?: string | null
           work_id?: string | null
         }
         Relationships: [
@@ -1165,7 +1165,7 @@ export type Database = {
           description: string
           region: string | null
           status: string
-          submitted_by_staff_id: string
+          submitted_by_staff_id: string | null
           title: string
           updated_at: string
         }
@@ -1178,7 +1178,7 @@ export type Database = {
           description?: string
           region?: string | null
           status?: string
-          submitted_by_staff_id: string
+          submitted_by_staff_id?: string | null
           title: string
           updated_at?: string
         }
@@ -1191,7 +1191,7 @@ export type Database = {
           description?: string
           region?: string | null
           status?: string
-          submitted_by_staff_id?: string
+          submitted_by_staff_id?: string | null
           title?: string
           updated_at?: string
         }
@@ -1498,7 +1498,7 @@ export type Database = {
           auth_user_id: string
           id: string
           initial_super_admin_email: string
-          initial_super_admin_id: string
+          initial_super_admin_id: string | null
           initialized_at: string
           initialized_by: string
           is_completed: boolean
@@ -1507,7 +1507,7 @@ export type Database = {
           auth_user_id: string
           id?: string
           initial_super_admin_email: string
-          initial_super_admin_id: string
+          initial_super_admin_id?: string | null
           initialized_at?: string
           initialized_by: string
           is_completed?: boolean
@@ -1516,7 +1516,7 @@ export type Database = {
           auth_user_id?: string
           id?: string
           initial_super_admin_email?: string
-          initial_super_admin_id?: string
+          initial_super_admin_id?: string | null
           initialized_at?: string
           initialized_by?: string
           is_completed?: boolean
@@ -1536,7 +1536,7 @@ export type Database = {
           assigned_to_staff_id: string | null
           case_id: string
           created_at: string
-          created_by_staff_id: string
+          created_by_staff_id: string | null
           description: string
           referral_id: string
           result: string | null
@@ -1549,7 +1549,7 @@ export type Database = {
           assigned_to_staff_id?: string | null
           case_id: string
           created_at?: string
-          created_by_staff_id: string
+          created_by_staff_id?: string | null
           description: string
           referral_id?: string
           result?: string | null
@@ -1562,7 +1562,7 @@ export type Database = {
           assigned_to_staff_id?: string | null
           case_id?: string
           created_at?: string
-          created_by_staff_id?: string
+          created_by_staff_id?: string | null
           description?: string
           referral_id?: string
           result?: string | null
@@ -1597,21 +1597,21 @@ export type Database = {
       }
       emis_work_comments: {
         Row: {
-          author_staff_id: string
+          author_staff_id: string | null
           comment_id: string
           comment_text: string
           created_at: string
           work_id: string
         }
         Insert: {
-          author_staff_id: string
+          author_staff_id?: string | null
           comment_id?: string
           comment_text: string
           created_at?: string
           work_id: string
         }
         Update: {
-          author_staff_id?: string
+          author_staff_id?: string | null
           comment_id?: string
           comment_text?: string
           created_at?: string
@@ -1642,7 +1642,7 @@ export type Database = {
           evidence_id: string
           file_name: string
           storage_path: string
-          uploaded_by_staff_id: string
+          uploaded_by_staff_id: string | null
           version: number
           work_id: string
         }
@@ -1653,7 +1653,7 @@ export type Database = {
           evidence_id?: string
           file_name: string
           storage_path: string
-          uploaded_by_staff_id: string
+          uploaded_by_staff_id?: string | null
           version: number
           work_id: string
         }
@@ -1664,7 +1664,7 @@ export type Database = {
           evidence_id?: string
           file_name?: string
           storage_path?: string
-          uploaded_by_staff_id?: string
+          uploaded_by_staff_id?: string | null
           version?: number
           work_id?: string
         }
@@ -1737,12 +1737,12 @@ export type Database = {
           category: string
           client_request_id: string
           created_at: string
-          created_by_staff_id: string
+          created_by_staff_id: string | null
           department_code: string
           description: string
           due_at: string | null
           evidence_summary: string | null
-          owner_staff_id: string
+          owner_staff_id: string | null
           region: string | null
           related_id: string | null
           related_type: string | null
@@ -1759,12 +1759,12 @@ export type Database = {
           category: string
           client_request_id: string
           created_at?: string
-          created_by_staff_id: string
+          created_by_staff_id?: string | null
           department_code: string
           description?: string
           due_at?: string | null
           evidence_summary?: string | null
-          owner_staff_id: string
+          owner_staff_id?: string | null
           region?: string | null
           related_id?: string | null
           related_type?: string | null
@@ -1781,12 +1781,12 @@ export type Database = {
           category?: string
           client_request_id?: string
           created_at?: string
-          created_by_staff_id?: string
+          created_by_staff_id?: string | null
           department_code?: string
           description?: string
           due_at?: string | null
           evidence_summary?: string | null
-          owner_staff_id?: string
+          owner_staff_id?: string | null
           region?: string | null
           related_id?: string | null
           related_type?: string | null
@@ -1927,7 +1927,7 @@ export type Database = {
           contact_email: string | null
           contact_phone: string | null
           created_at: string
-          created_by_staff_id: string
+          created_by_staff_id: string | null
           review_note: string | null
           status: string
           updated_at: string
