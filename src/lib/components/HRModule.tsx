@@ -20,6 +20,7 @@ import {
 } from "../ims-types";
 import { FileUploader } from "./FileUploader";
 import { HRCustomizer } from "./HRCustomizer";
+import { HRReportingTab } from "./hr/HRReportingTab";
 import {
   PageHeader,
   SectionCard,
@@ -465,6 +466,8 @@ export function HRModule({ activeSubTab, onSubTabChange }: HRModuleProps = {}) {
           </div>
         </SectionCard>
       )}
+
+      {activeHRTab === "reporting" && <HRReportingTab />}
 
       {activeHRTab === "people" && (
         <div className="space-y-5">
