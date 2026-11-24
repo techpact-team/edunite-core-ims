@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/api/_bootstrap-superadmin")({
+export const Route = createFileRoute("/api/bootstrap-superadmin")({
   server: {
     handlers: {
       POST: async ({ request }) => {

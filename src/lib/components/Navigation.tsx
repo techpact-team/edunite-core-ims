@@ -155,7 +155,12 @@ const SUPER_ADMIN_APPS: LauncherModule[] = [
 const FINANCE_APPS: LauncherModule[] = [
   { id: "finance-overview", label: "Overview", icon: Clock, tile: "bg-emerald-700 text-white" },
   { id: "finance-requests", label: "Requests", icon: FileText, tile: "bg-sky-600 text-white" },
-  { id: "finance-approvals", label: "Approvals", icon: CreditCard, tile: "bg-amber-600 text-white" },
+  {
+    id: "finance-approvals",
+    label: "Approvals",
+    icon: CreditCard,
+    tile: "bg-amber-600 text-white",
+  },
   { id: "finance-payments", label: "Payments", icon: Wallet, tile: "bg-teal-600 text-white" },
   { id: "finance-records", label: "Records", icon: Banknote, tile: "bg-purple-600 text-white" },
 ];
@@ -345,7 +350,12 @@ export function IMSNavbar({
     ? [
         ...FINANCE_APPS,
         isSuperAdmin
-          ? { id: "super-admin", label: "System Admin", icon: Boxes, tile: "bg-slate-700 text-white" }
+          ? {
+              id: "super-admin",
+              label: "System Admin",
+              icon: Boxes,
+              tile: "bg-slate-700 text-white",
+            }
           : { id: "dashboard", label: "All Modules", icon: Boxes, tile: "bg-slate-700 text-white" },
       ]
     : visibleModules(role, currentUser.mealDesignation);

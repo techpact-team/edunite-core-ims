@@ -41,7 +41,8 @@ import {
 import { FileUploader } from "./FileUploader";
 import { toast } from "sonner";
 
-export type DashboardTab = "overview" | "requests" | "approvals" | "payments" | "records" | "create";
+export type DashboardTab =
+  "overview" | "requests" | "approvals" | "payments" | "records" | "create";
 
 type StatusFilterValue =
   "all" | "Submitted" | "Review" | "Approved" | "Paid" | "Rejected" | "Returned";
@@ -366,7 +367,10 @@ export function FinanceDashboard({
           description="Create, view, and track financial requests from authorised departments. One reference per request for the full lifecycle."
           icon={FileText}
           actions={
-            <PrimaryButton onClick={() => handleNavigateTab("create")} icon={<Plus className="w-4 h-4" />}>
+            <PrimaryButton
+              onClick={() => handleNavigateTab("create")}
+              icon={<Plus className="w-4 h-4" />}
+            >
               New Request
             </PrimaryButton>
           }
@@ -1127,7 +1131,9 @@ export function FinanceDashboard({
             Back to Financial Requests
           </button>
           <div className="h-4 w-px bg-border" />
-          <span className="text-sm text-muted-foreground">Finance Operations / New Financial Request</span>
+          <span className="text-sm text-muted-foreground">
+            Finance Operations / New Financial Request
+          </span>
         </div>
 
         <PageHeader
@@ -1139,8 +1145,15 @@ export function FinanceDashboard({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            if (!createForm.payee.trim() || !createForm.purpose.trim() || !createForm.budgetLine.trim() || createForm.amount <= 0) {
-              toast.error("Please fill in all required fields (Amount, Payee, Purpose, Budget Line).");
+            if (
+              !createForm.payee.trim() ||
+              !createForm.purpose.trim() ||
+              !createForm.budgetLine.trim() ||
+              createForm.amount <= 0
+            ) {
+              toast.error(
+                "Please fill in all required fields (Amount, Payee, Purpose, Budget Line).",
+              );
               return;
             }
             submitFinancialRequest({
@@ -1176,7 +1189,11 @@ export function FinanceDashboard({
             icon={FileText}
           >
             <div className="space-y-4">
-              <Field label="Form Code" required hint="Determines the workflow governance, limits, and documentation rules">
+              <Field
+                label="Form Code"
+                required
+                hint="Determines the workflow governance, limits, and documentation rules"
+              >
                 <select
                   value={createForm.formCode}
                   onChange={(e) => {
@@ -1188,11 +1205,17 @@ export function FinanceDashboard({
                       F06: "Cash Advance Request and Retirement",
                       F07: "Emergency Expenditure Authorization",
                     };
-                    setCreateForm({ ...createForm, formCode: code, formName: names[code] || "Financial Request" });
+                    setCreateForm({
+                      ...createForm,
+                      formCode: code,
+                      formName: names[code] || "Financial Request",
+                    });
                   }}
                   className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
                 >
-                  <option value="F01">F01 — Financial Request and Approval (Standard Expenditure)</option>
+                  <option value="F01">
+                    F01 — Financial Request and Approval (Standard Expenditure)
+                  </option>
                   <option value="F04">F04 — Budget Adjustment and Reallocation</option>
                   <option value="F05">F05 — Staff/Volunteer Expense Reimbursement</option>
                   <option value="F06">F06 — Cash Advance Request and Retirement</option>
@@ -1202,19 +1225,34 @@ export function FinanceDashboard({
 
               <div className="p-3.5 rounded-lg bg-muted/40 border border-border text-xs text-muted-foreground leading-relaxed">
                 {createForm.formCode === "F01" && (
-                  <span><strong>F01 Standard:</strong> Used for routine procurement, vendor invoices, operational purchases, and contracted services.</span>
+                  <span>
+                    <strong>F01 Standard:</strong> Used for routine procurement, vendor invoices,
+                    operational purchases, and contracted services.
+                  </span>
                 )}
                 {createForm.formCode === "F04" && (
-                  <span><strong>F04 Budget Adjustment:</strong> Used to request reallocations between established budget lines within approved limits.</span>
+                  <span>
+                    <strong>F04 Budget Adjustment:</strong> Used to request reallocations between
+                    established budget lines within approved limits.
+                  </span>
                 )}
                 {createForm.formCode === "F05" && (
-                  <span><strong>F05 Expense Reimbursement:</strong> Claim for operational expenses incurred on behalf of Edunite2Serve. Must attach all receipts.</span>
+                  <span>
+                    <strong>F05 Expense Reimbursement:</strong> Claim for operational expenses
+                    incurred on behalf of Edunite2Serve. Must attach all receipts.
+                  </span>
                 )}
                 {createForm.formCode === "F06" && (
-                  <span><strong>F06 Cash Advance:</strong> Advance for field activities, travel, or per diem with requirement to retire unspent funds within 7 days.</span>
+                  <span>
+                    <strong>F06 Cash Advance:</strong> Advance for field activities, travel, or per
+                    diem with requirement to retire unspent funds within 7 days.
+                  </span>
                 )}
                 {createForm.formCode === "F07" && (
-                  <span><strong>F07 Emergency:</strong> Expedited authorization for unforeseen critical humanitarian or operational emergencies.</span>
+                  <span>
+                    <strong>F07 Emergency:</strong> Expedited authorization for unforeseen critical
+                    humanitarian or operational emergencies.
+                  </span>
                 )}
               </div>
             </div>
@@ -1245,7 +1283,10 @@ export function FinanceDashboard({
                 <select
                   value={createForm.currency}
                   onChange={(e) =>
-                    setCreateForm({ ...createForm, currency: e.target.value as FinancialRequest["currency"] })
+                    setCreateForm({
+                      ...createForm,
+                      currency: e.target.value as FinancialRequest["currency"],
+                    })
                   }
                   className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
                 >
@@ -1257,7 +1298,11 @@ export function FinanceDashboard({
                 </select>
               </Field>
 
-              <Field label="Payee / Beneficiary" required hint="Supplier, vendor, or staff recipient name">
+              <Field
+                label="Payee / Beneficiary"
+                required
+                hint="Supplier, vendor, or staff recipient name"
+              >
                 <input
                   value={createForm.payee}
                   onChange={(e) => setCreateForm({ ...createForm, payee: e.target.value })}
@@ -1278,10 +1323,15 @@ export function FinanceDashboard({
               </Field>
 
               <div className="sm:col-span-2">
-                <Field label="Project / Grant ID (optional)" hint="Reference to designated fund or project grant">
+                <Field
+                  label="Project / Grant ID (optional)"
+                  hint="Reference to designated fund or project grant"
+                >
                   <input
                     value={createForm.projectOrGrantId}
-                    onChange={(e) => setCreateForm({ ...createForm, projectOrGrantId: e.target.value })}
+                    onChange={(e) =>
+                      setCreateForm({ ...createForm, projectOrGrantId: e.target.value })
+                    }
                     className="w-full text-base p-3 rounded-xl border border-input bg-background focus:ring-2 focus:ring-primary focus:border-transparent"
                     placeholder="e.g. GRT-2025-001"
                   />
@@ -1295,7 +1345,11 @@ export function FinanceDashboard({
             description="Detail the operational need, justification, and expected deliverables."
             icon={FileText}
           >
-            <Field label="Purpose Description" required hint="Be specific about items, quantities, or activities being funded">
+            <Field
+              label="Purpose Description"
+              required
+              hint="Be specific about items, quantities, or activities being funded"
+            >
               <textarea
                 value={createForm.purpose}
                 onChange={(e) => setCreateForm({ ...createForm, purpose: e.target.value })}

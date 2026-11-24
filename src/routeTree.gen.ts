@@ -14,7 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
-import { Route as ApiBootstrapSuperadminRouteImport } from './routes/api/_bootstrap-superadmin'
+import { Route as ApiBootstrapSuperadminRouteImport } from './routes/api/bootstrap-superadmin'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -41,8 +41,8 @@ const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ApiBootstrapSuperadminRoute = ApiBootstrapSuperadminRouteImport.update({
-  id: '/api/_bootstrap-superadmin',
-  path: '/api',
+  id: '/api/bootstrap-superadmin',
+  path: '/api/bootstrap-superadmin',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -51,14 +51,14 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/setup': typeof SetupRoute
   '/app': typeof AuthenticatedAppRoute
-  '/api': typeof ApiBootstrapSuperadminRoute
+  '/api/bootstrap-superadmin': typeof ApiBootstrapSuperadminRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/setup': typeof SetupRoute
   '/app': typeof AuthenticatedAppRoute
-  '/api': typeof ApiBootstrapSuperadminRoute
+  '/api/bootstrap-superadmin': typeof ApiBootstrapSuperadminRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -67,13 +67,13 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/setup': typeof SetupRoute
   '/_authenticated/app': typeof AuthenticatedAppRoute
-  '/api/_bootstrap-superadmin': typeof ApiBootstrapSuperadminRoute
+  '/api/bootstrap-superadmin': typeof ApiBootstrapSuperadminRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/setup' | '/app' | '/api'
+  fullPaths: '/' | '/auth' | '/setup' | '/app' | '/api/bootstrap-superadmin'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/setup' | '/app' | '/api'
+  to: '/' | '/auth' | '/setup' | '/app' | '/api/bootstrap-superadmin'
   id:
     | '__root__'
     | '/'
@@ -81,7 +81,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/setup'
     | '/_authenticated/app'
-    | '/api/_bootstrap-superadmin'
+    | '/api/bootstrap-superadmin'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -129,10 +129,10 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/_bootstrap-superadmin': {
-      id: '/api/_bootstrap-superadmin'
-      path: '/api'
-      fullPath: '/api'
+    '/api/bootstrap-superadmin': {
+      id: '/api/bootstrap-superadmin'
+      path: '/api/bootstrap-superadmin'
+      fullPath: '/api/bootstrap-superadmin'
       preLoaderRoute: typeof ApiBootstrapSuperadminRouteImport
       parentRoute: typeof rootRouteImport
     }

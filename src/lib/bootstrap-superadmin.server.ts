@@ -11,7 +11,7 @@ export async function bootstrapSuperAdmin(customEmail?: string, customStaffId?: 
   const email = customEmail ?? process.env["SUPERADMIN_BOOTSTRAP_EMAIL"] ?? "yohanechepe@gmail.com";
   const password = process.env["SUPERADMIN_BOOTSTRAP_PASSWORD"];
   if (!password) return { ok: false, error: "Bootstrap password not configured." };
-  const staffId = customStaffId ?? process.env["SUPERADMIN_BOOTSTRAP_STAFF_ID"] ?? "D01";
+  let staffId = customStaffId ?? process.env["SUPERADMIN_BOOTSTRAP_STAFF_ID"] ?? "D01";
   const roleCode = "super_admin";
   const roleLabel = "Super Admin";
 
@@ -33,7 +33,43 @@ export async function bootstrapSuperAdmin(customEmail?: string, customStaffId?: 
     userId = created.user!.id;
   }
 
-  // 2. Bind auth user -> staff D01
+  // 2. Ensure a dedicated staff record exists for this Super Admin.
+  //    If the default staffId (D01) is already bound to a *different* auth user,
+  //    create a new unique staff record so both Super Admins coexist.
+  const { data: existingBinding } = await admin
+    .from("emis_staff_auth_bindings")
+    .select("auth_user_id")
+    .eq("staff_id", staffId)
+    .maybeSingle();
+
+  if (existingBinding && existingBinding.auth_user_id !== userId) {
+    // D01 is taken by another Super Admin — mint a new staff record for this one.
+    const { data: counter } = await admin
+      .from("emis_staff")
+      .select("staff_id")
+      .like("staff_id", "SA-%")
+      .order("staff_id", { ascending: false })
+      .limit(1);
+    const next =
+      counter && counter.length > 0 && counter[0]?.staff_id
+        ? parseInt(String(counter[0].staff_id).replace(/\D/g, ""), 10) + 1
+        : 1;
+    staffId = `SA-${String(next).padStart(3, "0")}`;
+  }
+
+  await admin.from("emis_staff").upsert(
+    {
+      staff_id: staffId,
+      full_name: email.split("@")[0],
+      position: "Super Admin",
+      email,
+      status: "active",
+      dashboard_key: "super_admin",
+      dashboard_name: "Super Admin Overview",
+    },
+    { onConflict: "staff_id" },
+  );
+
   const { error: bindErr } = await admin.from("emis_staff_auth_bindings").upsert(
     {
       auth_user_id: userId,
