@@ -442,21 +442,6 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
       return { ok: false, error: `Staff member ${data.staffId} not found` };
     }
 
-    if (!staff.department_code) {
-      return {
-        ok: false,
-        error:
-          "Staff member must be enrolled in an active department before an invitation can be sent.",
-      };
-    }
-
-    if (!staff.dashboard_key) {
-      return {
-        ok: false,
-        error: "This role needs a dashboard before staff can be invited to use it.",
-      };
-    }
-
     // Also update staff email if not set or changed
     if (!staff.email || staff.email !== data.email) {
       await (supabaseAdmin as any)
