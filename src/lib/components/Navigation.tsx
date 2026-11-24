@@ -7,6 +7,9 @@ import { SystemNotification, UserRole } from "../ims-types";
 import { displayNameFromEmail, initialsFromDisplayName } from "../display-name";
 import { Bell, Boxes, LogOut, CheckCheck, X, Sun, Moon, UserRound, FileText } from "lucide-react";
 import { resolveLauncherModules } from "./launcher-modules";
+import { EXEC_APPS } from "./exec-apps";
+import { STAFF_APPS } from "./staff-apps";
+import type { StaffTab } from "./staff/StaffDashboard";
 
 export interface NavItem {
   id: string;
@@ -36,10 +39,14 @@ export function IMSNavbar({
   activeTab,
   setActiveTab,
   role,
+  activeStaffSection,
+  onNavigateStaffSection,
 }: {
   activeTab: string;
   setActiveTab: (t: string) => void;
   role: UserRole;
+  activeStaffSection?: StaffTab;
+  onNavigateStaffSection?: (section: StaffTab) => void;
 }) {
   const { currentUser, state, markNotificationRead } = useIMS();
   const navigate = useNavigate();
@@ -104,6 +111,7 @@ export function IMSNavbar({
 
   const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance-");
   const isExecutiveRole = (role as string) === "executive_director" || (role as string) === "board";
+  const isStaffDashboard = activeTab === "staff-dashboard" || activeTab === "staff-attendance" || activeTab === "staff-sow";
 
   const modules: LauncherModule[] = resolveLauncherModules(
     activeTab,
@@ -330,26 +338,74 @@ export function IMSNavbar({
                 <div
                   role="dialog"
                   aria-label="Application launcher"
-                  className="absolute right-0 mt-2 w-[20rem] sm:w-[26rem] max-w-[calc(100vw-1rem)] bg-popover border border-border rounded-xl shadow-lg p-3 sm:p-4 animate-in fade-in-0 zoom-in-95 origin-top-right"
+                  className={`absolute right-0 mt-2 rounded-2xl border shadow-2xl p-4 animate-in fade-in-0 zoom-in-95 origin-top-right z-50 ${
+                    isStaffDashboard
+                      ? "w-[440px] max-w-[calc(100vw-1rem)] bg-[#0d1117] text-white border-zinc-800"
+                      : "w-[20rem] sm:w-[26rem] max-w-[calc(100vw-1rem)] bg-popover border border-border rounded-xl shadow-lg p-3 sm:p-4"
+                  }`}
                 >
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-sm font-bold text-foreground">
-                      {isFinanceContext
-                        ? "Finance Applications"
-                        : isExecutiveRole
-                          ? "Executive Applications"
-                          : "Applications"}
+                  <div className="flex items-center justify-between mb-3 pb-2 border-b border-border/40">
+                    <span
+                      className={`text-sm font-bold ${
+                        isStaffDashboard ? "text-white" : "text-foreground"
+                      }`}
+                    >
+                      Applications
                     </span>
                     <button
                       onClick={() => setLauncherOpen(false)}
-                      className="p-1 rounded-md hover:bg-muted text-muted-foreground"
+                      className={`p-1 rounded-md ${
+                        isStaffDashboard
+                          ? "hover:bg-zinc-800 text-zinc-400 hover:text-white"
+                          : "hover:bg-muted text-muted-foreground"
+                      }`}
                       aria-label="Close launcher"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
-                  <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-2.5 max-h-[60vh] overflow-y-auto pr-1">
-                    {modules.map((m) => {
+
+                  {isStaffDashboard ? (
+                    <div>
+                      {/* Exact 3x2 grid matching image.png visual reference */}
+                      <div className="grid grid-cols-3 gap-y-4 gap-x-2 py-2">
+                        {STAFF_APPS.map((app) => {
+                          const IconComp = app.icon;
+                          const isActive = activeStaffSection === app.tabKey;
+                          return (
+                            <button
+                              key={app.id}
+                              onClick={() => {
+                                onNavigateStaffSection?.(app.tabKey);
+                                setActiveTab("staff-dashboard");
+                                setLauncherOpen(false);
+                              }}
+                              className={`flex flex-col items-center text-center p-2 rounded-xl transition-all group ${
+                                isActive ? "bg-white/10 ring-1 ring-white/20" : "hover:bg-white/5"
+                              }`}
+                            >
+                              <div
+                                className={`w-14 h-14 rounded-2xl ${app.iconBg} flex items-center justify-center shadow-md mb-2 transition-transform duration-150 group-hover:scale-105 group-active:scale-95`}
+                              >
+                                <IconComp className="w-7 h-7" />
+                              </div>
+                              <span className="text-[12px] font-medium text-white/95 leading-tight line-clamp-2 max-w-[100px]">
+                                {app.label}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="flex items-center justify-between pt-3 mt-1 border-t border-zinc-800/80 text-[11px] text-zinc-400">
+                        <span className="px-2.5 py-1 rounded-md bg-zinc-800/90 text-zinc-300 font-semibold text-[11px]">
+                          Edit
+                        </span>
+                        <span className="text-zinc-500 text-[10px]">Staff Workspace</span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-2.5 max-h-[60vh] overflow-y-auto pr-1">
+                      {modules.map((m) => {
                       const Icon = m.icon;
                       const isActive =
                         activeTab === m.id ||
