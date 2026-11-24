@@ -1,12 +1,12 @@
 import React from "react";
 import { X, AlertCircle, Sparkles } from "lucide-react";
 import {
-  OPERATIONAL_DASHBOARDS,
   PERMITTED_APPS_LIST,
   ALLOWED_ACTIONS_LIST,
   type EmisDepartmentItem,
   type EmisOrgRoleItem,
 } from "@/lib/superadmin-org.functions";
+import { OPERATIONAL_DASHBOARDS } from "@/lib/operational-dashboards";
 import { ROLE_PRESETS } from "@/lib/role-presets";
 
 export interface RoleFormState {

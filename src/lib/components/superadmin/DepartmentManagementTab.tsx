@@ -33,10 +33,10 @@ import {
   enrollStaffInDepartmentFn,
   unenrollStaffFromDepartmentFn,
   deleteStaffFn,
-  OPERATIONAL_DASHBOARDS,
   type EmisDepartmentItem,
   type EmisOrgRoleItem,
 } from "@/lib/superadmin-org.functions";
+import { OPERATIONAL_DASHBOARDS } from "@/lib/operational-dashboards";
 import type { SuperAdminStaffItem } from "@/lib/superadmin.functions";
 import { RoleFormModal } from "./RoleFormModal";
 

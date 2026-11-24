@@ -19,6 +19,18 @@ export interface RolePreset {
 
 export const ROLE_PRESETS: RolePreset[] = [
   {
+    id: "regular-staff",
+    label: "Regular Staff (Employee Core)",
+    description:
+      "Daily digital attendance form with signature, Scope of Work, work plans, personal tasks, operational report submission to Lead, and leave requests.",
+    roleName: "Staff Member",
+    roleDescription:
+      "Standard staff profile for operational work, attendance tracking, and personal reporting.",
+    permittedApps: ["workflows", "hr"],
+    allowedActions: ["view", "create", "edit"],
+    dashboardKey: "staff-dashboard",
+  },
+  {
     id: "executive-director",
     label: "Executive Director (Executive Lead / CEO)",
     description:

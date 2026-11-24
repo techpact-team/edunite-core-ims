@@ -68,11 +68,13 @@ export function defaultTabForRole(
     case "unassigned":
     case "suspended":
       return "unassigned";
+    case "staff-dashboard":
+    case "employee":
+      return "staff-dashboard";
     case "enterprise_overview":
     case "vlc_overview":
     case "recruitment_ict_marketing_overview":
     case "give_hope_operations":
-    case "employee":
     case "emis-workflows":
     default:
       return "emis-workflows";
