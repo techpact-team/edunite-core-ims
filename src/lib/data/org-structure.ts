@@ -318,7 +318,7 @@ export const INITIAL_POSITIONS: PositionDefinition[] = [
   /* ---- System administration ---- */
   {
     id: "pos-sysadmin",
-    title: "Lead Administrator (Superadmin)",
+    title: "Super Admin",
     departmentId: "dept-ict-mkt",
     reportsToRole: "executive_director",
     status: "filled",
