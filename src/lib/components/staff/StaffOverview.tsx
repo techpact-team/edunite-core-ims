@@ -1,0 +1,235 @@
+/**
+ * StaffOverview — personal overview for the Regular Staff Dashboard.
+ *
+ * Shows: name, department, role, pending tasks, recent attendance,
+ * reports awaiting review, upcoming deadlines, and quick links.
+ */
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useIMS } from "../../ims-context";
+import { PageHeader, PrimaryButton } from "../ui-primitives";
+import {
+  CalendarClock,
+  CheckSquare,
+  FileText,
+  Clock,
+  TrendingUp,
+  ArrowRight,
+} from "lucide-react";
+import type { StaffTab } from "../StaffDashboard";
+
+interface OverviewData {
+  pendingTasks: number;
+  recentAttendance: { date: string; status: string }[];
+  reportsPending: number;
+  sowDrafts: number;
+}
+
+export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => void }) {
+  const { currentUser } = useIMS();
+  const staffId = currentUser.employeeId || currentUser.id;
+  const [data, setData] = useState<OverviewData>({
+    pendingTasks: 0,
+    recentAttendance: [],
+    reportsPending: 0,
+    sowDrafts: 0,
+  });
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!staffId) return;
+    let active = true;
+    (async () => {
+      try {
+        const [att, sow, opr] = await Promise.all([
+          supabase
+            .from("emis_attendance_records")
+            .select("attendance_date, status")
+            .eq("staff_id", staffId)
+            .order("attendance_date", { ascending: false })
+            .limit(5),
+          supabase
+            .from("emis_scope_of_work")
+            .select("id")
+            .eq("staff_id", staffId)
+            .in("status", ["draft", "returned"]),
+          supabase
+            .from("emis_operational_reports")
+            .select("id")
+            .eq("author_staff_id", staffId)
+            .in("status", ["draft", "changes_requested"]),
+        ]);
+        if (!active) return;
+        setData({
+          pendingTasks: 0,
+          recentAttendance: (att.data || []).map((r) => ({
+            date: (r as { attendance_date: string }).attendance_date,
+            status: (r as { status?: string })?.status || "submitted",
+          })),
+          reportsPending: opr.data?.length ?? 0,
+          sowDrafts: sow.data?.length ?? 0,
+        });
+      } catch {
+        // graceful fallback
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [staffId]);
+
+  const cards = [
+    {
+      label: "Pending Tasks",
+      value: data.pendingTasks,
+      icon: CheckSquare,
+      color: "bg-brand text-white",
+      tab: "my-tasks" as StaffTab,
+    },
+    {
+      label: "Reports in Progress",
+      value: data.reportsPending,
+      icon: FileText,
+      color: "bg-brand-cyan text-white",
+      tab: "reports" as StaffTab,
+    },
+    {
+      label: "Scope of Work Drafts",
+      value: data.sowDrafts,
+      icon: TrendingUp,
+      color: "bg-brand-green text-white",
+      tab: "scope-of-work" as StaffTab,
+    },
+    {
+      label: "Attendance This Week",
+      value: data.recentAttendance.length,
+      icon: Clock,
+      color: "bg-brand-gold text-white",
+      tab: "attendance" as StaffTab,
+    },
+  ];
+
+  return (
+    <div className="space-y-5">
+      {/* Greeting */}
+      <div className="rounded-xl border border-border bg-gradient-to-br from-brand/5 to-brand-cyan/5 p-5">
+        <h2 className="text-xl font-extrabold text-foreground">Welcome, {currentUser.name}</h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          {currentUser.department || "Staff"} · {currentUser.position || "Team Member"}
+        </p>
+      </div>
+
+      {/* Quick stats */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {cards.map((c) => (
+          <button
+            key={c.label}
+            onClick={() => onNavigate(c.tab)}
+            className="rounded-xl border border-border bg-card p-4 text-left hover:border-primary/40 hover:shadow-sm transition-all group"
+          >
+            <div
+              className={`w-9 h-9 rounded-lg ${c.color} flex items-center justify-center mb-2`}
+            >
+              <c.icon className="w-5 h-5" />
+            </div>
+            <p className="text-2xl font-extrabold text-foreground">
+              {loading ? "—" : c.value}
+            </p>
+            <p className="text-xs text-muted-foreground">{c.label}</p>
+          </button>
+        ))}
+      </div>
+
+      {/* Quick actions */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <QuickAction
+          icon={CalendarClock}
+          label="Submit Attendance"
+          desc="Sign and send your daily attendance to HR"
+          onClick={() => onNavigate("attendance")}
+        />
+        <QuickAction
+          icon={FileText}
+          label="File a Report"
+          desc="Submit an operational report to your Lead"
+          onClick={() => onNavigate("reports")}
+        />
+        <QuickAction
+          icon={CheckSquare}
+          label="View My Tasks"
+          desc="Check and update your assigned tasks"
+          onClick={() => onNavigate("my-tasks")}
+        />
+      </div>
+
+      {/* Recent attendance */}
+      <div className="rounded-xl border border-border bg-card p-4">
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-semibold text-foreground">Recent Attendance</h3>
+          <button
+            onClick={() => onNavigate("attendance")}
+            className="text-xs font-medium text-brand hover:underline inline-flex items-center gap-1"
+          >
+            View all <ArrowRight className="w-3 h-3" />
+          </button>
+        </div>
+        {data.recentAttendance.length === 0 ? (
+          <p className="text-sm text-muted-foreground text-center py-3">
+            No attendance submitted yet.
+          </p>
+        ) : (
+          <div className="space-y-1.5">
+            {data.recentAttendance.map((a, i) => (
+              <div
+                key={i}
+                className="flex items-center justify-between py-1.5 border-b border-border/30 last:border-0"
+              >
+                <span className="text-sm text-foreground">
+                  {new Date(a.date).toLocaleDateString("en-GB", {
+                    timeZone: "Africa/Blantyre",
+                  })}
+                </span>
+                <span
+                  className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                    a.status === "reviewed"
+                      ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300"
+                      : a.status === "returned"
+                        ? "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300"
+                        : "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300"
+                  }`}
+                >
+                  {a.status ? a.status.charAt(0).toUpperCase() + a.status.slice(1) : "Submitted"}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function QuickAction({
+  icon: Icon,
+  label,
+  desc,
+  onClick,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  desc: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="rounded-xl border border-border bg-card p-4 text-left hover:border-primary/40 hover:shadow-sm transition-all group"
+    >
+      <Icon className="w-5 h-5 text-brand mb-2 group-hover:scale-110 transition-transform" />
+      <p className="text-sm font-semibold text-foreground">{label}</p>
+      <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
+    </button>
+  );
+}

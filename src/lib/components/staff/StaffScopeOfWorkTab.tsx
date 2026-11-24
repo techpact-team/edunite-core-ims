@@ -1,0 +1,316 @@
+/**
+ * StaffScopeOfWorkTab — View assigned Scope of Work and submit Work Plans.
+ *
+ * Staff can see their assigned responsibilities (read-only), acknowledge
+ * receipt, and submit work plans that route to HR + their operational Lead.
+ */
+import { useState, useEffect, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  FileText,
+  Send,
+  CheckCircle2,
+  AlertCircle,
+  ClipboardList,
+} from "lucide-react";
+import { useIMS } from "../../ims-context";
+import { PageHeader, PrimaryButton, Field } from "../ui-primitives";
+
+interface SoWRecord {
+  id: string;
+  reference: string;
+  staff_id: string;
+  department_code: string | null;
+  period_label: string;
+  title: string;
+  responsibilities: string;
+  key_activities: string;
+  deliverables: string;
+  reporting_period: string;
+  status: string;
+  hr_feedback: string;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  created_at: string;
+}
+
+interface WorkPlanDraft {
+  period_label: string;
+  title: string;
+  planned_activities: string;
+  expected_outcomes: string;
+  target_date: string;
+}
+
+export function StaffScopeOfWorkTab() {
+  const { currentUser } = useIMS();
+  const staffId = currentUser.employeeId || currentUser.id;
+  const [sowList, setSowList] = useState<SoWRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [acknowledged, setAcknowledged] = useState<Set<string>>(new Set());
+  const [draft, setDraft] = useState<WorkPlanDraft>({
+    period_label: "",
+    title: "",
+    planned_activities: "",
+    expected_outcomes: "",
+    target_date: "",
+  });
+
+  const loadSoW = useCallback(async () => {
+    if (!staffId) return;
+    setLoading(true);
+    try {
+      const { data, error: err } = await supabase
+        .from("emis_scope_of_work")
+        .select("*")
+        .eq("staff_id", staffId)
+        .order("created_at", { ascending: false })
+        .limit(20);
+      if (err) throw err;
+      setSowList((data || []) as unknown as SoWRecord[]);
+    } catch {
+      setSowList([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [staffId]);
+
+  useEffect(() => {
+    loadSoW();
+  }, [loadSoW]);
+
+  async function acknowledgeSoW(id: string) {
+    setBusy(true);
+    setError("");
+    try {
+      setAcknowledged((prev) => new Set(prev).add(id));
+      setSuccess("Scope of Work acknowledged.");
+    } catch {
+      setError("We couldn't record your acknowledgment. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitWorkPlan(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setSuccess("");
+    if (!draft.title.trim() || !draft.planned_activities.trim()) {
+      setError("Please complete the title and planned activities.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const { error: rpcErr } = await supabase.rpc("emis_reporting_save", {
+        p_action: "sow.submit",
+        p_data: {
+          department_code: currentUser.departmentId || null,
+          period_label: draft.period_label || "Current Period",
+          title: draft.title.trim(),
+          responsibilities: draft.planned_activities.trim(),
+          key_activities: draft.planned_activities.trim(),
+          deliverables: draft.expected_outcomes || "",
+          reporting_period: draft.target_date || "",
+        },
+      });
+      if (rpcErr) throw rpcErr;
+      setSuccess("Work plan submitted successfully.");
+      setDraft({
+        period_label: "",
+        title: "",
+        planned_activities: "",
+        expected_outcomes: "",
+        target_date: "",
+      });
+      setShowForm(false);
+      await loadSoW();
+    } catch {
+      setError("We couldn't submit your work plan. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const statusBadge = (s: string) => {
+    const colors: Record<string, string> = {
+      draft: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300",
+      submitted: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300",
+      returned: "bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300",
+      accepted: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
+    };
+    return (
+      <span
+        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+          colors[s] || colors["draft"]
+        }`}
+      >
+        {s.charAt(0).toUpperCase() + s.slice(1)}
+      </span>
+    );
+  };
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Scope of Work & Work Plans"
+        description="View your assigned responsibilities and submit work plans."
+      />
+
+      {success && (
+        <div className="rounded-lg border border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30 px-4 py-3 flex items-start gap-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
+          <p className="text-sm text-foreground">{success}</p>
+        </div>
+      )}
+      {error && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+          <p className="text-sm text-destructive">{error}</p>
+        </div>
+      )}
+
+      {/* Assigned Scope of Work */}
+      <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+            <ClipboardList className="w-4 h-4 text-primary" />
+            My Assigned Scope of Work
+          </h3>
+          <PrimaryButton size="sm" onClick={() => setShowForm(!showForm)}>
+            <FileText className="w-4 h-4" /> Submit Work Plan
+          </PrimaryButton>
+        </div>
+
+        {loading ? (
+          <p className="text-sm text-muted-foreground text-center py-4">
+            Loading your assignments...
+          </p>
+        ) : sowList.length === 0 ? (
+          <p className="text-sm text-muted-foreground text-center py-4">
+            No Scope of Work has been assigned to you yet.
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {sowList.map((sow) => (
+              <div
+                key={sow.id}
+                className="rounded-lg border border-border/60 p-4 space-y-2"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="space-y-1">
+                    <p className="text-sm font-semibold text-foreground">{sow.title}</p>
+                    <p className="text-xs text-muted-foreground font-mono">{sow.reference}</p>
+                  </div>
+                  {statusBadge(sow.status)}
+                </div>
+                <div className="text-sm text-foreground/80 space-y-1">
+                  <p>
+                    <span className="font-medium">Period:</span> {sow.period_label}
+                  </p>
+                  <p>
+                    <span className="font-medium">Responsibilities:</span>{" "}
+                    {sow.responsibilities}
+                  </p>
+                  {sow.deliverables && (
+                    <p>
+                      <span className="font-medium">Deliverables:</span> {sow.deliverables}
+                    </p>
+                  )}
+                  {sow.reporting_period && (
+                    <p>
+                      <span className="font-medium">Reporting:</span> {sow.reporting_period}
+                    </p>
+                  )}
+                </div>
+                {sow.hr_feedback && (
+                  <div className="rounded-md bg-muted/50 p-3 text-sm">
+                    <p className="text-xs font-semibold text-muted-foreground mb-0.5">
+                      HR Feedback
+                    </p>
+                    <p className="text-foreground/80">{sow.hr_feedback}</p>
+                  </div>
+                )}
+                {sow.status === "accepted" && !acknowledged.has(sow.id) && (
+                  <div className="flex justify-end">
+                    <PrimaryButton size="sm" onClick={() => acknowledgeSoW(sow.id)} disabled={busy}>
+                      <CheckCircle2 className="w-4 h-4" /> Acknowledge
+                    </PrimaryButton>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Work Plan Form */}
+      {showForm && (
+        <form
+          onSubmit={submitWorkPlan}
+          className="rounded-xl border border-border bg-card p-5 space-y-4"
+        >
+          <h3 className="text-sm font-semibold text-foreground">Submit a Work Plan</h3>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Reporting Period" required>
+              <input
+                type="text"
+                value={draft.period_label}
+                onChange={(e) => setDraft({ ...draft, period_label: e.target.value })}
+                placeholder="e.g. Week 48 — Nov 2026"
+                className="w-full h-10 rounded-lg bg-background border border-input px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+            </Field>
+            <Field label="Target Completion Date">
+              <input
+                type="date"
+                value={draft.target_date}
+                onChange={(e) => setDraft({ ...draft, target_date: e.target.value })}
+                className="w-full h-10 rounded-lg bg-background border border-input px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+            </Field>
+          </div>
+          <Field label="Work Plan Title" required>
+            <input
+              type="text"
+              value={draft.title}
+              onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+              placeholder="Brief title for your work plan"
+              className="w-full h-10 rounded-lg bg-background border border-input px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </Field>
+          <Field label="Planned Activities" required>
+            <textarea
+              rows={4}
+              value={draft.planned_activities}
+              onChange={(e) => setDraft({ ...draft, planned_activities: e.target.value })}
+              placeholder="Describe the activities you plan to carry out..."
+              className="w-full rounded-lg bg-background border border-input px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
+            />
+          </Field>
+          <Field label="Expected Outcomes">
+            <textarea
+              rows={3}
+              value={draft.expected_outcomes}
+              onChange={(e) => setDraft({ ...draft, expected_outcomes: e.target.value })}
+              placeholder="What results do you expect to achieve?"
+              className="w-full rounded-lg bg-background border border-input px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
+            />
+          </Field>
+          <div className="flex gap-2 justify-end">
+            <PrimaryButton type="button" variant="secondary" onClick={() => setShowForm(false)}>
+              Cancel
+            </PrimaryButton>
+            <PrimaryButton type="submit" disabled={busy}>
+              <Send className="w-4 h-4" /> Submit Work Plan
+            </PrimaryButton>
+          </div>
+        </form>
+      )}
+    </div>
+  );
+}

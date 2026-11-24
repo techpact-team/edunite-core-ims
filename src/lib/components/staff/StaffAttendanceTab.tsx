@@ -1,0 +1,341 @@
+/**
+ * StaffAttendanceTab — Digital attendance form with handwritten signature.
+ *
+ * Replaces the paper attendance register. Staff enter Time In / Time Out,
+ * draw their signature, then submit to HR. HR reviews in their dashboard.
+ *
+ * Uses the existing emis_attendance_records table for persistence.
+ */
+import { useState, useEffect, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Clock, Send, Save, FileText, CheckCircle2, AlertCircle } from "lucide-react";
+import { useIMS } from "../../ims-context";
+import { SignaturePad } from "./SignaturePad";
+import { PageHeader, PrimaryButton, SecondaryButton } from "../ui-primitives";
+
+interface AttendanceRecord {
+  attendance_id: string;
+  staff_id: string | null;
+  attendance_date: string;
+  record_type: string;
+  source_note: string;
+  time_in?: string | null;
+  time_out?: string | null;
+  status?: string;
+  signature_data?: string | null;
+  created_at: string;
+}
+
+const todayISO = () => new Date().toISOString().slice(0, 10);
+
+export function StaffAttendanceTab() {
+  const { currentUser } = useIMS();
+  const [date, setDate] = useState(todayISO());
+  const [timeIn, setTimeIn] = useState("");
+  const [timeOut, setTimeOut] = useState("");
+  const [remarks, setRemarks] = useState("");
+  const [signature, setSignature] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [existing, setExisting] = useState<AttendanceRecord | null>(null);
+  const [history, setHistory] = useState<AttendanceRecord[]>([]);
+  const [draftSaved, setDraftSaved] = useState(false);
+
+  const staffId = currentUser.employeeId || currentUser.id;
+
+  const loadExisting = useCallback(async () => {
+    if (!staffId) return;
+    const { data } = await supabase
+      .from("emis_attendance_records")
+      .select("*")
+      .eq("staff_id", staffId)
+      .eq("attendance_date", date)
+      .order("created_at", { ascending: false })
+      .limit(1);
+    if (data && data.length > 0) {
+      const rec = data[0] as AttendanceRecord;
+      setExisting(rec);
+      setRemarks(rec.source_note || "");
+      if (rec.time_in) setTimeIn(rec.time_in);
+      if (rec.time_out) setTimeOut(rec.time_out);
+    } else {
+      setExisting(null);
+      setTimeIn("");
+      setTimeOut("");
+      setRemarks("");
+      setSignature(null);
+    }
+  }, [staffId, date]);
+
+  useEffect(() => {
+    loadExisting();
+  }, [loadExisting]);
+
+  useEffect(() => {
+    if (!staffId) return;
+    supabase
+      .from("emis_attendance_records")
+      .select("*")
+      .eq("staff_id", staffId)
+      .order("attendance_date", { ascending: false })
+      .limit(15)
+      .then(({ data }) => {
+        if (data) setHistory(data as AttendanceRecord[]);
+      });
+  }, [staffId, success]);
+
+  async function handleSubmit() {
+    setError("");
+    setSuccess("");
+    if (!timeIn.trim()) {
+      setError("Please enter your Time In.");
+      return;
+    }
+    if (!signature) {
+      setError("Your signature is required before submission.");
+      return;
+    }
+    if (timeOut && timeOut < timeIn) {
+      setError("Time Out cannot be earlier than Time In.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const record: Record<string, unknown> = {
+        staff_id: staffId,
+        attendance_date: date,
+        record_type: "daily_signin",
+        source_note: remarks || `Time In: ${timeIn}, Time Out: ${timeOut || "—"}`,
+        time_in: timeIn,
+        time_out: timeOut || null,
+        status: "submitted",
+        signature_data: signature,
+        recorded_by_staff_id: staffId,
+      };
+      let result;
+      if (existing?.attendance_id) {
+        result = await supabase
+          .from("emis_attendance_records")
+          .update({ ...record, created_at: undefined })
+          .eq("attendance_id", existing.attendance_id);
+      } else {
+        result = await supabase.from("emis_attendance_records").insert(record);
+      }
+      if (result.error) throw result.error;
+      setSuccess("Attendance submitted successfully. It has been sent to HR for review.");
+      await loadExisting();
+    } catch (e: unknown) {
+      setError(
+        e && typeof e === "object" && "message" in e
+          ? `We couldn't save your attendance: ${(e as { message: string }).message}`
+          : "We couldn't save your attendance. Please try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSaveDraft() {
+    setError("");
+    setBusy(true);
+    try {
+      const record: Record<string, unknown> = {
+        staff_id: staffId,
+        attendance_date: date,
+        record_type: "daily_signin",
+        source_note: remarks || `Draft — Time In: ${timeIn}`,
+        time_in: timeIn || null,
+        time_out: timeOut || null,
+        status: "draft",
+        signature_data: signature,
+        recorded_by_staff_id: staffId,
+      };
+      let result;
+      if (existing?.attendance_id) {
+        result = await supabase
+          .from("emis_attendance_records")
+          .update({ ...record, created_at: undefined })
+          .eq("attendance_id", existing.attendance_id);
+      } else {
+        result = await supabase.from("emis_attendance_records").insert(record);
+      }
+      if (result.error) throw result.error;
+      setDraftSaved(true);
+      setSuccess("Draft saved. You can complete and submit it later.");
+      await loadExisting();
+    } catch (e: unknown) {
+      setError("We couldn't save your draft. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const statusBadge = (s?: string) => {
+    if (!s) return null;
+    const colors: Record<string, string> = {
+      draft: "bg-muted text-muted-foreground",
+      submitted: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300",
+      reviewed: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
+      returned: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300",
+    };
+    return (
+      <span
+        className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+          colors[s] || colors.draft
+        }`}
+      >
+        {s.charAt(0).toUpperCase() + s.slice(1)}
+      </span>
+    );
+  };
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Daily Attendance"
+        subtitle="Sign in and submit your daily attendance form to HR."
+      />
+
+      {success && (
+        <div className="rounded-lg border border-brand-green/30 bg-brand-green/10 px-4 py-3 flex items-start gap-2">
+          <CheckCircle2 className="w-4 h-4 text-brand-green mt-0.5 shrink-0" />
+          <p className="text-sm text-foreground">{success}</p>
+        </div>
+      )}
+      {error && (
+        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
+          <p className="text-sm text-destructive">{error}</p>
+        </div>
+      )}
+
+      <div className="rounded-xl border border-border bg-card p-5 space-y-4">
+        <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <FileText className="w-4 h-4 text-brand" />
+          Staff Daily Attendance Form
+        </div>
+
+        {/* Auto-populated fields */}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-muted-foreground">Full Name</label>
+            <div className="h-10 rounded-lg bg-muted/50 border border-border/80 px-3 flex items-center text-sm text-foreground">
+              {currentUser.name}
+            </div>
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-muted-foreground">Staff ID</label>
+            <div className="h-10 rounded-lg bg-muted/50 border border-border/80 px-3 flex items-center text-sm text-foreground">
+              {staffId || "—"}
+            </div>
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-muted-foreground">Department</label>
+            <div className="h-10 rounded-lg bg-muted/50 border border-border/80 px-3 flex items-center text-sm text-foreground">
+              {currentUser.department || "—"}
+            </div>
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-muted-foreground">Attendance Date</label>
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => {
+                setDate(e.target.value);
+                setSuccess("");
+              }}
+              className="w-full h-10 rounded-lg bg-background border border-input px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </div>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-foreground">Time In *</label>
+            <div className="relative">
+              <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <input
+                type="time"
+                value={timeIn}
+                onChange={(e) => setTimeIn(e.target.value)}
+                className="w-full h-10 pl-9 rounded-lg bg-background border border-input px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs font-semibold text-foreground">Time Out</label>
+            <div className="relative">
+              <Clock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <input
+                type="time"
+                value={timeOut}
+                onChange={(e) => setTimeOut(e.target.value)}
+                className="w-full h-10 pl-9 rounded-lg bg-background border border-input px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-1">
+          <label className="text-xs font-semibold text-foreground">Remarks (Optional)</label>
+          <textarea
+            rows={2}
+            value={remarks}
+            onChange={(e) => setRemarks(e.target.value)}
+            placeholder="Any notes about your work today..."
+            className="w-full rounded-lg bg-background border border-input px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
+          />
+        </div>
+
+        <SignaturePad value={signature} onChange={setSignature} />
+
+        <div className="flex gap-2 justify-end flex-wrap pt-2">
+          <SecondaryButton onClick={handleSaveDraft} disabled={busy}>
+            <Save className="w-4 h-4" /> Save Draft
+          </SecondaryButton>
+          <PrimaryButton onClick={handleSubmit} disabled={busy}>
+            <Send className="w-4 h-4" /> Submit to HR
+          </PrimaryButton>
+        </div>
+      </div>
+
+      {/* Attendance History */}
+      <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+        <h3 className="text-sm font-semibold text-foreground">Recent Attendance</h3>
+        {history.length === 0 ? (
+          <p className="text-sm text-muted-foreground py-4 text-center">
+            No attendance records yet. Submit your first form above.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-muted-foreground border-b border-border">
+                  <th className="pb-2 pr-4 font-medium">Date</th>
+                  <th className="pb-2 pr-4 font-medium">Time In</th>
+                  <th className="pb-2 pr-4 font-medium">Time Out</th>
+                  <th className="pb-2 font-medium">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {history.map((h) => (
+                  <tr key={h.attendance_id} className="border-b border-border/50 last:border-0">
+                    <td className="py-2 pr-4 text-foreground">
+                      {new Date(h.attendance_date).toLocaleDateString("en-GB", {
+                        timeZone: "Africa/Blantyre",
+                      })}
+                    </td>
+                    <td className="py-2 pr-4 text-muted-foreground">{h.time_in || "—"}</td>
+                    <td className="py-2 pr-4 text-muted-foreground">{h.time_out || "—"}</td>
+                    <td className="py-2">{statusBadge(h.status)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
