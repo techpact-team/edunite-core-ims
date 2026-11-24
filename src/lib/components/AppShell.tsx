@@ -22,6 +22,7 @@ import { AuthSync, defaultTabForRole } from "./AuthSync";
 import type { LegalEntityId } from "../types/master-workflow";
 import { ReportingHub } from "./ReportingHub";
 import { ExecutiveDepartmentDashboard } from "./ExecutiveDepartmentDashboard";
+import { StaffDashboard, type StaffTab } from "./staff/StaffDashboard";
 
 export function IMSAppShell() {
   return (
@@ -35,12 +36,14 @@ function ShellWithAuth() {
   const { currentUser } = useIMS();
   const [activeTab, setActiveTab] = useState<string>("");
   const [role, setRole] = useState<UserRole>("employee");
+  const [activeStaffSection, setActiveStaffSection] = useState<StaffTab | undefined>(undefined);
   const resolveTab = (tab: string, resolvedRole: UserRole) => {
     setRole(resolvedRole);
     setActiveTab(tab);
   };
   const [selectedEntity, setSelectedEntity] = useState<LegalEntityId | "ALL">("ALL");
   const [authEmail, setAuthEmail] = useState<string>("");
+  const [staffSection, setStaffSection] = useState<StaffTab>("overview");
 
   useEffect(() => {
     let active = true;
@@ -80,7 +83,13 @@ function ShellWithAuth() {
     <>
       <AuthSync onResolved={resolveTab} />
       <div className="min-h-screen bg-background text-foreground flex flex-col">
-        <IMSNavbar activeTab={activeTab} setActiveTab={setActiveTab} role={role} />
+        <IMSNavbar
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          role={role}
+          activeStaffSection={staffSection}
+          onNavigateStaffSection={setStaffSection}
+        />
 
         <main className="flex-1 w-full min-w-0">
           <div className="max-w-[1280px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
@@ -179,6 +188,11 @@ function ShellWithAuth() {
               />
             )}
             {activeTab === "self-service" && <EmployeeSelfService />}
+            {(activeTab === "staff-dashboard" ||
+              activeTab === "staff-attendance" ||
+              activeTab === "staff-sow") && (
+              <StaffDashboard activeSection={staffSection} onSectionChange={setStaffSection} />
+            )}
             {activeTab === "policies" && <GovernanceAndReports view="policies" />}
             {(activeTab === "hr-module" || activeTab.startsWith("hr-")) && (
               <HRModule
