@@ -12,18 +12,8 @@
 import { useState, useCallback, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader, PrimaryButton, SecondaryButton } from "./ui-primitives";
-import {
-  Network,
-  Plus,
-  Trash2,
-  RefreshCw,
-  CheckCircle2,
-  XCircle,
-} from "lucide-react";
-import type {
-  AdminReportingRelationship,
-  ReportingCategory,
-} from "../types/reporting-framework";
+import { Network, Plus, Trash2, RefreshCw, CheckCircle2, XCircle } from "lucide-react";
+import type { AdminReportingRelationship, ReportingCategory } from "../types/reporting-framework";
 import { CATEGORY_LABELS } from "../types/reporting-framework";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -78,13 +68,7 @@ async function removeRelationship(id: string) {
 
 // ── Add form ──────────────────────────────────────────────────────────────────
 
-function AddRelationshipForm({
-  staff,
-  onDone,
-}: {
-  staff: StaffEntry[];
-  onDone: () => void;
-}) {
+function AddRelationshipForm({ staff, onDone }: { staff: StaffEntry[]; onDone: () => void }) {
   const [reporterId, setReporterId] = useState("");
   const [recipientId, setRecipientId] = useState("");
   const [category, setCategory] = useState<ReportingCategory>("operational");
@@ -134,7 +118,9 @@ function AddRelationshipForm({
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1">
-          <label className="text-xs font-medium text-muted-foreground">Reporter (submitting party) *</label>
+          <label className="text-xs font-medium text-muted-foreground">
+            Reporter (submitting party) *
+          </label>
           <select
             className="w-full border border-input rounded-lg px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-ring"
             value={reporterId}
@@ -147,7 +133,9 @@ function AddRelationshipForm({
           </select>
         </div>
         <div className="space-y-1">
-          <label className="text-xs font-medium text-muted-foreground">Recipient (reviewing party) *</label>
+          <label className="text-xs font-medium text-muted-foreground">
+            Recipient (reviewing party) *
+          </label>
           <select
             className="w-full border border-input rounded-lg px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-ring"
             value={recipientId}
@@ -175,7 +163,9 @@ function AddRelationshipForm({
           </select>
         </div>
         <div className="space-y-1">
-          <label className="text-xs font-medium text-muted-foreground">Department Code (optional)</label>
+          <label className="text-xs font-medium text-muted-foreground">
+            Department Code (optional)
+          </label>
           <input
             className="w-full border border-input rounded-lg px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-ring"
             value={deptCode}
@@ -213,7 +203,9 @@ function AddRelationshipForm({
       </div>
 
       <div className="flex gap-2 justify-end">
-        <SecondaryButton onClick={onDone} disabled={busy}>Cancel</SecondaryButton>
+        <SecondaryButton onClick={onDone} disabled={busy}>
+          Cancel
+        </SecondaryButton>
         <PrimaryButton onClick={handle} disabled={busy}>
           <Plus className="w-4 h-4" />
           Add Relationship
@@ -265,9 +257,7 @@ function RelationshipRow({
           >
             {CATEGORY_LABELS[rel.category] ?? rel.category}
           </span>
-          {!rel.is_active && (
-            <span className="text-[11px] text-muted-foreground">(inactive)</span>
-          )}
+          {!rel.is_active && <span className="text-[11px] text-muted-foreground">(inactive)</span>}
         </div>
         <div className="flex items-center gap-2 text-sm">
           <div className="font-medium">{rel.reporter.name}</div>
@@ -353,9 +343,7 @@ export function ReportingRelationshipsAdmin() {
     await load();
   };
 
-  const filtered = rels.filter(
-    (r) => filterCat === "all" || r.category === filterCat,
-  );
+  const filtered = rels.filter((r) => filterCat === "all" || r.category === filterCat);
 
   const counts = {
     all: rels.length,
@@ -390,9 +378,7 @@ export function ReportingRelationshipsAdmin() {
         </div>
       )}
 
-      {showAdd && (
-        <AddRelationshipForm staff={staff} onDone={done} />
-      )}
+      {showAdd && <AddRelationshipForm staff={staff} onDone={done} />}
 
       {/* Filter tabs */}
       <div className="flex gap-1 flex-wrap">
@@ -422,9 +408,7 @@ export function ReportingRelationshipsAdmin() {
             No reporting relationships configured yet. Add the first one above.
           </p>
         ) : (
-          filtered.map((r) => (
-            <RelationshipRow key={r.id} rel={r} onRemove={load} />
-          ))
+          filtered.map((r) => <RelationshipRow key={r.id} rel={r} onRemove={load} />)
         )}
       </div>
 

@@ -79,7 +79,8 @@ async function saveAction(action: string, payload: Record<string, unknown>) {
 }
 
 function errorMsg(e: unknown): string {
-  if (e && typeof e === "object" && "message" in e) return String((e as { message: string }).message);
+  if (e && typeof e === "object" && "message" in e)
+    return String((e as { message: string }).message);
   return "An error occurred.";
 }
 
@@ -577,10 +578,7 @@ function AssignedActionsPanel({ actions }: { actions: ReportingWorkspace["assign
           )}
           {a.status === "pending" && (
             <div className="flex gap-2 flex-wrap">
-              <SecondaryButton
-                disabled={busy}
-                onClick={() => updateStatus(a.id, "in_progress")}
-              >
+              <SecondaryButton disabled={busy} onClick={() => updateStatus(a.id, "in_progress")}>
                 Mark In Progress
               </SecondaryButton>
               <PrimaryButton disabled={busy} onClick={() => updateStatus(a.id, "completed")}>
@@ -763,10 +761,7 @@ export function OperationalReporting() {
       <SubTabs
         tabs={tabs.map((t) => ({
           ...t,
-          badge:
-            t.id === "actions" && pendingActions?.length
-              ? pendingActions.length
-              : undefined,
+          badge: t.id === "actions" && pendingActions?.length ? pendingActions.length : undefined,
         }))}
         active={tab}
         onChange={setTab}
@@ -784,12 +779,7 @@ export function OperationalReporting() {
               </PrimaryButton>
             </div>
           )}
-          {(showSoW || reviseSoW) && (
-            <SoWForm
-              onDone={done}
-              editing={reviseSoW}
-            />
-          )}
+          {(showSoW || reviseSoW) && <SoWForm onDone={done} editing={reviseSoW} />}
           {(data?.scopeOfWork ?? []).length === 0 && !showSoW && !reviseSoW ? (
             <p className="text-sm text-muted-foreground text-center py-6">
               No Scope of Work submissions yet.
@@ -820,11 +810,7 @@ export function OperationalReporting() {
             </div>
           )}
           {(showOpr || reviseOpr) && (
-            <OprForm
-              routes={data?.routes ?? []}
-              onDone={done}
-              editing={reviseOpr}
-            />
+            <OprForm routes={data?.routes ?? []} onDone={done} editing={reviseOpr} />
           )}
           {(data?.operationalReports ?? []).length === 0 && !showOpr && !reviseOpr ? (
             <p className="text-sm text-muted-foreground text-center py-6">
@@ -845,9 +831,7 @@ export function OperationalReporting() {
         </div>
       )}
 
-      {tab === "actions" && (
-        <AssignedActionsPanel actions={data?.assignedActions ?? []} />
-      )}
+      {tab === "actions" && <AssignedActionsPanel actions={data?.assignedActions ?? []} />}
     </div>
   );
 }
