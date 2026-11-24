@@ -1,47 +1,66 @@
-import { Briefcase, Bell, UserRound, FileText } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  FileText,
+  ListTodo,
+  ShieldAlert,
+  TrendingUp,
+} from "lucide-react";
 import type { LauncherModule } from "./Navigation";
 
+export type ExecutiveViewId =
+  | "overview"
+  | "leads"
+  | "reports"
+  | "tasks"
+  | "escalations"
+  | "org_reports";
+
 /**
- * Executive Lead Applications catalogue.
- *
- * Reflects the Executive Director's organizational-oversight responsibilities
- * only — no operational departmental processing (Finance, Procurement, HR
- * administration, MEAL collection) and no Audit & Compliance, which is not
- * authorized for the Executive Lead unless a separate executive compliance
- * view is explicitly provisioned.
- *
- * The Executive Lead's working surface is the six-section Executive Lead
- * Dashboard. Reporting-Hub review functionality is connected into that
- * dashboard's Reports & Submissions section rather than surfaced as a
- * separate tile, so the catalogue lists only the shared utility resources:
- *   1. Executive Dashboard — oversight, reports, tasks, escalations, org reports
- *   2. Notifications       — executive notifications centre
- *   3. My Profile          — personal profile / self-service
- *   4. Policies            — read-only shared organizational policies
+ * Executive Lead Applications catalogue for the Cube Launcher.
+ * Exactly six functional application tiles matching the executive management sections:
+ * 1. Overview                 — LayoutDashboard (Green)
+ * 2. Department Leads         — Users           (Blue)
+ * 3. Reports & Submissions    — FileText        (Purple / Magenta)
+ * 4. Executive Tasks          — ListTodo        (Orange)
+ * 5. Escalations & Decisions  — ShieldAlert     (Red / Rose)
+ * 6. Organizational Reports   — TrendingUp      (Teal / Deep Green)
  */
 export const EXEC_APPS: LauncherModule[] = [
   {
-    id: "executive-dashboard",
-    label: "Executive Dashboard",
-    icon: Briefcase,
-    tile: "bg-brand-deepgreen text-white",
+    id: "exec-overview",
+    label: "Overview",
+    icon: LayoutDashboard,
+    tile: "bg-[#008A65] text-white hover:bg-[#007555]",
   },
   {
-    id: "notifications",
-    label: "Notifications",
-    icon: Bell,
-    tile: "bg-brand-orange text-white",
+    id: "exec-leads",
+    label: "Department Leads",
+    icon: Users,
+    tile: "bg-[#2696C2] text-white hover:bg-[#1f7ca1]",
   },
   {
-    id: "self-service",
-    label: "My Profile",
-    icon: UserRound,
-    tile: "bg-brand-green text-white",
-  },
-  {
-    id: "policies",
-    label: "Policies",
+    id: "exec-reports",
+    label: "Reports & Submissions",
     icon: FileText,
-    tile: "bg-brand-gold text-white",
+    tile: "bg-[#BE3797] text-white hover:bg-[#a22f81]",
+  },
+  {
+    id: "exec-tasks",
+    label: "Executive Tasks",
+    icon: ListTodo,
+    tile: "bg-[#EA751B] text-white hover:bg-[#c96213]",
+  },
+  {
+    id: "exec-escalations",
+    label: "Escalations & Decisions",
+    icon: ShieldAlert,
+    tile: "bg-[#E11D48] text-white hover:bg-[#be123c]",
+  },
+  {
+    id: "exec-org-reports",
+    label: "Organizational Reports",
+    icon: TrendingUp,
+    tile: "bg-[#007F86] text-white hover:bg-[#00696f]",
   },
 ];

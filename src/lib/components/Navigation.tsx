@@ -309,25 +309,23 @@ export function IMSNavbar({
               </>
             )}
 
-            {/* Cube application launcher — hidden for the Executive Lead, who works from the
-                six-section Executive Lead Dashboard instead of scattered operational tiles. */}
-            {!isExecutiveRole && (
-              <div className="relative" ref={launcherRef}>
-                <button
-                  onClick={() => setLauncherOpen((o) => !o)}
-                  title="All Modules"
-                  className={`group relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg border transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background ${
-                    launcherOpen
-                      ? "bg-brand/15 text-brand border-brand/40 shadow-sm"
-                      : "bg-brand/8 text-brand border-brand/20 hover:bg-brand/15 hover:border-brand/40 hover:shadow-sm active:scale-95"
-                  }`}
-                  aria-label="All Modules"
-                  aria-expanded={launcherOpen}
-                  aria-haspopup="dialog"
-                >
-                  <Boxes className="w-5 h-5 sm:w-[22px] sm:h-[22px] transition-transform group-hover:scale-105" />
-                  <span className="sr-only">All Modules</span>
-                </button>
+            {/* Cube application launcher — opened by all roles, showing their focused role/context applications */}
+            <div className="relative" ref={launcherRef}>
+              <button
+                onClick={() => setLauncherOpen((o) => !o)}
+                title="Applications"
+                className={`group relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg border transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background ${
+                  launcherOpen
+                    ? "bg-brand/15 text-brand border-brand/40 shadow-sm"
+                    : "bg-brand/8 text-brand border-brand/20 hover:bg-brand/15 hover:border-brand/40 hover:shadow-sm active:scale-95"
+                }`}
+                aria-label="Applications"
+                aria-expanded={launcherOpen}
+                aria-haspopup="dialog"
+              >
+                <Boxes className="w-5 h-5 sm:w-[22px] sm:h-[22px] transition-transform group-hover:scale-105" />
+                <span className="sr-only">Applications</span>
+              </button>
 
                 {launcherOpen && (
                   <div
@@ -394,13 +392,12 @@ export function IMSNavbar({
                               </div>
                             )}
                           </div>
-                        );
-                      })}
-                    </div>
+                      );
+                    })}
                   </div>
-                )}
-              </div>
-            )}
+                </div>
+              )}
+            </div>
 
             {/* Sign out */}
             <button
