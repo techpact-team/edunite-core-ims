@@ -255,7 +255,7 @@ function ExecutiveReportCard({
   onRevise,
 }: {
   report: ExecutiveReport;
-  onRevise?: () => void;
+  onRevise?: (() => void) | undefined;
 }) {
   const [expanded, setExpanded] = useState(false);
   return (
