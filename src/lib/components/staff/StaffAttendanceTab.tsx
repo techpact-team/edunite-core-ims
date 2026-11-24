@@ -109,6 +109,10 @@ export function StaffAttendanceTab() {
   async function handleSubmit() {
     setError("");
     setSuccess("");
+    if (!fullName.trim()) {
+      setError("Please enter your Full Name.");
+      return;
+    }
     if (!timeIn.trim()) {
       setError("Please enter your Time In.");
       return;
@@ -127,7 +131,9 @@ export function StaffAttendanceTab() {
         staff_id: effectiveStaffId,
         attendance_date: date,
         record_type: "daily_signin",
-        source_note: remarks || `Time In: ${timeIn}, Time Out: ${timeOut || "—"}`,
+        source_note:
+          remarks ||
+          `Name: ${fullName.trim()} | Dept: ${departmentInput.trim() || "—"} | Time In: ${timeIn}, Time Out: ${timeOut || "—"}`,
         time_in: timeIn,
         time_out: timeOut || null,
         status: "submitted",
@@ -236,28 +242,42 @@ export function StaffAttendanceTab() {
           Staff Daily Attendance Form
         </div>
 
-        {/* Auto-populated fields */}
+        {/* Editable fields — pre-filled from profile, but staff can correct them */}
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-muted-foreground">Full Name</label>
-            <div className="h-10 rounded-lg bg-muted/50 border border-border/80 px-3 flex items-center text-sm text-foreground">
-              {currentUser.name}
-            </div>
+            <label className="text-xs font-semibold text-foreground">Full Name *</label>
+            <input
+              type="text"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Enter your full name"
+              className="w-full h-10 rounded-lg bg-background border border-input px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-muted-foreground">Staff ID</label>
-            <div className="h-10 rounded-lg bg-muted/50 border border-border/80 px-3 flex items-center text-sm text-foreground">
-              {effectiveStaffId || "—"}
-            </div>
+            <label className="text-xs font-semibold text-muted-foreground">
+              Staff ID (optional)
+            </label>
+            <input
+              type="text"
+              value={staffIdInput}
+              onChange={(e) => setStaffIdInput(e.target.value)}
+              placeholder="Auto-filled if left blank"
+              className="w-full h-10 rounded-lg bg-background border border-input px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-muted-foreground">Department</label>
-            <div className="h-10 rounded-lg bg-muted/50 border border-border/80 px-3 flex items-center text-sm text-foreground">
-              {currentUser.position || currentUser.departmentId || "—"}
-            </div>
+            <label className="text-xs font-semibold text-foreground">Department</label>
+            <input
+              type="text"
+              value={departmentInput}
+              onChange={(e) => setDepartmentInput(e.target.value)}
+              placeholder="Enter your department"
+              className="w-full h-10 rounded-lg bg-background border border-input px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-muted-foreground">Attendance Date</label>
+            <label className="text-xs font-semibold text-foreground">Attendance Date</label>
             <input
               type="date"
               value={date}
