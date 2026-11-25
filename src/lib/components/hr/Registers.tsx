@@ -317,3 +317,26 @@ export function Attendance({ data, save }: PanelProps) {
     </SectionCard>
   );
 }
+
+export function HRRequestsPanel({ data, save }: PanelProps) {
+  return (
+    <SectionCard title="HR requests" bodyClassName="space-y-3">
+      {!data.hrRequests?.length && <EmptyState message="No HR requests from staff yet." />}
+      {data.hrRequests?.map((r) => (
+        <div className={row} key={r.id}>
+          <strong>
+            {r.request_type} · {r.subject}
+          </strong>
+          <p>{data.staff.find((s) => s.id === r.staff_id)?.name ?? r.staff_id}</p>
+          <p>{r.status}</p>
+          {r.feedback && <p>Feedback · {r.feedback}</p>}
+          {r.status !== "reviewed" && (
+            <PrimaryButton onClick={() => void save("hr_review", { id: r.id })}>
+              Mark reviewed
+            </PrimaryButton>
+          )}
+        </div>
+      ))}
+    </SectionCard>
+  );
+}

@@ -2305,6 +2305,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      emis_hr_save: { Args: { p_action: string; p_data: Json }; Returns: Json }
       emis_hr_workspace: { Args: never; Returns: Json }
       emis_is_system_admin: { Args: never; Returns: boolean }
       emis_lead_inbox: { Args: { p_category: string }; Returns: Json }

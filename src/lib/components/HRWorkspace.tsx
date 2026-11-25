@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { PageHeader, SubTabs, SecondaryButton } from "./ui-primitives";
 import { StaffVerification } from "./hr/StaffVerification";
 import { loadWorkspace, errorMessage, today, type Save, type Workspace } from "./hr/workspace";
-import { Records, Activities, Attendance } from "./hr/Registers";
+import { Records, Activities, Attendance, HRRequestsPanel } from "./hr/Registers";
 import { LeavePanel } from "./hr/LeavePanel";
 import { FormsPanel } from "./hr/FormsPanel";
 import { Reports } from "./hr/Reports";
@@ -61,6 +61,7 @@ function Dashboard() {
   const tabs = [
     ...(manager ? [{ id: "records", label: "Staff records" }] : []),
     { id: "leave", label: "Leave requests" },
+    { id: "hr-requests", label: "HR requests" },
     ...(manager
       ? [
           { id: "attendance", label: "Attendance" },
@@ -116,6 +117,7 @@ function Dashboard() {
             {active === "activities" && <Activities data={data} save={save} />}
             {active === "attendance" && <Attendance data={data} save={save} />}
             {active === "leave" && <LeavePanel data={data} save={save} />}
+            {active === "hr-requests" && <HRRequestsPanel data={data} save={save} />}
             {active === "forms" && <FormsPanel data={data} save={save} />}
             {active === "reports" && <Reports data={data} />}
           </fieldset>

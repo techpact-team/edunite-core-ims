@@ -167,7 +167,7 @@ export function StaffLeaveTab() {
         start_date: startDate,
         end_date: endDate,
         employee_note: reason.trim(),
-        status: "pending",
+        status: "submitted",
         staff_id: staffId ?? "",
       });
       if (res.error) {

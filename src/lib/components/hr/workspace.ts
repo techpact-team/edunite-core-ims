@@ -77,6 +77,15 @@ export interface Workspace {
     created_at: string;
     reviewed_at: string | null;
   }[];
+  hrRequests: {
+    id: string;
+    staff_id: string;
+    request_type: string;
+    subject: string;
+    status: string;
+    feedback: string;
+    created_at: string;
+  }[];
 }
 export async function loadWorkspace() {
   const { data, error } = await (supabase.rpc as any)("emis_hr_workspace");
