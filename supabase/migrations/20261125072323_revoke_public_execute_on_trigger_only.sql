@@ -1,0 +1,12 @@
+REVOKE EXECUTE ON FUNCTION public.emis_admin_reporting_relationships() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.emis_can_create_work(text, text, text) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.emis_can_edit_work(text, text, text, text, text, text) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.emis_can_edit_work_id(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.emis_can_read_work(text, text, text, text, text, text) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.emis_can_read_work_id(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.emis_create_content_deliverable(uuid, uuid, text, text, text) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.emis_link_enterprise_financial_request(uuid, uuid, integer) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.emis_mark_notification_read(uuid) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.emis_record_enrollment_decision(uuid, text, text, uuid) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.emis_record_financial_action(uuid, text, text, uuid, integer, text) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.emis_update_application(uuid, text, text, integer) FROM PUBLIC, anon, authenticated;
