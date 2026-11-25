@@ -7,8 +7,7 @@ import {
   BankReconciliationF16,
 } from "../types/finance-extended";
 
-export const INITIAL_PETTY_CASH_SETTINGS: PettyCashSettings[] = [
-];
+export const INITIAL_PETTY_CASH_SETTINGS: PettyCashSettings[] = [];
 
 export const INITIAL_PETTY_CASH_VOUCHERS_F14: PettyCashVoucherF14[] = [];
 

@@ -21,28 +21,22 @@ export const INITIAL_IN_KIND_F26: InKindDonationF26[] = [];
 export const INITIAL_GRANTS_F21: GrantSetupF21[] = [];
 
 /* 4. INITIAL GRANT DISBURSEMENT TRANCHES F22 */
-export const INITIAL_DISBURSEMENTS_F22: GrantDisbursementF22[] = [
-];
+export const INITIAL_DISBURSEMENTS_F22: GrantDisbursementF22[] = [];
 
 /* 5. INITIAL PARTNER EXPENDITURE REPORTS F23 */
 export const INITIAL_PARTNER_REPORTS_F23: PartnerReportF23[] = [];
 
 /* 6. INITIAL PARTNER MONITORING F24 & F44 */
-export const INITIAL_MONITORING_F24: PartnerMonitoringF24[] = [
-];
+export const INITIAL_MONITORING_F24: PartnerMonitoringF24[] = [];
 
 /* 7. INITIAL PROJECT TIMESHEETS F30 */
-export const INITIAL_TIMESHEETS_F30: ProjectTimesheetF30[] = [
-];
+export const INITIAL_TIMESHEETS_F30: ProjectTimesheetF30[] = [];
 
 /* 8. INITIAL GRANT FUND RECONCILIATIONS F37 */
-export const INITIAL_GRANT_RECON_F37: GrantFundReconciliationF37[] = [
-];
+export const INITIAL_GRANT_RECON_F37: GrantFundReconciliationF37[] = [];
 
 /* 9. INITIAL INTER-ORGANIZATION TRANSFER RECONCILIATIONS F48 */
-export const INITIAL_INTER_ORG_F48: InterOrgTransferF48[] = [
-];
+export const INITIAL_INTER_ORG_F48: InterOrgTransferF48[] = [];
 
 /* 10. INITIAL GRANT CLOSEOUT F25 */
-export const INITIAL_CLOSEOUTS_F25: GrantCloseoutF25[] = [
-];
+export const INITIAL_CLOSEOUTS_F25: GrantCloseoutF25[] = [];

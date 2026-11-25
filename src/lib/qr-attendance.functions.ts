@@ -18,13 +18,9 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const listQrLocationsFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data, error } = await (
-      context.supabase as unknown as {
-        rpc: (fn: string) => Promise<{ data: unknown; error: { message: string } | null }>;
-      }
-    ).rpc("emis_qr_admin_locations");
-    if (error) throw new Error(error.message);
-    return (data ?? []) as unknown as QrLocationItem[];
+    const result = await (context.supabase as any).rpc("emis_qr_admin_locations");
+    if (result.error) throw new Error(result.error.message);
+    return (result.data ?? []) as unknown as QrLocationItem[];
   });
 
 /* ------------------------------------------------------------------ */
@@ -97,18 +93,11 @@ export const issueQrTokenFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => IssueInput.parse(d))
   .handler(async ({ data, context }) => {
-    const { data: res, error } = await (
-      context.supabase as unknown as {
-        rpc: (
-          fn: string,
-          args: Record<string, unknown>,
-        ) => Promise<{ data: unknown; error: { message: string } | null }>;
-      }
-    ).rpc("emis_qr_issue", {
+    const result = await (context.supabase as any).rpc("emis_qr_issue", {
       p_location_id: data.locationId,
     });
-    if (error) throw new Error(error.message);
-    return res as unknown as QrTokenIssue;
+    if (result.error) throw new Error(result.error.message);
+    return result.data as unknown as QrTokenIssue;
   });
 
 /* ------------------------------------------------------------------ */
@@ -127,14 +116,7 @@ export const registerQrAttendanceFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => RegisterInput.parse(d))
   .handler(async ({ data, context }) => {
-    const { data: res, error } = await (
-      context.supabase as unknown as {
-        rpc: (
-          fn: string,
-          args: Record<string, unknown>,
-        ) => Promise<{ data: unknown; error: { message: string } | null }>;
-      }
-    ).rpc("emis_qr_register", {
+    const result = await (context.supabase as any).rpc("emis_qr_register", {
       p_nonce: data.nonce,
       p_signature: data.signature,
       p_lat: data.latitude ?? null,
@@ -142,8 +124,8 @@ export const registerQrAttendanceFn = createServerFn({ method: "POST" })
       p_accuracy: data.accuracy ?? null,
       p_exception: data.exception ?? "",
     });
-    if (error) throw new Error(error.message);
-    return res as unknown as QrRegisterResult;
+    if (result.error) throw new Error(result.error.message);
+    return result.data as unknown as QrRegisterResult;
   });
 
 /* ------------------------------------------------------------------ */
@@ -157,19 +139,12 @@ export const qrReportingFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .validator((d) => ReportInput.parse(d))
   .handler(async ({ data, context }) => {
-    const { data: res, error } = await (
-      context.supabase as unknown as {
-        rpc: (
-          fn: string,
-          args: Record<string, unknown>,
-        ) => Promise<{ data: unknown; error: { message: string } | null }>;
-      }
-    ).rpc("emis_qr_reporting", {
+    const result = await (context.supabase as any).rpc("emis_qr_reporting", {
       p_from: data.from ?? null,
       p_to: data.to ?? null,
     });
-    if (error) throw new Error(error.message);
-    return res as unknown as QrReport;
+    if (result.error) throw new Error(result.error.message);
+    return result.data as unknown as QrReport;
   });
 
 /* ------------------------------------------------------------------ */

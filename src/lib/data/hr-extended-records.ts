@@ -22,23 +22,17 @@ export const INITIAL_PERFORMANCE_REVIEWS: PerformanceReviewHR12[] = [];
 
 export const INITIAL_PIPS: PerformanceImprovementPlanHR13[] = [];
 
-export const INITIAL_GRIEVANCE_REPORTS: GrievanceReportHR14[] = [
-];
+export const INITIAL_GRIEVANCE_REPORTS: GrievanceReportHR14[] = [];
 
-export const INITIAL_INVESTIGATION_CASES: InvestigationCaseHR15[] = [
-];
+export const INITIAL_INVESTIGATION_CASES: InvestigationCaseHR15[] = [];
 
-export const INITIAL_DISCIPLINARY_OUTCOMES: DisciplinaryOutcomeHR16[] = [
-];
+export const INITIAL_DISCIPLINARY_OUTCOMES: DisciplinaryOutcomeHR16[] = [];
 
-export const INITIAL_DISCIPLINARY_APPEALS: DisciplinaryAppealHR17[] = [
-];
+export const INITIAL_DISCIPLINARY_APPEALS: DisciplinaryAppealHR17[] = [];
 
-export const INITIAL_SAFETY_INCIDENTS: SafetyIncidentHR18[] = [
-];
+export const INITIAL_SAFETY_INCIDENTS: SafetyIncidentHR18[] = [];
 
-export const INITIAL_ACTING_APPOINTMENTS: ActingAppointmentHR19[] = [
-];
+export const INITIAL_ACTING_APPOINTMENTS: ActingAppointmentHR19[] = [];
 
 export const INITIAL_STAFF_BENEFITS: StaffBenefitHR20[] = [];
 

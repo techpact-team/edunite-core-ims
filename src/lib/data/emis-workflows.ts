@@ -161,20 +161,14 @@ export interface W07GiveHopeRecord extends EMISBaseRecord {
 }
 
 // Initial Sample Seed for EMIS Live Operation
-export const INITIAL_W01_LEARNERS: W01LearnerRecord[] = [
-];
+export const INITIAL_W01_LEARNERS: W01LearnerRecord[] = [];
 
-export const INITIAL_W02_ACTIVITIES: W02FarmStewActivityRecord[] = [
-];
+export const INITIAL_W02_ACTIVITIES: W02FarmStewActivityRecord[] = [];
 
-export const INITIAL_W03_CONTENT: W03ContentRecord[] = [
-];
+export const INITIAL_W03_CONTENT: W03ContentRecord[] = [];
 
-export const INITIAL_W04_ENTERPRISE: W04EnterpriseOrderRecord[] = [
-];
+export const INITIAL_W04_ENTERPRISE: W04EnterpriseOrderRecord[] = [];
 
-export const INITIAL_W05_FINANCE: W05FinancialRecord[] = [
-];
+export const INITIAL_W05_FINANCE: W05FinancialRecord[] = [];
 
-export const INITIAL_W07_GIVEHOPE: W07GiveHopeRecord[] = [
-];
+export const INITIAL_W07_GIVEHOPE: W07GiveHopeRecord[] = [];

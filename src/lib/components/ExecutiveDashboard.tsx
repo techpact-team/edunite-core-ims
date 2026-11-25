@@ -619,42 +619,43 @@ export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) =
         </div>
       </SectionCard>
       {canViewActivityFeed && (
-      <SectionCard
-        title="Recent Activity"
-        description="Latest recorded actions"
-        icon={Clock}
-        bodyClassName="space-y-2"
-      >
-        {recentLogs.length === 0 ? (
-          <EmptyState message="No recent activity recorded." />
-        ) : (
-          recentLogs.map((log) => (
-            <div
-              key={log.id}
-              className="flex items-start gap-3 p-3 rounded-lg border border-border bg-card text-xs"
-            >
-              <div className="w-7 h-7 rounded-md bg-muted flex items-center justify-center shrink-0">
-                <ShieldAlert className="w-3.5 h-3.5 text-muted-foreground" />
-              </div>
-              <div className="flex-1 min-w-0 space-y-0.5">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-mono text-[10px] text-muted-foreground">
-                    {log.timestamp}
-                  </span>
-                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-primary/10 text-primary">
-                    {log.action}
-                  </span>
-                  <RefChip>{log.recordRef}</RefChip>
+        <SectionCard
+          title="Recent Activity"
+          description="Latest recorded actions"
+          icon={Clock}
+          bodyClassName="space-y-2"
+        >
+          {recentLogs.length === 0 ? (
+            <EmptyState message="No recent activity recorded." />
+          ) : (
+            recentLogs.map((log) => (
+              <div
+                key={log.id}
+                className="flex items-start gap-3 p-3 rounded-lg border border-border bg-card text-xs"
+              >
+                <div className="w-7 h-7 rounded-md bg-muted flex items-center justify-center shrink-0">
+                  <ShieldAlert className="w-3.5 h-3.5 text-muted-foreground" />
                 </div>
-                <p className="text-foreground text-[11px] leading-snug">{log.details}</p>
-                <p className="text-[10px] text-muted-foreground">
-                  {log.actorName} · {log.actorRole.replace(/_/g, " ")}
-                </p>
+                <div className="flex-1 min-w-0 space-y-0.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-mono text-[10px] text-muted-foreground">
+                      {log.timestamp}
+                    </span>
+                    <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-primary/10 text-primary">
+                      {log.action}
+                    </span>
+                    <RefChip>{log.recordRef}</RefChip>
+                  </div>
+                  <p className="text-foreground text-[11px] leading-snug">{log.details}</p>
+                  <p className="text-[10px] text-muted-foreground">
+                    {log.actorName} · {log.actorRole.replace(/_/g, " ")}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))
-        )}
-      </SectionCard>
+            ))
+          )}
+        </SectionCard>
+      )}
     </div>
   );
 }
