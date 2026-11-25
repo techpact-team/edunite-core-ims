@@ -23,6 +23,7 @@ import {
   ArrowRight,
   Trash2,
   UserMinus,
+  Pencil,
 } from "lucide-react";
 import type { SuperAdminStaffItem } from "@/lib/superadmin.functions";
 import {
@@ -38,6 +39,7 @@ import {
   type EmisDepartmentItem,
   type EmisOrgRoleItem,
 } from "@/lib/superadmin-org.functions";
+import { EditStaffModal } from "./EditStaffModal";
 
 interface UserManagementTabProps {
   staffList: SuperAdminStaffItem[];
@@ -89,6 +91,7 @@ export function UserManagementTab({
   const [selectedRoleId, setSelectedRoleId] = useState("");
 
   const [staffToDelete, setStaffToDelete] = useState<SuperAdminStaffItem | null>(null);
+  const [editStaff, setEditStaff] = useState<SuperAdminStaffItem | null>(null);
 
   const [invitationSummary, setInvitationSummary] = useState<{
     staffId: string;
@@ -709,6 +712,16 @@ export function UserManagementTab({
                             </>
                           )}
 
+                          {/* 3b. Edit Staff Details */}
+                          <button
+                            onClick={() => setEditStaff(s)}
+                            disabled={isSubmitting}
+                            title="Edit staff details"
+                            className="p-1.5 rounded-md border border-border text-xs font-medium hover:bg-muted text-foreground transition-colors"
+                          >
+                            <Pencil className="w-3.5 h-3.5 text-primary" />
+                          </button>
+
                           {/* 4. Delete Staff Record */}
                           <button
                             onClick={() => setStaffToDelete(s)}
@@ -1121,6 +1134,9 @@ export function UserManagementTab({
           </div>
         </div>
       )}
+
+      {/* MODAL: EDIT STAFF DETAILS */}
+      <EditStaffModal staff={editStaff} onClose={() => setEditStaff(null)} onSaved={onRefresh} />
 
       {/* MODAL 5: DELETE STAFF CONFIRMATION */}
       {staffToDelete && (

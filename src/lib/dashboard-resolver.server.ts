@@ -24,8 +24,14 @@ const DEPT_DASHBOARD_MAP: Record<string, ResolvedDashboard> = {
   MEAL: { dashboardKey: "meal_overview", dashboardName: "MEAL Department Dashboard" },
   VLCD: { dashboardKey: "vlc_overview", dashboardName: "Virtual Learning Centre (VLC)" },
   VLC: { dashboardKey: "vlc_overview", dashboardName: "Virtual Learning Centre (VLC)" },
-  EDU: { dashboardKey: "recruitment_ict_marketing_overview", dashboardName: "Edunite ICT & Marketing" },
-  ICTM: { dashboardKey: "recruitment_ict_marketing_overview", dashboardName: "Edunite ICT & Marketing" },
+  EDU: {
+    dashboardKey: "recruitment_ict_marketing_overview",
+    dashboardName: "Edunite ICT & Marketing",
+  },
+  ICTM: {
+    dashboardKey: "recruitment_ict_marketing_overview",
+    dashboardName: "Edunite ICT & Marketing",
+  },
   ENT: { dashboardKey: "enterprise_overview", dashboardName: "Enterprise Operations" },
   GH: { dashboardKey: "give_hope_operations", dashboardName: "Give-Hope Operations" },
   ADM: { dashboardKey: "operations_overview", dashboardName: "Operations Overview Dashboard" },
