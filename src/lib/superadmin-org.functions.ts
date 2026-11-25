@@ -1132,14 +1132,31 @@ export const validateStaffForInvitationFn = createServerFn({ method: "POST" })
       };
     }
 
-    // 2. Role / Dashboard check
-    if (!staff.dashboard_key) {
-      return {
-        ok: true,
-        canInvite: false,
-        error:
-          "This role needs a dashboard before staff can be invited to use it. Please configure a dashboard.",
-      };
+    // 2. Role / Dashboard check — auto-resolve a default dashboard based on
+    //    position + department instead of blocking the invitation.
+    let effectiveDashboardKey = staff.dashboard_key;
+    let effectiveDashboardName = staff.dashboard_name;
+    if (!effectiveDashboardKey) {
+      const { resolveDashboardForStaff } = await import("@/lib/dashboard-resolver.server");
+      const resolved = resolveDashboardForStaff({
+        position: staff.position,
+        departmentCode: staff.department_code,
+        staffId: staff.staff_id,
+      });
+      effectiveDashboardKey = resolved.dashboardKey;
+      effectiveDashboardName = resolved.dashboardName;
+      await supabaseAdmin
+        .from("emis_staff")
+        .update({ dashboard_key: effectiveDashboardKey, dashboard_name: effectiveDashboardName })
+        .eq("staff_id", data.staffId);
+      await supabaseAdmin.from("emis_security_audit_logs").insert({
+        action: "DASHBOARD_AUTO_RESOLVED",
+        actor_id: "system",
+        record_ref: data.staffId,
+        record_type: "STAFF",
+        outcome: "SUCCESS",
+        details: `Auto-assigned dashboard "${effectiveDashboardName}" (${effectiveDashboardKey}) to ${staff.full_name} (${data.staffId}) during invitation validation.`,
+      });
     }
 
     // 3. Email check
@@ -1198,8 +1215,8 @@ export const validateStaffForInvitationFn = createServerFn({ method: "POST" })
         departmentCode: staff.department_code,
         departmentName: staff.department_name,
         roleName: roleAssign?.role_label || staff.position || "Staff Member",
-        dashboardKey: staff.dashboard_key,
-        dashboardName: staff.dashboard_name,
+        dashboardKey: effectiveDashboardKey,
+        dashboardName: effectiveDashboardName,
       },
     };
   });
