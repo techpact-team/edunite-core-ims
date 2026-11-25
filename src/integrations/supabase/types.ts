@@ -1149,7 +1149,7 @@ export type Database = {
       emis_leave_requests: {
         Row: {
           category: string
-          client_request_id: string
+          client_request_id: string | null
           created_at: string
           employee_note: string
           end_date: string
@@ -1160,7 +1160,7 @@ export type Database = {
         }
         Insert: {
           category: string
-          client_request_id: string
+          client_request_id?: string | null
           created_at?: string
           employee_note?: string
           end_date: string
@@ -1171,7 +1171,7 @@ export type Database = {
         }
         Update: {
           category?: string
-          client_request_id?: string
+          client_request_id?: string | null
           created_at?: string
           employee_note?: string
           end_date?: string
@@ -2305,6 +2305,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      emis_hr_workspace: { Args: never; Returns: Json }
       emis_is_system_admin: { Args: never; Returns: boolean }
       emis_lead_inbox: { Args: { p_category: string }; Returns: Json }
       emis_link_enterprise_financial_request: {
