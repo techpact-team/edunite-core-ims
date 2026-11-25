@@ -59,21 +59,15 @@ export interface AdminNotificationInput {
 async function resolveAdminRecipients(
   supabaseAdmin: AdminClient,
 ): Promise<{ email: string; staffId: string; fullName: string }[]> {
-  const { data: grants } = await supabaseAdmin
-    .from("emis_access_grants")
-    .select("staff_id");
-  const adminStaffIds = (grants ?? [])
-    .filter((g) => g.staff_id)
-    .map((g) => g.staff_id as string);
+  const { data: grants } = await supabaseAdmin.from("emis_access_grants").select("staff_id");
+  const adminStaffIds = (grants ?? []).filter((g) => g.staff_id).map((g) => g.staff_id as string);
   if (!adminStaffIds.length) return [];
 
   // Fetch staff emails for those staff ids
   const { data: staffRows } = await supabaseAdmin
     .from("emis_staff")
     .select("staff_id, full_name, email");
-  const staffMap = new Map(
-    (staffRows ?? []).map((s) => [s.staff_id, s]),
-  );
+  const staffMap = new Map((staffRows ?? []).map((s) => [s.staff_id, s]));
 
   const recipients: { email: string; staffId: string; fullName: string }[] = [];
   for (const sid of adminStaffIds) {
@@ -92,16 +86,30 @@ async function resolveAdminRecipients(
 function buildHtml(n: AdminNotificationInput): string {
   const label = CATEGORY_LABELS[n.category];
   const rows: string[] = [];
-  rows.push(`<tr><td style="padding:6px 0;color:#64748b">Activity</td><td style="padding:6px 0;font-weight:600">${escapeHtml(label)}</td></tr>`);
-  rows.push(`<tr><td style="padding:6px 0;color:#64748b">Affected record</td><td style="padding:6px 0">${escapeHtml(n.affectedRecord)}</td></tr>`);
+  rows.push(
+    `<tr><td style="padding:6px 0;color:#64748b">Activity</td><td style="padding:6px 0;font-weight:600">${escapeHtml(label)}</td></tr>`,
+  );
+  rows.push(
+    `<tr><td style="padding:6px 0;color:#64748b">Affected record</td><td style="padding:6px 0">${escapeHtml(n.affectedRecord)}</td></tr>`,
+  );
   if (n.department)
-    rows.push(`<tr><td style="padding:6px 0;color:#64748b">Department</td><td style="padding:6px 0">${escapeHtml(n.department)}</td></tr>`);
+    rows.push(
+      `<tr><td style="padding:6px 0;color:#64748b">Department</td><td style="padding:6px 0">${escapeHtml(n.department)}</td></tr>`,
+    );
   if (n.previousValue)
-    rows.push(`<tr><td style="padding:6px 0;color:#64748b">Previous value</td><td style="padding:6px 0">${escapeHtml(n.previousValue)}</td></tr>`);
+    rows.push(
+      `<tr><td style="padding:6px 0;color:#64748b">Previous value</td><td style="padding:6px 0">${escapeHtml(n.previousValue)}</td></tr>`,
+    );
   if (n.newValue)
-    rows.push(`<tr><td style="padding:6px 0;color:#64748b">New value</td><td style="padding:6px 0">${escapeHtml(n.newValue)}</td></tr>`);
-  rows.push(`<tr><td style="padding:6px 0;color:#64748b">Performed by</td><td style="padding:6px 0">${escapeHtml(n.performedBy)}</td></tr>`);
-  rows.push(`<tr><td style="padding:6px 0;color:#64748b">Date & time</td><td style="padding:6px 0">${new Date().toLocaleString()}</td></tr>`);
+    rows.push(
+      `<tr><td style="padding:6px 0;color:#64748b">New value</td><td style="padding:6px 0">${escapeHtml(n.newValue)}</td></tr>`,
+    );
+  rows.push(
+    `<tr><td style="padding:6px 0;color:#64748b">Performed by</td><td style="padding:6px 0">${escapeHtml(n.performedBy)}</td></tr>`,
+  );
+  rows.push(
+    `<tr><td style="padding:6px 0;color:#64748b">Date & time</td><td style="padding:6px 0">${new Date().toLocaleString()}</td></tr>`,
+  );
 
   return `
 <div style="font-family:Mulish,Arial,sans-serif;max-width:600px;margin:0 auto;background:#F7F9FC;border-radius:12px;overflow:hidden">
@@ -133,7 +141,10 @@ function buildText(n: AdminNotificationInput): string {
   if (n.newValue) lines.push(`New value: ${n.newValue}`);
   lines.push(`Performed by: ${n.performedBy}`);
   lines.push(`Date & time: ${new Date().toLocaleString()}`);
-  lines.push(``, `This is an automated administrative notification. Sign in to EMIS to review the record.`);
+  lines.push(
+    ``,
+    `This is an automated administrative notification. Sign in to EMIS to review the record.`,
+  );
   return lines.join("\n");
 }
 
@@ -141,10 +152,10 @@ function escapeHtml(s: string): string {
   let out = "";
   for (const ch of String(s)) {
     const code = ch.charCodeAt(0);
-    if (ch === "&") out += "&";
-    else if (ch === "<") out += "<";
-    else if (ch === ">") out += ">";
-    else if (ch === '"') out += """;
+    if (ch === "&") out += "&#" + 38 + ";";
+    else if (ch === "<") out += "&#" + 60 + ";";
+    else if (ch === ">") out += "&#" + 62 + ";";
+    else if (ch === '"') out += "&#" + 34 + ";";
     else out += ch;
   }
   return out;
