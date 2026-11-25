@@ -8,9 +8,10 @@
  */
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Clock, Send, Save, FileText, CheckCircle2, AlertCircle } from "lucide-react";
+import { Clock, Send, Save, FileText, CheckCircle2, AlertCircle, QrCode } from "lucide-react";
 import { useIMS } from "../../ims-context";
 import { SignaturePad } from "./SignaturePad";
+import { QrScannerModal } from "./QrScannerModal";
 import { PageHeader, PrimaryButton, SecondaryButton } from "../ui-primitives";
 import { notifyStaffSubmissionFn } from "@/lib/staff-submission-notifications.functions";
 
@@ -78,6 +79,7 @@ export function StaffAttendanceTab() {
   const [success, setSuccess] = useState("");
   const [existing, setExisting] = useState<AttendanceRecord | null>(null);
   const [history, setHistory] = useState<AttendanceRecord[]>([]);
+  const [showQrScanner, setShowQrScanner] = useState(false);
 
   // Update defaults when resolvedStaffId / currentUser loads or changes
   useEffect(() => {
@@ -261,7 +263,25 @@ export function StaffAttendanceTab() {
       <PageHeader
         title="Daily Attendance"
         description="Sign in and submit your daily attendance form to HR."
+        actions={
+          <PrimaryButton
+            icon={<QrCode className="w-4 h-4" />}
+            onClick={() => setShowQrScanner(true)}
+          >
+            Scan Attendance QR
+          </PrimaryButton>
+        }
       />
+
+      {showQrScanner && (
+        <QrScannerModal
+          onClose={() => setShowQrScanner(false)}
+          onRegistered={() => {
+            setSuccess("QR attendance registered successfully.");
+            void loadExisting();
+          }}
+        />
+      )}
 
       {success && (
         <div className="rounded-lg border border-brand-green/30 bg-brand-green/10 px-4 py-3 flex items-start gap-2">

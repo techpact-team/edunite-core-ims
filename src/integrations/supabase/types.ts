@@ -188,9 +188,13 @@ export type Database = {
       }
       emis_attendance_records: {
         Row: {
+          attendance_action: string | null
           attendance_date: string
           attendance_id: string
           created_at: string
+          gps_latitude: number | null
+          gps_longitude: number | null
+          qr_location_id: string | null
           record_type: string
           recorded_by_staff_id: string | null
           signature_data: string | null
@@ -201,9 +205,13 @@ export type Database = {
           time_out: string | null
         }
         Insert: {
+          attendance_action?: string | null
           attendance_date: string
           attendance_id?: string
           created_at?: string
+          gps_latitude?: number | null
+          gps_longitude?: number | null
+          qr_location_id?: string | null
           record_type: string
           recorded_by_staff_id?: string | null
           signature_data?: string | null
@@ -214,9 +222,13 @@ export type Database = {
           time_out?: string | null
         }
         Update: {
+          attendance_action?: string | null
           attendance_date?: string
           attendance_id?: string
           created_at?: string
+          gps_latitude?: number | null
+          gps_longitude?: number | null
+          qr_location_id?: string | null
           record_type?: string
           recorded_by_staff_id?: string | null
           signature_data?: string | null
@@ -227,6 +239,13 @@ export type Database = {
           time_out?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "emis_attendance_records_qr_location_id_fkey"
+            columns: ["qr_location_id"]
+            isOneToOne: false
+            referencedRelation: "emis_qr_locations"
+            referencedColumns: ["location_id"]
+          },
           {
             foreignKeyName: "emis_attendance_records_recorded_by_staff_id_fkey"
             columns: ["recorded_by_staff_id"]
@@ -1508,6 +1527,244 @@ export type Database = {
           },
         ]
       }
+      emis_qr_attendance_events: {
+        Row: {
+          action: string
+          created_at: string
+          distance_m: number | null
+          event_id: string
+          exception_note: string
+          exception_requested: boolean
+          gps_accuracy_m: number | null
+          gps_latitude: number | null
+          gps_longitude: number | null
+          gps_status: string
+          location_id: string
+          qr_status: string
+          reference_no: string
+          staff_id: string
+          token_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          distance_m?: number | null
+          event_id?: string
+          exception_note?: string
+          exception_requested?: boolean
+          gps_accuracy_m?: number | null
+          gps_latitude?: number | null
+          gps_longitude?: number | null
+          gps_status?: string
+          location_id: string
+          qr_status?: string
+          reference_no: string
+          staff_id: string
+          token_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          distance_m?: number | null
+          event_id?: string
+          exception_note?: string
+          exception_requested?: boolean
+          gps_accuracy_m?: number | null
+          gps_latitude?: number | null
+          gps_longitude?: number | null
+          gps_status?: string
+          location_id?: string
+          qr_status?: string
+          reference_no?: string
+          staff_id?: string
+          token_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_qr_attendance_events_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "emis_qr_locations"
+            referencedColumns: ["location_id"]
+          },
+          {
+            foreignKeyName: "emis_qr_attendance_events_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_qr_attendance_events_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "emis_qr_tokens"
+            referencedColumns: ["token_id"]
+          },
+        ]
+      }
+      emis_qr_events: {
+        Row: {
+          accuracy: number | null
+          action: string
+          created_at: string
+          distance_m: number | null
+          event_id: string
+          exception_note: string
+          gps_status: string
+          latitude: number | null
+          location_id: string
+          longitude: number | null
+          qr_status: string
+          reference_no: string
+          staff_id: string
+          token_id: string | null
+        }
+        Insert: {
+          accuracy?: number | null
+          action: string
+          created_at?: string
+          distance_m?: number | null
+          event_id?: string
+          exception_note?: string
+          gps_status?: string
+          latitude?: number | null
+          location_id: string
+          longitude?: number | null
+          qr_status?: string
+          reference_no: string
+          staff_id: string
+          token_id?: string | null
+        }
+        Update: {
+          accuracy?: number | null
+          action?: string
+          created_at?: string
+          distance_m?: number | null
+          event_id?: string
+          exception_note?: string
+          gps_status?: string
+          latitude?: number | null
+          location_id?: string
+          longitude?: number | null
+          qr_status?: string
+          reference_no?: string
+          staff_id?: string
+          token_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_qr_events_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "emis_qr_locations"
+            referencedColumns: ["location_id"]
+          },
+          {
+            foreignKeyName: "emis_qr_events_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_qr_events_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "emis_qr_tokens"
+            referencedColumns: ["token_id"]
+          },
+        ]
+      }
+      emis_qr_locations: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          department_code: string | null
+          geofence_radius_m: number
+          is_active: boolean
+          latitude: number | null
+          location_code: string
+          location_id: string
+          location_name: string
+          location_type: string
+          longitude: number | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          department_code?: string | null
+          geofence_radius_m?: number
+          is_active?: boolean
+          latitude?: number | null
+          location_code: string
+          location_id?: string
+          location_name: string
+          location_type?: string
+          longitude?: number | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          department_code?: string | null
+          geofence_radius_m?: number
+          is_active?: boolean
+          latitude?: number | null
+          location_code?: string
+          location_id?: string
+          location_name?: string
+          location_type?: string
+          longitude?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      emis_qr_tokens: {
+        Row: {
+          expires_at: string
+          is_revoked: boolean
+          issued_at: string
+          location_id: string
+          nonce: string
+          rotated_at: string | null
+          rotation_seconds: number
+          signature: string
+          token_id: string
+        }
+        Insert: {
+          expires_at: string
+          is_revoked?: boolean
+          issued_at?: string
+          location_id: string
+          nonce: string
+          rotated_at?: string | null
+          rotation_seconds?: number
+          signature: string
+          token_id?: string
+        }
+        Update: {
+          expires_at?: string
+          is_revoked?: boolean
+          issued_at?: string
+          location_id?: string
+          nonce?: string
+          rotated_at?: string | null
+          rotation_seconds?: number
+          signature?: string
+          token_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_qr_tokens_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "emis_qr_locations"
+            referencedColumns: ["location_id"]
+          },
+        ]
+      }
       emis_referral_history: {
         Row: {
           actor_staff_id: string | null
@@ -2305,6 +2562,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      emis_haversine_m: {
+        Args: { lat1: number; lat2: number; lng1: number; lng2: number }
+        Returns: number
+      }
       emis_hr_save: { Args: { p_action: string; p_data: Json }; Returns: Json }
       emis_hr_workspace: { Args: never; Returns: Json }
       emis_is_system_admin: { Args: never; Returns: boolean }
@@ -2320,6 +2581,23 @@ export type Database = {
       emis_mark_notification_read: {
         Args: { p_notification_id: string }
         Returns: boolean
+      }
+      emis_qr_admin_locations: { Args: never; Returns: Json }
+      emis_qr_issue: { Args: { p_location_id: string }; Returns: Json }
+      emis_qr_register: {
+        Args: {
+          p_accuracy?: number
+          p_exception?: string
+          p_lat?: number
+          p_lng?: number
+          p_nonce: string
+          p_signature: string
+        }
+        Returns: Json
+      }
+      emis_qr_reporting: {
+        Args: { p_from?: string; p_to?: string }
+        Returns: Json
       }
       emis_record_enrollment_decision: {
         Args: {
