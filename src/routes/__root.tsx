@@ -9,6 +9,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "../components/ui/sonner";
+import { TooltipProvider } from "../components/ui/tooltip";
 import { supabase } from "../integrations/supabase/client";
 
 import appCss from "../styles.css?url";
@@ -182,7 +183,9 @@ function RootShell({ children }: { children: ReactNode }) {
         />
       </head>
       <body className="antialiased min-h-screen bg-background text-foreground">
-        {children}
+        <TooltipProvider delayDuration={150} skipDelayDuration={200}>
+          {children}
+        </TooltipProvider>
         <Toaster position="top-right" richColors />
         <Scripts />
       </body>

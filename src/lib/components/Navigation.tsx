@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { useIMS, BRAND_LOGO_URL } from "../ims-context";
 import { SystemNotification, UserRole } from "../ims-types";
 import { displayNameFromEmail, initialsFromDisplayName } from "../display-name";
@@ -193,34 +194,44 @@ export function IMSNavbar({
           {/* RIGHT — theme toggle, bell, cube launcher, sign-out */}
           <div className="flex items-center gap-1 sm:gap-2">
             {/* Theme Toggle (Light / Dark) */}
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-all duration-150 flex items-center justify-center"
-              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-              title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            >
-              {isDark ? (
-                <Sun className="w-5 h-5 text-amber-500 transition-transform hover:rotate-45" />
-              ) : (
-                <Moon className="w-5 h-5 text-slate-700 dark:text-slate-300 transition-transform hover:-rotate-12" />
-              )}
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={toggleTheme}
+                  className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-all duration-150 flex items-center justify-center"
+                  aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+                  title={isDark ? "Switch to light mode" : "Switch to dark mode"}
+                >
+                  {isDark ? (
+                    <Sun className="w-5 h-5 text-amber-500 transition-transform hover:rotate-45" />
+                  ) : (
+                    <Moon className="w-5 h-5 text-slate-700 dark:text-slate-300 transition-transform hover:-rotate-12" />
+                  )}
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>Toggle light or dark appearance</TooltipContent>
+            </Tooltip>
 
             {/* Notifications */}
             <div className="relative" ref={notifRef}>
-              <button
-                onClick={() => setNotifOpen((o) => !o)}
-                className="relative p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Notifications"
-                aria-expanded={notifOpen}
-              >
-                <Bell className="w-5 h-5" />
-                {unreadNotifs > 0 && (
-                  <span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center">
-                    {unreadNotifs > 9 ? "9+" : unreadNotifs}
-                  </span>
-                )}
-              </button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => setNotifOpen((o) => !o)}
+                    className="relative p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                    aria-label="Notifications"
+                    aria-expanded={notifOpen}
+                  >
+                    <Bell className="w-5 h-5" />
+                    {unreadNotifs > 0 && (
+                      <span className="absolute top-0.5 right-0.5 min-w-4 h-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[10px] font-bold flex items-center justify-center">
+                        {unreadNotifs > 9 ? "9+" : unreadNotifs}
+                      </span>
+                    )}
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>View your latest notifications</TooltipContent>
+              </Tooltip>
 
               {notifOpen && (
                 <div
@@ -300,42 +311,54 @@ export function IMSNavbar({
                 Notifications stays on the bell above. Cube launcher provides the 6 executive sections. */}
             {isExecutiveRole && (
               <>
-                <button
-                  onClick={() => setActiveTab("self-service")}
-                  className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                  aria-label="My Profile"
-                  title="My Profile"
-                >
-                  <UserRound className="w-5 h-5" />
-                </button>
-                <button
-                  onClick={() => setActiveTab("policies")}
-                  className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-                  aria-label="Policies"
-                  title="Organizational Policies"
-                >
-                  <FileText className="w-5 h-5" />
-                </button>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={() => setActiveTab("self-service")}
+                      className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                      aria-label="My Profile"
+                    >
+                      <UserRound className="w-5 h-5" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>View and edit your personal profile</TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      onClick={() => setActiveTab("policies")}
+                      className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                      aria-label="Policies"
+                    >
+                      <FileText className="w-5 h-5" />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>Read organisational policies</TooltipContent>
+                </Tooltip>
               </>
             )}
 
             {/* Cube application launcher — opened by all roles, showing their focused role/context applications */}
             <div className="relative" ref={launcherRef}>
-              <button
-                onClick={() => setLauncherOpen((o) => !o)}
-                title="Applications"
-                className={`group relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg border transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background ${
-                  launcherOpen
-                    ? "bg-brand/15 text-brand border-brand/40 shadow-sm"
-                    : "bg-brand/8 text-brand border-brand/20 hover:bg-brand/15 hover:border-brand/40 hover:shadow-sm active:scale-95"
-                }`}
-                aria-label="Applications"
-                aria-expanded={launcherOpen}
-                aria-haspopup="dialog"
-              >
-                <Boxes className="w-5 h-5 sm:w-[22px] sm:h-[22px] transition-transform group-hover:scale-105" />
-                <span className="sr-only">Applications</span>
-              </button>
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    onClick={() => setLauncherOpen((o) => !o)}
+                    className={`group relative flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-lg border transition-all duration-150 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background ${
+                      launcherOpen
+                        ? "bg-brand/15 text-brand border-brand/40 shadow-sm"
+                        : "bg-brand/8 text-brand border-brand/20 hover:bg-brand/15 hover:border-brand/40 hover:shadow-sm active:scale-95"
+                    }`}
+                    aria-label="Applications"
+                    aria-expanded={launcherOpen}
+                    aria-haspopup="dialog"
+                  >
+                    <Boxes className="w-5 h-5 sm:w-[22px] sm:h-[22px] transition-transform group-hover:scale-105" />
+                    <span className="sr-only">Applications</span>
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>Browse and open your workspace applications</TooltipContent>
+              </Tooltip>
 
               {launcherOpen && (
                 <div
@@ -456,14 +479,18 @@ export function IMSNavbar({
             </div>
 
             {/* Sign out */}
-            <button
-              onClick={handleSignOut}
-              className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
-              aria-label="Sign out"
-              title={`Sign out ${displayName}`}
-            >
-              <LogOut className="w-5 h-5" />
-            </button>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={handleSignOut}
+                  className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Sign out"
+                >
+                  <LogOut className="w-5 h-5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent>Sign out of your account</TooltipContent>
+            </Tooltip>
 
             {/* User avatar chip (compact) — dynamic identity from session email */}
             <div className="hidden sm:flex items-center gap-2 pl-2 ml-1 border-l border-border">
