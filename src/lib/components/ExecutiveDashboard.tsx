@@ -172,7 +172,9 @@ export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) =
   extraTasks.filter((t) => !seenRefs.has(t.ref + t.title)).forEach((t) => myTasks.push(t));
 
   /* ---------- recent activity (audit log) ---------- */
-  const recentLogs = state.auditLogs.slice(0, 6);
+  // Organisation-wide activity feed is admin-only (super_admin / system_admin / auditor)
+  const canViewActivityFeed = isHR || isAuditor || isExec;
+  const recentLogs = canViewActivityFeed ? state.auditLogs.slice(0, 6) : [];
 
   /* ---------- quick actions by role ---------- */
   const quickActions: { label: string; icon: any; go: string }[] = [];
@@ -616,6 +618,7 @@ export function ExecutiveDashboard({ onNavigate }: { onNavigate: (tab: string) =
           )}
         </div>
       </SectionCard>
+      {canViewActivityFeed && (
       <SectionCard
         title="Recent Activity"
         description="Latest recorded actions"
