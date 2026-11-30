@@ -14,14 +14,31 @@
  */
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Clock, Send, Save, FileText, CheckCircle2, AlertCircle, QrCode, Download, FileDown, WifiOff, RefreshCw } from "lucide-react";
+import type { TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
+import {
+  Clock,
+  Send,
+  Save,
+  FileText,
+  CheckCircle2,
+  AlertCircle,
+  QrCode,
+  Download,
+  FileDown,
+  WifiOff,
+  RefreshCw,
+} from "lucide-react";
 import { useIMS } from "../../ims-context";
 import { SignaturePad } from "./SignaturePad";
 import { QrScannerModal } from "./QrScannerModal";
 import { PageHeader, PrimaryButton, SecondaryButton } from "../ui-primitives";
 import { notifyStaffSubmissionFn } from "@/lib/staff-submission-notifications.functions";
 import { AttendanceCalendar } from "./AttendanceCalendar";
-import { exportAttendanceCSV, exportAttendancePDF, type AttendanceExportRow } from "./attendance-exports";
+import {
+  exportAttendanceCSV,
+  exportAttendancePDF,
+  type AttendanceExportRow,
+} from "./attendance-exports";
 import {
   enqueueOffline,
   flushOfflineQueue,
@@ -195,9 +212,11 @@ export function StaffAttendanceTab() {
           item.op === "update" && item.attendanceId
             ? await supabase
                 .from("emis_attendance_records")
-                .update(item.payload)
+                .update(item.payload as TablesUpdate<"emis_attendance_records">)
                 .eq("attendance_id", item.attendanceId)
-            : await supabase.from("emis_attendance_records").insert(item.payload);
+            : await supabase
+                .from("emis_attendance_records")
+                .insert(item.payload as TablesInsert<"emis_attendance_records">);
         if (res.error) return { ok: false, error: res.error.message };
         // Notify on successful delayed sync
         void notifyStaffSubmissionFn({
@@ -219,10 +238,7 @@ export function StaffAttendanceTab() {
     }
   }
 
-  async function persistRecord(
-    payload: Record<string, unknown>,
-    status: "draft" | "submitted",
-  ) {
+  async function persistRecord(payload: Record<string, unknown>, status: "draft" | "submitted") {
     const op: "insert" | "update" = existing?.attendance_id ? "update" : "insert";
 
     // If we're offline, queue it for later and stop here.
@@ -241,17 +257,21 @@ export function StaffAttendanceTab() {
     if (op === "update" && existing?.attendance_id) {
       result = await supabase
         .from("emis_attendance_records")
-        .update(payload)
+        .update(payload as TablesUpdate<"emis_attendance_records">)
         .eq("attendance_id", existing.attendance_id);
     } else {
-      result = await supabase.from("emis_attendance_records").insert(payload);
+      result = await supabase
+        .from("emis_attendance_records")
+        .insert(payload as TablesInsert<"emis_attendance_records">);
     }
     if (result.error) {
       // Network blip even though navigator.onLine — cache for retry
       if (String(result.error.message).toLowerCase().includes("network")) {
         enqueueOffline(payload, op, existing?.attendance_id);
         setOfflineQueue(getOfflineQueue());
-        setSuccess("Network error. Your attendance was saved locally and will retry automatically.");
+        setSuccess(
+          "Network error. Your attendance was saved locally and will retry automatically.",
+        );
         return true;
       }
       throw result.error;
@@ -362,8 +382,18 @@ export function StaffAttendanceTab() {
   const monthLabel = (() => {
     const [y, m] = calMonth.split("-");
     const names = [
-      "January", "February", "March", "April", "May", "June",
-      "July", "August", "September", "October", "November", "December",
+      "January",
+      "February",
+      "March",
+      "April",
+      "May",
+      "June",
+      "July",
+      "August",
+      "September",
+      "October",
+      "November",
+      "December",
     ];
     return `${names[Number(m) - 1]} ${y}`;
   })();

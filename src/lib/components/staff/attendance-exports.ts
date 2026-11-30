@@ -64,19 +64,11 @@ function csvCell(v: string): string {
 
 export function exportAttendanceCSV(input: ExportInput): void {
   const { staffName, staffId, department, monthLabel, rows } = input;
-  const header = [
-    "Date",
-    "Day",
-    "Record Type",
-    "Time In",
-    "Time Out",
-    "Status",
-    "Remarks",
-  ];
+  const header = ["Date", "Day", "Record Type", "Time In", "Time Out", "Status", "Remarks"];
   const lines: string[] = [];
   lines.push(`Edunite2Serve IMS — Monthly Attendance Summary`);
   lines.push(`Staff,${csvCell(staffName)}`);
-  lines.push(`Staff ID,${csvCell(staffId || "")}`);
+  lines.push(`Staff ID,${csvCell(staffId ?? "")}`);
   lines.push(`Department,${csvCell(department)}`);
   lines.push(`Period,${csvCell(monthLabel)}`);
   lines.push("");
@@ -85,7 +77,7 @@ export function exportAttendanceCSV(input: ExportInput): void {
     lines.push(
       [
         csvCell(r.attendance_date),
-        csvCell(prettyDate(r.attendance_date).split(" ")[0]),
+        csvCell(prettyDate(r.attendance_date).split(" ")[0] ?? ""),
         csvCell(r.record_type),
         csvCell(r.time_in || ""),
         csvCell(r.time_out || ""),

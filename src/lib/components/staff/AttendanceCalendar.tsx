@@ -29,13 +29,22 @@ const DAY_CLASSES: Record<string, string> = {
     "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 border-blue-300 dark:border-blue-700",
   returned:
     "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border-amber-300 dark:border-amber-700",
-  draft:
-    "bg-muted text-muted-foreground border-border",
+  draft: "bg-muted text-muted-foreground border-border",
 };
 
 const MONTH_NAMES = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -55,7 +64,9 @@ export function AttendanceCalendar({ rows, month, onMonthChange }: Props) {
     return m;
   }, [rows]);
 
-  const [year, monthIdx] = month.split("-").map(Number);
+  const [yearPart, monthPart] = month.split("-");
+  const year = Number(yearPart) || new Date().getFullYear();
+  const monthIdx = Number(monthPart) || new Date().getMonth() + 1;
   const firstDay = new Date(year, monthIdx - 1, 1);
   const daysInMonth = new Date(year, monthIdx, 0).getDate();
   // JS getDay: 0=Sun ... 6=Sat. We want Mon=0.
@@ -71,9 +82,7 @@ export function AttendanceCalendar({ rows, month, onMonthChange }: Props) {
 
   const shiftMonth = (delta: number) => {
     const d = new Date(year, monthIdx - 1 + delta, 1);
-    onMonthChange(
-      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`,
-    );
+    onMonthChange(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
   };
 
   return (
@@ -105,10 +114,7 @@ export function AttendanceCalendar({ rows, month, onMonthChange }: Props) {
 
       <div className="grid grid-cols-7 gap-1.5">
         {DOW.map((d) => (
-          <div
-            key={d}
-            className="text-center text-[10px] font-semibold text-muted-foreground py-1"
-          >
+          <div key={d} className="text-center text-[10px] font-semibold text-muted-foreground py-1">
             {d}
           </div>
         ))}
@@ -141,9 +147,7 @@ export function AttendanceCalendar({ rows, month, onMonthChange }: Props) {
       <div className="flex flex-wrap gap-3 text-[11px] text-muted-foreground">
         {(["reviewed", "submitted", "returned", "draft"] as const).map((s) => (
           <span key={s} className="flex items-center gap-1.5">
-            <span
-              className={`inline-block w-3 h-3 rounded border ${DAY_CLASSES[s]}`}
-            />
+            <span className={`inline-block w-3 h-3 rounded border ${DAY_CLASSES[s]}`} />
             {s.charAt(0).toUpperCase() + s.slice(1)}
           </span>
         ))}
