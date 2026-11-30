@@ -295,21 +295,22 @@ export const resolveMyRole = createServerFn({ method: "GET" })
           ["organization", "department"].includes(g.scope_type),
       ) ?? false;
 
-    // Auth user metadata for display name
+    // Auth user metadata for display name. The database staff record is the
+    // authoritative source of identity — we never fall back to a hardcoded name
+    // or to legacy special-casing. If the staff record has no name, we derive a
+    // neutral label from the verified email local-part.
     const { data: authUser } = await admin.auth.admin.getUserById(userId);
     const userMeta = (authUser.user?.user_metadata as any) || {};
-    const isLegacyKumvana =
-      staff?.full_name === "Kumvana Kankuzi" ||
-      Boolean(staff?.full_name?.toLowerCase().includes("kumvana"));
 
     const metaCandidate = ((userMeta.full_name || userMeta.name || "") as string).trim();
-    const cleanMeta =
-      metaCandidate && !metaCandidate.toLowerCase().includes("kumvana") ? metaCandidate : null;
+    const emailLocalPart = authUser.user?.email ? authUser.user.email.split("@")[0] : null;
 
-    const fullName = isLegacyKumvana
-      ? cleanMeta || (authUser.user?.email ? authUser.user.email.split("@")[0] : null) || "Lusungu"
-      : (staff?.full_name ?? cleanMeta ?? authUser.user?.email ?? null);
+    // Prefer the verified staff record; fall back to auth metadata, then email.
+    const fullName = staff?.full_name ?? (metaCandidate || null) ?? emailLocalPart ?? null;
 
+    // The dashboard-driving role comes from the database, not from browser
+    // state. Super Admins keep their elevated role; everyone else uses the
+    // dashboard_key assigned to their staff record (defaulting to "employee").
     const assignedRole = isSuperAdmin ? "system_admin" : (staff?.dashboard_key ?? "employee");
 
     return {
