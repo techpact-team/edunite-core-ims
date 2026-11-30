@@ -4,16 +4,31 @@
  * Replaces the paper attendance register. Staff enter Time In / Time Out,
  * draw their signature, then submit to HR. HR reviews in their dashboard.
  *
+ * Features:
+ *  - Offline cache: failed/offline submissions are queued in localStorage and
+ *    automatically retried when the connection restores.
+ *  - Monthly calendar view: colour-coded days showing submitted/reviewed status.
+ *  - Export: monthly summary as a signed PDF (print) or CSV download.
+ *
  * Uses the existing emis_attendance_records table for persistence.
  */
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Clock, Send, Save, FileText, CheckCircle2, AlertCircle, QrCode } from "lucide-react";
+import { Clock, Send, Save, FileText, CheckCircle2, AlertCircle, QrCode, Download, FileDown, WifiOff, RefreshCw } from "lucide-react";
 import { useIMS } from "../../ims-context";
 import { SignaturePad } from "./SignaturePad";
 import { QrScannerModal } from "./QrScannerModal";
 import { PageHeader, PrimaryButton, SecondaryButton } from "../ui-primitives";
 import { notifyStaffSubmissionFn } from "@/lib/staff-submission-notifications.functions";
+import { AttendanceCalendar } from "./AttendanceCalendar";
+import { exportAttendanceCSV, exportAttendancePDF, type AttendanceExportRow } from "./attendance-exports";
+import {
+  enqueueOffline,
+  flushOfflineQueue,
+  getOfflineQueue,
+  isOnline,
+  type OfflineAttendanceItem,
+} from "./attendance-offline";
 
 interface AttendanceRecord {
   attendance_id: string;
@@ -81,6 +96,14 @@ export function StaffAttendanceTab() {
   const [history, setHistory] = useState<AttendanceRecord[]>([]);
   const [showQrScanner, setShowQrScanner] = useState(false);
 
+  // Offline cache + online status
+  const [offlineQueue, setOfflineQueue] = useState<OfflineAttendanceItem[]>([]);
+  const [online, setOnline] = useState(isOnline());
+  const [syncing, setSyncing] = useState(false);
+
+  // Calendar month state (defaults to current month)
+  const [calMonth, setCalMonth] = useState(todayISO().slice(0, 7));
+
   // Update defaults when resolvedStaffId / currentUser loads or changes
   useEffect(() => {
     if (currentUser.name && !fullName) {
@@ -137,6 +160,105 @@ export function StaffAttendanceTab() {
       });
   }, [effectiveStaffId, success]);
 
+  // --- Offline queue: load + listen for connectivity ---
+  useEffect(() => {
+    const refresh = () => setOfflineQueue(getOfflineQueue());
+    refresh();
+
+    const onOnline = () => {
+      setOnline(true);
+      void syncOffline();
+    };
+    const onOffline = () => setOnline(false);
+    const onCache = () => refresh();
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("emis-attendance-offline-change", onCache);
+
+    // Try an initial sync in case we came back online while tab was closed
+    if (isOnline()) void syncOffline();
+
+    return () => {
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("emis-attendance-offline-change", onCache);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [effectiveStaffId]);
+
+  async function syncOffline() {
+    if (syncing || !effectiveStaffId) return;
+    setSyncing(true);
+    try {
+      await flushOfflineQueue(async (item) => {
+        const res =
+          item.op === "update" && item.attendanceId
+            ? await supabase
+                .from("emis_attendance_records")
+                .update(item.payload)
+                .eq("attendance_id", item.attendanceId)
+            : await supabase.from("emis_attendance_records").insert(item.payload);
+        if (res.error) return { ok: false, error: res.error.message };
+        // Notify on successful delayed sync
+        void notifyStaffSubmissionFn({
+          data: {
+            staffId: effectiveStaffId ?? "",
+            kind: "attendance",
+            summary: `Offline attendance submission synced successfully.`,
+          },
+        });
+        return { ok: true };
+      });
+      setOfflineQueue(getOfflineQueue());
+      if (getOfflineQueue().length === 0) {
+        setSuccess("All offline attendance submissions synced.");
+        await loadExisting();
+      }
+    } finally {
+      setSyncing(false);
+    }
+  }
+
+  async function persistRecord(
+    payload: Record<string, unknown>,
+    status: "draft" | "submitted",
+  ) {
+    const op: "insert" | "update" = existing?.attendance_id ? "update" : "insert";
+
+    // If we're offline, queue it for later and stop here.
+    if (!isOnline()) {
+      enqueueOffline(payload, op, existing?.attendance_id);
+      setOfflineQueue(getOfflineQueue());
+      setSuccess(
+        status === "submitted"
+          ? "You're offline. Your attendance has been saved locally and will submit automatically when you reconnect."
+          : "You're offline. Draft saved locally and will sync when you reconnect.",
+      );
+      return true;
+    }
+
+    let result;
+    if (op === "update" && existing?.attendance_id) {
+      result = await supabase
+        .from("emis_attendance_records")
+        .update(payload)
+        .eq("attendance_id", existing.attendance_id);
+    } else {
+      result = await supabase.from("emis_attendance_records").insert(payload);
+    }
+    if (result.error) {
+      // Network blip even though navigator.onLine — cache for retry
+      if (String(result.error.message).toLowerCase().includes("network")) {
+        enqueueOffline(payload, op, existing?.attendance_id);
+        setOfflineQueue(getOfflineQueue());
+        setSuccess("Network error. Your attendance was saved locally and will retry automatically.");
+        return true;
+      }
+      throw result.error;
+    }
+    return true;
+  }
+
   async function handleSubmit() {
     setError("");
     setSuccess("");
@@ -171,26 +293,19 @@ export function StaffAttendanceTab() {
         signature_data: signature,
         recorded_by_staff_id: effectiveStaffId,
       };
-      let result;
-      if (existing?.attendance_id) {
-        result = await supabase
-          .from("emis_attendance_records")
-          .update(payload)
-          .eq("attendance_id", existing.attendance_id);
-      } else {
-        result = await supabase.from("emis_attendance_records").insert(payload);
+      await persistRecord(payload, "submitted");
+      if (isOnline()) {
+        setSuccess("Attendance submitted successfully. It has been sent to HR for review.");
+        await loadExisting();
+        // Fire-and-forget email + in-app notifications to staff and HR Lead
+        void notifyStaffSubmissionFn({
+          data: {
+            staffId: effectiveStaffId ?? "",
+            kind: "attendance",
+            summary: `${fullName.trim()} submitted attendance for ${date} (Time In: ${timeIn}, Time Out: ${timeOut || "—"}).`,
+          },
+        });
       }
-      if (result.error) throw result.error;
-      setSuccess("Attendance submitted successfully. It has been sent to HR for review.");
-      await loadExisting();
-      // Fire-and-forget email + in-app notifications to staff and HR Lead
-      void notifyStaffSubmissionFn({
-        data: {
-          staffId: effectiveStaffId ?? "",
-          kind: "attendance",
-          summary: `${fullName.trim()} submitted attendance for ${date} (Time In: ${timeIn}, Time Out: ${timeOut || "—"}).`,
-        },
-      });
     } catch (e: unknown) {
       const rawMsg =
         e && typeof e === "object" && "message" in e ? (e as { message: string }).message : "";
@@ -220,23 +335,57 @@ export function StaffAttendanceTab() {
         signature_data: signature,
         recorded_by_staff_id: effectiveStaffId,
       };
-      let result;
-      if (existing?.attendance_id) {
-        result = await supabase
-          .from("emis_attendance_records")
-          .update(payload)
-          .eq("attendance_id", existing.attendance_id);
-      } else {
-        result = await supabase.from("emis_attendance_records").insert(payload);
+      await persistRecord(payload, "draft");
+      if (isOnline()) {
+        setSuccess("Draft saved. You can complete and submit it later.");
+        await loadExisting();
       }
-      if (result.error) throw result.error;
-      setSuccess("Draft saved. You can complete and submit it later.");
-      await loadExisting();
     } catch {
       setError("We couldn't save your draft. Please try again.");
     } finally {
       setBusy(false);
     }
+  }
+
+  // --- Export helpers ---
+  const monthRows: AttendanceExportRow[] = history
+    .filter((h) => h.attendance_date.slice(0, 7) === calMonth)
+    .map((h) => ({
+      attendance_date: h.attendance_date,
+      record_type: h.record_type,
+      time_in: h.time_in ?? null,
+      time_out: h.time_out ?? null,
+      status: h.status ?? null,
+      source_note: h.source_note ?? null,
+    }));
+
+  const monthLabel = (() => {
+    const [y, m] = calMonth.split("-");
+    const names = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December",
+    ];
+    return `${names[Number(m) - 1]} ${y}`;
+  })();
+
+  function handleExportCSV() {
+    exportAttendanceCSV({
+      staffName: fullName || currentUser.name || "Staff",
+      staffId: effectiveStaffId,
+      department: departmentInput || currentUser.departmentId || "",
+      monthLabel,
+      rows: monthRows,
+    });
+  }
+
+  function handleExportPDF() {
+    exportAttendancePDF({
+      staffName: fullName || currentUser.name || "Staff",
+      staffId: effectiveStaffId,
+      department: departmentInput || currentUser.departmentId || "",
+      monthLabel,
+      rows: monthRows,
+    });
   }
 
   const statusBadge = (s?: string) => {
@@ -293,6 +442,31 @@ export function StaffAttendanceTab() {
         <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 flex items-start gap-2">
           <AlertCircle className="w-4 h-4 text-destructive mt-0.5 shrink-0" />
           <p className="text-sm text-destructive">{error}</p>
+        </div>
+      )}
+
+      {/* Offline / sync banner */}
+      {(!online || offlineQueue.length > 0) && (
+        <div className="rounded-lg border border-amber-300/50 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-700/50 px-4 py-3 flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2 text-sm text-amber-800 dark:text-amber-300">
+            <WifiOff className="w-4 h-4 shrink-0" />
+            <span>
+              {!online
+                ? "You're offline. Submissions are saved locally."
+                : `${offlineQueue.length} pending submission(s) waiting to sync.`}
+            </span>
+          </div>
+          {online && offlineQueue.length > 0 && (
+            <button
+              type="button"
+              onClick={() => void syncOffline()}
+              disabled={syncing}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300 hover:underline disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${syncing ? "animate-spin" : ""}`} />
+              {syncing ? "Syncing..." : "Sync now"}
+            </button>
+          )}
         </div>
       )}
 
@@ -398,6 +572,29 @@ export function StaffAttendanceTab() {
             <Send className="w-4 h-4" /> Submit to HR
           </PrimaryButton>
         </div>
+      </div>
+
+      {/* Monthly calendar view */}
+      <AttendanceCalendar rows={monthRows} month={calMonth} onMonthChange={setCalMonth} />
+
+      {/* Export controls */}
+      <div className="rounded-xl border border-border bg-card p-5 space-y-3">
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <h3 className="text-sm font-semibold text-foreground">Export Monthly Summary</h3>
+          <div className="flex gap-2 flex-wrap">
+            <SecondaryButton onClick={handleExportPDF} disabled={monthRows.length === 0}>
+              <FileDown className="w-4 h-4" /> Export PDF
+            </SecondaryButton>
+            <SecondaryButton onClick={handleExportCSV} disabled={monthRows.length === 0}>
+              <Download className="w-4 h-4" /> Export CSV
+            </SecondaryButton>
+          </div>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {monthRows.length > 0
+            ? `Exporting ${monthRows.length} record(s) for ${monthLabel}. The PDF includes signature lines for staff and HR.`
+            : `No attendance records found for ${monthLabel}. Submit attendance to enable export.`}
+        </p>
       </div>
 
       {/* Attendance History */}
