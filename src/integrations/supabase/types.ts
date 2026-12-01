@@ -379,6 +379,63 @@ export type Database = {
           },
         ]
       }
+      emis_cross_dept_requests: {
+        Row: {
+          comments: Json
+          completed_at: string | null
+          created_at: string
+          created_by_staff_id: string | null
+          description: string | null
+          due_date: string | null
+          id: string
+          originating_department_code: string
+          priority: string
+          receiving_department_code: string
+          reference: string
+          responsible_officer: string | null
+          status: string
+          supporting_docs: Json
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          comments?: Json
+          completed_at?: string | null
+          created_at?: string
+          created_by_staff_id?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          originating_department_code: string
+          priority?: string
+          receiving_department_code: string
+          reference: string
+          responsible_officer?: string | null
+          status?: string
+          supporting_docs?: Json
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          comments?: Json
+          completed_at?: string | null
+          created_at?: string
+          created_by_staff_id?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          originating_department_code?: string
+          priority?: string
+          receiving_department_code?: string
+          reference?: string
+          responsible_officer?: string | null
+          status?: string
+          supporting_docs?: Json
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       emis_departments: {
         Row: {
           code: string

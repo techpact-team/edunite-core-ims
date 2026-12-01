@@ -11,6 +11,7 @@ import { resolveLauncherModules } from "./launcher-modules";
 import { EXEC_APPS } from "./exec-apps";
 import { STAFF_APPS } from "./staff-apps";
 import type { StaffTab } from "./staff/StaffDashboard";
+import { useRealtimeNotifications } from "../use-realtime-notifications";
 
 export interface NavItem {
   id: string;
@@ -50,6 +51,7 @@ export function IMSNavbar({
   onNavigateStaffSection?: (section: StaffTab) => void;
 }) {
   const { currentUser, state, markNotificationRead } = useIMS();
+  const liveNotifs = useRealtimeNotifications();
   const navigate = useNavigate();
   const [launcherOpen, setLauncherOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -127,7 +129,7 @@ export function IMSNavbar({
     (n: SystemNotification) =>
       n.recipientRole === currentUser.role || n.recipientEmployeeId === currentUser.employeeId,
   );
-  const unreadNotifs = myNotifications.filter((n) => !n.read).length;
+  const unreadNotifs = myNotifications.filter((n) => !n.read).length + liveNotifs.unreadCount;
 
   // Close popovers on outside click.
   useEffect(() => {
@@ -247,6 +249,7 @@ export function IMSNavbar({
                           myNotifications
                             .filter((n) => !n.read)
                             .forEach((n) => markNotificationRead(n.id));
+                          liveNotifs.markAllRead();
                         }}
                         className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
                       >
@@ -294,6 +297,39 @@ export function IMSNavbar({
                       ))
                     )}
                   </div>
+                  {liveNotifs.notifications.length > 0 && (
+                    <div className="border-t border-border">
+                      <div className="px-4 py-2 bg-muted/30 text-[10px] font-bold uppercase tracking-wide text-muted-foreground flex items-center justify-between">
+                        <span>Live Updates</span>
+                        <span className="text-primary normal-case font-semibold">Real-time</span>
+                      </div>
+                      <div className="divide-y divide-border">
+                        {liveNotifs.notifications.slice(0, 6).map((n) => (
+                          <div
+                            key={n.notification_id}
+                            className={`px-4 py-2.5 flex gap-3 ${!n.read_at ? "bg-primary/5" : ""}`}
+                          >
+                            {!n.read_at && (
+                              <span className="mt-1.5 w-2 h-2 rounded-full bg-primary shrink-0" />
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-semibold text-foreground truncate">
+                                  {n.notification_type}
+                                </span>
+                                <span className="text-[10px] text-muted-foreground shrink-0">
+                                  {new Date(n.created_at).toLocaleDateString()}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5">
+                                {n.message}
+                              </p>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <button
                     onClick={() => {
                       setActiveTab("notifications");

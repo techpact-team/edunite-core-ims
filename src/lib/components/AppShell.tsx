@@ -23,6 +23,8 @@ import type { LegalEntityId } from "../types/master-workflow";
 import { ReportingHub } from "./ReportingHub";
 import { ExecutiveDepartmentDashboard } from "./ExecutiveDepartmentDashboard";
 import { StaffDashboard, type StaffTab } from "./staff/StaffDashboard";
+import { DepartmentalPerformance } from "./DepartmentalPerformance";
+import { CrossDepartmentCoordination } from "./CrossDepartmentCoordination";
 
 export function IMSAppShell() {
   return (
@@ -267,6 +269,8 @@ function ShellWithAuth() {
             )}
             {activeTab === "notifications" && <GovernanceAndReports view="notifications" />}
             {activeTab === "reporting" && <ReportingHub />}
+            {activeTab === "dept-performance" && <DepartmentalPerformance scope="org" />}
+            {activeTab === "cross-dept" && <CrossDepartmentCoordination />}
           </div>
         </main>
 

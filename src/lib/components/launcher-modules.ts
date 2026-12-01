@@ -18,6 +18,8 @@ import {
   Clock,
   CreditCard,
   Banknote,
+  TrendingUp,
+  ArrowRight,
 } from "lucide-react";
 import type { LauncherModule } from "./Navigation";
 import { HR_APPS } from "./hr-apps";
@@ -76,6 +78,18 @@ export const ALL_MODULES: LauncherModule[] = [
     label: "Reporting",
     icon: Network,
     tile: "bg-brand-purple text-white",
+  },
+  {
+    id: "dept-performance",
+    label: "Dept Performance",
+    icon: TrendingUp,
+    tile: "bg-brand-teal text-white",
+  },
+  {
+    id: "cross-dept",
+    label: "Cross-Dept",
+    icon: ArrowRight,
+    tile: "bg-brand-sky text-white",
   },
   {
     id: "executive-dashboard",
@@ -256,6 +270,14 @@ export function visibleModules(
 
   // Reporting — everyone (all staff have HR + operational reporting obligations)
   addModuleById("reporting");
+
+  // Departmental Performance — executive leadership, COO, lead admin
+  if (isSupervisorRole(role) || role === "coo" || role === "lead_admin") {
+    addModuleById("dept-performance");
+  }
+
+  // Cross-Department Coordination — everyone with a department can initiate
+  addModuleById("cross-dept");
 
   return modules;
 }
