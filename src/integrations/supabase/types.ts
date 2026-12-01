@@ -2554,9 +2554,12 @@ export type Database = {
       }
       emis_staff_tasks: {
         Row: {
+          assigned_to_staff_id: string | null
           attachments: NonNullable<Json>
+          comments: Json | null
           completed_at: string | null
           created_at: string
+          department_code: string | null
           description: string | null
           due_date: string | null
           estimated_hours: number | null
@@ -2576,9 +2579,12 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          assigned_to_staff_id?: string | null
           attachments?: NonNullable<Json>
+          comments?: Json | null
           completed_at?: string | null
           created_at?: string
+          department_code?: string | null
           description?: string | null
           due_date?: string | null
           estimated_hours?: number | null
@@ -2597,9 +2603,12 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          assigned_to_staff_id?: string | null
           attachments?: NonNullable<Json>
+          comments?: Json | null
           completed_at?: string | null
           created_at?: string
+          department_code?: string | null
           description?: string | null
           due_date?: string | null
           estimated_hours?: number | null
@@ -2618,6 +2627,13 @@ export type Database = {
           user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "emis_staff_tasks_assigned_to_staff_id_fkey"
+            columns: ["assigned_to_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
           {
             foreignKeyName: "emis_staff_tasks_staff_id_fkey"
             columns: ["staff_id"]

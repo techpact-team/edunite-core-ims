@@ -23,6 +23,7 @@ import type { LegalEntityId } from "../types/master-workflow";
 import { ReportingHub } from "./ReportingHub";
 import { ExecutiveDepartmentDashboard } from "./ExecutiveDepartmentDashboard";
 import { PersonalAssistantDashboard } from "./PersonalAssistantDashboard";
+import { VlcLeadDashboard } from "./VlcLeadDashboard";
 import { StaffDashboard, type StaffTab } from "./staff/StaffDashboard";
 import { DepartmentalPerformance } from "./DepartmentalPerformance";
 import { CrossDepartmentCoordination } from "./CrossDepartmentCoordination";
@@ -209,6 +210,7 @@ function ShellWithAuth() {
             )}
             {activeTab === "self-service" && <EmployeeSelfService />}
             {activeTab === "pa-dashboard" && <PersonalAssistantDashboard />}
+            {activeTab === "vlc-lead" && <VlcLeadDashboard />}
             {(activeTab === "staff-dashboard" ||
               activeTab === "staff-attendance" ||
               activeTab === "staff-sow") && (

@@ -93,6 +93,12 @@ export const ALL_MODULES: LauncherModule[] = [
     tile: "bg-brand-sky text-white",
   },
   {
+    id: "vlc-lead",
+    label: "VLC Lead",
+    icon: Users,
+    tile: "bg-brand-cyan text-white",
+  },
+  {
     id: "executive-dashboard",
     label: "Executive Dashboard",
     icon: Briefcase,
@@ -205,6 +211,11 @@ export function visibleModules(
 
   // EMIS Workflows — everyone
   addModuleById("emis-workflows");
+
+  // VLC Lead dashboard — FARM STEW VLC department lead (dashboard_key vlc_overview)
+  if ((role as string) === "vlc_overview") {
+    addModuleById("vlc-lead");
+  }
 
   // My Tasks — everyone with a workflow role
   addModuleById("my-tasks");

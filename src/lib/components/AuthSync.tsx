@@ -78,6 +78,7 @@ export function defaultTabForRole(
       return "staff-dashboard";
     case "enterprise_overview":
     case "vlc_overview":
+      return "vlc-lead";
     case "recruitment_ict_marketing_overview":
     case "give_hope_operations":
     case "emis-workflows":
