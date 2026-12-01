@@ -50,11 +50,17 @@ function fmtTime(iso: string | null): string {
   }
 }
 
-const STATUS_META: Record<string, { label: string; tone: string; icon: typeof LogIn }> = {
+type StatusMeta = { label: string; tone: string; icon: typeof LogIn };
+const CLOSED_META: StatusMeta = {
+  label: "Session Closed",
+  tone: "text-muted-foreground",
+  icon: Clock,
+};
+const STATUS_META: Record<string, StatusMeta> = {
   active: { label: "Checked In", tone: "text-emerald-600", icon: LogIn },
   outside: { label: "Outside Office", tone: "text-amber-600", icon: MapPin },
   knocked_off: { label: "Automatically Knocked Off", tone: "text-red-600", icon: LogOut },
-  closed: { label: "Session Closed", tone: "text-muted-foreground", icon: Clock },
+  closed: CLOSED_META,
 };
 const EXCEPTION_TYPES = [
   "field_assignment",
@@ -89,10 +95,7 @@ export function AttendanceSessionPanel({ staffId }: { staffId: string | null }) 
     setLoading(true);
     setError("");
     try {
-      const [s, ex] = await Promise.all([
-        getSession(),
-        listExceptions(),
-      ]);
+      const [s, ex] = await Promise.all([getSession(), listExceptions()]);
       setSession((s as AttendanceSession[])?.[0] ?? null);
       setExceptions((ex as AttendanceException[]) ?? []);
     } catch (e: unknown) {
@@ -178,9 +181,10 @@ export function AttendanceSessionPanel({ staffId }: { staffId: string | null }) 
     }
   }
 
-  const meta = session ? STATUS_META[session.status] ?? STATUS_META.closed : STATUS_META.closed;
-  const absenceMs =
-    session?.absence_started_at ? Date.now() - new Date(session.absence_started_at).getTime() : 0;
+  const meta: StatusMeta = session ? (STATUS_META[session.status] ?? CLOSED_META) : CLOSED_META;
+  const absenceMs = session?.absence_started_at
+    ? Date.now() - new Date(session.absence_started_at).getTime()
+    : 0;
   const absenceMin = Math.floor(absenceMs / 60000);
 
   if (loading) {
@@ -207,8 +211,8 @@ export function AttendanceSessionPanel({ staffId }: { staffId: string | null }) 
       {!navigator.geolocation && (
         <div className="flex items-start gap-2 rounded-lg border border-amber-300/50 bg-amber-50 dark:bg-amber-900/20 p-3 text-xs text-amber-800 dark:text-amber-300">
           <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-          GPS is not available on this device/browser. Location verification and automatic
-          knock-off cannot run. Submit a manual attendance form below or request an HR exception.
+          GPS is not available on this device/browser. Location verification and automatic knock-off
+          cannot run. Submit a manual attendance form below or request an HR exception.
         </div>
       )}
 
@@ -391,15 +395,7 @@ export function AttendanceSessionPanel({ staffId }: { staffId: string | null }) 
   );
 }
 
-function Field({
-  label,
-  value,
-  tone,
-}: {
-  label: string;
-  value: string;
-  tone?: string;
-}) {
+function Field({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
     <div>
       <p className="text-[11px] font-semibold text-muted-foreground">{label}</p>

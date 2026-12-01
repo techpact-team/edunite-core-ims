@@ -81,10 +81,7 @@ export function HRAttendanceAdminPanel() {
     setLoading(true);
     setError("");
     try {
-      const [ov, cfg] = await Promise.all([
-        getOverview(),
-        getConfig(),
-      ]);
+      const [ov, cfg] = await Promise.all([getOverview(), getConfig()]);
       setOverview(ov as HrAttendanceOverview);
       setConfig(cfg as AttendanceConfig);
     } catch (e: unknown) {
@@ -124,7 +121,9 @@ export function HRAttendanceAdminPanel() {
 
   async function decideException(id: string, approve: boolean) {
     try {
-      await decide({ data: { exceptionId: id, approve, reason: approve ? "Approved by HR" : "Rejected by HR" } });
+      await decide({
+        data: { exceptionId: id, approve, reason: approve ? "Approved by HR" : "Rejected by HR" },
+      });
       toast.success(approve ? "Exception approved." : "Exception rejected.");
       void refresh();
     } catch (e: unknown) {
@@ -265,10 +264,16 @@ export function HRAttendanceAdminPanel() {
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <PrimaryButton size="sm" onClick={() => void decideException(e.exception_id, true)}>
+                  <PrimaryButton
+                    size="sm"
+                    onClick={() => void decideException(e.exception_id, true)}
+                  >
                     <Check className="w-3.5 h-3.5" /> Approve
                   </PrimaryButton>
-                  <SecondaryButton size="sm" onClick={() => void decideException(e.exception_id, false)}>
+                  <SecondaryButton
+                    size="sm"
+                    onClick={() => void decideException(e.exception_id, false)}
+                  >
                     <X className="w-3.5 h-3.5" /> Reject
                   </SecondaryButton>
                 </div>
@@ -356,21 +361,26 @@ export function HRAttendanceAdminPanel() {
             <SecondaryButton
               size="sm"
               onClick={() =>
-                downloadCsv(
-                  `attendance_report_${from || "all"}_${to || "now"}.csv`,
+                downloadCsv(`attendance_report_${from || "all"}_${to || "now"}.csv`, [
                   [
-                    ["Staff", "Department", "Location", "Status", "Check-In", "Knock-Off", "Duration (min)"],
-                    ...report.sessions.map((s) => [
-                      s.staff_name ?? s.staff_id,
-                      s.department ?? "",
-                      s.location_name,
-                      s.status,
-                      fmt(s.check_in_at),
-                      fmt(s.knock_off_at),
-                      s.duration_minutes ?? "",
-                    ]),
+                    "Staff",
+                    "Department",
+                    "Location",
+                    "Status",
+                    "Check-In",
+                    "Knock-Off",
+                    "Duration (min)",
                   ],
-                )
+                  ...report.sessions.map((s) => [
+                    s.staff_name ?? s.staff_id,
+                    s.department ?? "",
+                    s.location_name,
+                    s.status,
+                    fmt(s.check_in_at),
+                    fmt(s.knock_off_at),
+                    s.duration_minutes ?? "",
+                  ]),
+                ])
               }
             >
               <Download className="w-3.5 h-3.5" /> Export CSV
