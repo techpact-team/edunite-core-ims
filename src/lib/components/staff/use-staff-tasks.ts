@@ -73,6 +73,7 @@ export function useStaffTasks() {
           completed_at: row.completed_at,
           created_at: row.created_at || new Date().toISOString(),
           reminder_state: row.reminder_state ?? null,
+          attachments: Array.isArray(row.attachments) ? row.attachments : [],
         }));
         setTasks(mapped);
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(mapped));
@@ -275,6 +276,7 @@ export function useStaffTasks() {
       jira_issue_type: string;
       tags: string[];
       estimated_hours: number | null;
+      attachments?: StaffTask["attachments"];
     },
   ) => {
     if (editingTask) {
@@ -282,6 +284,7 @@ export function useStaffTasks() {
         ...data,
         completed_at: data.progression === "done" ? new Date().toISOString() : null,
         updated_at: new Date().toISOString(),
+        attachments: data.attachments ?? editingTask.attachments ?? [],
       };
       const next = tasks.map((t) => (t.task_id === editingTask.task_id ? { ...t, ...updated } : t));
       setTasks(next);
@@ -293,7 +296,21 @@ export function useStaffTasks() {
       ) {
         await supabase
           .from("emis_staff_tasks" as any)
-          .update(updated)
+          .update({
+            title: updated.title,
+            description: updated.description,
+            progression: updated.progression,
+            priority: updated.priority,
+            start_date: updated.start_date,
+            due_date: updated.due_date,
+            jira_key: updated.jira_key,
+            jira_issue_type: updated.jira_issue_type,
+            tags: updated.tags,
+            estimated_hours: updated.estimated_hours,
+            completed_at: updated.completed_at,
+            updated_at: updated.updated_at,
+            attachments: updated.attachments ?? [],
+          })
           .eq("task_id", editingTask.task_id);
       }
     } else {
@@ -313,6 +330,7 @@ export function useStaffTasks() {
         completed_at: data.progression === "done" ? new Date().toISOString() : null,
         created_at: new Date().toISOString(),
         reminder_state: {},
+        attachments: data.attachments ?? [],
       };
       const next = [newTask, ...tasks];
       setTasks(next);
@@ -336,6 +354,7 @@ export function useStaffTasks() {
           estimated_hours: newTask.estimated_hours,
           completed_at: newTask.completed_at,
           reminder_state: newTask.reminder_state ?? {},
+          attachments: newTask.attachments ?? [],
         })
         .select("task_id")
         .maybeSingle();

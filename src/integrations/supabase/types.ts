@@ -2554,6 +2554,7 @@ export type Database = {
       }
       emis_staff_tasks: {
         Row: {
+          attachments: NonNullable<Json>
           completed_at: string | null
           created_at: string
           description: string | null
@@ -2575,6 +2576,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attachments?: NonNullable<Json>
           completed_at?: string | null
           created_at?: string
           description?: string | null
@@ -2595,6 +2597,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          attachments?: NonNullable<Json>
           completed_at?: string | null
           created_at?: string
           description?: string | null

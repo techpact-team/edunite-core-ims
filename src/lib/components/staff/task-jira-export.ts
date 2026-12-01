@@ -1,5 +1,17 @@
 export type ProgressionStage = "todo" | "in_progress" | "pending_review" | "done";
 
+/** Metadata for a Cloud-Storage-backed document attached to a task or work plan.
+ *  The file bytes live in the private `emis-attachments` bucket; only this
+ *  metadata is persisted to the record's `attachments` jsonb column. */
+export interface TaskAttachment {
+  id: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  storagePath: string;
+  uploadedAt: string;
+}
+
 export interface StaffTask {
   task_id: string;
   title: string;
@@ -18,6 +30,10 @@ export interface StaffTask {
   estimated_hours: number | null;
   completed_at: string | null;
   created_at: string;
+  /** Document attachments (any size / any type except video), stored in the
+   *  private emis-attachments storage bucket. Persisted in the
+   *  `attachments` jsonb column on emis_staff_tasks. */
+  attachments?: TaskAttachment[];
   /** Tracks which due-date reminders (approaching / overdue) have already
    *  fired so the client hook does not re-notify on every render. */
   reminder_state?: {

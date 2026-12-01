@@ -6,10 +6,12 @@
  */
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { FileText, Send, CheckCircle2, AlertCircle, ClipboardList } from "lucide-react";
+import { FileText, Send, CheckCircle2, AlertCircle, ClipboardList, Paperclip } from "lucide-react";
 import { useIMS } from "../../ims-context";
 import { PageHeader, PrimaryButton, SecondaryButton, Field } from "../ui-primitives";
 import { notifyStaffSubmissionFn } from "@/lib/staff-submission-notifications.functions";
+import { TaskDocumentUploader } from "./TaskDocumentUploader";
+import { TaskAttachment } from "./task-jira-export";
 
 interface SoWRecord {
   id: string;
@@ -35,6 +37,7 @@ interface WorkPlanDraft {
   planned_activities: string;
   expected_outcomes: string;
   target_date: string;
+  attachments: TaskAttachment[];
 }
 
 export function StaffScopeOfWorkTab() {
@@ -72,6 +75,7 @@ export function StaffScopeOfWorkTab() {
     planned_activities: "",
     expected_outcomes: "",
     target_date: "",
+    attachments: [],
   });
 
   const loadSoW = useCallback(async () => {
@@ -130,6 +134,14 @@ export function StaffScopeOfWorkTab() {
           key_activities: draft.planned_activities.trim(),
           deliverables: draft.expected_outcomes || "",
           reporting_period: draft.target_date || "",
+          attachments: (draft.attachments ?? []).map((a) => ({
+            id: a.id,
+            name: a.name,
+            mimeType: a.mimeType,
+            size: a.size,
+            storagePath: a.storagePath,
+            uploadedAt: a.uploadedAt,
+          })),
         },
       });
       if (rpcErr) throw rpcErr;
@@ -140,6 +152,7 @@ export function StaffScopeOfWorkTab() {
         planned_activities: "",
         expected_outcomes: "",
         target_date: "",
+        attachments: [],
       });
       setShowForm(false);
       await loadSoW();
@@ -318,6 +331,21 @@ export function StaffScopeOfWorkTab() {
               className="w-full rounded-lg bg-background border border-input px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
             />
           </Field>
+          {/* Document attachments — any size / any type except video */}
+          <div className="rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20 p-3 space-y-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-900 dark:text-emerald-300">
+              <Paperclip className="h-3 w-3" />
+              Supporting Documents
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              Attach any supporting document — any type up to 100 MB. Video is not allowed.
+            </p>
+            <TaskDocumentUploader
+              attachments={draft.attachments}
+              onAttachmentsChange={(next) => setDraft({ ...draft, attachments: next })}
+              folder={`workplan-${staffId ?? "draft"}`}
+            />
+          </div>
           <div className="flex gap-2 justify-end">
             <SecondaryButton type="button" onClick={() => setShowForm(false)}>
               Cancel

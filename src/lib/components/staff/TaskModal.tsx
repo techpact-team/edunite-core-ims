@@ -1,4 +1,4 @@
-import { StaffTask, ProgressionStage } from "./task-jira-export";
+import { StaffTask, ProgressionStage, TaskAttachment } from "./task-jira-export";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -10,8 +10,9 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Sparkles, Trash2, ExternalLink, CalendarRange } from "lucide-react";
+import { Sparkles, Trash2, ExternalLink, CalendarRange, Paperclip } from "lucide-react";
 import { useState, useEffect } from "react";
+import { TaskDocumentUploader } from "./TaskDocumentUploader";
 
 interface TaskModalProps {
   isOpen: boolean;
@@ -29,6 +30,7 @@ interface TaskModalProps {
     jira_issue_type: string;
     tags: string[];
     estimated_hours: number | null;
+    attachments?: TaskAttachment[];
   }) => Promise<void>;
   onDelete?: (taskId: string) => void;
   saving: boolean;
@@ -53,6 +55,7 @@ export function TaskModal({
   const [formJiraType, setFormJiraType] = useState("Task");
   const [formTags, setFormTags] = useState("");
   const [formHours, setFormHours] = useState("");
+  const [formAttachments, setFormAttachments] = useState<TaskAttachment[]>([]);
   const [dateError, setDateError] = useState("");
 
   useEffect(() => {
@@ -67,6 +70,7 @@ export function TaskModal({
       setFormJiraType(editingTask.jira_issue_type || "Task");
       setFormTags((editingTask.tags || []).join(", "));
       setFormHours(editingTask.estimated_hours ? String(editingTask.estimated_hours) : "");
+      setFormAttachments(editingTask.attachments ?? []);
     } else {
       setFormTitle("");
       setFormDescription("");
@@ -78,6 +82,7 @@ export function TaskModal({
       setFormJiraType("Task");
       setFormTags("");
       setFormHours("");
+      setFormAttachments([]);
     }
     setDateError("");
   }, [editingTask, defaultProgression, isOpen]);
@@ -106,12 +111,13 @@ export function TaskModal({
       jira_issue_type: formJiraType,
       tags: tagArray,
       estimated_hours: isNaN(hoursNum as any) ? null : hoursNum,
+      attachments: formAttachments,
     });
   };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg">
             <Sparkles className="h-5 w-5 text-primary" />
@@ -267,6 +273,23 @@ export function TaskModal({
               value={formTags}
               onChange={(e) => setFormTags(e.target.value)}
               className="text-sm"
+            />
+          </div>
+
+          {/* Document attachments — any size / any type except video */}
+          <div className="p-2.5 rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20 space-y-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-900 dark:text-emerald-300">
+              <Paperclip className="h-3 w-3" />
+              Documents &amp; Attachments
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              Attach supporting documents — any type (PDF, DOC, XLS, images, archives…) up to 100
+              MB. Video is not allowed.
+            </p>
+            <TaskDocumentUploader
+              attachments={formAttachments}
+              onAttachmentsChange={setFormAttachments}
+              folder={editingTask ? `task-${editingTask.task_id}` : "task-draft"}
             />
           </div>
         </div>

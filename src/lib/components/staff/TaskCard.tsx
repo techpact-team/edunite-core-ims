@@ -17,6 +17,7 @@ import {
   AlertCircle,
   CheckCircle2,
   AlarmClock,
+  Paperclip,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -217,6 +218,15 @@ export function TaskCard({ task, isDragged, onDragStart, onClick, onDelete }: Ta
             </span>
           ) : (
             <span className="text-[10px] text-muted-foreground/60">No due date</span>
+          )}
+          {task.attachments && task.attachments.length > 0 && (
+            <span
+              className="flex items-center gap-0.5 text-emerald-700 dark:text-emerald-400"
+              title={`${task.attachments.length} document attachment(s)`}
+            >
+              <Paperclip className="h-3 w-3" />
+              {task.attachments.length}
+            </span>
           )}
         </div>
 
