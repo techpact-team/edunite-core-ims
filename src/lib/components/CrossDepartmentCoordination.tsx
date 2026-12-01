@@ -175,13 +175,14 @@ export function CrossDepartmentCoordination({
   };
 
   const advanceStatus = async (id: string, status: CrossDeptStatus) => {
-    const patch: Record<string, unknown> = { status };
-    if (status === "Completed" || status === "Verified") {
-      patch.completed_at = new Date().toISOString();
-    }
+    const nowIso = new Date().toISOString();
     const { error: uErr } = await supabase
       .from("emis_cross_dept_requests")
-      .update(patch)
+      .update(
+        status === "Completed" || status === "Verified"
+          ? { status, completed_at: nowIso }
+          : { status },
+      )
       .eq("id", id);
     if (uErr) {
       toast.error(uErr.message);
