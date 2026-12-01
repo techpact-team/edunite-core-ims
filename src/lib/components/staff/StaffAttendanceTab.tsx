@@ -44,6 +44,7 @@ import {
   enqueueOffline,
   flushOfflineQueue,
   getOfflineQueue,
+  hydrateOfflineQueue,
   isOnline,
   type OfflineAttendanceItem,
 } from "./attendance-offline";
@@ -192,6 +193,9 @@ export function StaffAttendanceTab() {
     window.addEventListener("online", onOnline);
     window.addEventListener("offline", onOffline);
     window.addEventListener("emis-attendance-offline-change", onCache);
+
+    // Restore queue from IndexedDB if localStorage mirror was evicted
+    void hydrateOfflineQueue().then(() => setOfflineQueue(getOfflineQueue()));
 
     // Try an initial sync in case we came back online while tab was closed
     if (isOnline()) void syncOffline();
