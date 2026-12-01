@@ -10,7 +10,7 @@ import {
   DialogFooter,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Sparkles, Trash2, ExternalLink } from "lucide-react";
+import { Sparkles, Trash2, ExternalLink, CalendarRange } from "lucide-react";
 import { useState, useEffect } from "react";
 
 interface TaskModalProps {
@@ -23,6 +23,7 @@ interface TaskModalProps {
     description: string;
     progression: ProgressionStage;
     priority: "low" | "medium" | "high" | "urgent";
+    start_date: string | null;
     due_date: string | null;
     jira_key: string | null;
     jira_issue_type: string;
@@ -46,11 +47,13 @@ export function TaskModal({
   const [formDescription, setFormDescription] = useState("");
   const [formProgression, setFormProgression] = useState<ProgressionStage>("todo");
   const [formPriority, setFormPriority] = useState<"low" | "medium" | "high" | "urgent">("medium");
+  const [formStartDate, setFormStartDate] = useState("");
   const [formDueDate, setFormDueDate] = useState("");
   const [formJiraKey, setFormJiraKey] = useState("");
   const [formJiraType, setFormJiraType] = useState("Task");
   const [formTags, setFormTags] = useState("");
   const [formHours, setFormHours] = useState("");
+  const [dateError, setDateError] = useState("");
 
   useEffect(() => {
     if (editingTask) {
@@ -58,6 +61,7 @@ export function TaskModal({
       setFormDescription(editingTask.description || "");
       setFormProgression(editingTask.progression);
       setFormPriority(editingTask.priority);
+      setFormStartDate(editingTask.start_date || "");
       setFormDueDate(editingTask.due_date || "");
       setFormJiraKey(editingTask.jira_key || "");
       setFormJiraType(editingTask.jira_issue_type || "Task");
@@ -68,16 +72,23 @@ export function TaskModal({
       setFormDescription("");
       setFormProgression(defaultProgression);
       setFormPriority("medium");
+      setFormStartDate("");
       setFormDueDate("");
       setFormJiraKey("");
       setFormJiraType("Task");
       setFormTags("");
       setFormHours("");
     }
+    setDateError("");
   }, [editingTask, defaultProgression, isOpen]);
 
   const handleSubmit = async () => {
     if (!formTitle.trim()) return;
+    if (formStartDate && formDueDate && formStartDate > formDueDate) {
+      setDateError("Start date cannot be after the due date.");
+      return;
+    }
+    setDateError("");
     const tagArray = formTags
       .split(",")
       .map((t) => t.trim())
@@ -89,6 +100,7 @@ export function TaskModal({
       description: formDescription.trim(),
       progression: formProgression,
       priority: formPriority,
+      start_date: formStartDate || null,
       due_date: formDueDate || null,
       jira_key: formJiraKey.trim() || null,
       jira_issue_type: formJiraType,
@@ -106,7 +118,7 @@ export function TaskModal({
             {editingTask ? "Edit Task" : "Create Progression Task"}
           </DialogTitle>
           <DialogDescription>
-            Assign stage, priority, due dates and Jira sync parameters.
+            Attach the task to a time period. Approaching and elapsed due dates raise reminders.
           </DialogDescription>
         </DialogHeader>
 
@@ -171,33 +183,53 @@ export function TaskModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-xs font-semibold text-foreground uppercase tracking-wider block mb-1">
-                Due Date
-              </label>
-              <Input
-                type="date"
-                value={formDueDate}
-                onChange={(e) => setFormDueDate(e.target.value)}
-                className="text-sm"
-              />
+          {/* Time-period attachment */}
+          <div className="p-2.5 rounded-lg border border-primary/30 bg-primary/5 space-y-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-primary">
+              <CalendarRange className="h-3 w-3" />
+              Time Period / Due Date
             </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-[11px] text-muted-foreground block mb-0.5">Start date</label>
+                <Input
+                  type="date"
+                  value={formStartDate}
+                  onChange={(e) => setFormStartDate(e.target.value)}
+                  className="text-xs h-8 bg-background"
+                />
+              </div>
+              <div>
+                <label className="text-[11px] text-muted-foreground block mb-0.5">Due date *</label>
+                <Input
+                  type="date"
+                  value={formDueDate}
+                  onChange={(e) => setFormDueDate(e.target.value)}
+                  className="text-xs h-8 bg-background"
+                />
+              </div>
+            </div>
+            {dateError && <p className="text-[11px] text-destructive font-medium">{dateError}</p>}
+            {!dateError && (
+              <p className="text-[11px] text-muted-foreground">
+                Reminders fire 2 days before the due date and again once it elapses.
+              </p>
+            )}
+          </div>
 
-            <div>
-              <label className="text-xs font-semibold text-foreground uppercase tracking-wider block mb-1">
-                Est. Hours
-              </label>
-              <Input
-                type="number"
-                step="0.5"
-                min="0"
-                placeholder="e.g. 4.0"
-                value={formHours}
-                onChange={(e) => setFormHours(e.target.value)}
-                className="text-sm"
-              />
-            </div>
+          <div>
+            <label className="text-xs font-semibold text-foreground uppercase tracking-wider block mb-1">
+              Est. Hours
+            </label>
+            <Input
+              type="number"
+              step="0.5"
+              min="0"
+              placeholder="e.g. 4.0"
+              value={formHours}
+              onChange={(e) => setFormHours(e.target.value)}
+              className="text-sm"
+            />
           </div>
 
           {/* Jira Integration */}
@@ -257,7 +289,7 @@ export function TaskModal({
           <Button
             type="button"
             onClick={handleSubmit}
-            disabled={saving || !formTitle.trim()}
+            disabled={saving || !formTitle.trim() || !formDueDate}
             className="bg-primary text-primary-foreground"
           >
             {saving ? "Saving..." : editingTask ? "Update" : "Create"}

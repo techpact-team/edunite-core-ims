@@ -1,15 +1,22 @@
 import React from "react";
-import { StaffTask, ProgressionStage } from "./task-jira-export";
+import {
+  StaffTask,
+  ProgressionStage,
+  isOverdue,
+  isApproaching,
+  daysUntilDue,
+} from "./task-jira-export";
 import {
   GripVertical,
   Calendar,
+  CalendarRange,
   Tag,
   Trash2,
-  Plus,
   Clock,
   RefreshCw,
   AlertCircle,
   CheckCircle2,
+  AlarmClock,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -88,6 +95,10 @@ interface TaskCardProps {
 }
 
 export function TaskCard({ task, isDragged, onDragStart, onClick, onDelete }: TaskCardProps) {
+  const overdue = task.progression !== "done" && isOverdue(task.due_date);
+  const approaching = task.progression !== "done" && isApproaching(task.due_date);
+  const days = daysUntilDue(task.due_date);
+
   return (
     <div
       draggable
@@ -97,6 +108,15 @@ export function TaskCard({ task, isDragged, onDragStart, onClick, onDelete }: Ta
         isDragged ? "opacity-40 scale-[0.98]" : ""
       }`}
     >
+      {/* Due-alert strip */}
+      {(overdue || approaching) && (
+        <div
+          className={`absolute -top-px left-2 right-2 h-0.5 rounded-full ${
+            overdue ? "bg-rose-500" : "bg-amber-500"
+          }`}
+        />
+      )}
+
       <div className="flex items-center justify-between gap-2 mb-1.5">
         <div className="flex items-center gap-1.5">
           <GripVertical className="h-3.5 w-3.5 text-muted-foreground/40 group-hover:text-muted-foreground shrink-0" />
@@ -156,26 +176,70 @@ export function TaskCard({ task, isDragged, onDragStart, onClick, onDelete }: Ta
         </div>
       )}
 
+      {/* Time-period footer */}
       <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1.5 border-t border-border/40">
-        {task.due_date ? (
-          <div className="flex items-center gap-1">
-            <Calendar className="h-3 w-3" />
-            <span>
-              {new Date(task.due_date).toLocaleDateString("en-GB", {
+        <div className="flex items-center gap-1.5 min-w-0">
+          {task.start_date && (
+            <span
+              className="flex items-center gap-0.5 text-muted-foreground/70"
+              title={`Starts ${task.start_date}`}
+            >
+              <CalendarRange className="h-3 w-3" />
+              {new Date(task.start_date + "T00:00:00").toLocaleDateString("en-GB", {
                 day: "numeric",
                 month: "short",
               })}
             </span>
-          </div>
-        ) : (
-          <span className="text-[10px] text-muted-foreground/60">No due date</span>
-        )}
+          )}
+          {task.start_date && task.due_date && <span className="text-muted-foreground/40">→</span>}
+          {task.due_date ? (
+            <span
+              className={`flex items-center gap-0.5 ${
+                overdue
+                  ? "text-rose-600 dark:text-rose-400 font-semibold"
+                  : approaching
+                    ? "text-amber-600 dark:text-amber-400 font-medium"
+                    : ""
+              }`}
+              title={
+                overdue
+                  ? "Overdue — reminder sent"
+                  : approaching
+                    ? "Due soon — reminder sent"
+                    : "Due date"
+              }
+            >
+              {overdue ? <AlarmClock className="h-3 w-3" /> : <Calendar className="h-3 w-3" />}
+              {new Date(task.due_date + "T00:00:00").toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+              })}
+            </span>
+          ) : (
+            <span className="text-[10px] text-muted-foreground/60">No due date</span>
+          )}
+        </div>
 
-        {task.estimated_hours && (
-          <span className="text-[10px] font-mono bg-muted/60 px-1.5 py-0.5 rounded">
-            {task.estimated_hours}h
-          </span>
-        )}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {task.estimated_hours && (
+            <span className="text-[10px] font-mono bg-muted/60 px-1.5 py-0.5 rounded">
+              {task.estimated_hours}h
+            </span>
+          )}
+          {task.progression !== "done" && days !== null && (
+            <span
+              className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${
+                overdue
+                  ? "bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
+                  : approaching
+                    ? "bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300"
+                    : "text-muted-foreground/70"
+              }`}
+            >
+              {overdue ? `${Math.abs(days!)}d late` : days === 0 ? "Today" : `${days}d left`}
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );

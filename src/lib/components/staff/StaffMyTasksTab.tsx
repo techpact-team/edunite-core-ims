@@ -3,6 +3,8 @@
  * Features:
  * - Add tasks with progression: To Do, In Progress, Pending Review, Done
  * - HTML5 drag-and-drop between columns and reordering
+ * - Every task is attached to a time period (start + due date); approaching
+ *   and elapsed due dates raise reminders through the notification bell.
  * - Export to Jira CSV format & Jira JSON format for upload into Jira
  * - Quick filter, priority badges, tags, and inline task updates
  * - Works seamlessly with Supabase persistence and localStorage fallback
@@ -19,6 +21,8 @@ import {
   RefreshCw,
   Search,
   Filter,
+  AlarmClock,
+  Clock4,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,6 +38,8 @@ import { Badge } from "@/components/ui/badge";
 import {
   StaffTask,
   ProgressionStage,
+  isOverdue,
+  isApproaching,
   exportTasksToJiraCSV,
   exportTasksToJiraJSON,
 } from "./task-jira-export";
@@ -130,6 +136,11 @@ export function StaffMyTasksTab() {
     }
     return true;
   });
+
+  const overdueTasks = tasks.filter((t) => t.progression !== "done" && isOverdue(t.due_date));
+  const approachingTasks = tasks.filter(
+    (t) => t.progression !== "done" && !isOverdue(t.due_date) && isApproaching(t.due_date),
+  );
 
   return (
     <div className="space-y-6">
@@ -252,6 +263,26 @@ export function StaffMyTasksTab() {
           </div>
         </div>
       </div>
+
+      {(overdueTasks.length > 0 || approachingTasks.length > 0) && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 rounded-lg border border-amber-300/70 dark:border-amber-800/60 bg-amber-50/80 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200 text-sm">
+          {overdueTasks.length > 0 && (
+            <span className="flex items-center gap-1.5 font-medium">
+              <AlarmClock className="h-4 w-4 text-rose-600 dark:text-rose-400" />
+              {overdueTasks.length} overdue
+            </span>
+          )}
+          {approachingTasks.length > 0 && (
+            <span className="flex items-center gap-1.5 font-medium">
+              <Clock4 className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+              {approachingTasks.length} due within 2 days
+            </span>
+          )}
+          <span className="text-[11px] text-amber-700/80 dark:text-amber-300/70">
+            Reminders are sent to your notification bell.
+          </span>
+        </div>
+      )}
 
       {/* Kanban Board with 4 progression columns */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-start">

@@ -1,6 +1,12 @@
 import { useState, useTransition, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { StaffTask, ProgressionStage } from "./task-jira-export";
+import {
+  StaffTask,
+  ProgressionStage,
+  isOverdue,
+  isApproaching,
+  APPROACHING_REMINDER_DAYS,
+} from "./task-jira-export";
 
 const LOCAL_STORAGE_KEY = "emis_staff_tasks_offline";
 
@@ -57,7 +63,8 @@ export function useStaffTasks() {
           description: row.description || "",
           progression: (row.progression || "todo") as ProgressionStage,
           priority: (row.priority || "medium") as any,
-          due_date: row.due_date,
+          start_date: row.start_date ?? null,
+          due_date: row.due_date ?? null,
           jira_key: row.jira_key,
           jira_issue_type: row.jira_issue_type || "Task",
           position: row.position ?? 0,
@@ -65,6 +72,7 @@ export function useStaffTasks() {
           estimated_hours: row.estimated_hours,
           completed_at: row.completed_at,
           created_at: row.created_at || new Date().toISOString(),
+          reminder_state: row.reminder_state ?? null,
         }));
         setTasks(mapped);
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(mapped));
@@ -97,6 +105,7 @@ export function useStaffTasks() {
         description: "Verify check-in history and cross-reference with department sprint goals.",
         progression: "todo",
         priority: "high",
+        start_date: new Date().toISOString().slice(0, 10),
         due_date: new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 10),
         jira_key: "EDU-101",
         jira_issue_type: "Task",
@@ -105,6 +114,7 @@ export function useStaffTasks() {
         estimated_hours: 2,
         completed_at: null,
         created_at: new Date().toISOString(),
+        reminder_state: {},
       },
       {
         task_id: "starter-2",
@@ -112,6 +122,7 @@ export function useStaffTasks() {
         description: "Submit latest verification records to supervisor for sign-off.",
         progression: "in_progress",
         priority: "medium",
+        start_date: new Date().toISOString().slice(0, 10),
         due_date: new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 10),
         jira_key: "EDU-104",
         jira_issue_type: "Story",
@@ -120,6 +131,7 @@ export function useStaffTasks() {
         estimated_hours: 4,
         completed_at: null,
         created_at: new Date().toISOString(),
+        reminder_state: {},
       },
       {
         task_id: "starter-3",
@@ -127,6 +139,7 @@ export function useStaffTasks() {
         description: "Pending supervisor and finance coordinator approval before closure.",
         progression: "pending_review",
         priority: "urgent",
+        start_date: new Date(Date.now() - 86400000).toISOString().slice(0, 10),
         due_date: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
         jira_key: "FIN-88",
         jira_issue_type: "Task",
@@ -135,6 +148,7 @@ export function useStaffTasks() {
         estimated_hours: 6,
         completed_at: null,
         created_at: new Date().toISOString(),
+        reminder_state: {},
       },
       {
         task_id: "starter-4",
@@ -142,6 +156,7 @@ export function useStaffTasks() {
         description: "Annual verification acknowledged and stored in HR profile.",
         progression: "done",
         priority: "low",
+        start_date: new Date(Date.now() - 86400000 * 3).toISOString().slice(0, 10),
         due_date: new Date(Date.now() - 86400000).toISOString().slice(0, 10),
         jira_key: "HR-12",
         jira_issue_type: "Task",
@@ -150,6 +165,7 @@ export function useStaffTasks() {
         estimated_hours: 1,
         completed_at: new Date().toISOString(),
         created_at: new Date().toISOString(),
+        reminder_state: {},
       },
     ];
 
@@ -165,12 +181,14 @@ export function useStaffTasks() {
           description: t.description,
           progression: t.progression,
           priority: t.priority,
+          start_date: t.start_date,
           due_date: t.due_date,
           jira_key: t.jira_key,
           jira_issue_type: t.jira_issue_type,
           position: t.position,
           tags: t.tags,
           estimated_hours: t.estimated_hours,
+          reminder_state: t.reminder_state ?? {},
         });
       }
     }
@@ -180,6 +198,70 @@ export function useStaffTasks() {
     void loadTasks();
   }, [currentUserId]);
 
+  // ── Due-date reminder notifications ─────────────────────────────────────────
+  // On load (and whenever tasks change), surface a single in-app reminder for
+  // approaching and overdue tasks that have not been notified yet. The
+  // notification insert is scoped by RLS to the current staff binding and
+  // deduped via reminder_state so the bell never spams.
+  useEffect(() => {
+    if (!currentStaffId) return;
+    const dueTasks = tasks.filter(
+      (t) => t.progression !== "done" && (isOverdue(t.due_date) || isApproaching(t.due_date)),
+    );
+    if (dueTasks.length === 0) return;
+
+    (async () => {
+      let changed = false;
+      const next = tasks.map((t) => {
+        const overdue = isOverdue(t.due_date);
+        const approaching = isApproaching(t.due_date);
+        if (t.progression === "done" || (!overdue && !approaching)) return t;
+        const state = t.reminder_state ?? {};
+        const shouldFireOverdue = overdue && !state.overdue_sent;
+        const shouldFireApproaching = approaching && !state.approaching_sent;
+        if (!shouldFireOverdue && !shouldFireApproaching) return t;
+
+        const daysWord = overdue
+          ? "is overdue"
+          : `is due in ${Math.max(0, APPROACHING_REMINDER_DAYS)} day(s)`;
+        const msg = `Task "${t.title}" ${daysWord}${t.due_date ? ` (${t.due_date})` : ""}.`;
+        void supabase.from("emis_notifications" as any).insert({
+          recipient_staff_id: currentStaffId,
+          notification_type: overdue ? "task_overdue" : "task_due_soon",
+          message: msg.slice(0, 500),
+        });
+        changed = true;
+        return {
+          ...t,
+          reminder_state: {
+            approaching_sent: shouldFireApproaching
+              ? new Date().toISOString()
+              : (state.approaching_sent ?? null),
+            overdue_sent: shouldFireOverdue
+              ? new Date().toISOString()
+              : (state.overdue_sent ?? null),
+          },
+        };
+      });
+      if (changed) {
+        setTasks(next);
+        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(next));
+        for (const t of next) {
+          if (
+            !t.task_id.startsWith("starter-") &&
+            !t.task_id.startsWith("local-") &&
+            t.reminder_state
+          ) {
+            void supabase
+              .from("emis_staff_tasks" as any)
+              .update({ reminder_state: t.reminder_state })
+              .eq("task_id", t.task_id);
+          }
+        }
+      }
+    })();
+  }, [tasks, currentStaffId]);
+
   const saveTask = async (
     editingTask: StaffTask | null,
     data: {
@@ -187,6 +269,7 @@ export function useStaffTasks() {
       description: string;
       progression: ProgressionStage;
       priority: "low" | "medium" | "high" | "urgent";
+      start_date: string | null;
       due_date: string | null;
       jira_key: string | null;
       jira_issue_type: string;
@@ -220,6 +303,7 @@ export function useStaffTasks() {
         description: data.description,
         progression: data.progression,
         priority: data.priority,
+        start_date: data.start_date,
         due_date: data.due_date,
         jira_key: data.jira_key,
         jira_issue_type: data.jira_issue_type,
@@ -228,6 +312,7 @@ export function useStaffTasks() {
         estimated_hours: data.estimated_hours,
         completed_at: data.progression === "done" ? new Date().toISOString() : null,
         created_at: new Date().toISOString(),
+        reminder_state: {},
       };
       const next = [newTask, ...tasks];
       setTasks(next);
@@ -242,6 +327,7 @@ export function useStaffTasks() {
           description: newTask.description,
           progression: newTask.progression,
           priority: newTask.priority,
+          start_date: newTask.start_date,
           due_date: newTask.due_date,
           jira_key: newTask.jira_key,
           jira_issue_type: newTask.jira_issue_type,
@@ -249,6 +335,7 @@ export function useStaffTasks() {
           tags: newTask.tags,
           estimated_hours: newTask.estimated_hours,
           completed_at: newTask.completed_at,
+          reminder_state: newTask.reminder_state ?? {},
         })
         .select("task_id")
         .maybeSingle();

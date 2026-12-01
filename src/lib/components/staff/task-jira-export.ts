@@ -6,6 +6,10 @@ export interface StaffTask {
   description: string;
   progression: ProgressionStage;
   priority: "low" | "medium" | "high" | "urgent";
+  /** Start of the time period this task is anchored to (ISO date). */
+  start_date: string | null;
+  /** End of the time period / due date (ISO date). When it elapses or
+   *  approaches, reminder notifications fire through the notification bell. */
   due_date: string | null;
   jira_key: string | null;
   jira_issue_type: string;
@@ -14,6 +18,40 @@ export interface StaffTask {
   estimated_hours: number | null;
   completed_at: string | null;
   created_at: string;
+  /** Tracks which due-date reminders (approaching / overdue) have already
+   *  fired so the client hook does not re-notify on every render. */
+  reminder_state?: {
+    approaching_sent?: string | null;
+    overdue_sent?: string | null;
+  } | null;
+}
+
+/** Approaching-due reminder fires this many days before the due date. */
+export const APPROACHING_REMINDER_DAYS = 2;
+
+/** True when a due date has elapsed (past today, local calendar). */
+export function isOverdue(dueDate: string | null): boolean {
+  if (!dueDate) return false;
+  const today = new Date();
+  const due = new Date(dueDate + "T00:00:00");
+  today.setHours(0, 0, 0, 0);
+  return due.getTime() < today.getTime();
+}
+
+/** Days remaining until due date (negative if overdue). Null if no due date. */
+export function daysUntilDue(dueDate: string | null): number | null {
+  if (!dueDate) return null;
+  const today = new Date();
+  const due = new Date(dueDate + "T00:00:00");
+  today.setHours(0, 0, 0, 0);
+  return Math.round((due.getTime() - today.getTime()) / 86400000);
+}
+
+/** True when the due date is within APPROACHING_REMINDER_DAYS and not past. */
+export function isApproaching(dueDate: string | null): boolean {
+  const days = daysUntilDue(dueDate);
+  if (days === null || days < 0) return false;
+  return days <= APPROACHING_REMINDER_DAYS;
 }
 
 export function exportTasksToJiraCSV(tasks: StaffTask[]): void {
@@ -26,6 +64,7 @@ export function exportTasksToJiraCSV(tasks: StaffTask[]): void {
     "Issue Type",
     "Priority",
     "Due Date",
+    "Start Date",
     "Labels",
     "Original Estimate (hours)",
     "Created",
@@ -53,6 +92,7 @@ export function exportTasksToJiraCSV(tasks: StaffTask[]): void {
       escape(t.jira_issue_type || "Task"),
       escape(t.priority.toUpperCase()),
       escape(t.due_date || ""),
+      escape(t.start_date || ""),
       escape(t.tags.join(" ")),
       escape(t.estimated_hours ? String(t.estimated_hours) : ""),
       escape(t.created_at),
@@ -93,6 +133,7 @@ export function exportTasksToJiraJSON(tasks: StaffTask[]): void {
           status: progressionToJiraStatus[t.progression],
           issueType: t.jira_issue_type || "Task",
           priority: t.priority.charAt(0).toUpperCase() + t.priority.slice(1),
+          startDate: t.start_date || undefined,
           dueDate: t.due_date,
           labels: t.tags,
           estimate: t.estimated_hours ? `${t.estimated_hours}h` : undefined,

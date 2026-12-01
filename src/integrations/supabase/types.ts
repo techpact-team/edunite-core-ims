@@ -2564,7 +2564,9 @@ export type Database = {
           position: number
           priority: string
           progression: string
+          reminder_state: NonNullable<Json>
           staff_id: string | null
+          start_date: string | null
           tags: string[] | null
           task_id: string
           title: string
@@ -2583,7 +2585,9 @@ export type Database = {
           position?: number
           priority?: string
           progression?: string
+          reminder_state?: NonNullable<Json>
           staff_id?: string | null
+          start_date?: string | null
           tags?: string[] | null
           task_id?: string
           title: string
@@ -2601,7 +2605,9 @@ export type Database = {
           position?: number
           priority?: string
           progression?: string
+          reminder_state?: NonNullable<Json>
           staff_id?: string | null
+          start_date?: string | null
           tags?: string[] | null
           task_id?: string
           title?: string
