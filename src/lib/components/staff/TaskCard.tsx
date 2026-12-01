@@ -1,0 +1,182 @@
+import React from "react";
+import { StaffTask, ProgressionStage } from "./task-jira-export";
+import {
+  GripVertical,
+  Calendar,
+  Tag,
+  Trash2,
+  Plus,
+  Clock,
+  RefreshCw,
+  AlertCircle,
+  CheckCircle2,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+export const COLUMNS: {
+  id: ProgressionStage;
+  label: string;
+  color: string;
+  badgeClass: string;
+  accentBorder: string;
+  icon: typeof Clock;
+}[] = [
+  {
+    id: "todo",
+    label: "To Do",
+    color: "text-amber-700 dark:text-amber-400",
+    badgeClass:
+      "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border-amber-300 dark:border-amber-800",
+    accentBorder: "border-t-amber-500",
+    icon: Clock,
+  },
+  {
+    id: "in_progress",
+    label: "In Progress",
+    color: "text-blue-700 dark:text-blue-400",
+    badgeClass:
+      "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border-blue-300 dark:border-blue-800",
+    accentBorder: "border-t-blue-500",
+    icon: RefreshCw,
+  },
+  {
+    id: "pending_review",
+    label: "Pending Review",
+    color: "text-purple-700 dark:text-purple-400",
+    badgeClass:
+      "bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 border-purple-300 dark:border-purple-800",
+    accentBorder: "border-t-purple-500",
+    icon: AlertCircle,
+  },
+  {
+    id: "done",
+    label: "Done",
+    color: "text-emerald-700 dark:text-emerald-400",
+    badgeClass:
+      "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800",
+    accentBorder: "border-t-emerald-500",
+    icon: CheckCircle2,
+  },
+];
+
+export const PRIORITY_STYLES: Record<string, { label: string; className: string }> = {
+  low: {
+    label: "Low",
+    className: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  },
+  medium: {
+    label: "Medium",
+    className: "bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300",
+  },
+  high: {
+    label: "High",
+    className: "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+  },
+  urgent: {
+    label: "Urgent",
+    className: "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 font-semibold",
+  },
+};
+
+interface TaskCardProps {
+  task: StaffTask;
+  isDragged: boolean;
+  onDragStart: (e: React.DragEvent, id: string) => void;
+  onClick: () => void;
+  onDelete: (id: string, e: React.MouseEvent) => void;
+}
+
+export function TaskCard({ task, isDragged, onDragStart, onClick, onDelete }: TaskCardProps) {
+  return (
+    <div
+      draggable
+      onDragStart={(e) => onDragStart(e, task.task_id)}
+      onClick={onClick}
+      className={`group relative p-3 rounded-lg border border-border/80 bg-card hover:border-primary/50 hover:shadow-md cursor-grab active:cursor-grabbing transition-all ${
+        isDragged ? "opacity-40 scale-[0.98]" : ""
+      }`}
+    >
+      <div className="flex items-center justify-between gap-2 mb-1.5">
+        <div className="flex items-center gap-1.5">
+          <GripVertical className="h-3.5 w-3.5 text-muted-foreground/40 group-hover:text-muted-foreground shrink-0" />
+          {task.jira_key ? (
+            <Badge
+              variant="outline"
+              className="text-[10px] font-mono px-1.5 py-0 bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border-blue-200"
+            >
+              {task.jira_key}
+            </Badge>
+          ) : (
+            <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
+              {task.jira_issue_type || "Task"}
+            </span>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1">
+          <span
+            className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
+              PRIORITY_STYLES[task.priority]?.className ?? ""
+            }`}
+          >
+            {PRIORITY_STYLES[task.priority]?.label ?? task.priority}
+          </span>
+          <button
+            onClick={(e) => onDelete(task.task_id, e)}
+            className="opacity-0 group-hover:opacity-100 h-5 w-5 rounded flex items-center justify-center text-muted-foreground hover:text-rose-600 transition-opacity"
+            title="Delete task"
+          >
+            <Trash2 className="h-3 w-3" />
+          </button>
+        </div>
+      </div>
+
+      <h4 className="text-sm font-semibold text-foreground line-clamp-2 mb-1 group-hover:text-primary transition-colors">
+        {task.title}
+      </h4>
+
+      {task.description && (
+        <p className="text-xs text-muted-foreground line-clamp-2 mb-2 font-normal">
+          {task.description}
+        </p>
+      )}
+
+      {task.tags && task.tags.length > 0 && (
+        <div className="flex flex-wrap gap-1 mb-2">
+          {task.tags.map((tag) => (
+            <span
+              key={tag}
+              className="text-[10px] px-1.5 py-0.2 rounded bg-muted text-muted-foreground flex items-center gap-0.5"
+            >
+              <Tag className="h-2.5 w-2.5" />
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="flex items-center justify-between text-[11px] text-muted-foreground pt-1.5 border-t border-border/40">
+        {task.due_date ? (
+          <div className="flex items-center gap-1">
+            <Calendar className="h-3 w-3" />
+            <span>
+              {new Date(task.due_date).toLocaleDateString("en-GB", {
+                day: "numeric",
+                month: "short",
+              })}
+            </span>
+          </div>
+        ) : (
+          <span className="text-[10px] text-muted-foreground/60">No due date</span>
+        )}
+
+        {task.estimated_hours && (
+          <span className="text-[10px] font-mono bg-muted/60 px-1.5 py-0.5 rounded">
+            {task.estimated_hours}h
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}

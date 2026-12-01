@@ -2552,6 +2552,72 @@ export type Database = {
           },
         ]
       }
+      emis_staff_tasks: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          estimated_hours: number | null
+          jira_issue_type: string | null
+          jira_key: string | null
+          position: number
+          priority: string
+          progression: string
+          staff_id: string | null
+          tags: string[] | null
+          task_id: string
+          title: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          estimated_hours?: number | null
+          jira_issue_type?: string | null
+          jira_key?: string | null
+          position?: number
+          priority?: string
+          progression?: string
+          staff_id?: string | null
+          tags?: string[] | null
+          task_id?: string
+          title: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          estimated_hours?: number | null
+          jira_issue_type?: string | null
+          jira_key?: string | null
+          position?: number
+          priority?: string
+          progression?: string
+          staff_id?: string | null
+          tags?: string[] | null
+          task_id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_staff_tasks_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_system_config: {
         Row: {
           key: string
