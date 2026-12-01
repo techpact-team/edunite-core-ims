@@ -32,6 +32,7 @@ import { useIMS } from "../../ims-context";
 import { SignaturePad } from "./SignaturePad";
 import { QrScannerModal } from "./QrScannerModal";
 import { PageHeader, PrimaryButton, SecondaryButton } from "../ui-primitives";
+import { AttendanceSessionPanel } from "./AttendanceSessionPanel";
 import { notifyStaffSubmissionFn } from "@/lib/staff-submission-notifications.functions";
 import { AttendanceCalendar } from "./AttendanceCalendar";
 import {
@@ -461,6 +462,8 @@ export function StaffAttendanceTab() {
           }}
         />
       )}
+
+      <AttendanceSessionPanel staffId={effectiveStaffId} />
 
       {success && (
         <div className="rounded-lg border border-brand-green/30 bg-brand-green/10 px-4 py-3 flex items-start gap-2">

@@ -25,6 +25,7 @@ export type Database = {
           scope_type: string
           staff_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string | null
@@ -64,6 +65,7 @@ export type Database = {
           created_at: string
           history_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_staff_id?: string | null
           after_record?: Json | null
@@ -104,6 +106,7 @@ export type Database = {
           created_at: string
           staff_id: string
         }
+        ComputedFields: never
         Insert: {
           access_level: string
           application_id: string
@@ -148,6 +151,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           applicant_name: string
           application_id?: string
@@ -186,6 +190,229 @@ export type Database = {
           },
         ]
       }
+      emis_attendance_config: {
+        Row: {
+          config_id: string
+          enable_gps_monitoring: boolean
+          enable_knock_off: boolean
+          knock_off_minutes: number
+          org_timezone: string
+          updated_at: string
+          updated_by: string | null
+          working_end: string
+          working_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          config_id?: string
+          enable_gps_monitoring?: boolean
+          enable_knock_off?: boolean
+          knock_off_minutes?: number
+          org_timezone?: string
+          updated_at?: string
+          updated_by?: string | null
+          working_end?: string
+          working_start?: string
+        }
+        Update: {
+          config_id?: string
+          enable_gps_monitoring?: boolean
+          enable_knock_off?: boolean
+          knock_off_minutes?: number
+          org_timezone?: string
+          updated_at?: string
+          updated_by?: string | null
+          working_end?: string
+          working_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_attendance_config_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_attendance_corrections: {
+        Row: {
+          adjusted_by: string
+          attendance_id: string | null
+          correction_id: string
+          created_at: string
+          field_changed: string
+          new_value: string
+          old_value: string
+          reason: string
+          session_id: string | null
+          staff_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          adjusted_by: string
+          attendance_id?: string | null
+          correction_id?: string
+          created_at?: string
+          field_changed: string
+          new_value?: string
+          old_value?: string
+          reason: string
+          session_id?: string | null
+          staff_id: string
+        }
+        Update: {
+          adjusted_by?: string
+          attendance_id?: string | null
+          correction_id?: string
+          created_at?: string
+          field_changed?: string
+          new_value?: string
+          old_value?: string
+          reason?: string
+          session_id?: string | null
+          staff_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_attendance_corrections_adjusted_by_fkey"
+            columns: ["adjusted_by"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_attendance_corrections_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_attendance_exceptions: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          description: string
+          end_at: string
+          exception_id: string
+          exception_type: string
+          session_id: string | null
+          staff_id: string
+          start_at: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          description?: string
+          end_at: string
+          exception_id?: string
+          exception_type: string
+          session_id?: string | null
+          staff_id: string
+          start_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          description?: string
+          end_at?: string
+          exception_id?: string
+          exception_type?: string
+          session_id?: string | null
+          staff_id?: string
+          start_at?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_attendance_exceptions_approved_by_fkey"
+            columns: ["approved_by"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_attendance_exceptions_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "emis_attendance_sessions"
+            referencedColumns: ["session_id"]
+          },
+          {
+            foreignKeyName: "emis_attendance_exceptions_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_attendance_location_events: {
+        Row: {
+          accuracy_m: number | null
+          created_at: string
+          device_note: string
+          event_id: string
+          event_type: string
+          inside: boolean | null
+          lat: number | null
+          lng: number | null
+          session_id: string
+          staff_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          accuracy_m?: number | null
+          created_at?: string
+          device_note?: string
+          event_id?: string
+          event_type: string
+          inside?: boolean | null
+          lat?: number | null
+          lng?: number | null
+          session_id: string
+          staff_id: string
+        }
+        Update: {
+          accuracy_m?: number | null
+          created_at?: string
+          device_note?: string
+          event_id?: string
+          event_type?: string
+          inside?: boolean | null
+          lat?: number | null
+          lng?: number | null
+          session_id?: string
+          staff_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_attendance_location_events_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "emis_attendance_sessions"
+            referencedColumns: ["session_id"]
+          },
+          {
+            foreignKeyName: "emis_attendance_location_events_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_attendance_records: {
         Row: {
           attendance_action: string | null
@@ -204,6 +431,7 @@ export type Database = {
           time_in: string | null
           time_out: string | null
         }
+        ComputedFields: never
         Insert: {
           attendance_action?: string | null
           attendance_date: string
@@ -262,6 +490,86 @@ export type Database = {
           },
         ]
       }
+      emis_attendance_sessions: {
+        Row: {
+          absence_started_at: string | null
+          check_in_at: string
+          check_out_at: string | null
+          created_at: string
+          exception_id: string | null
+          knock_off_at: string | null
+          last_heartbeat_at: string | null
+          last_inside: boolean
+          last_lat: number | null
+          last_lng: number | null
+          location_id: string
+          qr_event_id: string | null
+          session_id: string
+          staff_id: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          absence_started_at?: string | null
+          check_in_at?: string
+          check_out_at?: string | null
+          created_at?: string
+          exception_id?: string | null
+          knock_off_at?: string | null
+          last_heartbeat_at?: string | null
+          last_inside?: boolean
+          last_lat?: number | null
+          last_lng?: number | null
+          location_id: string
+          qr_event_id?: string | null
+          session_id?: string
+          staff_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          absence_started_at?: string | null
+          check_in_at?: string
+          check_out_at?: string | null
+          created_at?: string
+          exception_id?: string | null
+          knock_off_at?: string | null
+          last_heartbeat_at?: string | null
+          last_inside?: boolean
+          last_lat?: number | null
+          last_lng?: number | null
+          location_id?: string
+          qr_event_id?: string | null
+          session_id?: string
+          staff_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_attendance_sessions_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "emis_qr_locations"
+            referencedColumns: ["location_id"]
+          },
+          {
+            foreignKeyName: "emis_attendance_sessions_qr_event_id_fkey"
+            columns: ["qr_event_id"]
+            isOneToOne: false
+            referencedRelation: "emis_qr_attendance_events"
+            referencedColumns: ["event_id"]
+          },
+          {
+            foreignKeyName: "emis_attendance_sessions_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_content_deliverables: {
         Row: {
           assigned_to_staff_id: string | null
@@ -277,6 +585,7 @@ export type Database = {
           updated_at: string
           work_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to_staff_id?: string | null
           client_request_id: string
@@ -343,6 +652,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           client_request_id: string
           content_id?: string
@@ -381,7 +691,7 @@ export type Database = {
       }
       emis_cross_dept_requests: {
         Row: {
-          comments: Json
+          comments: NonNullable<Json>
           completed_at: string | null
           created_at: string
           created_by_staff_id: string | null
@@ -394,12 +704,13 @@ export type Database = {
           reference: string
           responsible_officer: string | null
           status: string
-          supporting_docs: Json
+          supporting_docs: NonNullable<Json>
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          comments?: Json
+          comments?: NonNullable<Json>
           completed_at?: string | null
           created_at?: string
           created_by_staff_id?: string | null
@@ -412,12 +723,12 @@ export type Database = {
           reference: string
           responsible_officer?: string | null
           status?: string
-          supporting_docs?: Json
+          supporting_docs?: NonNullable<Json>
           title: string
           updated_at?: string
         }
         Update: {
-          comments?: Json
+          comments?: NonNullable<Json>
           completed_at?: string | null
           created_at?: string
           created_by_staff_id?: string | null
@@ -430,7 +741,7 @@ export type Database = {
           reference?: string
           responsible_officer?: string | null
           status?: string
-          supporting_docs?: Json
+          supporting_docs?: NonNullable<Json>
           title?: string
           updated_at?: string
         }
@@ -447,6 +758,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -489,6 +801,7 @@ export type Database = {
           status: string
           subject: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           created_at?: string
@@ -523,6 +836,7 @@ export type Database = {
           idempotency_key: string
           reason: string
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           created_at?: string
@@ -567,6 +881,7 @@ export type Database = {
           history_id: string
           request_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_staff_id?: string | null
           after_record?: Json | null
@@ -619,6 +934,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           assigned_to_staff_id?: string | null
           client_request_id: string
@@ -692,6 +1008,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assigned_by_staff_id: string
           assigned_to_staff_id: string
@@ -756,11 +1073,12 @@ export type Database = {
           resource_needs: string
           reviewed_at: string | null
           reviewed_by: string | null
-          source_report_ids: Json
+          source_report_ids: NonNullable<Json>
           status: string
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           author_staff_id: string
           challenges?: string
@@ -776,7 +1094,7 @@ export type Database = {
           resource_needs?: string
           reviewed_at?: string | null
           reviewed_by?: string | null
-          source_report_ids?: Json
+          source_report_ids?: NonNullable<Json>
           status?: string
           title: string
           updated_at?: string
@@ -796,7 +1114,7 @@ export type Database = {
           resource_needs?: string
           reviewed_at?: string | null
           reviewed_by?: string | null
-          source_report_ids?: Json
+          source_report_ids?: NonNullable<Json>
           status?: string
           title?: string
           updated_at?: string
@@ -840,6 +1158,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           amount: number
           client_request_id: string
@@ -896,6 +1215,7 @@ export type Database = {
           review_id: string
           reviewer_staff_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -947,6 +1267,7 @@ export type Database = {
           subject: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description: string
@@ -999,6 +1320,7 @@ export type Database = {
           token: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activation_status?: string
           created_at?: string
@@ -1048,6 +1370,7 @@ export type Database = {
           created_at: string
           history_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_staff_id?: string | null
           after_record?: Json | null
@@ -1095,6 +1418,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           assigned_to_staff_id?: string | null
           case_id?: string
@@ -1155,6 +1479,7 @@ export type Database = {
           outcome: string
           recorded_by_staff_id: string | null
         }
+        ComputedFields: never
         Insert: {
           case_id: string
           contact_summary: string
@@ -1198,6 +1523,7 @@ export type Database = {
           learner_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           application_id: string
           display_name: string
@@ -1234,6 +1560,7 @@ export type Database = {
           start_date: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           client_request_id?: string | null
@@ -1276,6 +1603,7 @@ export type Database = {
           query_text: string
           result: string
         }
+        ComputedFields: never
         Insert: {
           activity_id: string
           check_id?: string
@@ -1321,6 +1649,7 @@ export type Database = {
           recipient_staff_id: string | null
           work_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           message: string
@@ -1378,6 +1707,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           achievements?: string
           author_staff_id: string
@@ -1453,42 +1783,43 @@ export type Database = {
       }
       emis_org_roles: {
         Row: {
-          allowed_actions: Json
+          allowed_actions: NonNullable<Json>
           created_at: string
           created_by: string | null
           dashboard_key: string | null
           dashboard_name: string | null
           department_code: string
           description: string
-          permitted_apps: Json
+          permitted_apps: NonNullable<Json>
           role_id: string
           role_name: string
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          allowed_actions?: Json
+          allowed_actions?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           dashboard_key?: string | null
           dashboard_name?: string | null
           department_code: string
           description?: string
-          permitted_apps?: Json
+          permitted_apps?: NonNullable<Json>
           role_id?: string
           role_name: string
           status?: string
           updated_at?: string
         }
         Update: {
-          allowed_actions?: Json
+          allowed_actions?: NonNullable<Json>
           created_at?: string
           created_by?: string | null
           dashboard_key?: string | null
           dashboard_name?: string | null
           department_code?: string
           description?: string
-          permitted_apps?: Json
+          permitted_apps?: NonNullable<Json>
           role_id?: string
           role_name?: string
           status?: string
@@ -1514,6 +1845,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dashboard_key?: string | null
@@ -1548,6 +1880,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activity_date: string
           activity_id?: string
@@ -1602,6 +1935,7 @@ export type Database = {
           staff_id: string
           token_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
@@ -1677,6 +2011,7 @@ export type Database = {
           staff_id: string
           token_id: string | null
         }
+        ComputedFields: never
         Insert: {
           accuracy?: number | null
           action: string
@@ -1748,6 +2083,7 @@ export type Database = {
           longitude: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by?: string | null
@@ -1790,6 +2126,7 @@ export type Database = {
           signature: string
           token_id: string
         }
+        ComputedFields: never
         Insert: {
           expires_at: string
           is_revoked?: boolean
@@ -1831,6 +2168,7 @@ export type Database = {
           history_id: string
           referral_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_staff_id?: string | null
           after_record?: Json | null
@@ -1877,6 +2215,7 @@ export type Database = {
           reporter_staff_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           configured_by?: string | null
@@ -1937,6 +2276,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deliverables?: string
@@ -2003,6 +2343,7 @@ export type Database = {
           record_ref: string
           record_type: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
@@ -2044,6 +2385,7 @@ export type Database = {
           staff_id: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dashboard_key?: string | null
@@ -2090,6 +2432,7 @@ export type Database = {
           is_active: boolean
           staff_id: string
         }
+        ComputedFields: never
         Insert: {
           auth_user_id: string
           bound_at?: string
@@ -2124,6 +2467,7 @@ export type Database = {
           is_primary: boolean
           staff_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_by?: string | null
           created_at?: string
@@ -2170,6 +2514,7 @@ export type Database = {
           scope_type: string
           staff_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_at?: string
           assignment_id?: string
@@ -2214,6 +2559,7 @@ export type Database = {
           updated_by_staff_id: string | null
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -2246,6 +2592,7 @@ export type Database = {
           initialized_by: string
           is_completed: boolean
         }
+        ComputedFields: never
         Insert: {
           auth_user_id: string
           id?: string
@@ -2288,6 +2635,7 @@ export type Database = {
           updated_at: string
           version: number
         }
+        ComputedFields: never
         Insert: {
           assigned_to_staff_id?: string | null
           case_id: string
@@ -2346,6 +2694,7 @@ export type Database = {
           created_at: string
           work_id: string
         }
+        ComputedFields: never
         Insert: {
           author_staff_id?: string | null
           comment_id?: string
@@ -2389,6 +2738,7 @@ export type Database = {
           version: number
           work_id: string
         }
+        ComputedFields: never
         Insert: {
           byte_size: number
           content_type: string
@@ -2438,6 +2788,7 @@ export type Database = {
           history_id: string
           work_id: string
         }
+        ComputedFields: never
         Insert: {
           actor_staff_id?: string | null
           after_record?: Json | null
@@ -2496,6 +2847,7 @@ export type Database = {
           version: number
           work_id: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to_staff_id?: string | null
           blocker_reason?: string | null
@@ -2569,7 +2921,88 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      emis_admin_reporting_relationships: { Args: never; Returns: Json }
+      emis_admin_reporting_relationships: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      emis_attendance_config: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      emis_attendance_correction: {
+        Args: {
+          p_attendance_id?: string
+          p_field?: string
+          p_new_value?: string
+          p_old_value?: string
+          p_reason?: string
+          p_session_id?: string
+          p_staff_id?: string
+        }
+        Returns: Json
+      }
+      emis_attendance_create_exception: {
+        Args: {
+          p_description?: string
+          p_end_at?: string
+          p_exception_type?: string
+          p_start_at?: string
+        }
+        Returns: Json
+      }
+      emis_attendance_decide_exception: {
+        Args: {
+          p_approve?: boolean
+          p_exception_id?: string
+          p_reason?: string
+        }
+        Returns: Json
+      }
+      emis_attendance_heartbeat: {
+        Args: { p_accuracy?: number; p_lat?: number; p_lng?: number }
+        Returns: Json
+      }
+      emis_attendance_hr_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      emis_attendance_hr_report: {
+        Args: { p_from?: string; p_to?: string }
+        Returns: Json
+      }
+      emis_attendance_location_events: {
+        Args: { p_session_id?: string }
+        Returns: Json
+      }
+      emis_attendance_my_exceptions: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      emis_attendance_my_session: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      emis_attendance_open_session: {
+        Args: {
+          p_lat?: number
+          p_lng?: number
+          p_location_id?: string
+          p_qr_event_id?: string
+          p_staff_id?: string
+        }
+        Returns: Json
+      }
+      emis_attendance_update_config: {
+        Args: {
+          p_enable_gps_monitoring?: boolean
+          p_enable_knock_off?: boolean
+          p_knock_off_minutes?: number
+          p_org_timezone?: string
+          p_working_end?: string
+          p_working_start?: string
+        }
+        Returns: Json
+      }
       emis_can_create_work: {
         Args: { p_category: string; p_department: string; p_region: string }
         Returns: boolean
@@ -2608,8 +3041,14 @@ export type Database = {
         }
         Returns: Json
       }
-      emis_current_dashboard_key: { Args: never; Returns: string }
-      emis_current_staff_id: { Args: never; Returns: string }
+      emis_current_dashboard_key: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      emis_current_staff_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       emis_has_permission: {
         Args: {
           p_category?: string
@@ -2624,8 +3063,11 @@ export type Database = {
         Returns: number
       }
       emis_hr_save: { Args: { p_action: string; p_data: Json }; Returns: Json }
-      emis_hr_workspace: { Args: never; Returns: Json }
-      emis_is_system_admin: { Args: never; Returns: boolean }
+      emis_hr_workspace: { Args: Record<PropertyKey, never>; Returns: Json }
+      emis_is_system_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       emis_lead_inbox: { Args: { p_category: string }; Returns: Json }
       emis_link_enterprise_financial_request: {
         Args: {
@@ -2639,7 +3081,10 @@ export type Database = {
         Args: { p_notification_id: string }
         Returns: boolean
       }
-      emis_qr_admin_locations: { Args: never; Returns: Json }
+      emis_qr_admin_locations: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       emis_qr_issue: { Args: { p_location_id: string }; Returns: Json }
       emis_qr_register: {
         Args: {
@@ -2684,7 +3129,10 @@ export type Database = {
         Args: { p_action: string; p_data: Json }
         Returns: Json
       }
-      emis_reporting_workspace: { Args: never; Returns: Json }
+      emis_reporting_workspace: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       emis_update_application: {
         Args: {
           p_application_id: string

@@ -8,6 +8,7 @@ import { Records, Activities, Attendance, HRRequestsPanel } from "./hr/Registers
 import { LeavePanel } from "./hr/LeavePanel";
 import { FormsPanel } from "./hr/FormsPanel";
 import { Reports } from "./hr/Reports";
+import { HRAttendanceAdminPanel } from "./hr/HRAttendanceAdminPanel";
 export function HRWorkspace() {
   return (
     <StaffVerification>
@@ -115,7 +116,7 @@ function Dashboard() {
           <fieldset disabled={busy} className="min-w-0">
             {active === "records" && <Records data={data} save={save} />}
             {active === "activities" && <Activities data={data} save={save} />}
-            {active === "attendance" && <Attendance data={data} save={save} />}
+            {active === "attendance" && <HRAttendanceAdminPanel />}
             {active === "leave" && <LeavePanel data={data} save={save} />}
             {active === "hr-requests" && <HRRequestsPanel data={data} save={save} />}
             {active === "forms" && <FormsPanel data={data} save={save} />}
