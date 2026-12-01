@@ -4,6 +4,8 @@ import { IMSProvider, useIMS } from "../ims-context";
 import { IMSNavbar } from "./Navigation";
 import { EmployeeSelfService } from "./EmployeeSelfService";
 import { HRModule } from "./HRModule";
+import { HRAttendanceSection } from "./hr/HRAttendanceSection";
+import { HRStaffRoster } from "./hr/HRStaffRoster";
 import { HRWorkspace } from "./HRWorkspace";
 import type { UserRole } from "../ims-types";
 import { FinanceDashboard } from "./FinanceDashboard";
@@ -24,6 +26,11 @@ import { AuthSync, defaultTabForRole } from "./AuthSync";
 import type { LegalEntityId } from "../types/master-workflow";
 import { ReportingHub } from "./ReportingHub";
 import { ExecutiveDepartmentDashboard } from "./ExecutiveDepartmentDashboard";
+import {
+  ExecutiveFinancialPanel,
+  ExecutiveProcurementPanel,
+  ExecutivePersonnelPanel,
+} from "./exec-lead/ExecutiveDecisionPanels";
 import { PersonalAssistantDashboard } from "./PersonalAssistantDashboard";
 import { VlcLeadDashboard } from "./VlcLeadDashboard";
 import { StaffDashboard, type StaffTab } from "./staff/StaffDashboard";
@@ -215,6 +222,24 @@ function ShellWithAuth() {
                 />
               ) : null;
             })()}
+            {/* Executive Lead cross-organisational decision panels —
+                Finance approvals, Procurement & quotations, Personnel & HR.
+                The Executive Lead oversees the whole organisation, so these
+                panels surface the decisions that rest with the ED under the
+                approved authority matrix, alongside the departmental reports
+                above. */}
+            {(() => {
+              const r = role as string;
+              const isExecLead =
+                r === "executive_director" ||
+                r === "board" ||
+                r === "executive-dashboard";
+              if (!isExecLead) return null;
+              if (activeTab === "exec-finance") return <ExecutiveFinancialPanel />;
+              if (activeTab === "exec-procurement") return <ExecutiveProcurementPanel />;
+              if (activeTab === "exec-personnel") return <ExecutivePersonnelPanel />;
+              return null;
+            })()}
             {/* Operations Dashboard (formerly OperationsModule) */}
             {(activeTab === "operations" || activeTab === "dashboard") && (
               <OperationsModule defaultSection="procurement" selectedEntity={selectedEntity} />
@@ -255,6 +280,8 @@ function ShellWithAuth() {
                 }}
               />
             )}
+            {activeTab === "hr-attendance" && <HRAttendanceSection />}
+            {activeTab === "hr-people" && <HRStaffRoster />}
             {activeTab === "hr-workspace" && <HRWorkspace />}
             {(activeTab === "finance-module" || activeTab.startsWith("finance-")) && (
               <FinanceDashboard

@@ -33,6 +33,7 @@ import {
   Plus,
   ListTodo,
   ArrowUpRight,
+  Users,
 } from "lucide-react";
 import { useIMS } from "../ims-context";
 import {
@@ -54,7 +55,7 @@ import { OprReviewCard } from "./meal-lead/OprReviewCard";
 import { ExecReportForm } from "./meal-lead/ExecReportForm";
 import { ActionCard } from "./meal-lead/ActionCard";
 
-type LeadTab = "overview" | "inbox" | "executive" | "actions";
+type LeadTab = "overview" | "inbox" | "executive" | "actions" | "team";
 
 export function MEALLeadDashboard() {
   const { state } = useIMS();
@@ -131,6 +132,7 @@ export function MEALLeadDashboard() {
         myActions.filter((a) => a.status === "pending" || a.status === "in_progress").length ||
         undefined,
     },
+    { id: "team", label: "Team & Staff", icon: Users },
   ];
 
   if (loading) {
@@ -430,6 +432,16 @@ export function MEALLeadDashboard() {
             myActions.map((a) => <ActionCard key={a.id} action={a} onAction={refresh} />)
           )}
         </SectionCard>
+      )}
+
+      {activeTab === "team" && (
+        <MealTeamSection
+          reporters={inbox?.reporters ?? []}
+          operationalReports={inbox?.operationalReports ?? []}
+          mealMonitoring={mealMonitoring}
+          mealEvaluations={mealEvaluations}
+          mealLearning={mealLearning}
+        />
       )}
     </div>
   );
