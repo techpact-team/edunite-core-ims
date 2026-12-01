@@ -32,7 +32,6 @@ export function defaultTabForRole(
     case "executive-dashboard":
     case "exec-overview":
     case "board":
-    case "executive_support":
       return "exec-overview";
     case "hr_admin":
     case "hr-module":
@@ -62,6 +61,9 @@ export function defaultTabForRole(
     case "line_manager":
     case "operations_overview":
     case "farm_stew_national_overview":
+    case "coo":
+      return "dashboard";
+    case "lead_admin":
       return "dashboard";
     case "my-tasks":
       return "my-tasks";
@@ -70,6 +72,7 @@ export function defaultTabForRole(
       return "unassigned";
     case "staff-dashboard":
     case "employee":
+    case "executive_support":
       return "staff-dashboard";
     case "enterprise_overview":
     case "vlc_overview":
@@ -77,7 +80,7 @@ export function defaultTabForRole(
     case "give_hope_operations":
     case "emis-workflows":
     default:
-      return "emis-workflows";
+      return "staff-dashboard";
   }
 }
 

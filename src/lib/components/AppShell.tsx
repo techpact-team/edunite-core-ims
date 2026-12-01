@@ -66,6 +66,21 @@ function ShellWithAuth() {
     });
   }, [currentUser.id, currentUser.role]);
 
+  // Gate executive dashboard access: only executive_director / board may
+  // render the ExecutiveDepartmentDashboard. Any other role that somehow
+  // lands on an exec-* tab is redirected to their correct landing tab.
+  useEffect(() => {
+    if (
+      activeTab.startsWith("exec-") &&
+      role !== "executive_director" &&
+      role !== "board" &&
+      role !== "system_admin" &&
+      role !== "platform_admin"
+    ) {
+      setActiveTab(defaultTabForRole(role));
+    }
+  }, [activeTab, role]);
+
   if (activeTab === "superadmin-setup") {
     return (
       <>
@@ -142,42 +157,44 @@ function ShellWithAuth() {
               )}
 
             {/* Operational Dashboards for Assigned Staff Roles */}
-            {(activeTab === "executive-dashboard" ||
-              activeTab.startsWith("exec-") ||
-              (activeTab === "dashboard" &&
-                (currentUser.role === "executive_director" || role === "executive_director"))) && (
-              <ExecutiveDepartmentDashboard
-                activeSection={
-                  activeTab === "exec-leads"
-                    ? "departments"
-                    : activeTab === "exec-reports"
-                      ? "submissions"
-                      : activeTab === "exec-tasks"
-                        ? "tasks"
-                        : activeTab === "exec-escalations"
-                          ? "escalations"
-                          : activeTab === "exec-org-reports"
-                            ? "org-reports"
-                            : "overview"
-                }
-                onSectionChange={(sec) => {
-                  const map: Record<string, string> = {
-                    overview: "exec-overview",
-                    departments: "exec-leads",
-                    submissions: "exec-reports",
-                    tasks: "exec-tasks",
-                    escalations: "exec-escalations",
-                    "org-reports": "exec-org-reports",
-                  };
-                  setActiveTab(map[sec] ?? "exec-overview");
-                }}
-              />
-            )}
-            {activeTab === "dashboard" &&
-              currentUser.role !== "executive_director" &&
-              role !== "executive_director" && (
-                <ExecutiveDashboard onNavigate={(t: string) => setActiveTab(t)} />
+            {(role === "executive_director" || role === "board") &&
+              (activeTab === "exec-overview" ||
+                activeTab === "exec-leads" ||
+                activeTab === "exec-reports" ||
+                activeTab === "exec-tasks" ||
+                activeTab === "exec-escalations" ||
+                activeTab === "exec-org-reports" ||
+                activeTab === "executive-dashboard") && (
+                <ExecutiveDepartmentDashboard
+                  activeSection={
+                    activeTab === "exec-leads"
+                      ? "departments"
+                      : activeTab === "exec-reports"
+                        ? "submissions"
+                        : activeTab === "exec-tasks"
+                          ? "tasks"
+                          : activeTab === "exec-escalations"
+                            ? "escalations"
+                            : activeTab === "exec-org-reports"
+                              ? "org-reports"
+                              : "overview"
+                  }
+                  onSectionChange={(sec) => {
+                    const map: Record<string, string> = {
+                      overview: "exec-overview",
+                      departments: "exec-leads",
+                      submissions: "exec-reports",
+                      tasks: "exec-tasks",
+                      escalations: "exec-escalations",
+                      "org-reports": "exec-org-reports",
+                    };
+                    setActiveTab(map[sec] ?? "exec-overview");
+                  }}
+                />
               )}
+            {activeTab === "dashboard" && role !== "executive_director" && role !== "board" && (
+              <ExecutiveDashboard onNavigate={(t: string) => setActiveTab(t)} />
+            )}
             {activeTab === "emis-workflows" && (
               <EMISWorkflowsDashboard onNavigate={(t: string) => setActiveTab(t)} />
             )}
