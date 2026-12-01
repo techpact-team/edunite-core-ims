@@ -123,7 +123,7 @@ export function SectionHeader({
   );
 }
 
-export function MiniStat({ label, value }: { label: string; value: number }) {
+export function MiniStat({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="p-3 rounded-lg border border-border bg-muted/20">
       <p className="text-xl font-bold text-foreground">{value}</p>
