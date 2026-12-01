@@ -84,7 +84,11 @@ export function ExecutiveFinancialPanel() {
         <MiniStat label="Awaiting Disbursement" value={pendingPayments.length} />
         <MiniStat
           label="Total Outstanding Value"
-          value={awaiting.reduce((s, r) => s + (r.amount || 0), 0).toLocaleString() + " " + (awaiting[0]?.currency ?? "")}
+          value={
+            awaiting.reduce((s, r) => s + (r.amount || 0), 0).toLocaleString() +
+            " " +
+            (awaiting[0]?.currency ?? "")
+          }
         />
       </div>
 
@@ -104,7 +108,9 @@ export function ExecutiveFinancialPanel() {
                     <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-primary/10 text-primary">
                       {r.reference}
                     </span>
-                    <span className="font-bold text-foreground">{r.formCode} · {r.formName}</span>
+                    <span className="font-bold text-foreground">
+                      {r.formCode} · {r.formName}
+                    </span>
                     <Badge status={r.status} />
                   </div>
                   <span className="text-lg font-bold text-foreground">
@@ -124,7 +130,9 @@ export function ExecutiveFinancialPanel() {
                 )}
                 <div className="flex flex-wrap gap-2 pt-2 border-t border-border justify-end">
                   <SecondaryButton
-                    onClick={() => act(r.id, "Returned", "Returned by Executive Director for correction.")}
+                    onClick={() =>
+                      act(r.id, "Returned", "Returned by Executive Director for correction.")
+                    }
                     disabled={busyId === r.id}
                   >
                     <RotateCcw className="w-4 h-4" /> Return for Correction
@@ -179,24 +187,36 @@ export function ExecutiveProcurementPanel() {
   const reqs = state.procurementRequisitions;
   const active = reqs.filter(
     (r) =>
-      r.status === "In Review" ||
-      r.status === "Comparison & Selection" ||
-      r.status === "PO Issued",
+      r.status === "In Review" || r.status === "Comparison & Selection" || r.status === "PO Issued",
   );
   const flaggedCOI = reqs.filter((r) => r.conflictOfInterestDeclared);
   const totalEstimated = reqs.reduce((s, r) => s + (r.estimatedCost || 0), 0);
 
   const exportQuotes = () => {
-    const header = ["Reference", "Title", "Department", "Status", "Quotations", "Vendor Selected", "Est. Cost", "COI Declared"];
+    const header = [
+      "Reference",
+      "Title",
+      "Department",
+      "Status",
+      "Quotations",
+      "Vendor Selected",
+      "Est. Cost",
+      "COI Declared",
+    ];
     const rows = reqs.map((r) => [
-      r.reference, r.title, r.department, r.status,
-      String(r.quotationsReceived), r.vendorSelected ?? "—",
-      String(r.estimatedCost), r.conflictOfInterestDeclared ? "Yes" : "No",
+      r.reference,
+      r.title,
+      r.department,
+      r.status,
+      String(r.quotationsReceived),
+      r.vendorSelected ?? "—",
+      String(r.estimatedCost),
+      r.conflictOfInterestDeclared ? "Yes" : "No",
     ]);
-    downloadCSV(
-      `emis-exec-procurement_${new Date().toISOString().split("T")[0]}.csv`,
-      [header, ...rows],
-    );
+    downloadCSV(`emis-exec-procurement_${new Date().toISOString().split("T")[0]}.csv`, [
+      header,
+      ...rows,
+    ]);
   };
 
   return (
@@ -219,8 +239,8 @@ export function ExecutiveProcurementPanel() {
             <ShieldAlert className="w-4 h-4" /> Conflict-of-Interest Oversight
           </div>
           <p className="text-amber-900 dark:text-amber-100 text-xs">
-            {flaggedCOI.length} requisition(s) declared a conflict of interest and require executive direction on the
-            alternative sourcing route.
+            {flaggedCOI.length} requisition(s) declared a conflict of interest and require executive
+            direction on the alternative sourcing route.
           </p>
         </div>
       )}
@@ -255,10 +275,24 @@ export function ExecutiveProcurementPanel() {
                 <Badge status={r.status} />
               </div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-muted-foreground">
-                <div><span className="block">Department</span><span className="font-semibold text-foreground">{r.department}</span></div>
-                <div><span className="block">Quotations Received</span><span className="font-semibold text-foreground">{r.quotationsReceived}</span></div>
-                <div><span className="block">Vendor Selected</span><span className="font-semibold text-foreground">{r.vendorSelected ?? "—"}</span></div>
-                <div><span className="block">Estimated Cost</span><span className="font-semibold text-foreground">{r.estimatedCost.toLocaleString()} {r.currency}</span></div>
+                <div>
+                  <span className="block">Department</span>
+                  <span className="font-semibold text-foreground">{r.department}</span>
+                </div>
+                <div>
+                  <span className="block">Quotations Received</span>
+                  <span className="font-semibold text-foreground">{r.quotationsReceived}</span>
+                </div>
+                <div>
+                  <span className="block">Vendor Selected</span>
+                  <span className="font-semibold text-foreground">{r.vendorSelected ?? "—"}</span>
+                </div>
+                <div>
+                  <span className="block">Estimated Cost</span>
+                  <span className="font-semibold text-foreground">
+                    {r.estimatedCost.toLocaleString()} {r.currency}
+                  </span>
+                </div>
               </div>
             </div>
           ))}
@@ -276,9 +310,7 @@ export function ExecutivePersonnelPanel() {
   const { state } = useIMS();
 
   const users = state.users;
-  const awaitingLeaveFinal = state.leaveRequests.filter(
-    (l) => l.status === "HR Validated",
-  );
+  const awaitingLeaveFinal = state.leaveRequests.filter((l) => l.status === "HR Validated");
   const grievancesForOversight = state.grievances.filter(
     (g) => g.isConflictOfInterestFlagged || g.status === "Under Appeal",
   );
@@ -321,7 +353,9 @@ export function ExecutivePersonnelPanel() {
               <div className="flex items-center gap-2 flex-wrap">
                 <RefChip>{l.reference}</RefChip>
                 <span className="font-semibold text-foreground">{l.employeeName}</span>
-                <span className="text-muted-foreground">{l.leaveType} · {l.daysRequested} days</span>
+                <span className="text-muted-foreground">
+                  {l.leaveType} · {l.daysRequested} days
+                </span>
               </div>
               <StatusBadge status={l.status} />
             </div>
@@ -345,7 +379,9 @@ export function ExecutivePersonnelPanel() {
                 <RefChip>{g.reference}</RefChip>
                 <span className="font-semibold text-foreground">{g.category}</span>
                 {g.isConflictOfInterestFlagged && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">COI</span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
+                    COI
+                  </span>
                 )}
               </div>
               <StatusBadge status={g.status} />
@@ -356,8 +392,8 @@ export function ExecutivePersonnelPanel() {
 
       {pendingProfile.length > 0 && (
         <div className="p-3 rounded-lg border border-border bg-muted/30 text-xs text-muted-foreground">
-          <span className="font-semibold text-foreground">{pendingProfile.length}</span> profile change
-          request(s) pending HR review are visible to HR administration.
+          <span className="font-semibold text-foreground">{pendingProfile.length}</span> profile
+          change request(s) pending HR review are visible to HR administration.
         </div>
       )}
 
@@ -391,7 +427,9 @@ export function ExecutivePersonnelPanel() {
                     <td className="px-3 py-2 text-foreground">{u.jobTitle}</td>
                     <td className="px-3 py-2 text-muted-foreground">{u.position ?? "—"}</td>
                     <td className="px-3 py-2 text-muted-foreground">{u.departmentId}</td>
-                    <td className="px-3 py-2"><StatusBadge status={u.employmentStatus} /></td>
+                    <td className="px-3 py-2">
+                      <StatusBadge status={u.employmentStatus} />
+                    </td>
                   </tr>
                 ))}
               </tbody>

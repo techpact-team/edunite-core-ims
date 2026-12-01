@@ -21,6 +21,7 @@ import {
 import { FileUploader } from "./FileUploader";
 import { HRCustomizer } from "./HRCustomizer";
 import { HRReportingTab } from "./hr/HRReportingTab";
+import { HRAttendanceSection } from "./hr/HRAttendanceSection";
 import {
   PageHeader,
   SectionCard,
@@ -437,35 +438,7 @@ export function HRModule({ activeSubTab, onSubTabChange }: HRModuleProps = {}) {
         </SectionCard>
       )}
 
-      {activeHRTab === "attendance" && (
-        <SectionCard
-          title="Attendance & Overtime"
-          description="Record attendance and display approved absences"
-          icon={CalendarClock}
-          bodyClassName="space-y-4"
-        >
-          <InfoCallout tone="info" icon={CalendarClock}>
-            Attendance recording and overtime requests are managed through the HR workflow (HR
-            06–07). Use the HR workflow tab for detailed attendance and overtime entries.
-          </InfoCallout>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="p-5 rounded-xl border border-border bg-card shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-semibold text-foreground text-sm">Total Employees</span>
-                <span className="text-lg font-bold text-foreground">{state.users.length}</span>
-              </div>
-              <div className="text-sm text-muted-foreground">Active personnel on record.</div>
-            </div>
-            <div className="p-5 rounded-xl border border-border bg-card shadow-sm">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-semibold text-foreground text-sm">Pending Leave</span>
-                <span className="text-lg font-bold text-amber-600">{pendingLeaves}</span>
-              </div>
-              <div className="text-sm text-muted-foreground">Leave requests awaiting approval.</div>
-            </div>
-          </div>
-        </SectionCard>
-      )}
+      {activeHRTab === "attendance" && <HRAttendanceSection />}
 
       {activeHRTab === "reporting" && <HRReportingTab />}
 

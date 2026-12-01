@@ -54,6 +54,7 @@ import { errorMsg, loadInbox, loadWorkspace, Badge, FieldRow } from "./meal-lead
 import { OprReviewCard } from "./meal-lead/OprReviewCard";
 import { ExecReportForm } from "./meal-lead/ExecReportForm";
 import { ActionCard } from "./meal-lead/ActionCard";
+import { MealTeamSection } from "./meal-lead/MealTeamSection";
 
 type LeadTab = "overview" | "inbox" | "executive" | "actions" | "team";
 

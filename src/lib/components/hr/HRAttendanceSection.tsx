@@ -42,9 +42,9 @@ export function HRAttendanceSection() {
         bodyClassName="space-y-4"
       >
         <InfoCallout tone="info" icon={CalendarClock}>
-          Issue attendance QR codes for authorised locations, edit staff attendance records, and decide
-          exception requests — all in one place. Detailed attendance and overtime entries are also managed
-          through the HR workflow (HR 06–07).
+          Issue attendance QR codes for authorised locations, edit staff attendance records, and
+          decide exception requests — all in one place. Detailed attendance and overtime entries are
+          also managed through the HR workflow (HR 06–07).
         </InfoCallout>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="p-5 rounded-xl border border-border bg-card shadow-sm">
@@ -72,8 +72,8 @@ export function HRAttendanceSection() {
             <div>
               <h3 className="text-base font-bold text-foreground">Attendance QR Code Management</h3>
               <p className="text-xs text-muted-foreground">
-                Create authorised attendance locations, issue signed QR tokens, and print or download them for
-                display.
+                Create authorised attendance locations, issue signed QR tokens, and print or
+                download them for display.
               </p>
             </div>
           </div>
@@ -89,10 +89,12 @@ export function HRAttendanceSection() {
           <div className="flex items-center gap-2.5 border-b border-border px-5 py-4">
             <Clock className="w-5 h-5 text-primary" />
             <div>
-              <h3 className="text-base font-bold text-foreground">Smart Attendance Administration</h3>
+              <h3 className="text-base font-bold text-foreground">
+                Smart Attendance Administration
+              </h3>
               <p className="text-xs text-muted-foreground">
-                Live overview of checked-in staff, attendance reporting, GPS/working-hours configuration, and
-                exception approvals.
+                Live overview of checked-in staff, attendance reporting, GPS/working-hours
+                configuration, and exception approvals.
               </p>
             </div>
           </div>

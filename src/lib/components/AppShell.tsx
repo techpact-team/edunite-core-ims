@@ -231,9 +231,7 @@ function ShellWithAuth() {
             {(() => {
               const r = role as string;
               const isExecLead =
-                r === "executive_director" ||
-                r === "board" ||
-                r === "executive-dashboard";
+                r === "executive_director" || r === "board" || r === "executive-dashboard";
               if (!isExecLead) return null;
               if (activeTab === "exec-finance") return <ExecutiveFinancialPanel />;
               if (activeTab === "exec-procurement") return <ExecutiveProcurementPanel />;

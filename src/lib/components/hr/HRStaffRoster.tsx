@@ -59,7 +59,10 @@ export function HRStaffRoster() {
       String(u.leaveBalance.sick),
       sup(u.supervisorId),
     ]);
-    downloadCSV(`emis-hr-staff-roster_${new Date().toISOString().split("T")[0]}.csv`, [header, ...data]);
+    downloadCSV(`emis-hr-staff-roster_${new Date().toISOString().split("T")[0]}.csv`, [
+      header,
+      ...data,
+    ]);
   };
 
   return (
@@ -85,7 +88,9 @@ export function HRStaffRoster() {
       </div>
 
       {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground text-center py-8">No staff match your search.</p>
+        <p className="text-sm text-muted-foreground text-center py-8">
+          No staff match your search.
+        </p>
       ) : (
         <div className="overflow-x-auto rounded-lg border border-border">
           <table className="w-full text-xs">
@@ -113,7 +118,9 @@ export function HRStaffRoster() {
                     <td className="px-3 py-2 text-foreground">{u.jobTitle}</td>
                     <td className="px-3 py-2 text-muted-foreground">{u.position ?? "—"}</td>
                     <td className="px-3 py-2 text-muted-foreground">{u.departmentId}</td>
-                    <td className="px-3 py-2"><StatusBadge status={u.employmentStatus} /></td>
+                    <td className="px-3 py-2">
+                      <StatusBadge status={u.employmentStatus} />
+                    </td>
                     <td className="px-3 py-2 text-muted-foreground">
                       {u.contractStartDate} → {u.contractEndDate}
                     </td>
