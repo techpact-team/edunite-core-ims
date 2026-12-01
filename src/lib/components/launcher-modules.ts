@@ -42,6 +42,7 @@ export const ALL_MODULES: LauncherModule[] = [
   { id: "my-tasks", label: "My Tasks", icon: ListTodo, tile: "bg-brand-cyan text-white" },
   { id: "self-service", label: "My Profile", icon: UserRound, tile: "bg-brand-green text-white" },
   { id: "policies", label: "Policies", icon: FileText, tile: "bg-brand-gold text-white" },
+  { id: "pa-dashboard", label: "PA Desk", icon: Briefcase, tile: "bg-brand-gold text-white" },
   { id: "hr-module", label: "HR & People", icon: Users, tile: "bg-brand-magenta text-white" },
   { id: "hr-workspace", label: "HR workspace", icon: Users, tile: "bg-brand-magenta text-white" },
   { id: "finance-module", label: "Finance", icon: Wallet, tile: "bg-brand text-white" },
@@ -214,6 +215,11 @@ export function visibleModules(
 
   // Policies — everyone (read-only)
   addModuleById("policies");
+
+  // PA Desk — Personal Assistant to the Executive Lead
+  if (role === "personal_assistant") {
+    addModuleById("pa-dashboard");
+  }
 
   // HR — HR administration (COO + legacy hr_admin)
   if (isHRAdmin(role)) addModuleById("hr-module");
