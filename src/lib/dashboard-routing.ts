@@ -14,7 +14,7 @@ export function dashboardTabForRole(role: UserRole): string {
       return "admin-settings";
     case "executive_director":
     case "board":
-      return "dashboard";
+      return "exec-overview";
     case "hr_admin":
       return "hr-module";
     case "admin_finance":

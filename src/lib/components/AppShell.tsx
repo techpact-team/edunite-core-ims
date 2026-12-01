@@ -11,7 +11,9 @@ import { MEALModule } from "./MEALModule";
 import { MEALLeadDashboard } from "./MEALLeadDashboard";
 import { OperationsModule } from "./OperationsModule";
 import { GovernanceAndReports } from "./GovernanceAndReports";
-import { ExecutiveDashboard } from "./ExecutiveDashboard";
+// The legacy generic ExecutiveDashboard (which greeted the signed-in user by
+// first name and leaned on demo personas) has been retired in favour of the
+// role-scoped ExecutiveDepartmentDashboard below. It is no longer imported.
 import { AdminSettingsModule } from "./AdminSettingsModule";
 import { SuperAdminDashboard } from "./superadmin/SuperAdminDashboard";
 import { SuperAdminSetupPage } from "./SuperAdminSetupPage";
@@ -207,12 +209,11 @@ function ShellWithAuth() {
                 />
               ) : null;
             })()}
-            {activeTab === "dashboard" &&
-              (role as string) !== "executive_director" &&
-              (role as string) !== "board" &&
-              (role as string) !== "executive-dashboard" && (
-                <ExecutiveDashboard onNavigate={(t: string) => setActiveTab(t)} />
-              )}
+            {/* The generic "dashboard" tab previously rendered the retired
+                ExecutiveDashboard. Executive Leads now land on the scoped
+                ExecutiveDepartmentDashboard (handled above); other roles are
+                routed to their own workspace via defaultTabForRole, so this
+                tab no longer renders a standalone dashboard here. */}
             {activeTab === "emis-workflows" && (
               <EMISWorkflowsDashboard onNavigate={(t: string) => setActiveTab(t)} />
             )}

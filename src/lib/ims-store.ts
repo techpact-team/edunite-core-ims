@@ -161,7 +161,11 @@ function adminDefaults() {
 
 export function getInitialState(): IMSState {
   const fresh: IMSState = {
-    currentUserId: "usr-09", // Superadmin (Yohanes Chepe)
+    // No demo persona is selected by default. The authenticated Cloud
+    // session resolves the active identity via AuthSync; until then the
+    // shell renders a neutral guest placeholder (see ims-context) instead
+    // of falling back to a demo person.
+    currentUserId: "",
     users: INITIAL_USERS,
     departments: INITIAL_DEPARTMENTS,
     policies: INITIAL_POLICIES,

@@ -197,8 +197,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     saveState(state);
   }, [state]);
 
-  const currentUser: UserAccount =
-    state.users.find((u) => u.id === state.currentUserId) ?? state.users[0]!;
+  const currentUser: UserAccount = state.users.find((u) => u.id === state.currentUserId) ?? state.users[0] ?? ({ id: "guest", employeeId: "", name: "", email: "", role: "employee", departmentId: "", jobTitle: "", employmentStatus: "Full-Time Active", contractStartDate: "", contractEndDate: "", leaveBalance: { annual: 0, sick: 0, compassionate: 0, maternityPaternity: 0 }, acknowledgedPolicyIds: [] } as UserAccount);
 
   // Governance / service-desk / supplier / milestone / maintenance actions
   const orgActions = useIMSOrgActions(state, currentUser, setState);

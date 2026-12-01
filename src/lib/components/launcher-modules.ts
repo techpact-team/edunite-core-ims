@@ -98,12 +98,10 @@ export const ALL_MODULES: LauncherModule[] = [
     icon: Users,
     tile: "bg-brand-cyan text-white",
   },
-  {
-    id: "executive-dashboard",
-    label: "Executive Dashboard",
-    icon: Briefcase,
-    tile: "bg-brand-deepgreen text-white",
-  },
+  // The standalone "executive-dashboard" tile has been removed: it duplicated
+  // the ExecutiveDepartmentDashboard reached via the EXEC_APPS launcher tiles
+  // (exec-overview, exec-leads, exec-reports, exec-tasks, exec-escalations,
+  // exec-org-reports). Executive Leads no longer see a redundant tile.
 ];
 
 /**
