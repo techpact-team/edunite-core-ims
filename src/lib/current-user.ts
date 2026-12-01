@@ -29,13 +29,6 @@ export const GUEST_USER: UserAccount = {
  * available user, then to the neutral guest placeholder — never to a demo
  * person.
  */
-export function resolveCurrentUser(
-  users: UserAccount[],
-  currentUserId: string,
-): UserAccount {
-  return (
-    users.find((u) => u.id === currentUserId) ??
-    users[0] ??
-    GUEST_USER
-  );
+export function resolveCurrentUser(users: UserAccount[], currentUserId: string): UserAccount {
+  return users.find((u) => u.id === currentUserId) ?? users[0] ?? GUEST_USER;
 }

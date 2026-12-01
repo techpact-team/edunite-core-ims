@@ -40,7 +40,7 @@ export function IMSAppShell() {
 
 function ShellWithAuth() {
   const { currentUser } = useIMS();
-  const [activeTab, setActiveTab] = useState<string>("");
+  const [activeTab, setActiveTab] = useState<string>("staff-dashboard");
   const [role, setRole] = useState<UserRole>("employee");
   const [activeStaffSection, setActiveStaffSection] = useState<StaffTab | undefined>(undefined);
   const resolveTab = (tab: string, resolvedRole: UserRole) => {
@@ -65,12 +65,18 @@ function ShellWithAuth() {
 
   useEffect(() => {
     setActiveTab((prev) => {
-      if (prev === "dashboard" && currentUser.role !== "executive_director") {
-        return defaultTabForRole(currentUser.role);
+      if (
+        !prev ||
+        prev === "dashboard" ||
+        (prev.startsWith("exec-") &&
+          currentUser.role !== "executive_director" &&
+          (role as string) !== "executive-dashboard")
+      ) {
+        return defaultTabForRole(currentUser.role || role);
       }
       return prev;
     });
-  }, [currentUser.id, currentUser.role]);
+  }, [currentUser.id, currentUser.role, role]);
 
   // Gate executive dashboard access: only executive_director / board may
   // render the ExecutiveDepartmentDashboard. Any other role that somehow
@@ -209,11 +215,10 @@ function ShellWithAuth() {
                 />
               ) : null;
             })()}
-            {/* The generic "dashboard" tab previously rendered the retired
-                ExecutiveDashboard. Executive Leads now land on the scoped
-                ExecutiveDepartmentDashboard (handled above); other roles are
-                routed to their own workspace via defaultTabForRole, so this
-                tab no longer renders a standalone dashboard here. */}
+            {/* Operations Dashboard (formerly OperationsModule) */}
+            {(activeTab === "operations" || activeTab === "dashboard") && (
+              <OperationsModule defaultSection="procurement" selectedEntity={selectedEntity} />
+            )}
             {activeTab === "emis-workflows" && (
               <EMISWorkflowsDashboard onNavigate={(t: string) => setActiveTab(t)} />
             )}
@@ -290,6 +295,54 @@ function ShellWithAuth() {
             {activeTab === "reporting" && <ReportingHub />}
             {activeTab === "dept-performance" && <DepartmentalPerformance scope="org" />}
             {activeTab === "cross-dept" && <CrossDepartmentCoordination />}
+
+            {/* Universal Fallback: If an unrecognized tab is requested, render a clean
+                helpful message and redirect to the staff-dashboard instead of showing a blank screen */}
+            {activeTab !== "superadmin-setup" &&
+              !activeTab.startsWith("admin-") &&
+              activeTab !== "super-admin" &&
+              !activeTab.startsWith("exec-") &&
+              activeTab !== "executive-dashboard" &&
+              activeTab !== "operations" &&
+              activeTab !== "dashboard" &&
+              activeTab !== "emis-workflows" &&
+              activeTab !== "my-tasks" &&
+              activeTab !== "self-service" &&
+              activeTab !== "pa-dashboard" &&
+              activeTab !== "vlc-lead" &&
+              activeTab !== "staff-dashboard" &&
+              activeTab !== "staff-attendance" &&
+              activeTab !== "staff-sow" &&
+              activeTab !== "policies" &&
+              !activeTab.startsWith("hr-") &&
+              activeTab !== "hr-module" &&
+              activeTab !== "hr-workspace" &&
+              !activeTab.startsWith("finance-") &&
+              activeTab !== "finance-module" &&
+              activeTab !== "meal-module" &&
+              activeTab !== "meal-lead" &&
+              activeTab !== "procurement" &&
+              activeTab !== "grants-assets" &&
+              activeTab !== "departments" &&
+              activeTab !== "forms" &&
+              activeTab !== "audit-logs" &&
+              activeTab !== "notifications" &&
+              activeTab !== "reporting" &&
+              activeTab !== "dept-performance" &&
+              activeTab !== "cross-dept" && (
+                <div className="bg-card border border-border rounded-xl p-8 text-center space-y-4">
+                  <h3 className="text-lg font-bold text-foreground">Workspace Not Found</h3>
+                  <p className="text-sm text-muted-foreground">
+                    The requested view (&ldquo;{activeTab}&rdquo;) is not available.
+                  </p>
+                  <button
+                    onClick={() => setActiveTab(defaultTabForRole(role))}
+                    className="px-4 py-2 text-sm font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
+                  >
+                    Go to Your Dashboard
+                  </button>
+                </div>
+              )}
           </div>
         </main>
 

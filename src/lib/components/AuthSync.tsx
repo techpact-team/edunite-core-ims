@@ -62,11 +62,11 @@ export function defaultTabForRole(
     case "operations_overview":
     case "farm_stew_national_overview":
     case "coo":
-      return "dashboard";
+      return "operations";
     case "personal_assistant":
       return "pa-dashboard";
     case "lead_admin":
-      return "dashboard";
+      return "operations";
     case "my-tasks":
       return "my-tasks";
     case "unassigned":
