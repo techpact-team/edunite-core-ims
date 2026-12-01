@@ -74,12 +74,18 @@ function ShellWithAuth() {
   // render the ExecutiveDepartmentDashboard. Any other role that somehow
   // lands on an exec-* tab is redirected to their correct landing tab.
   useEffect(() => {
+    // The database-driven role for an Executive Lead is the dashboard_key
+    // "executive-dashboard" (set by the auto-assignment migrations), not the
+    // app_role enum value "executive_director". Accept both so the executive
+    // sections are not blanked out by this guard.
+    const r = role as string;
     if (
       activeTab.startsWith("exec-") &&
-      role !== "executive_director" &&
-      role !== "board" &&
-      role !== "system_admin" &&
-      role !== "platform_admin"
+      r !== "executive_director" &&
+      r !== "board" &&
+      r !== "system_admin" &&
+      r !== "platform_admin" &&
+      r !== "executive-dashboard"
     ) {
       setActiveTab(defaultTabForRole(role));
     }
@@ -161,14 +167,18 @@ function ShellWithAuth() {
               )}
 
             {/* Operational Dashboards for Assigned Staff Roles */}
-            {(role === "executive_director" || role === "board") &&
-              (activeTab === "exec-overview" ||
-                activeTab === "exec-leads" ||
-                activeTab === "exec-reports" ||
-                activeTab === "exec-tasks" ||
-                activeTab === "exec-escalations" ||
-                activeTab === "exec-org-reports" ||
-                activeTab === "executive-dashboard") && (
+            {(() => {
+              const r = role as string;
+              const isExecLead =
+                r === "executive_director" || r === "board" || r === "executive-dashboard";
+              return isExecLead &&
+                (activeTab === "exec-overview" ||
+                  activeTab === "exec-leads" ||
+                  activeTab === "exec-reports" ||
+                  activeTab === "exec-tasks" ||
+                  activeTab === "exec-escalations" ||
+                  activeTab === "exec-org-reports" ||
+                  activeTab === "executive-dashboard") ? (
                 <ExecutiveDepartmentDashboard
                   activeSection={
                     activeTab === "exec-leads"
@@ -195,10 +205,14 @@ function ShellWithAuth() {
                     setActiveTab(map[sec] ?? "exec-overview");
                   }}
                 />
+              ) : null;
+            })()}
+            {activeTab === "dashboard" &&
+              (role as string) !== "executive_director" &&
+              (role as string) !== "board" &&
+              (role as string) !== "executive-dashboard" && (
+                <ExecutiveDashboard onNavigate={(t: string) => setActiveTab(t)} />
               )}
-            {activeTab === "dashboard" && role !== "executive_director" && role !== "board" && (
-              <ExecutiveDashboard onNavigate={(t: string) => setActiveTab(t)} />
-            )}
             {activeTab === "emis-workflows" && (
               <EMISWorkflowsDashboard onNavigate={(t: string) => setActiveTab(t)} />
             )}

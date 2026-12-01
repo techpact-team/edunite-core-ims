@@ -113,7 +113,10 @@ export function IMSNavbar({
   const initials = initialsFromDisplayName(displayName);
 
   const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance-");
-  const isExecutiveRole = (role as string) === "executive_director" || (role as string) === "board";
+  const isExecutiveRole =
+    (role as string) === "executive_director" ||
+    (role as string) === "board" ||
+    (role as string) === "executive-dashboard";
   const isStaffDashboard =
     activeTab === "staff-dashboard" ||
     activeTab === "staff-attendance" ||

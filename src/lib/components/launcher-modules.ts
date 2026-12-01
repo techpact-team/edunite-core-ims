@@ -184,7 +184,10 @@ export function visibleModules(
   mealDesignation?: "lead" | "monitor" | "collector" | "reviewer",
 ): LauncherModule[] {
   const isSuperAdmin = role === "system_admin" || role === "platform_admin";
-  const isExecutiveLead = (role as string) === "executive_director" || (role as string) === "board";
+  const isExecutiveLead =
+    (role as string) === "executive_director" ||
+    (role as string) === "board" ||
+    (role as string) === "executive-dashboard";
 
   if (isSuperAdmin) {
     return SUPER_ADMIN_APPS;
@@ -212,8 +215,9 @@ export function visibleModules(
   // EMIS Workflows — everyone
   addModuleById("emis-workflows");
 
-  // VLC Lead dashboard — FARM STEW VLC department lead (dashboard_key vlc_overview)
-  if ((role as string) === "vlc_overview") {
+  // VLC Lead dashboard — FARM STEW VLC department lead (dashboard_key vlc_lead
+  // or vlc_overview, set by the auto-assignment migrations).
+  if ((role as string) === "vlc_lead" || (role as string) === "vlc_overview") {
     addModuleById("vlc-lead");
   }
 
@@ -310,7 +314,8 @@ export function resolveLauncherModules(
 ): LauncherModule[] {
   const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance-");
   const isHRContext = activeTab === "hr-module" || activeTab.startsWith("hr-");
-  const isExecRole = role === "executive_director" || role === "board";
+  const r = role as string;
+  const isExecRole = r === "executive_director" || r === "board" || r === "executive-dashboard";
   const isSuperAdmin = role === "system_admin" || role === "platform_admin";
 
   if (isHRContext) {
