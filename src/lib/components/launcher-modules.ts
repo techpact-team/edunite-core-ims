@@ -25,6 +25,7 @@ import {
 import type { LauncherModule } from "./Navigation";
 import { EXEC_APPS } from "./exec-apps";
 import { HR_APPS } from "./hr-apps";
+import { VLC_APPS } from "./vlc-apps";
 import { isHRAdmin, isComplianceAdmin, isFinanceRole, isSupervisorRole } from "../data/roles";
 import type { UserAccount, UserRole } from "../ims-types";
 
@@ -255,7 +256,7 @@ export function canAccessTab(
   if (tab === "pa-dashboard") {
     return r === "personal_assistant" || isSuperAdmin;
   }
-  if (tab === "vlc-lead") {
+  if (tab === "vlc-lead" || tab.startsWith("vlc-")) {
     return isVlcLead || isOpsLead || isSuperAdmin;
   }
   if (tab === "meal-lead") {
@@ -385,7 +386,10 @@ export function visibleModules(
     addModuleById("dashboard");
     addModuleById("emis-workflows");
   }
-  // VLC Lead dashboard intentionally emptied — no launcher module for VLC roles.
+  // VLC Lead — the seven VLC applications.
+  if (r === "vlc_lead" || r === "vlc_overview") {
+    return [...VLC_APPS];
+  }
   if (r === "personal_assistant") {
     addModuleById("pa-dashboard");
   }
@@ -455,11 +459,17 @@ export function resolveLauncherModules(
   const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance-");
   const isHRContext =
     activeTab === "hr-module" || activeTab === "hr-workspace" || activeTab.startsWith("hr-");
+  const isVlcContext = activeTab === "vlc-lead" || activeTab.startsWith("vlc-");
   const isExecRole = isExecutiveRole(role);
   const isSuperAdmin = isSuperAdminRole(role);
+  const isVlcLead = (role as string) === "vlc_lead" || (role as string) === "vlc_overview";
 
   if (isHRContext) {
     return HR_APPS;
+  }
+
+  if (isVlcContext && isVlcLead) {
+    return VLC_APPS;
   }
 
   if (isFinanceContext) {

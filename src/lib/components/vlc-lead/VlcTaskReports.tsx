@@ -1,0 +1,358 @@
+/**
+ * VlcTaskReports — VLC Lead operational/task report submission.
+ *
+ * Reuses the existing EMIS reporting framework (emis_reporting_save RPC +
+ * emis_reporting_workspace). The recipient dropdown retrieves actual
+ * authorized recipients from EMIS reporting routes — no hard-coded names or
+ * IDs. Reports route to the Executive Director, HR Lead, or Executive
+ * Assistant according to the configured reporting relationship, and feedback
+ * returns to the VLC Lead.
+ */
+import { useState, useEffect, useCallback } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  SectionCard,
+  PrimaryButton,
+  SecondaryButton,
+  EmptyState,
+  StatusBadge,
+  Field,
+} from "../ui-primitives";
+import { FileText, Send, AlertCircle, RefreshCw, Paperclip, Inbox } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { notifyStaffSubmissionFn } from "@/lib/staff-submission-notifications.functions";
+import { TaskDocumentUploader } from "../staff/TaskDocumentUploader";
+import { type TaskAttachment } from "../staff/use-task-attachments";
+import type { VlcViewId } from "../vlc-apps";
+import { resolveStaffId, fmtDate, inputCls } from "./vlcShared";
+import type {
+  ReportingWorkspace,
+  ReportingRoute,
+  OperationalReport,
+} from "../../types/reporting-framework";
+
+const REPORT_TYPES = [
+  "Operational Report",
+  "Task Report",
+  "Departmental Report",
+  "Activity Report",
+  "Progress Report",
+];
+
+async function saveAction(action: string, payload: Record<string, unknown>) {
+  const { data, error } = await (supabase.rpc as any)("emis_reporting_save", {
+    p_action: action,
+    p_data: payload,
+  });
+  if (error) throw error;
+  return data;
+}
+
+function attachmentMeta(att: TaskAttachment[]) {
+  return (att ?? []).map((a) => ({
+    id: a.id,
+    name: a.name,
+    mimeType: a.mimeType,
+    size: a.size,
+    storagePath: a.storagePath,
+    uploadedAt: a.uploadedAt,
+  }));
+}
+
+export function VlcTaskReports({
+  onNavigate,
+  onRefresh,
+}: {
+  onNavigate: (v: VlcViewId) => void;
+  onRefresh: () => void;
+}) {
+  const notifySubmission = useServerFn(notifyStaffSubmissionFn);
+  const [staffId, setStaffId] = useState<string | null>(null);
+  const [workspace, setWorkspace] = useState<ReportingWorkspace | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [formErr, setFormErr] = useState<string | null>(null);
+
+  // Form state
+  const [title, setTitle] = useState("");
+  const [reportType, setReportType] = useState(REPORT_TYPES[0] ?? "Operational Report");
+  const [period, setPeriod] = useState("");
+  const [recipientId, setRecipientId] = useState("");
+  const [summary, setSummary] = useState("");
+  const [achievements, setAchievements] = useState("");
+  const [challenges, setChallenges] = useState("");
+  const [nextSteps, setNextSteps] = useState("");
+  const [attachments, setAttachments] = useState<TaskAttachment[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const id = await resolveStaffId();
+      if (active) setStaffId(id);
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const loadWorkspace = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const { data, error } = await (supabase.rpc as any)("emis_reporting_workspace");
+      if (error) throw error;
+      const ws = data as unknown as ReportingWorkspace;
+      setWorkspace(ws);
+      const operationalRoutes = (ws.routes ?? []).filter((r) => r.category === "operational");
+      const firstRecipient = operationalRoutes[0]?.recipient_staff_id ?? "";
+      if (operationalRoutes.length > 0 && !recipientId) {
+        setRecipientId(firstRecipient);
+      }
+    } catch (e: any) {
+      setError(e?.message ?? "Could not load reporting routes.");
+    } finally {
+      setLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    void loadWorkspace();
+  }, [loadWorkspace]);
+
+  // Available recipients: operational + executive routes (ED, HR Lead, EA).
+  const availableRoutes: ReportingRoute[] = (workspace?.routes ?? []).filter(
+    (r) => r.category === "operational" || r.category === "executive",
+  );
+
+  const selectedRoute = availableRoutes.find((r) => r.recipient_staff_id === recipientId);
+
+  const submit = async () => {
+    setFormErr(null);
+    setMsg(null);
+    if (!title.trim() || !summary.trim() || !period.trim()) {
+      setFormErr("Title, reporting period, and summary are required.");
+      return;
+    }
+    if (!recipientId) {
+      setFormErr("Select a recipient.");
+      return;
+    }
+    setBusy(true);
+    try {
+      await saveAction("opr.submit", {
+        title: title.trim(),
+        report_category: reportType,
+        period_label: period.trim(),
+        recipient_staff_id: recipientId,
+        summary: summary.trim(),
+        achievements: achievements.trim(),
+        challenges: challenges.trim(),
+        next_steps: nextSteps.trim(),
+        attachments: attachmentMeta(attachments),
+      });
+
+      // Notify the recipient + record the submission event.
+      void notifySubmission({
+        data: {
+          staffId: staffId ?? "",
+          kind: "operational_report",
+          category: selectedRoute?.category ?? "operational",
+          summary: `Report "${title.trim().slice(0, 120)}" submitted to ${selectedRoute?.recipient_name ?? "recipient"}.`,
+        },
+      }).catch(() => {});
+
+      setMsg(`Report "${title.trim()}" submitted to ${selectedRoute?.recipient_name ?? "the recipient"}.`);
+      setTitle("");
+      setPeriod("");
+      setSummary("");
+      setAchievements("");
+      setChallenges("");
+      setNextSteps("");
+      setAttachments([]);
+      void loadWorkspace();
+      onRefresh();
+    } catch (e: any) {
+      setFormErr(e?.message ?? "Could not submit the report.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const myReports: OperationalReport[] = workspace?.operationalReports ?? [];
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <div>
+          <h1 className="text-[22px] sm:text-[28px] font-bold text-foreground tracking-tight">
+            Task Reports
+          </h1>
+          <p className="text-[14px] text-muted-foreground mt-1">
+            Submit operational reports to authorized recipients
+          </p>
+        </div>
+        <SecondaryButton onClick={() => void loadWorkspace()}>
+          <RefreshCw className="w-4 h-4" /> Refresh
+        </SecondaryButton>
+      </div>
+
+      {msg && (
+        <div className="rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-200 px-4 py-2.5 text-sm">
+          {msg}
+        </div>
+      )}
+      {error && (
+        <div className="rounded-lg border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200 px-4 py-2.5 text-sm">
+          {error}
+        </div>
+      )}
+
+      <div className="grid lg:grid-cols-2 gap-4">
+        {/* Report form */}
+        <SectionCard title="Submit a Report" icon={FileText}>
+          {availableRoutes.length === 0 ? (
+            <EmptyState
+              message="No reporting routes configured"
+              hint="Contact the Super Admin to configure your reporting relationship to the Executive Director, HR Lead, or Executive Assistant."
+            />
+          ) : (
+            <div className="space-y-3">
+              <Field label="Report Title" required>
+                <input
+                  className={inputCls}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="e.g. VLC Q4 Learner Engagement Report"
+                />
+              </Field>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Field label="Report Type">
+                  <select
+                    className={inputCls}
+                    value={reportType}
+                    onChange={(e) => setReportType(e.target.value)}
+                  >
+                    {REPORT_TYPES.map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Reporting Period" required>
+                  <input
+                    className={inputCls}
+                    value={period}
+                    onChange={(e) => setPeriod(e.target.value)}
+                    placeholder="e.g. Q4 2026 / Week 47"
+                  />
+                </Field>
+              </div>
+              <Field label="Recipient" required hint="Authorized recipients from your reporting routes">
+                <select
+                  className={inputCls}
+                  value={recipientId}
+                  onChange={(e) => setRecipientId(e.target.value)}
+                >
+                  {availableRoutes.map((r) => (
+                    <option key={r.id} value={r.recipient_staff_id}>
+                      {r.recipient_name} — {r.recipient_position} ({r.category})
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="Report Summary / Description" required>
+                <textarea
+                  className={`${inputCls} min-h-[90px] resize-none`}
+                  value={summary}
+                  onChange={(e) => setSummary(e.target.value)}
+                  placeholder="Summarise the report contents"
+                />
+              </Field>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Field label="Achievements">
+                  <textarea
+                    className={`${inputCls} min-h-[60px] resize-none`}
+                    value={achievements}
+                    onChange={(e) => setAchievements(e.target.value)}
+                    placeholder="Key achievements (optional)"
+                  />
+                </Field>
+                <Field label="Challenges">
+                  <textarea
+                    className={`${inputCls} min-h-[60px] resize-none`}
+                    value={challenges}
+                    onChange={(e) => setChallenges(e.target.value)}
+                    placeholder="Challenges faced (optional)"
+                  />
+                </Field>
+              </div>
+              <Field label="Next Steps">
+                <textarea
+                  className={`${inputCls} min-h-[60px] resize-none`}
+                  value={nextSteps}
+                  onChange={(e) => setNextSteps(e.target.value)}
+                  placeholder="Planned next steps (optional)"
+                />
+              </Field>
+              <div className="rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20 p-3 space-y-1.5">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-900 dark:text-emerald-300">
+                  <Paperclip className="h-3 w-3" /> Supporting Attachment
+                </div>
+                <TaskDocumentUploader
+                  attachments={attachments}
+                  onAttachmentsChange={setAttachments}
+                  folder="vlc-report"
+                  compact
+                />
+              </div>
+              {formErr && (
+                <div className="flex items-center gap-1.5 text-sm text-destructive">
+                  <AlertCircle className="h-4 w-4" /> {formErr}
+                </div>
+              )}
+              <PrimaryButton onClick={submit} disabled={busy} icon={<Send className="w-4 h-4" />}>
+                {busy ? "Submitting…" : "Submit Report"}
+              </PrimaryButton>
+            </div>
+          )}
+        </SectionCard>
+
+        {/* Submission history */}
+        <SectionCard title="Submission History" icon={Inbox}>
+          {loading ? (
+            <p className="text-sm text-muted-foreground text-center py-6">Loading…</p>
+          ) : myReports.length === 0 ? (
+            <EmptyState
+              message="No reports submitted yet"
+              hint="Your submitted reports and recipient feedback appear here."
+            />
+          ) : (
+            <div className="space-y-2.5">
+              {myReports.map((r) => (
+                <div key={r.id} className="rounded-lg border border-border/70 p-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-foreground truncate">{r.title}</p>
+                      <p className="text-xs text-muted-foreground">
+                        To: {r.recipient_name ?? "—"} · {r.period_label ?? "—"}
+                      </p>
+                    </div>
+                    <StatusBadge status={r.status} className="text-[11px] !px-2 !py-0.5" />
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">{fmtDate(r.created_at)}</p>
+                  {r.feedback && (
+                    <p className="text-xs text-muted-foreground mt-1.5 border-t border-border/40 pt-1.5">
+                      Feedback: {r.feedback}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </SectionCard>
+      </div>
+    </div>
+  );
+}

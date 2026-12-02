@@ -5,6 +5,8 @@ import { IMSNavbar } from "./Navigation";
 import { EmployeeSelfService } from "./EmployeeSelfService";
 import { HRLeadDashboard } from "./hr-lead/HRLeadDashboard";
 import { hrViewFromTab, hrTabFromView } from "./hr-apps";
+import { VlcLeadDashboard } from "./VlcLeadDashboard";
+import { vlcViewFromTab, vlcTabFromView } from "./vlc-apps";
 import type { UserRole } from "../ims-types";
 import { FinanceDashboard } from "./FinanceDashboard";
 import { MEALModule } from "./MEALModule";
@@ -21,7 +23,6 @@ import type { LegalEntityId } from "../types/master-workflow";
 import { ReportingHub } from "./ReportingHub";
 import { ExecutiveDepartmentDashboard } from "./ExecutiveDepartmentDashboard";
 import { PersonalAssistantDashboard } from "./PersonalAssistantDashboard";
-import { VlcLeadDashboard } from "./VlcLeadDashboard";
 import { StaffDashboard, type StaffTab } from "./staff/StaffDashboard";
 import { DepartmentalPerformance } from "./DepartmentalPerformance";
 import { CrossDepartmentCoordination } from "./CrossDepartmentCoordination";
@@ -226,6 +227,7 @@ function ShellWithAuth() {
     effectiveTab === "staff-dashboard" ||
     effectiveTab === "staff-attendance" ||
     effectiveTab === "staff-sow";
+  const isVlcTab = effectiveTab === "vlc-lead" || effectiveTab.startsWith("vlc-");
 
   return (
     <>
@@ -318,7 +320,12 @@ function ShellWithAuth() {
             )}
             {effectiveTab === "self-service" && !isExecLead && <EmployeeSelfService />}
             {effectiveTab === "pa-dashboard" && <PersonalAssistantDashboard />}
-            {effectiveTab === "vlc-lead" && <VlcLeadDashboard />}
+            {isVlcTab && (
+              <VlcLeadDashboard
+                activeSection={vlcViewFromTab(effectiveTab)}
+                onSectionChange={(v) => setActiveTab(vlcTabFromView(v))}
+              />
+            )}
             {isStaffTab && (
               <StaffDashboard activeSection={staffSection} onSectionChange={setStaffSection} />
             )}
@@ -397,7 +404,7 @@ function ShellWithAuth() {
               effectiveTab !== "my-tasks" &&
               effectiveTab !== "self-service" &&
               effectiveTab !== "pa-dashboard" &&
-              effectiveTab !== "vlc-lead" &&
+              !isVlcTab &&
               effectiveTab !== "policies" &&
               effectiveTab !== "meal-module" &&
               effectiveTab !== "meal-lead" &&
