@@ -69,5 +69,24 @@ export function useRealtimeNotifications() {
     }
   }, [notifications, refresh]);
 
-  return { notifications, unreadCount, loading, markAllRead, refresh };
+  const markRead = useCallback(
+    async (notificationId: string) => {
+      const nowIso = new Date().toISOString();
+      setNotifications((prev) =>
+        prev.map((n) =>
+          n.notification_id === notificationId ? { ...n, read_at: n.read_at ?? nowIso } : n,
+        ),
+      );
+      const { error } = await supabase
+        .from("emis_notifications")
+        .update({ read_at: nowIso })
+        .eq("notification_id", notificationId);
+      if (error) {
+        refresh();
+      }
+    },
+    [refresh],
+  );
+
+  return { notifications, unreadCount, loading, markRead, markAllRead, refresh };
 }
