@@ -40,22 +40,12 @@ import { useIMS } from "../ims-context";
 import { PageHeader, PrimaryButton, SecondaryButton } from "./ui-primitives";
 import type { ExecutiveReport, ExecutiveAction } from "../types/reporting-framework";
 import {
-  Badge,
-  Field,
-  EmptyCard,
-  EmptyHint,
-  SectionHeader,
-  MiniStat,
-  KpiTile,
-  FilterBar,
-  errorMsg,
-  todayISO,
-  downloadCSV,
-  type DeptRow,
-  type StaffRow,
-  type RelationshipRow,
+  Badge, Field, EmptyCard, EmptyHint, SectionHeader, MiniStat, KpiTile,
+  FilterBar, errorMsg, todayISO, downloadCSV,
+  type DeptRow, type StaffRow, type RelationshipRow,
 } from "./exec-lead/execHelpers";
 import { ExecutiveActionsList } from "./exec-lead/ExecutiveActionsList";
+import { ExecutiveEscalationsSection } from "./exec-lead/ExecutiveEscalationsSection";
 import { StatusPieChart } from "./ui/DataCharts";
 
 interface DepartmentLeadSummary {
@@ -108,7 +98,6 @@ export function ExecutiveDepartmentDashboard({
 
   const [deptFilter, setDeptFilter] = useState<string>("all");
   const [periodFilter, setPeriodFilter] = useState<string>("all");
-
   const [selectedReport, setSelectedReport] = useState<ExecutiveReport | null>(null);
   const [reviewModalMode, setReviewModalMode] = useState<"accept" | "return" | null>(null);
   const [feedbackText, setFeedbackText] = useState("");
@@ -117,6 +106,7 @@ export function ExecutiveDepartmentDashboard({
   const [actionAssignee, setActionAssignee] = useState("");
   const [actionDue, setActionDue] = useState("");
   const [busy, setBusy] = useState(false);
+  const [pendingApprovals, setPendingApprovals] = useState(0);
 
   const loadDashboardData = useCallback(async () => {
     try {
@@ -146,43 +136,24 @@ export function ExecutiveDepartmentDashboard({
       if (relRes.error) throw relRes.error;
 
       const mappedReports: ExecutiveReport[] = (exrRes.data ?? []).map((r: any) => ({
-        id: r.id,
-        reference: r.reference,
-        author_staff_id: r.author_staff_id,
-        recipient_staff_id: r.recipient_staff_id,
-        department_code: r.department_code,
-        period_label: r.period_label,
-        title: r.title,
-        executive_summary: r.executive_summary,
-        key_achievements: r.key_achievements || "",
-        challenges: r.challenges || "",
-        resource_needs: r.resource_needs || "",
-        status: r.status,
-        feedback: r.feedback || "",
-        reviewed_by: r.reviewed_by,
-        reviewed_at: r.reviewed_at,
-        source_report_ids: r.source_report_ids || [],
-        created_at: r.created_at,
-        updated_at: r.updated_at,
-        author_name: r.author?.full_name,
-        author_position: r.author?.position,
-        author_dept_name: r.author?.department_name,
+        id: r.id, reference: r.reference, author_staff_id: r.author_staff_id,
+        recipient_staff_id: r.recipient_staff_id, department_code: r.department_code,
+        period_label: r.period_label, title: r.title, executive_summary: r.executive_summary,
+        key_achievements: r.key_achievements || "", challenges: r.challenges || "",
+        resource_needs: r.resource_needs || "", status: r.status, feedback: r.feedback || "",
+        reviewed_by: r.reviewed_by, reviewed_at: r.reviewed_at,
+        source_report_ids: r.source_report_ids || [], created_at: r.created_at,
+        updated_at: r.updated_at, author_name: r.author?.full_name,
+        author_position: r.author?.position, author_dept_name: r.author?.department_name,
         recipient_name: r.recipient?.full_name,
       }));
 
       const mappedActions: ExecutiveAction[] = (actRes.data ?? []).map((a: any) => ({
-        id: a.id,
-        executive_report_id: a.executive_report_id,
-        report_title: a.report?.title,
-        assigned_to_staff_id: a.assigned_to_staff_id,
-        assignee_name: a.assignee?.full_name,
-        assigned_by_staff_id: a.assigned_by_staff_id,
-        description: a.description,
-        due_at: a.due_at,
-        status: a.status,
-        resolution_note: a.resolution_note || "",
-        created_at: a.created_at,
-        updated_at: a.updated_at,
+        id: a.id, executive_report_id: a.executive_report_id, report_title: a.report?.title,
+        assigned_to_staff_id: a.assigned_to_staff_id, assignee_name: a.assignee?.full_name,
+        assigned_by_staff_id: a.assigned_by_staff_id, description: a.description,
+        due_at: a.due_at, status: a.status, resolution_note: a.resolution_note || "",
+        created_at: a.created_at, updated_at: a.updated_at,
       }));
 
       setReports(mappedReports);
@@ -190,6 +161,20 @@ export function ExecutiveDepartmentDashboard({
       setDepartments(deptRes.data ?? []);
       setStaffList(stfRes.data ?? []);
       setRelationships(relRes.data ?? []);
+      // Pending HR-routed leave approvals for this Executive (best-effort;
+      // a failure must not block the dashboard or produce a misleading zero).
+      try {
+        const hr = await (supabase.rpc as any)("emis_hr_workspace");
+        if (!hr.error && hr.data?.leaves) {
+          setPendingApprovals(
+            (hr.data.leaves as any[]).filter(
+              (l) => l.canDecide === true && l.status === "submitted",
+            ).length,
+          );
+        }
+      } catch {
+        /* leave count unchanged only if the query genuinely failed */
+      }
     } catch (err) {
       setError(errorMsg(err));
     } finally {
@@ -513,42 +498,13 @@ export function ExecutiveDepartmentDashboard({
         </div>
       )}
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-        <KpiTile
-          label="Departments"
-          value={departments.length}
-          hint="Active org units"
-          icon={Building2}
-          tone="primary"
-        />
-        <KpiTile
-          label="Awaiting Review"
-          value={pendingReports.length}
-          hint="Submitted by Dept Leads"
-          icon={Clock}
-          tone="info"
-        />
-        <KpiTile
-          label="Reviewed"
-          value={reviewedReports.length}
-          hint="Reports approved"
-          icon={CheckCircle2}
-          tone="success"
-        />
-        <KpiTile
-          label="Open Tasks"
-          value={pendingActions.length}
-          hint="Assigned to Leads"
-          icon={Target}
-          tone="warning"
-        />
-        <KpiTile
-          label="Overdue"
-          value={overdueActions.length}
-          hint="Past deadline"
-          icon={AlertTriangle}
-          tone="danger"
-        />
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        <KpiTile label="Departments" value={departments.length} hint="Active org units" icon={Building2} tone="primary" />
+        <KpiTile label="Awaiting Review" value={pendingReports.length} hint="Submitted by Dept Leads" icon={Clock} tone="info" />
+        <KpiTile label="Pending Approvals" value={pendingApprovals} hint="HR-routed leave" icon={ShieldCheck} tone="warning" />
+        <KpiTile label="Reviewed" value={reviewedReports.length} hint="Reports approved" icon={CheckCircle2} tone="success" />
+        <KpiTile label="Open Tasks" value={pendingActions.length} hint="Assigned to Leads" icon={Target} tone="warning" />
+        <KpiTile label="Overdue" value={overdueActions.length} hint="Past deadline" icon={AlertTriangle} tone="danger" />
       </div>
 
       {/* Horizontal SubTabs removed: Navigation is driven exclusively via the Application Launcher */}
@@ -988,85 +944,23 @@ export function ExecutiveDepartmentDashboard({
         </div>
       )}
 
-      {/* SECTION 5: ESCALATIONS & DECISIONS */}
+      {/* SECTION 5: APPROVALS & ESCALATIONS */}
       {activeTab === "escalations" && (
-        <div className="space-y-4">
-          <SectionHeader
-            title="Departmental Escalations & Executive Decisions"
-            count={filteredEscalations.length}
-            hint="Departmental challenges awaiting executive direction; provide feedback and track resolution"
-          />
-          <FilterBar
-            deptFilter={deptFilter}
-            setDeptFilter={setDeptFilter}
-            periodFilter={periodFilter}
-            setPeriodFilter={setPeriodFilter}
-            departments={departments}
-            availablePeriods={availablePeriods}
-          />
-          {filteredEscalations.length === 0 ? (
-            <EmptyCard text="No departmental challenges flagged in the selected period. Escalations reported by Department Leads will appear here." />
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredEscalations.map((esc) => (
-                <div
-                  key={esc.id}
-                  className="p-5 rounded-2xl border border-border bg-card shadow-sm space-y-3 flex flex-col justify-between"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">
-                        {esc.departmentCode}
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {new Date(esc.date).toLocaleDateString()}
-                      </span>
-                    </div>
-                    <h4 className="font-bold text-sm text-foreground">{esc.reportTitle}</h4>
-                    <p className="text-xs text-muted-foreground">
-                      Reported by: <strong>{esc.authorName}</strong> ({esc.reportRef})
-                    </p>
-                    <div className="p-3 rounded-lg bg-muted/40 text-xs text-foreground whitespace-pre-wrap leading-relaxed border border-border/50">
-                      {esc.challenges}
-                    </div>
-                    {esc.resourceNeeds && (
-                      <p className="text-xs text-muted-foreground">
-                        <span className="font-semibold">Resource needs:</span> {esc.resourceNeeds}
-                      </p>
-                    )}
-                    <div className="flex items-center gap-2 text-xs">
-                      <Badge status={esc.reportStatus} />
-                      {esc.hasOpenAction ? (
-                        <span className="text-emerald-700 dark:text-emerald-400 font-medium">
-                          Follow-up assigned
-                        </span>
-                      ) : (
-                        <span className="text-amber-700 dark:text-amber-400 font-medium">
-                          Awaiting executive direction
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                  <div className="pt-2 flex justify-end">
-                    <PrimaryButton
-                      onClick={() => {
-                        const rep = reports.find((r) => r.id === esc.id);
-                        if (rep) {
-                          setActionAssignModal(rep);
-                          setActionAssignee(rep.author_staff_id);
-                          setActionDesc(`Address escalation: ${esc.challenges.slice(0, 120)}…`);
-                        }
-                      }}
-                    >
-                      <Target className="w-3.5 h-3.5" />
-                      Assign Resolution Task
-                    </PrimaryButton>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
+        <ExecutiveEscalationsSection
+          filteredEscalations={filteredEscalations}
+          reports={reports}
+          departments={departments}
+          deptFilter={deptFilter}
+          setDeptFilter={setDeptFilter}
+          periodFilter={periodFilter}
+          setPeriodFilter={setPeriodFilter}
+          availablePeriods={availablePeriods}
+          onAssignResolution={(rep, challenges) => {
+            setActionAssignModal(rep);
+            setActionAssignee(rep.author_staff_id);
+            setActionDesc(`Address escalation: ${challenges.slice(0, 120)}…`);
+          }}
+        />
       )}
 
       {/* SECTION 6: ORGANIZATIONAL REPORTS */}
