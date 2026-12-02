@@ -7,17 +7,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { requestProgressReport } from "../../executive.functions";
 import type { TaskRow, StaffRow } from "./execShared";
-import { EmptyState, SecondaryButton } from "./execUi";
+import { EmptyState } from "./execUi";
 import { daysOverdue, fmtDate } from "./execShared";
-import { PrimaryButton } from "../ui-primitives";
+import { PrimaryButton, SecondaryButton } from "../ui-primitives";
 
-export function OverdueTasks({
-  tasks,
-  staff,
-}: {
-  tasks: TaskRow[];
-  staff: StaffRow[];
-}) {
+export function OverdueTasks({ tasks, staff }: { tasks: TaskRow[]; staff: StaffRow[] }) {
   const requestProgress = useServerFn(requestProgressReport);
   const [messageFor, setMessageFor] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -28,11 +22,16 @@ export function OverdueTasks({
     setBusy(true);
     try {
       const res = (await requestProgress({
-        data: { taskId: task.task_id, recipientStaffId: task.assigned_to_staff_id, message: message.trim() },
+        data: {
+          taskId: task.task_id,
+          recipientStaffId: task.assigned_to_staff_id,
+          message: message.trim(),
+        },
       })) as any;
       if (res.ok) {
         toast.success("Progress report requested. The Lead has been notified.");
-        setMessageFor(null); setMessage("");
+        setMessageFor(null);
+        setMessage("");
       } else {
         toast.error(res.error || "Could not send request.");
       }
@@ -45,7 +44,9 @@ export function OverdueTasks({
 
   return (
     <div className="space-y-4">
-      <h2 className="text-base font-bold text-foreground">Overdue Tasks Assigned to Leads (No Report)</h2>
+      <h2 className="text-base font-bold text-foreground">
+        Overdue Tasks Assigned to Leads (No Report)
+      </h2>
       {tasks.length === 0 ? (
         <EmptyState text="No overdue tasks without progress reports." />
       ) : (
@@ -53,9 +54,13 @@ export function OverdueTasks({
           {tasks.map((t) => {
             const lead = staff.find((s) => s.staff_id === t.assigned_to_staff_id);
             const overdue = daysOverdue(t.due_date);
-            const hasReport = (t.comments && t.comments.length > 0) || t.progression === "in_progress";
+            const hasReport =
+              (t.comments && t.comments.length > 0) || t.progression === "in_progress";
             return (
-              <div key={t.task_id} className="p-4 rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50/40 dark:bg-rose-950/20">
+              <div
+                key={t.task_id}
+                className="p-4 rounded-xl border border-rose-200 dark:border-rose-900 bg-rose-50/40 dark:bg-rose-950/20"
+              >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -72,22 +77,48 @@ export function OverdueTasks({
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Reporting status:{" "}
-                      {hasReport
-                        ? <span className="text-amber-600 dark:text-amber-400 font-medium">Progress recorded</span>
-                        : <span className="text-rose-600 dark:text-rose-400 font-medium">No report submitted</span>}
+                      {hasReport ? (
+                        <span className="text-amber-600 dark:text-amber-400 font-medium">
+                          Progress recorded
+                        </span>
+                      ) : (
+                        <span className="text-rose-600 dark:text-rose-400 font-medium">
+                          No report submitted
+                        </span>
+                      )}
                     </p>
                   </div>
                   <div className="shrink-0">
                     {messageFor === t.task_id ? (
                       <div className="space-y-2 w-full sm:w-72">
-                        <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={2} className="input-base text-xs" placeholder="Request a progress report…" />
+                        <textarea
+                          value={message}
+                          onChange={(e) => setMessage(e.target.value)}
+                          rows={2}
+                          className="input-base text-xs"
+                          placeholder="Request a progress report…"
+                        />
                         <div className="flex gap-2">
-                          <PrimaryButton onClick={() => send(t)} disabled={busy}><Send className="w-3.5 h-3.5" /> Send</PrimaryButton>
-                          <SecondaryButton onClick={() => { setMessageFor(null); setMessage(""); }}>Cancel</SecondaryButton>
+                          <PrimaryButton onClick={() => send(t)} disabled={busy}>
+                            <Send className="w-3.5 h-3.5" /> Send
+                          </PrimaryButton>
+                          <SecondaryButton
+                            onClick={() => {
+                              setMessageFor(null);
+                              setMessage("");
+                            }}
+                          >
+                            Cancel
+                          </SecondaryButton>
                         </div>
                       </div>
                     ) : (
-                      <SecondaryButton onClick={() => { setMessageFor(t.task_id); setMessage(""); }}>
+                      <SecondaryButton
+                        onClick={() => {
+                          setMessageFor(t.task_id);
+                          setMessage("");
+                        }}
+                      >
                         <Mail className="w-3.5 h-3.5" /> Request Progress Report
                       </SecondaryButton>
                     )}

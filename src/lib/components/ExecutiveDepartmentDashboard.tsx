@@ -71,9 +71,20 @@ export function ExecutiveDepartmentDashboard({
             "*, author:author_staff_id (staff_id, full_name, position, department_code, department_name, email), recipient:recipient_staff_id (staff_id, full_name, position)",
           )
           .order("created_at", { ascending: false }),
-        (supabase as any).from("emis_departments").select("code, name, lead_staff_id, status").eq("status", "active").order("name"),
-        (supabase as any).from("emis_staff").select("staff_id, full_name, position, department_code, department_name, email, status").eq("status", "active").order("full_name"),
-        (supabase as any).from("emis_staff_tasks").select("*").order("due_date", { ascending: true }),
+        (supabase as any)
+          .from("emis_departments")
+          .select("code, name, lead_staff_id, status")
+          .eq("status", "active")
+          .order("name"),
+        (supabase as any)
+          .from("emis_staff")
+          .select("staff_id, full_name, position, department_code, department_name, email, status")
+          .eq("status", "active")
+          .order("full_name"),
+        (supabase as any)
+          .from("emis_staff_tasks")
+          .select("*")
+          .order("due_date", { ascending: true }),
       ]);
       if (repRes.error) throw repRes.error;
       if (deptRes.error) throw deptRes.error;
@@ -133,13 +144,18 @@ export function ExecutiveDepartmentDashboard({
     const leadIds = new Set(departments.map((d) => d.lead_staff_id).filter(Boolean) as string[]);
     return staff.filter((s) => leadIds.has(s.staff_id));
   }, [departments, staff]);
-  const openTasks = useMemo(() => tasks.filter((t) => t.progression === "todo" || t.progression === "in_progress"), [tasks]);
+  const openTasks = useMemo(
+    () => tasks.filter((t) => t.progression === "todo" || t.progression === "in_progress"),
+    [tasks],
+  );
   const overdueTasks = useMemo(() => {
     const t = todayISO();
     return tasks.filter(
       (t2) =>
         (t2.progression === "todo" || t2.progression === "in_progress") &&
-        t2.due_date && t2.due_date < t && !t2.completed_at,
+        t2.due_date &&
+        t2.due_date < t &&
+        !t2.completed_at,
     );
   }, [tasks]);
 
@@ -156,7 +172,7 @@ export function ExecutiveDepartmentDashboard({
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <PageHeader title="Executive Director" subtitle="Organizational oversight" />
+          <PageHeader title="Executive Director" description="Organizational oversight" />
           <SecondaryButton onClick={refresh} disabled={refreshing}>
             <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} /> Retry
           </SecondaryButton>
@@ -175,7 +191,10 @@ export function ExecutiveDepartmentDashboard({
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <PageHeader title="Executive Director" subtitle="Edunite2Serve organizational oversight" />
+        <PageHeader
+          title="Executive Director"
+          description="Edunite2Serve organizational oversight"
+        />
         <SecondaryButton onClick={refresh} disabled={refreshing}>
           <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} /> Refresh
         </SecondaryButton>
@@ -192,15 +211,34 @@ export function ExecutiveDepartmentDashboard({
         />
       )}
       {section === "leads" && (
-        <DepartmentLeads departments={departments} staff={staff} reports={reports} tasks={tasks} onOpenReport={onOpenReport} />
+        <DepartmentLeads
+          departments={departments}
+          staff={staff}
+          reports={reports}
+          tasks={tasks}
+          onOpenReport={onOpenReport}
+        />
       )}
-      {section === "lead-reports" && <LeadReportsList reports={reports} onOpenReport={onOpenReport} />}
-      {section === "pending-reviews" && <PendingReviews reports={pendingReports} onOpenReport={onOpenReport} />}
-      {section === "reviewed-reports" && <ReviewedReports reports={reviewedReports} onOpenReport={onOpenReport} />}
-      {section === "tasks" && <TaskAssignment tasks={tasks} leadStaff={leadStaff} onAssigned={refresh} />}
+      {section === "lead-reports" && (
+        <LeadReportsList reports={reports} onOpenReport={onOpenReport} />
+      )}
+      {section === "pending-reviews" && (
+        <PendingReviews reports={pendingReports} onOpenReport={onOpenReport} />
+      )}
+      {section === "reviewed-reports" && (
+        <ReviewedReports reports={reviewedReports} onOpenReport={onOpenReport} />
+      )}
+      {section === "tasks" && (
+        <TaskAssignment tasks={tasks} leadStaff={leadStaff} onAssigned={refresh} />
+      )}
       {section === "overdue-tasks" && <OverdueTasks tasks={overdueTasks} staff={staff} />}
       {section === "report-detail" && (
-        <ReportDetail reportId={reportId} reports={reports} onBack={onBackFromReport} onReviewed={refresh} />
+        <ReportDetail
+          reportId={reportId}
+          reports={reports}
+          onBack={onBackFromReport}
+          onReviewed={refresh}
+        />
       )}
     </div>
   );

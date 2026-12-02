@@ -17,7 +17,7 @@ export function DepartmentLeads({
   staff: StaffRow[];
   reports: ExecReport[];
   tasks: TaskRow[];
-  onOpenReport?: (id: string) => void;
+  onOpenReport?: ((id: string) => void) | undefined;
 }) {
   const [selectedLead, setSelectedLead] = useState<string | null>(null);
 
@@ -38,7 +38,9 @@ export function DepartmentLeads({
   }, [departments, staff, reports, tasks]);
 
   const selected = rows.find((r) => r.lead?.staff_id === selectedLead) || null;
-  const selectedReports = selected ? reports.filter((r) => r.department_code === selected.dept.code) : [];
+  const selectedReports = selected
+    ? reports.filter((r) => r.department_code === selected.dept.code)
+    : [];
 
   return (
     <div className="space-y-4">
@@ -66,7 +68,9 @@ export function DepartmentLeads({
                   className={`cursor-pointer hover:bg-muted/30 ${selectedLead === lead?.staff_id ? "bg-muted/40" : ""}`}
                 >
                   <td className="px-4 py-3 font-medium text-foreground">
-                    {lead?.full_name ?? <span className="text-muted-foreground italic">Unassigned</span>}
+                    {lead?.full_name ?? (
+                      <span className="text-muted-foreground italic">Unassigned</span>
+                    )}
                   </td>
                   <td className="px-4 py-3">{dept.name}</td>
                   <td className="px-4 py-3 text-muted-foreground">{lead?.position ?? "—"}</td>
@@ -75,7 +79,11 @@ export function DepartmentLeads({
                     {pending > 0 ? <span className="font-bold text-[#EA751B]">{pending}</span> : 0}
                   </td>
                   <td className="px-4 py-3 text-center">
-                    {openTasks > 0 ? <span className="font-bold text-[#007F86]">{openTasks}</span> : 0}
+                    {openTasks > 0 ? (
+                      <span className="font-bold text-[#007F86]">{openTasks}</span>
+                    ) : (
+                      0
+                    )}
                   </td>
                 </tr>
               ))}
@@ -89,12 +97,21 @@ export function DepartmentLeads({
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-bold text-foreground">{selected.lead.full_name}</h3>
-              <p className="text-sm text-muted-foreground">{selected.lead.position} · {selected.dept.name}</p>
+              <p className="text-sm text-muted-foreground">
+                {selected.lead.position} · {selected.dept.name}
+              </p>
             </div>
-            <button onClick={() => setSelectedLead(null)} className="text-xs text-muted-foreground hover:text-foreground">Close</button>
+            <button
+              onClick={() => setSelectedLead(null)}
+              className="text-xs text-muted-foreground hover:text-foreground"
+            >
+              Close
+            </button>
           </div>
           {selectedReports.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No reports submitted for this department.</p>
+            <p className="text-sm text-muted-foreground">
+              No reports submitted for this department.
+            </p>
           ) : (
             <div className="space-y-2">
               <p className="text-xs font-semibold uppercase text-muted-foreground">Reports</p>

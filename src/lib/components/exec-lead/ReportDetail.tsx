@@ -18,10 +18,10 @@ export function ReportDetail({
   onBack,
   onReviewed,
 }: {
-  reportId?: string | null;
+  reportId?: string | null | undefined;
   reports: ExecReport[];
-  onBack?: () => void;
-  onReviewed?: () => void;
+  onBack?: (() => void) | undefined;
+  onReviewed?: (() => void) | undefined;
 }) {
   const reviewFn = useServerFn(reviewExecutiveReport);
   const report = reports.find((r) => r.id === reportId) || null;
@@ -110,17 +110,32 @@ export function ReportDetail({
               <DetailField label="Submission Date" value={fmtDateTime(report.created_at)} />
             </div>
             <DetailField label="Executive Summary" value={report.executive_summary} multiline />
-            {report.key_achievements && <DetailField label="Key Achievements" value={report.key_achievements} multiline />}
-            {report.challenges && <DetailField label="Challenges" value={report.challenges} multiline />}
-            {report.resource_needs && <DetailField label="Resource Needs" value={report.resource_needs} multiline />}
+            {report.key_achievements && (
+              <DetailField label="Key Achievements" value={report.key_achievements} multiline />
+            )}
+            {report.challenges && (
+              <DetailField label="Challenges" value={report.challenges} multiline />
+            )}
+            {report.resource_needs && (
+              <DetailField label="Resource Needs" value={report.resource_needs} multiline />
+            )}
           </div>
 
           {report.attachments && report.attachments.length > 0 && (
             <div className="border border-border rounded-2xl bg-card p-5 space-y-2">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Attachments</h3>
+              <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                Attachments
+              </h3>
               {report.attachments.map((att: any, i: number) => (
-                <a key={i} href={att.url || att.path} target="_blank" rel="noreferrer" className="flex items-center gap-2 text-sm text-primary hover:underline">
-                  <Paperclip className="w-4 h-4" /> {att.name || att.filename || `Attachment ${i + 1}`}
+                <a
+                  key={i}
+                  href={att.url || att.path}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center gap-2 text-sm text-primary hover:underline"
+                >
+                  <Paperclip className="w-4 h-4" />{" "}
+                  {att.name || att.filename || `Attachment ${i + 1}`}
                 </a>
               ))}
             </div>
@@ -128,14 +143,22 @@ export function ReportDetail({
 
           {isReviewed && report.feedback && (
             <div className="border border-border rounded-2xl bg-card p-5 space-y-3">
-              <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Executive Feedback</h3>
+              <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                Executive Feedback
+              </h3>
               {outcomeLabel && (
-                <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${outcomeLabel === "Refinements Needed" ? "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300" : "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300"}`}>
+                <span
+                  className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${outcomeLabel === "Refinements Needed" ? "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300" : "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300"}`}
+                >
                   {outcomeLabel}
                 </span>
               )}
-              <p className="text-sm text-foreground whitespace-pre-wrap">{report.feedback.replace(/^\[.*?\]\n?/, "")}</p>
-              <p className="text-xs text-muted-foreground">Reviewed {fmtDateTime(report.reviewed_at)}</p>
+              <p className="text-sm text-foreground whitespace-pre-wrap">
+                {report.feedback.replace(/^\[.*?\]\n?/, "")}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Reviewed {fmtDateTime(report.reviewed_at)}
+              </p>
             </div>
           )}
         </div>
@@ -146,35 +169,64 @@ export function ReportDetail({
               {isPending ? "Message Lead" : "Review Recorded"}
             </h3>
             <FormField label="Select Lead">
-              <select value={recipient} onChange={(e) => setRecipient(e.target.value)} className="input-base" disabled={!isPending}>
-                <option value={report.author_staff_id}>{report.author_name ?? "Report author"}</option>
-                {report.recipient_staff_id && report.recipient_staff_id !== report.author_staff_id && (
-                  <option value={report.recipient_staff_id}>{report.recipient_name ?? "Recipient"}</option>
-                )}
+              <select
+                value={recipient}
+                onChange={(e) => setRecipient(e.target.value)}
+                className="input-base"
+                disabled={!isPending}
+              >
+                <option value={report.author_staff_id}>
+                  {report.author_name ?? "Report author"}
+                </option>
+                {report.recipient_staff_id &&
+                  report.recipient_staff_id !== report.author_staff_id && (
+                    <option value={report.recipient_staff_id}>
+                      {report.recipient_name ?? "Recipient"}
+                    </option>
+                  )}
               </select>
             </FormField>
             <FormField label="Review outcome">
               <div className="flex gap-2">
-                <button onClick={() => setOutcome("correct")} disabled={!isPending} className={`flex-1 px-3 py-2 rounded-lg text-xs font-semibold border ${outcome === "correct" ? "border-[#008A65] bg-[#008A65]/10 text-[#008A65]" : "border-border text-muted-foreground"}`}>
+                <button
+                  onClick={() => setOutcome("correct")}
+                  disabled={!isPending}
+                  className={`flex-1 px-3 py-2 rounded-lg text-xs font-semibold border ${outcome === "correct" ? "border-[#008A65] bg-[#008A65]/10 text-[#008A65]" : "border-border text-muted-foreground"}`}
+                >
                   Report Correct
                 </button>
-                <button onClick={() => setOutcome("refinements_needed")} disabled={!isPending} className={`flex-1 px-3 py-2 rounded-lg text-xs font-semibold border ${outcome === "refinements_needed" ? "border-amber-500 bg-amber-500/10 text-amber-600" : "border-border text-muted-foreground"}`}>
+                <button
+                  onClick={() => setOutcome("refinements_needed")}
+                  disabled={!isPending}
+                  className={`flex-1 px-3 py-2 rounded-lg text-xs font-semibold border ${outcome === "refinements_needed" ? "border-amber-500 bg-amber-500/10 text-amber-600" : "border-border text-muted-foreground"}`}
+                >
                   Refinements Needed
                 </button>
               </div>
             </FormField>
             <FormField label="Message">
-              <textarea value={message} onChange={(e) => setMessage(e.target.value)} rows={5} disabled={!isPending} className="input-base" placeholder="Write your review feedback to the Lead…" />
+              <textarea
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                rows={5}
+                disabled={!isPending}
+                className="input-base"
+                placeholder="Write your review feedback to the Lead…"
+              />
             </FormField>
             {isPending ? (
               <PrimaryButton onClick={sendReview} disabled={busy} className="w-full">
                 <Send className="w-4 h-4" /> {busy ? "Sending…" : "Send Review"}
               </PrimaryButton>
             ) : (
-              <p className="text-xs text-muted-foreground">This report has already been reviewed. The Lead has been notified.</p>
+              <p className="text-xs text-muted-foreground">
+                This report has already been reviewed. The Lead has been notified.
+              </p>
             )}
             {emailStatus && (
-              <div className={`text-xs p-3 rounded-lg ${emailStatus.includes("failed") ? "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"}`}>
+              <div
+                className={`text-xs p-3 rounded-lg ${emailStatus.includes("failed") ? "bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300" : "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"}`}
+              >
                 {emailStatus}
               </div>
             )}

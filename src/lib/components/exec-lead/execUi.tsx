@@ -20,7 +20,9 @@ export function StatusBadge({ status }: { status: string }) {
     closed: "Closed",
   };
   return (
-    <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${map[status] ?? "bg-muted text-muted-foreground"}`}>
+    <span
+      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${map[status] ?? "bg-muted text-muted-foreground"}`}
+    >
       {labels[status] ?? status}
     </span>
   );
@@ -42,7 +44,7 @@ export function EmptyState({ text }: { text: string }) {
   );
 }
 
-export function BackButton({ onBack }: { onBack?: () => void }) {
+export function BackButton({ onBack }: { onBack?: (() => void) | undefined }) {
   return (
     <button
       onClick={onBack}
@@ -53,12 +55,26 @@ export function BackButton({ onBack }: { onBack?: () => void }) {
   );
 }
 
-export function DetailField({ label, value, multiline }: { label: string; value?: string | null; multiline?: boolean }) {
+export function DetailField({
+  label,
+  value,
+  multiline,
+}: {
+  label: string;
+  value?: string | null | undefined;
+  multiline?: boolean | undefined;
+}) {
   if (!value) return null;
   return (
     <div className="space-y-0.5">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
-      <p className={`text-sm text-foreground leading-relaxed ${multiline ? "whitespace-pre-wrap" : ""}`}>{value}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        {label}
+      </p>
+      <p
+        className={`text-sm text-foreground leading-relaxed ${multiline ? "whitespace-pre-wrap" : ""}`}
+      >
+        {value}
+      </p>
     </div>
   );
 }
@@ -66,7 +82,9 @@ export function DetailField({ label, value, multiline }: { label: string; value?
 export function FormField({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label className="block text-[11px] font-semibold uppercase text-muted-foreground">{label}</label>
+      <label className="block text-[11px] font-semibold uppercase text-muted-foreground">
+        {label}
+      </label>
       {children}
     </div>
   );
@@ -78,8 +96,8 @@ export function ReportTable({
   showPeriod,
 }: {
   reports: any[];
-  onOpenReport?: (id: string) => void;
-  showPeriod?: boolean;
+  onOpenReport?: ((id: string) => void) | undefined;
+  showPeriod?: boolean | undefined;
 }) {
   return (
     <div className="border border-border rounded-2xl bg-card overflow-hidden">
@@ -106,7 +124,9 @@ export function ReportTable({
               <td className="px-4 py-3">{r.author_name ?? "—"}</td>
               <td className="px-4 py-3 text-muted-foreground">{fmtDate(r.created_at)}</td>
               {showPeriod && <td className="px-4 py-3 text-muted-foreground">{r.period_label}</td>}
-              <td className="px-4 py-3"><StatusBadge status={r.status} /></td>
+              <td className="px-4 py-3">
+                <StatusBadge status={r.status} />
+              </td>
             </tr>
           ))}
         </tbody>

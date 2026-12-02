@@ -82,22 +82,29 @@ export const reviewExecutiveReport = createServerFn({ method: "POST" })
       .maybeSingle();
 
     if (loadErr) return { ok: false, error: loadErr.message, email: undefined as any };
-    if (!report) return { ok: false, error: "Report not found or not accessible.", email: undefined as any };
+    if (!report)
+      return { ok: false, error: "Report not found or not accessible.", email: undefined as any };
     if (report.status !== "submitted") {
       return { ok: false, error: "This report is not awaiting review.", email: undefined as any };
     }
     // The recipient of the review message must be the report's actual author
     // (or an authorized Lead associated with the report). We do not allow
     // arbitrary recipients to receive confidential report details.
-    if (data.recipientStaffId !== report.author_staff_id && data.recipientStaffId !== report.recipient_staff_id) {
-      return { ok: false, error: "Recipient is not authorized for this report.", email: undefined as any };
+    if (
+      data.recipientStaffId !== report.author_staff_id &&
+      data.recipientStaffId !== report.recipient_staff_id
+    ) {
+      return {
+        ok: false,
+        error: "Recipient is not authorized for this report.",
+        email: undefined as any,
+      };
     }
 
     // 2. Persist the review. RLS allows the recipient to UPDATE a submitted
     //    report. We store the outcome inside the feedback as a structured
     //    prefix so it survives without a schema change, and flip status.
-    const outcomeLabel =
-      data.outcome === "correct" ? "Report Correct" : "Refinements Needed";
+    const outcomeLabel = data.outcome === "correct" ? "Report Correct" : "Refinements Needed";
     const feedback = `[${outcomeLabel}]\n${data.message}`;
     const { error: updateErr } = await sb
       .from("emis_executive_reports")

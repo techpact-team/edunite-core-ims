@@ -20,11 +20,51 @@ export function Overview({
   onNavigate: (s: Section) => void;
 }) {
   const cards = [
-    { label: "Departments", value: deptCount, icon: Building2, tone: "text-[#2696C2]", ring: "hover:border-[#2696C2]", target: "leads" as Section, hint: "Configured departments & leads" },
-    { label: "Awaiting Review", value: pendingCount, icon: ClipboardCheck, tone: "text-[#EA751B]", ring: "hover:border-[#EA751B]", target: "pending-reviews" as Section, hint: "Reports pending your review" },
-    { label: "Reviewed", value: reviewedCount, icon: CheckCircle2, tone: "text-[#008A65]", ring: "hover:border-[#008A65]", target: "reviewed-reports" as Section, hint: "Reports you have reviewed" },
-    { label: "Open Tasks", value: openTaskCount, icon: ListTodo, tone: "text-[#007F86]", ring: "hover:border-[#007F86]", target: "tasks" as Section, hint: "Tasks assigned to leads" },
-    { label: "Overdue", value: overdueCount, icon: AlertTriangle, tone: "text-[#E11D48]", ring: "hover:border-[#E11D48]", target: "overdue-tasks" as Section, hint: "Overdue tasks with no report" },
+    {
+      label: "Departments",
+      value: deptCount,
+      icon: Building2,
+      tone: "text-[#2696C2]",
+      ring: "hover:border-[#2696C2]",
+      target: "leads" as Section,
+      hint: "Configured departments & leads",
+    },
+    {
+      label: "Awaiting Review",
+      value: pendingCount,
+      icon: ClipboardCheck,
+      tone: "text-[#EA751B]",
+      ring: "hover:border-[#EA751B]",
+      target: "pending-reviews" as Section,
+      hint: "Reports pending your review",
+    },
+    {
+      label: "Reviewed",
+      value: reviewedCount,
+      icon: CheckCircle2,
+      tone: "text-[#008A65]",
+      ring: "hover:border-[#008A65]",
+      target: "reviewed-reports" as Section,
+      hint: "Reports you have reviewed",
+    },
+    {
+      label: "Open Tasks",
+      value: openTaskCount,
+      icon: ListTodo,
+      tone: "text-[#007F86]",
+      ring: "hover:border-[#007F86]",
+      target: "tasks" as Section,
+      hint: "Tasks assigned to leads",
+    },
+    {
+      label: "Overdue",
+      value: overdueCount,
+      icon: AlertTriangle,
+      tone: "text-[#E11D48]",
+      ring: "hover:border-[#E11D48]",
+      target: "overdue-tasks" as Section,
+      hint: "Overdue tasks with no report",
+    },
   ];
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
@@ -35,7 +75,9 @@ export function Overview({
           className={`text-left p-4 rounded-xl border border-border bg-card shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 ${c.ring}`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{c.label}</span>
+            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {c.label}
+            </span>
             <c.icon className={`w-5 h-5 ${c.tone}`} />
           </div>
           <div className={`text-3xl font-black mt-2 ${c.tone}`}>{c.value}</div>

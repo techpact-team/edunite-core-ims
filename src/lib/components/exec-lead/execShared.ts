@@ -65,7 +65,11 @@ export function errorMsg(e: unknown): string {
 export function fmtDate(d: string | null): string {
   if (!d) return "—";
   try {
-    return new Date(d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    return new Date(d).toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
   } catch {
     return d;
   }

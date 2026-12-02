@@ -371,6 +371,30 @@
   cursor: not-allowed;
 }
 
+/* Alias used by Executive dashboard forms — mirrors .ims-input styling. */
+.input-base {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-input);
+  border-radius: var(--radius-md);
+  background-color: var(--color-card);
+  color: var(--color-foreground);
+  font-size: var(--text-body);
+  line-height: 1.5;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.input-base:focus {
+  outline: none;
+  border-color: var(--color-ring);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--color-ring) 22%, transparent);
+}
+.input-base:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* Field headings — bold green matching the Edunite2Serve brand logo */
 .ims-field-label {
   font-weight: 800;
