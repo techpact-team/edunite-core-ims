@@ -179,24 +179,17 @@ export function CrossDepartmentCoordination({
       toast.error(iErr.message);
       return;
     }
-    try {
-      const { data: recStaff } = await (supabase as any)
-        .from("emis_staff")
-        .select("staff_id")
-        .eq("department_code", form.receiving_department_id)
-        .eq("status", "active");
-      if (Array.isArray(recStaff) && recStaff.length > 0) {
-        await (supabase as any).from("emis_notifications").insert(
-          recStaff.map((s: { staff_id: string }) => ({
-            recipient_staff_id: s.staff_id,
-            notification_type: "cross_dept_request",
+    void import("../staff-submission-notifications.functions")
+      .then(({ dispatchWorkflowNotificationFn }) =>
+        dispatchWorkflowNotificationFn({
+          data: {
+            departmentCode: form.receiving_department_id,
+            type: "cross_dept_request",
             message: `New cross-department request ${ref}: ${form.title.trim().slice(0, 140)}`,
-          })),
-        );
-      }
-    } catch {
-      // non-fatal if target department notification fails
-    }
+          },
+        }),
+      )
+      .catch(() => {});
     toast.success(`Cross-department request ${ref} submitted.`);
     setForm({
       receiving_department_id: "",
@@ -211,6 +204,7 @@ export function CrossDepartmentCoordination({
   };
 
   const advanceStatus = async (id: string, status: CrossDeptStatus) => {
+    const req = requests.find((r) => r.id === id);
     const nowIso = new Date().toISOString();
     const { error: uErr } = await supabase
       .from("emis_cross_dept_requests")
@@ -223,6 +217,19 @@ export function CrossDepartmentCoordination({
     if (uErr) {
       toast.error(uErr.message);
       return;
+    }
+    if (req?.created_by_staff_id) {
+      void import("../staff-submission-notifications.functions")
+        .then(({ dispatchWorkflowNotificationFn }) =>
+          dispatchWorkflowNotificationFn({
+            data: {
+              recipients: [req.created_by_staff_id!],
+              type: "cross_dept_update",
+              message: `Cross-department request ${req.reference} status updated to ${status}.`,
+            },
+          }),
+        )
+        .catch(() => {});
     }
     toast.success(`Request advanced to ${status}.`);
     refresh();
