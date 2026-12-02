@@ -22,8 +22,8 @@ const DEPT_DASHBOARD_MAP: Record<string, ResolvedDashboard> = {
   FS: { dashboardKey: "farm_stew_national_overview", dashboardName: "FARM STEW Programmes" },
   MDPT: { dashboardKey: "meal_overview", dashboardName: "MEAL Department Dashboard" },
   MEAL: { dashboardKey: "meal_overview", dashboardName: "MEAL Department Dashboard" },
-  VLCD: { dashboardKey: "vlc_overview", dashboardName: "Virtual Learning Centre (VLC)" },
-  VLC: { dashboardKey: "vlc_overview", dashboardName: "Virtual Learning Centre (VLC)" },
+  VLCD: { dashboardKey: "staff-dashboard", dashboardName: "Virtual Learning Community" },
+  VLC: { dashboardKey: "staff-dashboard", dashboardName: "Virtual Learning Community" },
   EDU: {
     dashboardKey: "recruitment_ict_marketing_overview",
     dashboardName: "Edunite ICT & Marketing",
@@ -55,9 +55,6 @@ export function resolveDashboardForStaff(input: {
 
   if (pos.includes("executive") || pos.includes("ceo")) {
     return { dashboardKey: "executive-dashboard", dashboardName: "Executive Lead Dashboard" };
-  }
-  if (pos.includes("super admin") || input.staffId === "D01") {
-    return { dashboardKey: "super_admin", dashboardName: "Super Admin Overview" };
   }
   if (pos.includes("hr") || pos.includes("human")) {
     return { dashboardKey: "hr-module", dashboardName: "Human Resources Management" };

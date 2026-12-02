@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { GUEST_USER } from "./current-user";
 import { IMSState, getInitialState, saveState } from "./ims-store";
 import {
   UserAccount,
@@ -38,7 +39,7 @@ export const BRAND_LOGO_URL =
 interface IMSContextType extends IMSOrgActions, IMSAdminActions {
   state: IMSState;
   currentUser: UserAccount;
-  switchUser: (userId: string) => void;
+  setSessionUser: (user: UserAccount | null) => void;
   submitProfileChange: (
     fieldName: string,
     oldValue: string,
@@ -197,35 +198,13 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     saveState(state);
   }, [state]);
 
-  const currentUser: UserAccount =
-    state.users.find((u) => u.id === state.currentUserId) ??
-    state.users[0] ??
-    ({
-      id: "guest",
-      employeeId: "",
-      name: "",
-      email: "",
-      role: "employee",
-      departmentId: "",
-      jobTitle: "",
-      employmentStatus: "Full-Time Active",
-      contractStartDate: "",
-      contractEndDate: "",
-      leaveBalance: { annual: 0, sick: 0, compassionate: 0, maternityPaternity: 0 },
-      acknowledgedPolicyIds: [],
-    } as UserAccount);
+  const [sessionUser, setSessionUser] = useState<UserAccount | null>(null);
+  const currentUser = sessionUser ?? GUEST_USER;
 
   // Governance / service-desk / supplier / milestone / maintenance actions
   const orgActions = useIMSOrgActions(state, currentUser, setState);
   // Superadmin Control Centre actions
   const adminActions = useIMSAdminActions(state, currentUser, setState);
-
-  const switchUser = (userId: string) => {
-    const target = state.users.find((u) => u.id === userId);
-    if (!target) return;
-    setState((prev) => ({ ...prev, currentUserId: userId }));
-    toast.info(`Switched persona to ${target.name} (${target.role})`);
-  };
 
   const submitProfileChange = (
     fieldName: string,
@@ -1527,7 +1506,7 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
         ...adminActions,
         state,
         currentUser,
-        switchUser,
+        setSessionUser,
         submitProfileChange,
         reviewProfileChange,
         acknowledgePolicy,

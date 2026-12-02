@@ -311,7 +311,10 @@ export const resolveMyRole = createServerFn({ method: "GET" })
     // The dashboard-driving role comes from the database, not from browser
     // state. Super Admins keep their elevated role; everyone else uses the
     // dashboard_key assigned to their staff record (defaulting to "employee").
-    const assignedRole = isSuperAdmin ? "system_admin" : (staff?.dashboard_key ?? "employee");
+    const dashboardKey = staff?.dashboard_key ?? "employee";
+    const assignedRole = isSuperAdmin ? "system_admin"
+      : ["system_admin", "super_admin", "platform_admin", "super-admin"].includes(dashboardKey)
+        ? "employee" : dashboardKey;
 
     return {
       role: assignedRole,

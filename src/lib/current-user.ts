@@ -25,10 +25,8 @@ export const GUEST_USER: UserAccount = {
 };
 
 /**
- * Resolve the active persona for the IMS shell. Falls back to the first
- * available user, then to the neutral guest placeholder — never to a demo
- * person.
+ * Never substitute another employee for a missing identity.
  */
 export function resolveCurrentUser(users: UserAccount[], currentUserId: string): UserAccount {
-  return users.find((u) => u.id === currentUserId) ?? users[0] ?? GUEST_USER;
+  return users.find((u) => u.id === currentUserId) ?? GUEST_USER;
 }
