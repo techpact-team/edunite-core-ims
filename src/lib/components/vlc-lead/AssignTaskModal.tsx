@@ -59,17 +59,11 @@ export function AssignTaskModal({
       const assigned = staff.find((s) => s.staff_id === assignedTo);
       if (assigned) {
         const actorName = currentUser.name || "Team Lead";
-        void import("../../staff-submission-notifications.functions")
-          .then(({ dispatchWorkflowNotificationFn }) =>
-            dispatchWorkflowNotificationFn({
-              data: {
-                recipients: [assignedTo],
-                type: "task_assigned",
-                message: `${actorName} assigned you a new task: "${title.trim().slice(0, 200)}"${dueDate ? ` (due ${dueDate})` : ""}.`,
-              },
-            }),
-          )
-          .catch(() => {});
+        void (supabase as any).from("emis_notifications").insert({
+          recipient_staff_id: assignedTo,
+          notification_type: "task_assigned",
+          message: `${actorName} assigned you a new task: "${title.trim().slice(0, 200)}"${dueDate ? ` (due ${dueDate})` : ""}.`,
+        });
       }
       onSaved();
     } catch (e: any) {

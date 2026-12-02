@@ -124,7 +124,11 @@ function ShellWithAuth() {
       const requestedApp = initialRoute.current.app;
       if (!requestedApp || requestedApp === "dashboard") {
         setActiveTabState(defaultTab);
-        pushUrl(defaultTab, defaultTab === "staff-dashboard" ? staffSection : undefined, true);
+        pushUrl(
+          defaultTab,
+          defaultTab === "staff-dashboard" ? staffSection : undefined,
+          true,
+        );
       }
     },
     [pushUrl, staffSection],
@@ -147,11 +151,20 @@ function ShellWithAuth() {
     if (!roleResolved) return;
     if (activeTab === "superadmin-setup") return;
     if (
-      !canAccessTab(activeTab, role, currentUser.mealDesignation, currentUser.financeDesignation)
+      !canAccessTab(
+        activeTab,
+        role,
+        currentUser.mealDesignation,
+        currentUser.financeDesignation,
+      )
     ) {
       const fallback = defaultTabForRole(currentUser.role || role);
       setActiveTabState(fallback);
-      pushUrl(fallback, fallback === "staff-dashboard" ? staffSection : undefined, true);
+      pushUrl(
+        fallback,
+        fallback === "staff-dashboard" ? staffSection : undefined,
+        true,
+      );
     }
   }, [
     roleResolved,
@@ -185,11 +198,17 @@ function ShellWithAuth() {
   const isSuperAdmin = isSuperAdminRole(role);
   const allowed =
     !roleResolved ||
-    canAccessTab(activeTab, role, currentUser.mealDesignation, currentUser.financeDesignation);
+    canAccessTab(
+      activeTab,
+      role,
+      currentUser.mealDesignation,
+      currentUser.financeDesignation,
+    );
   const effectiveTab = allowed ? activeTab : defaultTabForRole(currentUser.role || role);
 
   const isSuperAdminTab =
-    isSuperAdmin && (effectiveTab === "super-admin" || effectiveTab.startsWith("admin-"));
+    isSuperAdmin &&
+    (effectiveTab === "super-admin" || effectiveTab.startsWith("admin-"));
   const isExecTab =
     (isExecLead || isSuperAdmin) &&
     (effectiveTab.startsWith("exec-") || effectiveTab === "executive-dashboard");
@@ -197,7 +216,8 @@ function ShellWithAuth() {
     effectiveTab === "hr-module" ||
     effectiveTab === "hr-workspace" ||
     effectiveTab.startsWith("hr-");
-  const isFinanceTab = effectiveTab === "finance-module" || effectiveTab.startsWith("finance-");
+  const isFinanceTab =
+    effectiveTab === "finance-module" || effectiveTab.startsWith("finance-");
   const isStaffTab =
     effectiveTab === "staff-dashboard" ||
     effectiveTab === "staff-attendance" ||
@@ -358,9 +378,7 @@ function ShellWithAuth() {
             {effectiveTab === "procurement" && (
               <OperationsModule defaultSection="procurement" selectedEntity={selectedEntity} />
             )}
-            {effectiveTab === "grants-assets" && (
-              <OperationsModule defaultSection="grants-assets" />
-            )}
+            {effectiveTab === "grants-assets" && <OperationsModule defaultSection="grants-assets" />}
             {effectiveTab === "departments" && <GovernanceAndReports view="departments" />}
             {effectiveTab === "forms" && <GovernanceAndReports view="forms" />}
             {effectiveTab === "audit-logs" && (
@@ -376,9 +394,7 @@ function ShellWithAuth() {
 
             {effectiveTab === "unassigned" && (
               <div className="bg-card border border-border rounded-xl p-8 text-center space-y-3 max-w-lg mx-auto mt-8">
-                <h3 className="text-lg font-bold text-foreground">
-                  Account Pending Role Assignment
-                </h3>
+                <h3 className="text-lg font-bold text-foreground">Account Pending Role Assignment</h3>
                 <p className="text-sm text-muted-foreground">
                   Your account has not yet been assigned to an EMIS department or workspace role.
                   Contact your administrator to complete onboarding.

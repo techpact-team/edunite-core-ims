@@ -349,8 +349,7 @@ export function FinanceDashboard({
             {
               name: "Staff Review",
               value: requests.filter(
-                (r) =>
-                  r.status === "Admin Finance Review" || r.status === "Management Finance Review",
+                (r) => r.status === "Admin Finance Review" || r.status === "Management Finance Review",
               ).length,
               color: "#6366F1",
             },

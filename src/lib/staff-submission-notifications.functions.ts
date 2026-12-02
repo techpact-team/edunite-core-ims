@@ -8,7 +8,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { requireActiveStaffMiddleware } from "./server-guards";
 
 const notifySchema = z.object({
   staffId: z.string().min(1),
@@ -154,13 +153,9 @@ export const notifyFinanceUpdateFn = createServerFn({ method: "POST" })
           }
           const assignedRoles = staffRolesMap.get(s.staff_id) ?? [];
           const matchesRole = assignedRoles.some((rn) => targetRoles.includes(rn));
-          const matchesDash = Boolean(
-            s.dashboard_key && targetDashboards.includes(s.dashboard_key),
-          );
+          const matchesDash = Boolean(s.dashboard_key && targetDashboards.includes(s.dashboard_key));
           const matchesFinDept =
-            data.event === "submitted" &&
-            s.department_code === "FINANCE" &&
-            assignedRoles.length === 0;
+            data.event === "submitted" && s.department_code === "FINANCE" && assignedRoles.length === 0;
           if (matchesRole || matchesDash || matchesFinDept) {
             recipients.set(s.staff_id, routeMsg);
           }
@@ -178,63 +173,6 @@ export const notifyFinanceUpdateFn = createServerFn({ method: "POST" })
       return { ok: true, notified: recipients.size };
     } catch (err) {
       console.warn("[notifyFinanceUpdateFn] notification failed:", err);
-      return { ok: false };
-    }
-  });
-
-const workflowNotifySchema = z.object({
-  recipients: z.array(z.string().min(1)).max(50).optional(),
-  departmentCode: z.string().min(1).max(60).optional(),
-  type: z.enum(["task_assigned", "task_comment", "cross_dept_request", "cross_dept_update"]),
-  message: z.string().min(2).max(500),
-});
-
-/**
- * Authenticated workflow notification dispatcher for task assignments, comments,
- * and cross-department coordination where client RLS restricts cross-user inserts.
- */
-export const dispatchWorkflowNotificationFn = createServerFn({ method: "POST" })
-  .middleware([requireActiveStaffMiddleware])
-  .validator((data) => workflowNotifySchema.parse(data))
-  .handler(async ({ data, context }) => {
-    try {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { storeInAppNotification } = await import("./notifications.server");
-      const { getAdminDbClient } = await import("./server-guards");
-
-      const targetIds = new Set<string>();
-      for (const id of data.recipients ?? []) {
-        if (id && id !== context.staff.staffId) {
-          targetIds.add(id);
-        }
-      }
-
-      if (data.departmentCode) {
-        const adminDb = await getAdminDbClient();
-        const { data: deptStaff } = await adminDb
-          .from("emis_staff")
-          .select("staff_id")
-          .eq("department_code", data.departmentCode)
-          .eq("status", "active");
-        for (const row of deptStaff ?? []) {
-          const sid = typeof row["staff_id"] === "string" ? row["staff_id"] : null;
-          if (sid && sid !== context.staff.staffId) {
-            targetIds.add(sid);
-          }
-        }
-      }
-
-      for (const staffId of targetIds) {
-        await storeInAppNotification({
-          staffId,
-          type: data.type,
-          message: data.message,
-          adminClient: supabaseAdmin,
-        });
-      }
-      return { ok: true, notified: targetIds.size };
-    } catch (err) {
-      console.warn("[dispatchWorkflowNotificationFn] failed:", err);
       return { ok: false };
     }
   });

@@ -17,18 +17,9 @@ export interface UntypedTableQuery {
   update: (vals: Record<string, unknown>) => UntypedTableQuery;
   eq: (col: string, val: unknown) => UntypedTableQuery;
   order: (col: string, opts: { ascending: boolean }) => UntypedTableQuery;
-  maybeSingle: () => Promise<{
-    data: Record<string, unknown> | null;
-    error: { message: string } | null;
-  }>;
-  single: () => Promise<{
-    data: Record<string, unknown> | null;
-    error: { message: string } | null;
-  }>;
-  then: PromiseLike<{
-    data: Array<Record<string, unknown>> | null;
-    error: { message: string } | null;
-  }>["then"];
+  maybeSingle: () => Promise<{ data: Record<string, unknown> | null; error: { message: string } | null }>;
+  single: () => Promise<{ data: Record<string, unknown> | null; error: { message: string } | null }>;
+  then: PromiseLike<{ data: Array<Record<string, unknown>> | null; error: { message: string } | null }>["then"];
 }
 
 export async function getAdminDbClient() {
@@ -36,10 +27,7 @@ export async function getAdminDbClient() {
   return supabaseAdmin as unknown as {
     from: (table: string) => UntypedTableQuery;
     auth: typeof supabaseAdmin.auth;
-    rpc: (
-      fn: string,
-      params?: Record<string, unknown>,
-    ) => Promise<{ data: unknown; error: { message: string } | null }>;
+    rpc: (fn: string, params?: Record<string, unknown>) => Promise<{ data: unknown; error: { message: string } | null }>;
   };
 }
 
@@ -73,7 +61,10 @@ export async function resolveCallerStaffContext(userId: string): Promise<StaffAu
       .from("emis_staff_role_assignments")
       .select("role_code, is_active, system_roles(role_name)")
       .eq("staff_id", staffId),
-    admin.from("emis_access_grants").select("permission").eq("staff_id", staffId),
+    admin
+      .from("emis_access_grants")
+      .select("permission")
+      .eq("staff_id", staffId),
   ]);
 
   if (!staff || staff["status"] === "suspended" || staff["status"] === "archived") {

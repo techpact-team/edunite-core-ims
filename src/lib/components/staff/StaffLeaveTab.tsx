@@ -97,9 +97,7 @@ export function StaffLeaveTab() {
       const [lv, hr] = await Promise.all([
         (supabase as any)
           .from("emis_leave_requests")
-          .select(
-            "leave_id, category, start_date, end_date, status, employee_note, feedback, created_at",
-          )
+          .select("leave_id, category, start_date, end_date, status, employee_note, feedback, created_at")
           .eq("staff_id", staffId)
           .order("created_at", { ascending: false })
           .limit(30),

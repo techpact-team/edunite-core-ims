@@ -90,8 +90,8 @@ export function OperationsModule({
         title={section === "procurement" ? "Procurement Management" : "Projects, Grants & Assets"}
         description={
           section === "procurement"
-            ? "Manage requisitions, suppliers, and purchase orders."
-            : "Manage grants, budgets, disbursements, and fixed assets."
+            ? "Requisition → budget check → quotations → supplier selection → approval → order → receipt → payment"
+            : "Restricted donor funds, grant budgets, disbursements, partner monitoring and the fixed asset register"
         }
         icon={section === "procurement" ? ShoppingCart : FolderKanban}
       />

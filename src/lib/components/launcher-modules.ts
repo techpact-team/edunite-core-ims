@@ -174,9 +174,7 @@ export const FINANCE_APPS: LauncherModule[] = [
 
 export function isSuperAdminRole(role: UserRole): boolean {
   const r = role as string;
-  return (
-    r === "system_admin" || r === "platform_admin" || r === "super_admin" || r === "superadmin"
-  );
+  return r === "system_admin" || r === "platform_admin" || r === "super_admin" || r === "superadmin";
 }
 
 export function isExecutiveRole(role: UserRole): boolean {
@@ -241,11 +239,7 @@ export function canAccessTab(
   const isFinance = isFinanceUser(role, financeDesignation);
   const isVlcLead = r === "vlc_lead" || r === "vlc_overview";
   const isMealLead = mealDesignation === "lead" || r === "meal_lead";
-  const isOpsLead =
-    r === "coo" ||
-    r === "lead_admin" ||
-    r === "operations_overview" ||
-    r === "farm_stew_national_overview";
+  const isOpsLead = r === "coo" || r === "lead_admin" || r === "operations_overview" || r === "farm_stew_national_overview";
 
   if (tab === "super-admin" || tab.startsWith("admin-")) {
     return isSuperAdmin;
@@ -287,11 +281,20 @@ export function canAccessTab(
   }
   if (tab === "audit-logs") {
     return (
-      isComplianceAdmin(role) || r === "auditor" || r === "independent_reviewer" || isSuperAdmin
+      isComplianceAdmin(role) ||
+      r === "auditor" ||
+      r === "independent_reviewer" ||
+      isSuperAdmin
     );
   }
   if (tab === "departments" || tab === "dept-performance") {
-    return isSupervisorRole(role) || isOpsLead || isVlcLead || isMealLead || isSuperAdmin;
+    return (
+      isSupervisorRole(role) ||
+      isOpsLead ||
+      isVlcLead ||
+      isMealLead ||
+      isSuperAdmin
+    );
   }
   if (tab === "operations" || tab === "dashboard" || tab === "emis-workflows") {
     return (
@@ -313,9 +316,7 @@ export function canAccessTab(
     tab === "notifications" ||
     tab === "self-service"
   ) {
-    return r !== "auditor" && r !== "partner"
-      ? true
-      : tab === "policies" || tab === "notifications" || tab === "self-service";
+    return r !== "auditor" && r !== "partner" ? true : tab === "policies" || tab === "notifications" || tab === "self-service";
   }
   if (tab === "reporting" || tab === "cross-dept" || tab === "forms") {
     return r !== "auditor" && r !== "partner";
@@ -374,12 +375,7 @@ export function visibleModules(
   }
 
   // Operational & Lead Roles — show primary desk + Staff Workspace (personal HR/attendance)
-  if (
-    r === "coo" ||
-    r === "lead_admin" ||
-    r === "operations_overview" ||
-    r === "farm_stew_national_overview"
-  ) {
+  if (r === "coo" || r === "lead_admin" || r === "operations_overview" || r === "farm_stew_national_overview") {
     addModuleById("dashboard");
     addModuleById("emis-workflows");
   }
@@ -395,12 +391,7 @@ export function visibleModules(
   if (isFinanceUser(role, financeDesignation)) {
     addModuleById("finance-module");
   }
-  if (
-    r === "procurement_officer" ||
-    isFinanceUser(role, financeDesignation) ||
-    r === "coo" ||
-    r === "lead_admin"
-  ) {
+  if (r === "procurement_officer" || isFinanceUser(role, financeDesignation) || r === "coo" || r === "lead_admin") {
     addModuleById("procurement");
   }
   if (
@@ -422,15 +413,7 @@ export function visibleModules(
   if (isComplianceAdmin(role) || r === "independent_reviewer") {
     addModuleById("audit-logs");
   }
-  if (
-    isSupervisorRole(role) ||
-    r === "coo" ||
-    r === "lead_admin" ||
-    r === "vlc_lead" ||
-    r === "vlc_overview" ||
-    mealDesignation === "lead" ||
-    r === "meal_lead"
-  ) {
+  if (isSupervisorRole(role) || r === "coo" || r === "lead_admin" || r === "vlc_lead" || r === "vlc_overview" || mealDesignation === "lead" || r === "meal_lead") {
     addModuleById("departments");
     addModuleById("dept-performance");
   }

@@ -11,11 +11,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import {
-  isCallerSuperAdmin,
-  requireActiveStaffMiddleware,
-  type StaffAuthContext,
-} from "./server-guards";
+import { isCallerSuperAdmin, requireActiveStaffMiddleware, type StaffAuthContext } from "./server-guards";
 
 function canManageQrLocations(staff: StaffAuthContext): boolean {
   if (isCallerSuperAdmin(staff)) return true;

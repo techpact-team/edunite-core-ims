@@ -207,7 +207,10 @@ export function StaffScopeOfWorkTab() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Work Plans" description="Submit and track your work plans." />
+      <PageHeader
+        title="Work Plans"
+        description="Submit and track your work plans."
+      />
 
       {success && (
         <div className="rounded-lg border border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950/30 px-4 py-3 flex items-start gap-2">
@@ -249,7 +252,9 @@ export function StaffScopeOfWorkTab() {
         </div>
 
         {loading ? (
-          <p className="text-sm text-muted-foreground text-center py-4">Loading work plans...</p>
+          <p className="text-sm text-muted-foreground text-center py-4">
+            Loading work plans...
+          </p>
         ) : sowList.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-4">
             No work plans recorded yet.
@@ -413,7 +418,8 @@ export function StaffScopeOfWorkTab() {
               </SecondaryButton>
             )}
             <PrimaryButton type="submit" disabled={busy}>
-              <Send className="w-4 h-4" /> {editingId ? "Submit Revision" : "Submit Work Plan"}
+              <Send className="w-4 h-4" />{" "}
+              {editingId ? "Submit Revision" : "Submit Work Plan"}
             </PrimaryButton>
           </div>
         </form>

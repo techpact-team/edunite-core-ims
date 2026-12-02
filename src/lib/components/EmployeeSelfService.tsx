@@ -69,7 +69,7 @@ export function EmployeeSelfService() {
   const [grvCategory, setGrvCategory] = useState<
     "Grievance" | "Misconduct Allegation" | "Workplace Harassment" | "Health & Safety"
   >("Grievance");
-  const [grvDate, setGrvDate] = useState(todayIso);
+  const [grvDate, setGrvDate] = useState("2025-04-01");
   const [grvImplicated, setGrvImplicated] = useState("");
   const [grvSummary, setGrvSummary] = useState("");
   const [grvConflictCheck, setGrvConflictCheck] = useState(false);
@@ -78,7 +78,7 @@ export function EmployeeSelfService() {
   const [finAmount, setFinAmount] = useState(150);
   const [finPayee, setFinPayee] = useState(currentUser.name);
   const [finPurpose, setFinPurpose] = useState("");
-  const [finBudgetLine, setFinBudgetLine] = useState("");
+  const [finBudgetLine, setFinBudgetLine] = useState("EDU-301 Travel & Field Per Diem");
 
   const myDept = state.departments.find((d) => d.id === currentUser.departmentId);
   const mySupervisor = state.users.find((u) => u.id === currentUser.supervisorId);

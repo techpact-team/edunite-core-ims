@@ -60,17 +60,11 @@ export function CommentDrawer({
       setLocalComments(nextComments);
       setText("");
       if (task.assigned_to_staff_id) {
-        void import("../../staff-submission-notifications.functions")
-          .then(({ dispatchWorkflowNotificationFn }) =>
-            dispatchWorkflowNotificationFn({
-              data: {
-                recipients: [task.assigned_to_staff_id!],
-                type: "task_comment",
-                message: `${actorName} commented on task "${task.title.slice(0, 180)}".`,
-              },
-            }),
-          )
-          .catch(() => {});
+        void (supabase as any).from("emis_notifications").insert({
+          recipient_staff_id: task.assigned_to_staff_id,
+          notification_type: "task_comment",
+          message: `${actorName} commented on task "${task.title.slice(0, 180)}".`,
+        });
       }
       onSaved();
     } catch (e: any) {

@@ -145,8 +145,7 @@ export const activateInitialSuperAdminFn = createServerFn({ method: "POST" })
 
       // 3. Find or create staff record with the Super Admin's verified name
       const userMeta = (authUser.user?.user_metadata as any) || {};
-      const adminName =
-        userMeta.full_name || userMeta.name || userEmail.split("@")[0] || "Super Admin";
+      const adminName = userMeta.full_name || userMeta.name || userEmail.split("@")[0] || "Super Admin";
 
       const { data: staffMatch } = await admin
         .from("emis_staff")
@@ -290,11 +289,7 @@ export const repairSuperAdminPrivilegesFn = createServerFn({ method: "POST" })
 
       const staffId = bindRow.staff_id;
       const [{ data: staffRow }, { data: roleRow }, { data: grantRow }] = await Promise.all([
-        admin
-          .from("emis_staff")
-          .select("dashboard_key, status")
-          .eq("staff_id", staffId)
-          .maybeSingle(),
+        admin.from("emis_staff").select("dashboard_key, status").eq("staff_id", staffId).maybeSingle(),
         admin
           .from("emis_staff_role_assignments")
           .select("role_code, is_active")
