@@ -88,7 +88,9 @@ export function VlcLeaveRequests({
     try {
       const { data, error } = await (supabase as any)
         .from("emis_leave_requests")
-        .select("leave_id, category, start_date, end_date, status, employee_note, feedback, created_at")
+        .select(
+          "leave_id, category, start_date, end_date, status, employee_note, feedback, created_at",
+        )
         .eq("staff_id", staffId)
         .order("created_at", { ascending: false })
         .limit(30);
@@ -259,7 +261,10 @@ export function VlcLeaveRequests({
                         {h.end_date ? ` – ${fmtDate(h.end_date)}` : ""}
                       </p>
                     </div>
-                    <StatusBadge status={labelStatus(h.status)} className="text-[11px] !px-2 !py-0.5" />
+                    <StatusBadge
+                      status={labelStatus(h.status)}
+                      className="text-[11px] !px-2 !py-0.5"
+                    />
                   </div>
                   {h.feedback && (
                     <p className="text-xs text-muted-foreground mt-1.5 border-t border-border/40 pt-1.5">

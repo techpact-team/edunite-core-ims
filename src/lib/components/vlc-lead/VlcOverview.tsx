@@ -6,12 +6,7 @@
  * query shows an error, never a misleading zero.
  */
 import { useMemo } from "react";
-import {
-  StatCard,
-  SectionCard,
-  PrimaryButton,
-  EmptyState,
-} from "../ui-primitives";
+import { StatCard, SectionCard, PrimaryButton, EmptyState } from "../ui-primitives";
 import {
   Users,
   ListTodo,
@@ -159,7 +154,10 @@ export function VlcOverview({
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-foreground truncate">{t.title}</p>
                     <p className="text-xs text-muted-foreground">
-                      Due: {t.due_date ? new Date(t.due_date + "T00:00:00").toLocaleDateString("en-GB") : "—"}
+                      Due:{" "}
+                      {t.due_date
+                        ? new Date(t.due_date + "T00:00:00").toLocaleDateString("en-GB")
+                        : "—"}
                     </p>
                   </div>
                   <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300 shrink-0">

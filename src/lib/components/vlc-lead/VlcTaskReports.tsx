@@ -164,7 +164,9 @@ export function VlcTaskReports({
         },
       }).catch(() => {});
 
-      setMsg(`Report "${title.trim()}" submitted to ${selectedRoute?.recipient_name ?? "the recipient"}.`);
+      setMsg(
+        `Report "${title.trim()}" submitted to ${selectedRoute?.recipient_name ?? "the recipient"}.`,
+      );
       setTitle("");
       setPeriod("");
       setSummary("");
@@ -249,7 +251,11 @@ export function VlcTaskReports({
                   />
                 </Field>
               </div>
-              <Field label="Recipient" required hint="Authorized recipients from your reporting routes">
+              <Field
+                label="Recipient"
+                required
+                hint="Authorized recipients from your reporting routes"
+              >
                 <select
                   className={inputCls}
                   value={recipientId}

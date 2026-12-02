@@ -13,13 +13,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader, SecondaryButton } from "../ui-primitives";
 import { RefreshCw } from "lucide-react";
-import {
-  VLC_DEPT,
-  type VlcStaff,
-  type LeadTask,
-  mapStaffRow,
-  mapTaskRow,
-} from "./types";
+import { VLC_DEPT, type VlcStaff, type LeadTask, mapStaffRow, mapTaskRow } from "./types";
 
 export { VLC_DEPT, mapStaffRow, mapTaskRow };
 export type { VlcStaff, LeadTask };

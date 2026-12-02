@@ -184,11 +184,17 @@ export function VlcMyAttendance({
               <tbody>
                 {history.map((h) => (
                   <tr key={h.attendance_id} className="border-b border-border/60">
-                    <td className="py-2.5 pr-3 font-medium text-foreground">{fmtDate(h.attendance_date)}</td>
+                    <td className="py-2.5 pr-3 font-medium text-foreground">
+                      {fmtDate(h.attendance_date)}
+                    </td>
                     <td className="py-2.5 pr-3 text-muted-foreground">{h.time_in ?? "—"}</td>
                     <td className="py-2.5 pr-3 text-muted-foreground">{h.time_out ?? "—"}</td>
                     <td className="py-2.5 pr-3 text-muted-foreground">
-                      {h.record_type === "qr_signin" ? "QR Code" : h.record_type === "daily_signin" ? "Manual" : h.record_type}
+                      {h.record_type === "qr_signin"
+                        ? "QR Code"
+                        : h.record_type === "daily_signin"
+                          ? "Manual"
+                          : h.record_type}
                     </td>
                     <td className="py-2.5">
                       <StatusBadge status={h.status} className="text-[11px] !px-2 !py-0.5" />

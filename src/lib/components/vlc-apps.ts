@@ -15,13 +15,7 @@ import type { LauncherModule } from "./Navigation";
  * 5. Leave Requests  6. Task Reports  7. Policies
  */
 export type VlcViewId =
-  | "overview"
-  | "tasks"
-  | "attendance"
-  | "finance"
-  | "leave"
-  | "reports"
-  | "policies";
+  "overview" | "tasks" | "attendance" | "finance" | "leave" | "reports" | "policies";
 
 export const VLC_APPS: LauncherModule[] = [
   {

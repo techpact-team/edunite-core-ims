@@ -77,7 +77,9 @@ export function VlcFinanceRequests({ onNavigate }: { onNavigate: (v: VlcViewId) 
     try {
       const { data, error } = await (supabase as any)
         .from("emis_finance_requests")
-        .select("id, reference, title, amount, currency, purpose, status, feedback, created_at, requester_staff_id")
+        .select(
+          "id, reference, title, amount, currency, purpose, status, feedback, created_at, requester_staff_id",
+        )
         .eq("requester_staff_id", staffId)
         .order("created_at", { ascending: false })
         .limit(50);

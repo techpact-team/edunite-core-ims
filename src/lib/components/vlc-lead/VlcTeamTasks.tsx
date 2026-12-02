@@ -254,9 +254,7 @@ export function VlcTeamTasks({
                     </div>
                     <div className="p-2.5 space-y-2 flex-1">
                       {items.length === 0 ? (
-                        <p className="text-xs text-muted-foreground text-center py-6">
-                          No tasks
-                        </p>
+                        <p className="text-xs text-muted-foreground text-center py-6">No tasks</p>
                       ) : (
                         items.map((t) => (
                           <TaskMiniCard
@@ -317,13 +315,18 @@ export function VlcTeamTasks({
                                 {PRIORITY_STYLES[t.priority]?.label ?? t.priority}
                               </span>
                             </td>
-                            <td className={`py-2.5 pr-3 ${overdue ? "text-rose-600 font-semibold" : "text-muted-foreground"}`}>
+                            <td
+                              className={`py-2.5 pr-3 ${overdue ? "text-rose-600 font-semibold" : "text-muted-foreground"}`}
+                            >
                               {t.due_date
                                 ? new Date(t.due_date + "T00:00:00").toLocaleDateString("en-GB")
                                 : "—"}
                             </td>
                             <td className="py-2.5 pr-3">
-                              <StatusBadge status={col?.label ?? t.progression} className="text-[11px] !px-2 !py-0.5" />
+                              <StatusBadge
+                                status={col?.label ?? t.progression}
+                                className="text-[11px] !px-2 !py-0.5"
+                              />
                             </td>
                             <td className="py-2.5 text-right">
                               <button
@@ -414,7 +417,9 @@ function TaskMiniCard({
           {PRIORITY_STYLES[task.priority]?.label ?? task.priority}
         </span>
         {task.due_date && (
-          <span className={`text-[10px] ${overdue ? "text-rose-600 font-semibold" : "text-muted-foreground"}`}>
+          <span
+            className={`text-[10px] ${overdue ? "text-rose-600 font-semibold" : "text-muted-foreground"}`}
+          >
             {new Date(task.due_date + "T00:00:00").toLocaleDateString("en-GB")}
           </span>
         )}
