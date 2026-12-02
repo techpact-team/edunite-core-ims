@@ -385,9 +385,7 @@ export function visibleModules(
     addModuleById("dashboard");
     addModuleById("emis-workflows");
   }
-  if (r === "vlc_lead" || r === "vlc_overview") {
-    addModuleById("vlc-lead");
-  }
+  // VLC Lead dashboard intentionally emptied — no launcher module for VLC roles.
   if (r === "personal_assistant") {
     addModuleById("pa-dashboard");
   }
