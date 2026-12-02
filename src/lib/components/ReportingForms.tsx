@@ -202,11 +202,7 @@ export function SoWForm({
         />
       </div>
 
-      <AttachmentSection
-        attachments={attachments}
-        onChange={setAttachments}
-        folder="sow"
-      />
+      <AttachmentSection attachments={attachments} onChange={setAttachments} folder="sow" />
 
       <div className="flex gap-2 justify-end flex-wrap">
         <SecondaryButton onClick={onDone} disabled={busy}>
@@ -388,11 +384,7 @@ export function OprForm({
         ))}
       </div>
 
-      <AttachmentSection
-        attachments={attachments}
-        onChange={setAttachments}
-        folder="opr"
-      />
+      <AttachmentSection attachments={attachments} onChange={setAttachments} folder="opr" />
 
       <div className="flex gap-2 justify-end flex-wrap">
         <SecondaryButton onClick={onDone} disabled={busy}>

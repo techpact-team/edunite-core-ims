@@ -410,9 +410,7 @@ export function StaffLeaveTab() {
           <h3 className="text-sm font-bold text-foreground">Request History</h3>
         </div>
         {loading ? (
-          <p className="text-sm text-muted-foreground text-center py-4">
-            Loading your requests…
-          </p>
+          <p className="text-sm text-muted-foreground text-center py-4">Loading your requests…</p>
         ) : history.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-4">
             You haven't submitted any leave or HR requests yet.

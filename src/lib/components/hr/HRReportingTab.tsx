@@ -24,7 +24,10 @@ import {
   ShieldAlert,
   Users,
   Inbox,
+  Paperclip,
 } from "lucide-react";
+import { TaskDocumentUploader } from "../staff/TaskDocumentUploader";
+import { type TaskAttachment } from "../staff/use-task-attachments";
 import { supabase } from "@/integrations/supabase/client";
 import {
   SectionCard,
@@ -103,6 +106,7 @@ function ExecutiveReportForm({
   const [achievements, setAchievements] = useState(editing?.key_achievements ?? "");
   const [challenges, setChallenges] = useState(editing?.challenges ?? "");
   const [resourceNeeds, setResourceNeeds] = useState(editing?.resource_needs ?? "");
+  const [attachments, setAttachments] = useState<TaskAttachment[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
@@ -128,6 +132,14 @@ function ExecutiveReportForm({
     }
     setBusy(true);
     try {
+      const attachmentMeta = (attachments ?? []).map((a) => ({
+        id: a.id,
+        name: a.name,
+        mimeType: a.mimeType,
+        size: a.size,
+        storagePath: a.storagePath,
+        uploadedAt: a.uploadedAt,
+      }));
       if (editing && editing.status === "changes_requested") {
         await saveAction("exr.resubmit", {
           id: editing.id,
@@ -136,6 +148,7 @@ function ExecutiveReportForm({
           key_achievements: achievements,
           challenges,
           resource_needs: resourceNeeds,
+          attachments: attachmentMeta,
         });
       } else {
         await saveAction(submit ? "exr.submit" : "exr.draft", {
@@ -148,6 +161,7 @@ function ExecutiveReportForm({
           challenges,
           resource_needs: resourceNeeds,
           source_report_ids: [],
+          attachments: attachmentMeta,
         });
       }
       onDone();
@@ -230,6 +244,23 @@ function ExecutiveReportForm({
             />
           </div>
         ))}
+      </div>
+
+      {/* Supporting documents upload area */}
+      <div className="rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20 p-3 space-y-1.5">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-900 dark:text-emerald-300">
+          <Paperclip className="h-3 w-3" />
+          Supporting Documents
+        </div>
+        <p className="text-[11px] text-muted-foreground">
+          Attach any supporting document — any type up to 100 MB. Video is not allowed.
+        </p>
+        <TaskDocumentUploader
+          attachments={attachments}
+          onAttachmentsChange={setAttachments}
+          folder="hr-exec-report"
+          compact
+        />
       </div>
 
       <div className="flex gap-2 justify-end flex-wrap">

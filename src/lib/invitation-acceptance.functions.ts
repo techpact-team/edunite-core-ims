@@ -10,12 +10,10 @@ import { supabase } from "@/integrations/supabase/client";
  * to "accepted" and the binding's is_active flag is set to true — unlocking
  * every workflow feature gated on an active staff binding.
  */
-export const acceptMyInvitationFn = createServerFn({ method: "POST" }).handler(
-  async () => {
-    const { error } = await supabase.rpc("accept_my_invitation");
-    if (error) {
-      return { ok: false, error: error.message };
-    }
-    return { ok: true };
-  },
-);
+export const acceptMyInvitationFn = createServerFn({ method: "POST" }).handler(async () => {
+  const { error } = await supabase.rpc("accept_my_invitation");
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+  return { ok: true };
+});

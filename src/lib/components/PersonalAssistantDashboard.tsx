@@ -29,7 +29,10 @@ import {
   AlertTriangle,
   Clock,
   Network,
+  Paperclip,
 } from "lucide-react";
+import { TaskDocumentUploader } from "./staff/TaskDocumentUploader";
+import { type TaskAttachment } from "./staff/use-task-attachments";
 import {
   type LeadInbox,
   type OperationalReport,
@@ -191,6 +194,7 @@ function ExecutiveSummaryForm({
   const [achievements, setAchievements] = useState("");
   const [challenges, setChallenges] = useState("");
   const [needs, setNeeds] = useState("");
+  const [attachments, setAttachments] = useState<TaskAttachment[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [ok, setOk] = useState(false);
@@ -203,6 +207,14 @@ function ExecutiveSummaryForm({
     }
     setBusy(true);
     try {
+      const attachmentMeta = (attachments ?? []).map((a) => ({
+        id: a.id,
+        name: a.name,
+        mimeType: a.mimeType,
+        size: a.size,
+        storagePath: a.storagePath,
+        uploadedAt: a.uploadedAt,
+      }));
       await saveAction("exr.create", {
         title: title.trim(),
         period_label: period.trim() || "Consolidated update",
@@ -211,6 +223,7 @@ function ExecutiveSummaryForm({
         challenges: challenges.trim(),
         resource_needs: needs.trim(),
         source_report_ids: sourceReports.filter((r) => r.status === "reviewed").map((r) => r.id),
+        attachments: attachmentMeta,
       });
       setTitle("");
       setPeriod("");
@@ -218,6 +231,7 @@ function ExecutiveSummaryForm({
       setAchievements("");
       setChallenges("");
       setNeeds("");
+      setAttachments([]);
       setOk(true);
       onSubmitted();
       setTimeout(() => setOk(false), 3000);
@@ -301,6 +315,22 @@ function ExecutiveSummaryForm({
           <CheckCircle2 className="w-4 h-4" /> Submitted to the Executive Lead.
         </p>
       )}
+      {/* Supporting documents upload area */}
+      <div className="rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20 p-3 space-y-1.5">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-900 dark:text-emerald-300">
+          <Paperclip className="h-3 w-3" />
+          Supporting Documents
+        </div>
+        <p className="text-[11px] text-muted-foreground">
+          Attach any supporting document — any type up to 100 MB. Video is not allowed.
+        </p>
+        <TaskDocumentUploader
+          attachments={attachments}
+          onAttachmentsChange={setAttachments}
+          folder="pa-exec-summary"
+          compact
+        />
+      </div>
       <div className="flex justify-end">
         <PrimaryButton disabled={busy} onClick={submit}>
           <Send className="w-4 h-4" />
