@@ -1674,6 +1674,37 @@ export type Database = {
           },
         ]
       }
+      emis_messages: {
+        Row: {
+          body: string
+          conversation_id: string
+          created_at: string
+          id: string
+          read_at: string | null
+          recipient_staff_id: string
+          sender_staff_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          conversation_id: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          recipient_staff_id: string
+          sender_staff_id: string
+        }
+        Update: {
+          body?: string
+          conversation_id?: string
+          created_at?: string
+          id?: string
+          read_at?: string | null
+          recipient_staff_id?: string
+          sender_staff_id?: string
+        }
+        Relationships: []
+      }
       emis_notifications: {
         Row: {
           created_at: string
@@ -3175,6 +3206,10 @@ export type Database = {
         Returns: Json
       }
       emis_current_dashboard_key: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      emis_current_managed_department: {
         Args: Record<PropertyKey, never>
         Returns: string
       }

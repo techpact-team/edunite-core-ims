@@ -33,6 +33,7 @@ const STAFF_TABS: readonly StaffTab[] = [
   "my-tasks",
   "reports",
   "leave",
+  "messages",
 ];
 
 function readUrlRoute(): { app: string | null; section: StaffTab | null } {
