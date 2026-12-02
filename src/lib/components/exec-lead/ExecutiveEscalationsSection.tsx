@@ -14,13 +14,7 @@
 import { Target, ShieldAlert } from "lucide-react";
 import type { ExecutiveReport } from "../../types/reporting-framework";
 import { PrimaryButton } from "../ui-primitives";
-import {
-  Badge,
-  EmptyCard,
-  FilterBar,
-  SectionHeader,
-  type DeptRow,
-} from "./execHelpers";
+import { Badge, EmptyCard, FilterBar, SectionHeader, type DeptRow } from "./execHelpers";
 import { ExecutiveApprovalInbox } from "./ExecutiveApprovalInbox";
 
 export interface EscalationItem {
@@ -71,8 +65,8 @@ export function ExecutiveEscalationsSection({
               Departmental Escalations ({filteredEscalations.length})
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Departmental challenges awaiting executive direction; provide
-              feedback and track resolution.
+              Departmental challenges awaiting executive direction; provide feedback and track
+              resolution.
             </p>
           </div>
         </div>
@@ -111,8 +105,7 @@ export function ExecutiveEscalationsSection({
                   </div>
                   {esc.resourceNeeds && (
                     <p className="text-xs text-muted-foreground">
-                      <span className="font-semibold">Resource needs:</span>{" "}
-                      {esc.resourceNeeds}
+                      <span className="font-semibold">Resource needs:</span> {esc.resourceNeeds}
                     </p>
                   )}
                   <div className="flex items-center gap-2 text-xs">

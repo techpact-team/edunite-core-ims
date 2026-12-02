@@ -68,9 +68,10 @@ export function ExecutiveApprovalInbox() {
   const load = useCallback(async () => {
     try {
       setError(null);
-      const { data, error: rpcError } = (await (supabase.rpc as any)(
-        "emis_hr_workspace",
-      )) as { data: WorkspacePayload | null; error: any };
+      const { data, error: rpcError } = (await (supabase.rpc as any)("emis_hr_workspace")) as {
+        data: WorkspacePayload | null;
+        error: any;
+      };
       if (rpcError) throw rpcError;
       // Only requests formally routed to this Executive for a decision.
       const routed = (data?.leaves ?? []).filter(
@@ -134,8 +135,8 @@ export function ExecutiveApprovalInbox() {
               Executive Approval Inbox ({leaves.length})
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Leave requests formally routed by HR for your authorized decision.
-              Self-approval is rejected; only requests assigned to you appear.
+              Leave requests formally routed by HR for your authorized decision. Self-approval is
+              rejected; only requests assigned to you appear.
             </p>
           </div>
         </div>
