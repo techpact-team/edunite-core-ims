@@ -219,7 +219,10 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
         const [finRows, mealRows, deptRes, staffRes] = await Promise.all([
           listEmisRecords({ data: { recordType: "W05" } }).catch(() => []),
           listEmisRecords({ data: { recordType: "W06" } }).catch(() => []),
-          (supabase as any).from("emis_departments").select("code, name, description").order("name"),
+          (supabase as any)
+            .from("emis_departments")
+            .select("code, name, description")
+            .order("name"),
           (supabase as any)
             .from("emis_staff")
             .select("staff_id, full_name, position, department_code, email, status")

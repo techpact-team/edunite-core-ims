@@ -78,7 +78,9 @@ interface WorkRow {
 
 export function EMISWorkflowsDashboard({ onNavigate }: EMISWorkflowsDashboardProps) {
   const { currentUser } = useIMS();
-  const [activeTab, setActiveTab] = useState<"all" | "W01" | "W02" | "W04" | "W05" | "work" | "directory">("all");
+  const [activeTab, setActiveTab] = useState<
+    "all" | "W01" | "W02" | "W04" | "W05" | "work" | "directory"
+  >("all");
   const [deptFilter, setDeptFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
@@ -113,7 +115,9 @@ export function EMISWorkflowsDashboard({ onNavigate }: EMISWorkflowsDashboardPro
           .limit(50),
         (supabase as any)
           .from("emis_enterprise_requests")
-          .select("request_id, request_title, request_type, request_source, fulfilment_status, financial_status")
+          .select(
+            "request_id, request_title, request_type, request_source, fulfilment_status, financial_status",
+          )
           .order("created_at", { ascending: false })
           .limit(50),
         (supabase as any)
@@ -164,7 +168,9 @@ export function EMISWorkflowsDashboard({ onNavigate }: EMISWorkflowsDashboardPro
   }, [staffRows, deptFilter, searchQuery]);
 
   const filteredWork = useMemo(() => {
-    return workItems.filter((w) => (deptFilter === "all" ? true : w.department_code === deptFilter));
+    return workItems.filter((w) =>
+      deptFilter === "all" ? true : w.department_code === deptFilter,
+    );
   }, [workItems, deptFilter]);
 
   return (
@@ -189,19 +195,44 @@ export function EMISWorkflowsDashboard({ onNavigate }: EMISWorkflowsDashboardPro
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <button type="button" onClick={() => setActiveTab("W01")} className="text-left">
-          <StatCard label="Applications" value={applications.length} icon={GraduationCap} tone="review" />
+          <StatCard
+            label="Applications"
+            value={applications.length}
+            icon={GraduationCap}
+            tone="review"
+          />
         </button>
         <button type="button" onClick={() => setActiveTab("W02")} className="text-left">
-          <StatCard label="Programme Activities" value={activities.length} icon={CheckCircle2} tone="positive" />
+          <StatCard
+            label="Programme Activities"
+            value={activities.length}
+            icon={CheckCircle2}
+            tone="positive"
+          />
         </button>
         <button type="button" onClick={() => setActiveTab("W04")} className="text-left">
-          <StatCard label="Enterprise Orders" value={enterpriseOrders.length} icon={Package} tone="warning" />
+          <StatCard
+            label="Enterprise Orders"
+            value={enterpriseOrders.length}
+            icon={Package}
+            tone="warning"
+          />
         </button>
         <button type="button" onClick={() => setActiveTab("W05")} className="text-left">
-          <StatCard label="Financial Requests" value={financialRequests.length} icon={DollarSign} tone="info" />
+          <StatCard
+            label="Financial Requests"
+            value={financialRequests.length}
+            icon={DollarSign}
+            tone="info"
+          />
         </button>
         <button type="button" onClick={() => setActiveTab("work")} className="text-left">
-          <StatCard label="Work Items" value={workItems.length} icon={ClipboardList} tone="neutral" />
+          <StatCard
+            label="Work Items"
+            value={workItems.length}
+            icon={ClipboardList}
+            tone="neutral"
+          />
         </button>
       </div>
 
@@ -250,7 +281,9 @@ export function EMISWorkflowsDashboard({ onNavigate }: EMISWorkflowsDashboardPro
       {(activeTab === "all" || activeTab === "work") && (
         <section className="bg-card border border-border rounded-xl p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-foreground">Assigned & Departmental Work Items</h3>
+            <h3 className="text-sm font-bold text-foreground">
+              Assigned & Departmental Work Items
+            </h3>
             <span className="text-xs text-muted-foreground">{filteredWork.length} records</span>
           </div>
           {filteredWork.length === 0 ? (
@@ -312,8 +345,12 @@ export function EMISWorkflowsDashboard({ onNavigate }: EMISWorkflowsDashboardPro
                 <tbody className="divide-y divide-border/60">
                   {applications.map((app) => (
                     <tr key={app.application_id} className="hover:bg-muted/20">
-                      <td className="py-2.5 px-3 font-semibold text-foreground">{app.applicant_name}</td>
-                      <td className="py-2.5 px-3 text-muted-foreground">{app.application_summary || "—"}</td>
+                      <td className="py-2.5 px-3 font-semibold text-foreground">
+                        {app.applicant_name}
+                      </td>
+                      <td className="py-2.5 px-3 text-muted-foreground">
+                        {app.application_summary || "—"}
+                      </td>
                       <td className="py-2.5 px-3 text-right">
                         <StatusBadge status={app.status} />
                       </td>
@@ -389,7 +426,9 @@ export function EMISWorkflowsDashboard({ onNavigate }: EMISWorkflowsDashboardPro
                 <tbody className="divide-y divide-border/60">
                   {enterpriseOrders.map((order) => (
                     <tr key={order.request_id} className="hover:bg-muted/20">
-                      <td className="py-2.5 px-3 font-semibold text-foreground">{order.request_title}</td>
+                      <td className="py-2.5 px-3 font-semibold text-foreground">
+                        {order.request_title}
+                      </td>
                       <td className="py-2.5 px-3 text-muted-foreground">{order.request_source}</td>
                       <td className="py-2.5 px-3">
                         <StatusBadge status={order.fulfilment_status} />
@@ -411,7 +450,9 @@ export function EMISWorkflowsDashboard({ onNavigate }: EMISWorkflowsDashboardPro
         <section className="bg-card border border-border rounded-xl p-4 space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-foreground">Financial Requests</h3>
-            <span className="text-xs text-muted-foreground">{financialRequests.length} records</span>
+            <span className="text-xs text-muted-foreground">
+              {financialRequests.length} records
+            </span>
           </div>
           {financialRequests.length === 0 ? (
             <EmptyState message="No financial requests in your scope." />
@@ -480,7 +521,9 @@ export function EMISWorkflowsDashboard({ onNavigate }: EMISWorkflowsDashboardPro
                       {s.staff_id}
                     </span>
                     <span className="text-[11px] text-muted-foreground">
-                      {(s.department_code && deptMap.get(s.department_code)) || s.department_code || "Unassigned"}
+                      {(s.department_code && deptMap.get(s.department_code)) ||
+                        s.department_code ||
+                        "Unassigned"}
                     </span>
                   </div>
                   <p className="text-sm font-semibold text-foreground">{s.full_name}</p>

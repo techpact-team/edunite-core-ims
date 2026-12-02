@@ -142,11 +142,7 @@ export function ReportingHub() {
 
   return (
     <div className="space-y-5">
-      <PageHeader
-        title="Reporting"
-        description="Submit and track your reports."
-        icon={Network}
-      />
+      <PageHeader title="Reporting" description="Submit and track your reports." icon={Network} />
 
       <div className="flex gap-1 flex-wrap border-b border-border pb-0">
         {tabs.map(({ id, label, icon: Icon }) => (

@@ -215,53 +215,54 @@ async function audit(
 export const getEmisDepartmentsFn = createServerFn({ method: "GET" })
   .middleware([requireSuperAdminMiddleware])
   .handler(async () => {
-  const supabaseAdmin = await getAdmin();
-  if (!supabaseAdmin) return { ok: false, error: "Cloud backend not configured.", departments: [] };
+    const supabaseAdmin = await getAdmin();
+    if (!supabaseAdmin)
+      return { ok: false, error: "Cloud backend not configured.", departments: [] };
 
-  const { data: deptRows, error } = await supabaseAdmin
-    .from("emis_departments")
-    .select("*")
-    .order("name", { ascending: true });
+    const { data: deptRows, error } = await supabaseAdmin
+      .from("emis_departments")
+      .select("*")
+      .order("name", { ascending: true });
 
-  if (error) return { ok: false, error: error.message, departments: [] };
+    if (error) return { ok: false, error: error.message, departments: [] };
 
-  // Fetch staff count per department
-  const { data: staffRows } = await supabaseAdmin
-    .from("emis_staff")
-    .select("department_code, staff_id");
+    // Fetch staff count per department
+    const { data: staffRows } = await supabaseAdmin
+      .from("emis_staff")
+      .select("department_code, staff_id");
 
-  // Fetch active bindings
-  const { data: bindingRows } = await supabaseAdmin
-    .from("emis_staff_auth_bindings")
-    .select("staff_id, is_active")
-    .eq("is_active", true);
+    // Fetch active bindings
+    const { data: bindingRows } = await supabaseAdmin
+      .from("emis_staff_auth_bindings")
+      .select("staff_id, is_active")
+      .eq("is_active", true);
 
-  const activeStaffSet = new Set((bindingRows ?? []).map((b: any) => b.staff_id));
+    const activeStaffSet = new Set((bindingRows ?? []).map((b: any) => b.staff_id));
 
-  const countMap = new Map<string, { total: number; active: number }>();
-  for (const s of staffRows ?? []) {
-    if (!s.department_code) continue;
-    const current = countMap.get(s.department_code) ?? { total: 0, active: 0 };
-    current.total += 1;
-    if (activeStaffSet.has(s.staff_id)) current.active += 1;
-    countMap.set(s.department_code, current);
-  }
+    const countMap = new Map<string, { total: number; active: number }>();
+    for (const s of staffRows ?? []) {
+      if (!s.department_code) continue;
+      const current = countMap.get(s.department_code) ?? { total: 0, active: 0 };
+      current.total += 1;
+      if (activeStaffSet.has(s.staff_id)) current.active += 1;
+      countMap.set(s.department_code, current);
+    }
 
-  const departments: EmisDepartmentItem[] = (deptRows ?? []).map((d: any) => ({
-    code: d.code,
-    name: d.name,
-    description: d.description ?? "",
-    status: d.status,
-    leadStaffId: d.lead_staff_id ?? null,
-    effectiveDate: d.effective_date ?? null,
-    staffCount: countMap.get(d.code)?.total ?? 0,
-    activeStaffCount: countMap.get(d.code)?.active ?? 0,
-    createdAt: d.created_at,
-    updatedAt: d.updated_at,
-  }));
+    const departments: EmisDepartmentItem[] = (deptRows ?? []).map((d: any) => ({
+      code: d.code,
+      name: d.name,
+      description: d.description ?? "",
+      status: d.status,
+      leadStaffId: d.lead_staff_id ?? null,
+      effectiveDate: d.effective_date ?? null,
+      staffCount: countMap.get(d.code)?.total ?? 0,
+      activeStaffCount: countMap.get(d.code)?.active ?? 0,
+      createdAt: d.created_at,
+      updatedAt: d.updated_at,
+    }));
 
-  return { ok: true, departments };
-});
+    return { ok: true, departments };
+  });
 
 export const saveDepartmentFn = createServerFn({ method: "POST" })
   .middleware([requireSuperAdminMiddleware])

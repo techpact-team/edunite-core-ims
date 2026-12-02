@@ -18,10 +18,26 @@ export const Route = createFileRoute("/api/health-check")({
               JSON.stringify({
                 ok: false,
                 services: [
-                  { name: "Cloud PostgreSQL Database", status: "degraded", details: "Not configured" },
-                  { name: "Cloud Authentication & Sessions", status: "degraded", details: "Not configured" },
-                  { name: "Hostinger SMTP Email Gateway", status: "degraded", details: "Not configured" },
-                  { name: "Private Evidence File Storage", status: "degraded", details: "Not configured" },
+                  {
+                    name: "Cloud PostgreSQL Database",
+                    status: "degraded",
+                    details: "Not configured",
+                  },
+                  {
+                    name: "Cloud Authentication & Sessions",
+                    status: "degraded",
+                    details: "Not configured",
+                  },
+                  {
+                    name: "Hostinger SMTP Email Gateway",
+                    status: "degraded",
+                    details: "Not configured",
+                  },
+                  {
+                    name: "Private Evidence File Storage",
+                    status: "degraded",
+                    details: "Not configured",
+                  },
                 ],
               }),
               { status: 200, headers: { "content-type": "application/json" } },
@@ -30,7 +46,9 @@ export const Route = createFileRoute("/api/health-check")({
 
           const [dbRes, authRes, storageRes] = await Promise.all([
             supabaseAdmin.from("emis_staff").select("staff_id").limit(1),
-            supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 1 }).catch((e) => ({ error: e })),
+            supabaseAdmin.auth.admin
+              .listUsers({ page: 1, perPage: 1 })
+              .catch((e) => ({ error: e })),
             supabaseAdmin.storage.getBucket("emis-evidence").catch((e) => ({ error: e })),
           ]);
 
@@ -48,8 +66,8 @@ export const Route = createFileRoute("/api/health-check")({
 
           const mailConfigured = Boolean(
             process.env["MAIL_API_KEY"] ||
-              process.env["SMTP_HOST"] ||
-              process.env["RESEND_API_KEY"],
+            process.env["SMTP_HOST"] ||
+            process.env["RESEND_API_KEY"],
           );
           services.push({
             name: "Hostinger SMTP Email Gateway",

@@ -563,9 +563,7 @@ export function ExecutiveDepartmentDashboard({
                 Organization-Wide Operational Summary
               </h3>
             </div>
-            <p className="text-sm text-muted-foreground">
-              Department reports and progress.
-            </p>
+            <p className="text-sm text-muted-foreground">Department reports and progress.</p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-1">
               <MiniStat label="Configured Departments" value={departmentSummaries.length} />
               <MiniStat
@@ -659,7 +657,8 @@ export function ExecutiveDepartmentDashboard({
               },
               {
                 name: "Reviewed",
-                value: reports.filter((r) => r.status === "reviewed" || r.status === "closed").length,
+                value: reports.filter((r) => r.status === "reviewed" || r.status === "closed")
+                  .length,
                 color: "#008A65",
               },
               {

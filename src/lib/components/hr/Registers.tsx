@@ -350,16 +350,24 @@ export function HRRequestsPanel({ data, save }: PanelProps) {
                   onChange={(e) => setFeedbackMap((prev) => ({ ...prev, [r.id]: e.target.value }))}
                 />
                 <div className="flex flex-wrap gap-2">
-                  <PrimaryButton onClick={() => void save("hr_approve", { id: r.id, feedback: fb })}>
+                  <PrimaryButton
+                    onClick={() => void save("hr_approve", { id: r.id, feedback: fb })}
+                  >
                     Approve
                   </PrimaryButton>
-                  <SecondaryButton onClick={() => void save("hr_review", { id: r.id, feedback: fb })}>
+                  <SecondaryButton
+                    onClick={() => void save("hr_review", { id: r.id, feedback: fb })}
+                  >
                     Mark reviewed
                   </SecondaryButton>
-                  <SecondaryButton onClick={() => void save("hr_return", { id: r.id, feedback: fb })}>
+                  <SecondaryButton
+                    onClick={() => void save("hr_return", { id: r.id, feedback: fb })}
+                  >
                     Return
                   </SecondaryButton>
-                  <SecondaryButton onClick={() => void save("hr_reject", { id: r.id, feedback: fb })}>
+                  <SecondaryButton
+                    onClick={() => void save("hr_reject", { id: r.id, feedback: fb })}
+                  >
                     Decline
                   </SecondaryButton>
                 </div>

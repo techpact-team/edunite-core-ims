@@ -206,7 +206,7 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string, role: User
         return;
       }
 
-      const effectiveRole = (isSuperAdmin ? "system_admin" : dbRole ?? "employee") as UserRole;
+      const effectiveRole = (isSuperAdmin ? "system_admin" : (dbRole ?? "employee")) as UserRole;
       const metaName =
         typeof authUser.user_metadata?.["full_name"] === "string"
           ? authUser.user_metadata["full_name"].trim()
@@ -285,12 +285,11 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string, role: User
         );
       }
 
-      const routeHint =
-        isSuperAdmin
-          ? "system_admin"
-          : landOnHR
-            ? "hr-workspace"
-            : roleRes?.dashboardKey || effectiveRole;
+      const routeHint = isSuperAdmin
+        ? "system_admin"
+        : landOnHR
+          ? "hr-workspace"
+          : roleRes?.dashboardKey || effectiveRole;
       const tab = defaultTabForRole(routeHint);
       setResolved(tab);
       onResolved?.(tab, effectiveRole);
