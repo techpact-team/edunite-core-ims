@@ -55,11 +55,11 @@ export function PrivateMessaging() {
       if (active && binding?.staff_id) setStaffId(binding.staff_id as string);
 
       const { data: staff } = await supabase
-        .from("emis_staff_directory")
+        .from("emis_staff")
         .select("staff_id, full_name, department_code")
-        .eq("is_active", true)
+        .eq("status", "active")
         .order("full_name", { ascending: true });
-      if (active && staff) setDirectory(staff as StaffOption[]);
+      if (active && staff) setDirectory(staff as unknown as StaffOption[]);
     })();
     return () => {
       active = false;
@@ -131,8 +131,7 @@ export function PrivateMessaging() {
     if (!search.trim()) return true;
     const q = search.toLowerCase();
     return (
-      s.full_name.toLowerCase().includes(q) ||
-      (s.department_code || "").toLowerCase().includes(q)
+      s.full_name.toLowerCase().includes(q) || (s.department_code || "").toLowerCase().includes(q)
     );
   });
 
@@ -160,9 +159,7 @@ export function PrivateMessaging() {
           </div>
           <div className="space-y-1 max-h-[460px] overflow-y-auto">
             {filteredDir.length === 0 ? (
-              <p className="text-xs text-muted-foreground text-center py-4">
-                No colleagues found.
-              </p>
+              <p className="text-xs text-muted-foreground text-center py-4">No colleagues found.</p>
             ) : (
               filteredDir.slice(0, 60).map((s) => (
                 <button
@@ -190,9 +187,7 @@ export function PrivateMessaging() {
             <div className="flex-1 flex flex-col items-center justify-center text-center text-muted-foreground gap-2">
               <Lock className="w-8 h-8 opacity-40" />
               <p className="text-sm">Select a colleague to start a private conversation.</p>
-              <p className="text-[11px]">
-                Messages are visible only to participants.
-              </p>
+              <p className="text-[11px]">Messages are visible only to participants.</p>
             </div>
           ) : (
             <>

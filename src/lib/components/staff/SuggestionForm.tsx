@@ -61,8 +61,8 @@ export function SuggestionForm() {
         <h3 className="text-sm font-bold text-foreground">Anonymous Suggestion</h3>
       </div>
       <p className="text-xs text-muted-foreground">
-        Share an idea, concern, or improvement. When anonymous, your name and
-        account are not recorded or shown to reviewers.
+        Share an idea, concern, or improvement. When anonymous, your name and account are not
+        recorded or shown to reviewers.
       </p>
 
       <div>
