@@ -70,7 +70,8 @@ export const provisionUser = createServerFn({ method: "POST" })
     const hasLegacyAdminRole = (callerRoles ?? []).some(
       (r: { role: string }) => r.role === "system_admin" || r.role === "platform_admin",
     );
-    const isAdmin = hasLegacyAdminRole || isCallerSuperAdmin(await resolveCallerStaffContext(userId));
+    const isAdmin =
+      hasLegacyAdminRole || isCallerSuperAdmin(await resolveCallerStaffContext(userId));
     if (!isAdmin) {
       return {
         ok: false,
@@ -314,9 +315,11 @@ export const resolveMyRole = createServerFn({ method: "GET" })
     // state. Super Admins keep their elevated role; everyone else uses the
     // dashboard_key assigned to their staff record (defaulting to "employee").
     const dashboardKey = staff?.dashboard_key ?? "employee";
-    const assignedRole = isSuperAdmin ? "system_admin"
+    const assignedRole = isSuperAdmin
+      ? "system_admin"
       : ["system_admin", "super_admin", "platform_admin", "super-admin"].includes(dashboardKey)
-        ? "employee" : dashboardKey;
+        ? "employee"
+        : dashboardKey;
 
     return {
       role: assignedRole,

@@ -324,7 +324,9 @@ export const getSuperAdminStaffListFn = createServerFn({ method: "GET" })
         const metaName = ((userMeta.full_name || userMeta.name || "") as string).trim();
         const cleanMeta = metaName && !metaName.toLowerCase().includes("kumvana") ? metaName : null;
         fullName =
-          cleanMeta || (authUser?.email ? authUser.email.split("@")[0] : null) || "System Administrator";
+          cleanMeta ||
+          (authUser?.email ? authUser.email.split("@")[0] : null) ||
+          "System Administrator";
         // Auto-heal database row in background
         try {
           (supabaseAdmin as any)

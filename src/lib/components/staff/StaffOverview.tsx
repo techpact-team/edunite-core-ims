@@ -294,38 +294,38 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
 
         {/* Recent attendance */}
         <div className="rounded-xl border border-border bg-card p-4">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-semibold text-foreground">Recent Attendance</h3>
-          <button
-            onClick={() => onNavigate("attendance")}
-            className="text-xs font-medium text-brand hover:underline inline-flex items-center gap-1"
-          >
-            View all <ArrowRight className="w-3 h-3" />
-          </button>
-        </div>
-        {data.recentAttendance.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-3">
-            No attendance submitted yet.
-          </p>
-        ) : (
-          <div className="space-y-1.5">
-            {data.recentAttendance.map((a, i) => (
-              <div
-                key={i}
-                className="flex items-center justify-between py-1.5 border-b border-border/30 last:border-0"
-              >
-                <span className="text-sm text-foreground">
-                  {new Date(a.date).toLocaleDateString("en-GB", {
-                    timeZone: "Africa/Blantyre",
-                  })}
-                </span>
-                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">
-                  {a.status ? a.status.charAt(0).toUpperCase() + a.status.slice(1) : "Submitted"}
-                </span>
-              </div>
-            ))}
+          <div className="flex items-center justify-between mb-3">
+            <h3 className="text-sm font-semibold text-foreground">Recent Attendance</h3>
+            <button
+              onClick={() => onNavigate("attendance")}
+              className="text-xs font-medium text-brand hover:underline inline-flex items-center gap-1"
+            >
+              View all <ArrowRight className="w-3 h-3" />
+            </button>
           </div>
-        )}
+          {data.recentAttendance.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-3">
+              No attendance submitted yet.
+            </p>
+          ) : (
+            <div className="space-y-1.5">
+              {data.recentAttendance.map((a, i) => (
+                <div
+                  key={i}
+                  className="flex items-center justify-between py-1.5 border-b border-border/30 last:border-0"
+                >
+                  <span className="text-sm text-foreground">
+                    {new Date(a.date).toLocaleDateString("en-GB", {
+                      timeZone: "Africa/Blantyre",
+                    })}
+                  </span>
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">
+                    {a.status ? a.status.charAt(0).toUpperCase() + a.status.slice(1) : "Submitted"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

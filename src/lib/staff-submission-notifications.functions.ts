@@ -154,9 +154,13 @@ export const notifyFinanceUpdateFn = createServerFn({ method: "POST" })
           }
           const assignedRoles = staffRolesMap.get(s.staff_id) ?? [];
           const matchesRole = assignedRoles.some((rn) => targetRoles.includes(rn));
-          const matchesDash = Boolean(s.dashboard_key && targetDashboards.includes(s.dashboard_key));
+          const matchesDash = Boolean(
+            s.dashboard_key && targetDashboards.includes(s.dashboard_key),
+          );
           const matchesFinDept =
-            data.event === "submitted" && s.department_code === "FINANCE" && assignedRoles.length === 0;
+            data.event === "submitted" &&
+            s.department_code === "FINANCE" &&
+            assignedRoles.length === 0;
           if (matchesRole || matchesDash || matchesFinDept) {
             recipients.set(s.staff_id, routeMsg);
           }

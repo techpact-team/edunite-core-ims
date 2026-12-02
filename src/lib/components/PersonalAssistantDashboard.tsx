@@ -622,8 +622,8 @@ export function PersonalAssistantDashboard() {
                   <ClipboardList className="w-4 h-4" /> Reporting summary
                 </p>
                 <p>
-                  Department leads submit operational reports here to prepare executive briefings and
-                  track follow-up actions.
+                  Department leads submit operational reports here to prepare executive briefings
+                  and track follow-up actions.
                 </p>
               </div>
             </div>

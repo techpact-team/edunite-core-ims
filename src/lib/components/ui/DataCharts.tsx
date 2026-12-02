@@ -17,14 +17,7 @@ export interface ChartDatum {
   color?: string;
 }
 
-const DEFAULT_PALETTE = [
-  "#008A65",
-  "#2696C2",
-  "#EA751B",
-  "#BE3797",
-  "#6366F1",
-  "#E11D48",
-];
+const DEFAULT_PALETTE = ["#008A65", "#2696C2", "#EA751B", "#BE3797", "#6366F1", "#E11D48"];
 
 function EmptyChart({ message }: { message: string }) {
   return (
@@ -156,10 +149,7 @@ export function StatusPieChart({
             {data.map((item, idx) => {
               const color = item.color ?? DEFAULT_PALETTE[idx % DEFAULT_PALETTE.length];
               return (
-                <div
-                  key={item.name}
-                  className="flex items-center justify-between gap-2 text-xs"
-                >
+                <div key={item.name} className="flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2 min-w-0">
                     <span
                       className="w-2.5 h-2.5 rounded-full shrink-0"

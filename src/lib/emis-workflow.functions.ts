@@ -106,7 +106,10 @@ export const listEmisRecords = createServerFn({ method: "GET" })
     // Enforce record-level visibility: Finance / MEAL department records are
     // scoped to authorized roles or the creator/assignee.
     return allRows.filter((row) => {
-      if (row.created_by_staff_id === staff.staffId || row.current_assignee_staff_id === staff.staffId) {
+      if (
+        row.created_by_staff_id === staff.staffId ||
+        row.current_assignee_staff_id === staff.staffId
+      ) {
         return true;
       }
       if (row.record_type === "W05") return hasFinanceAccess(staff);
