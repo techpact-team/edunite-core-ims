@@ -1559,43 +1559,66 @@ export type Database = {
       }
       emis_leave_requests: {
         Row: {
+          approver: string | null
           attachments: NonNullable<Json>
           category: string
           client_request_id: string | null
           created_at: string
           employee_note: string
           end_date: string
+          feedback: string
           leave_id: string
+          reviewed_by: string | null
           staff_id: string | null
           start_date: string
           status: string
         }
         ComputedFields: never
         Insert: {
+          approver?: string | null
           attachments?: NonNullable<Json>
           category: string
           client_request_id?: string | null
           created_at?: string
           employee_note?: string
           end_date: string
+          feedback?: string
           leave_id?: string
+          reviewed_by?: string | null
           staff_id?: string | null
           start_date: string
           status?: string
         }
         Update: {
+          approver?: string | null
           attachments?: NonNullable<Json>
           category?: string
           client_request_id?: string | null
           created_at?: string
           employee_note?: string
           end_date?: string
+          feedback?: string
           leave_id?: string
+          reviewed_by?: string | null
           staff_id?: string | null
           start_date?: string
           status?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "emis_leave_requests_approver_fkey"
+            columns: ["approver"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_leave_requests_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
           {
             foreignKeyName: "emis_leave_requests_staff_id_fkey"
             columns: ["staff_id"]
