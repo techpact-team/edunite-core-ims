@@ -1256,6 +1256,82 @@ export type Database = {
           },
         ]
       }
+      emis_grievance_messages: {
+        Row: {
+          body: string
+          created_at: string
+          from_hr: boolean
+          grievance_id: string
+          id: string
+          sender_staff_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          from_hr?: boolean
+          grievance_id: string
+          id?: string
+          sender_staff_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          from_hr?: boolean
+          grievance_id?: string
+          id?: string
+          sender_staff_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_grievance_messages_grievance_id_fkey"
+            columns: ["grievance_id"]
+            isOneToOne: false
+            referencedRelation: "emis_grievances"
+            referencedColumns: ["grievance_id"]
+          },
+        ]
+      }
+      emis_grievances: {
+        Row: {
+          attachments: NonNullable<Json>
+          category: string
+          created_at: string
+          description: string
+          grievance_id: string
+          reference: string
+          staff_id: string
+          status: string
+          subject: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attachments?: NonNullable<Json>
+          category?: string
+          created_at?: string
+          description: string
+          grievance_id?: string
+          reference: string
+          staff_id: string
+          status?: string
+          subject: string
+          updated_at?: string
+        }
+        Update: {
+          attachments?: NonNullable<Json>
+          category?: string
+          created_at?: string
+          description?: string
+          grievance_id?: string
+          reference?: string
+          staff_id?: string
+          status?: string
+          subject?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       emis_hr_requests: {
         Row: {
           attachments: NonNullable<Json>
