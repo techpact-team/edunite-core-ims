@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useIMS } from "../ims-context";
 import { resolveMyRole } from "../auth-provisioning.functions";
 import { checkInitialSetupStatusFn } from "../superadmin-setup.functions";
+import { acceptMyInvitationFn } from "../invitation-acceptance.functions";
 import { createAuditLog } from "../actions/profile-actions";
 import { getInitialState, saveState, type IMSState } from "../ims-store";
 import type { UserRole } from "../ims-types";
@@ -133,8 +134,10 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string, role: User
   const navigate = useNavigate();
   const resolveMyRoleFn = useServerFn(resolveMyRole);
   const checkInitialSetupStatus = useServerFn(checkInitialSetupStatusFn);
+  const acceptMyInvitation = useServerFn(acceptMyInvitationFn);
   const loggedRef = useRef<string | null>(null);
   const lastAuthId = useRef<string | null>(null);
+  const acceptedInvitationRef = useRef<string | null>(null);
   const [, setResolved] = useState<string | null>(null);
 
   useEffect(() => {
@@ -152,6 +155,20 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string, role: User
 
       const email = (authUser.email ?? "").toLowerCase();
       lastAuthId.current = authUser.id;
+
+      // Mark this user's pending invitation as accepted (if any) and
+      // activate their staff auth binding so all workflow features gated
+      // on is_active become functional. Fire-and-forget — must not block
+      // the sign-in flow or error out the landing resolution.
+      if (acceptedInvitationRef.current !== authUser.id) {
+        acceptedInvitationRef.current = authUser.id;
+        try {
+          await acceptMyInvitation();
+        } catch {
+          // Non-fatal — invitation acceptance is best-effort on first
+          // sign-in; the user can still proceed with their normal role.
+        }
+      }
 
       // 1. Resolve the database-driven role, department and profile.
       //    This is the authoritative source for dashboard routing and

@@ -1,13 +1,19 @@
 /**
  * StaffLeaveTab — Leave Request Form + HR Request Form + history.
  * Routes to the existing HR review workflow. No fake balances.
+ *
+ * Both the Leave and HR Request forms include a Cloud Storage-backed
+ * document upload area so staff can attach supporting documents (e.g. a
+ * medical certificate for sick leave) alongside their request.
  */
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useIMS } from "../../ims-context";
 import { PageHeader, PrimaryButton } from "../ui-primitives";
-import { CalendarDays, Inbox, Send } from "lucide-react";
+import { CalendarDays, Inbox, Send, Paperclip } from "lucide-react";
 import { notifyStaffSubmissionFn } from "@/lib/staff-submission-notifications.functions";
+import { TaskDocumentUploader } from "./TaskDocumentUploader";
+import { TaskAttachment } from "./use-task-attachments";
 
 const LEAVE_TYPES = [
   "Annual Leave",
@@ -68,9 +74,13 @@ export function StaffLeaveTab() {
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [reason, setReason] = useState("");
+  const [leaveAttachments, setLeaveAttachments] = useState<TaskAttachment[]>([]);
+
   const [hrType, setHrType] = useState("General Enquiry");
   const [hrSubject, setHrSubject] = useState("");
   const [hrDesc, setHrDesc] = useState("");
+  const [hrAttachments, setHrAttachments] = useState<TaskAttachment[]>([]);
+
   const [history, setHistory] = useState<HistoryRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -161,6 +171,14 @@ export function StaffLeaveTab() {
     }
     setBusy(true);
     try {
+      const attachmentMeta = (leaveAttachments ?? []).map((a) => ({
+        id: a.id,
+        name: a.name,
+        mimeType: a.mimeType,
+        size: a.size,
+        storagePath: a.storagePath,
+        uploadedAt: a.uploadedAt,
+      }));
       const res = await supabase.from("emis_leave_requests").insert({
         category: leaveType,
         client_request_id: `leave-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
@@ -169,6 +187,7 @@ export function StaffLeaveTab() {
         employee_note: reason.trim(),
         status: "submitted",
         staff_id: staffId ?? "",
+        attachments: attachmentMeta,
       });
       if (res.error) {
         setErr("Your leave request couldn't be submitted. Please try again.");
@@ -177,6 +196,7 @@ export function StaffLeaveTab() {
         setStartDate("");
         setEndDate("");
         setReason("");
+        setLeaveAttachments([]);
         void loadHistory();
         void notifyStaffSubmissionFn({
           data: {
@@ -202,12 +222,21 @@ export function StaffLeaveTab() {
     }
     setBusy(true);
     try {
+      const attachmentMeta = (hrAttachments ?? []).map((a) => ({
+        id: a.id,
+        name: a.name,
+        mimeType: a.mimeType,
+        size: a.size,
+        storagePath: a.storagePath,
+        uploadedAt: a.uploadedAt,
+      }));
       const res = await supabase.from("emis_hr_requests").insert({
         staff_id: staffId ?? "",
         request_type: hrType,
         subject: hrSubject.trim(),
         description: hrDesc.trim(),
         status: "pending",
+        attachments: attachmentMeta,
       });
       if (res.error) {
         setErr("Your request couldn't be submitted. Please try again.");
@@ -215,6 +244,7 @@ export function StaffLeaveTab() {
         setMsg("Your HR request has been submitted.");
         setHrSubject("");
         setHrDesc("");
+        setHrAttachments([]);
         void loadHistory();
         void notifyStaffSubmissionFn({
           data: {
@@ -298,6 +328,23 @@ export function StaffLeaveTab() {
               placeholder="Briefly explain the reason for your leave"
             />
           </div>
+          {/* Supporting documents (e.g. medical certificate) */}
+          <div className="rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20 p-3 space-y-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-900 dark:text-emerald-300">
+              <Paperclip className="h-3 w-3" />
+              Supporting Documents
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              Attach a supporting document (e.g. a medical certificate). Any type up to 100 MB; no
+              video.
+            </p>
+            <TaskDocumentUploader
+              attachments={leaveAttachments}
+              onAttachmentsChange={setLeaveAttachments}
+              folder="leave-request"
+              compact
+            />
+          </div>
           <PrimaryButton onClick={submitLeave} disabled={busy}>
             <Send className="w-4 h-4" /> {busy ? "Submitting…" : "Submit Leave Request"}
           </PrimaryButton>
@@ -334,6 +381,22 @@ export function StaffLeaveTab() {
               placeholder="Describe your request"
             />
           </div>
+          {/* Supporting documents */}
+          <div className="rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20 p-3 space-y-1.5">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-900 dark:text-emerald-300">
+              <Paperclip className="h-3 w-3" />
+              Supporting Documents
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              Attach any supporting document — any type up to 100 MB; no video.
+            </p>
+            <TaskDocumentUploader
+              attachments={hrAttachments}
+              onAttachmentsChange={setHrAttachments}
+              folder="hr-request"
+              compact
+            />
+          </div>
           <PrimaryButton onClick={submitHr} disabled={busy}>
             <Send className="w-4 h-4" /> {busy ? "Submitting…" : "Submit HR Request"}
           </PrimaryButton>
@@ -347,7 +410,9 @@ export function StaffLeaveTab() {
           <h3 className="text-sm font-bold text-foreground">Request History</h3>
         </div>
         {loading ? (
-          <p className="text-sm text-muted-foreground text-center py-4">Loading your requests…</p>
+          <p className="text-sm text-muted-foreground text-center py-4">
+            Loading your requests…
+          </p>
         ) : history.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-4">
             You haven't submitted any leave or HR requests yet.

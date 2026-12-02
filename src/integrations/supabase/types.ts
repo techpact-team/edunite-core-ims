@@ -1059,6 +1059,7 @@ export type Database = {
       }
       emis_executive_reports: {
         Row: {
+          attachments: NonNullable<Json>
           author_staff_id: string
           challenges: string
           created_at: string
@@ -1080,6 +1081,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attachments?: NonNullable<Json>
           author_staff_id: string
           challenges?: string
           created_at?: string
@@ -1100,6 +1102,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          attachments?: NonNullable<Json>
           author_staff_id?: string
           challenges?: string
           created_at?: string
@@ -1255,6 +1258,7 @@ export type Database = {
       }
       emis_hr_requests: {
         Row: {
+          attachments: NonNullable<Json>
           created_at: string
           description: string
           feedback: string
@@ -1269,6 +1273,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attachments?: NonNullable<Json>
           created_at?: string
           description: string
           feedback?: string
@@ -1282,6 +1287,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          attachments?: NonNullable<Json>
           created_at?: string
           description?: string
           feedback?: string
@@ -1306,6 +1312,7 @@ export type Database = {
       }
       emis_invitations: {
         Row: {
+          accepted_at: string | null
           activation_status: string
           created_at: string
           delivery_error: string | null
@@ -1322,6 +1329,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          accepted_at?: string | null
           activation_status?: string
           created_at?: string
           delivery_error?: string | null
@@ -1337,6 +1345,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          accepted_at?: string | null
           activation_status?: string
           created_at?: string
           delivery_error?: string | null
@@ -1550,6 +1559,7 @@ export type Database = {
       }
       emis_leave_requests: {
         Row: {
+          attachments: NonNullable<Json>
           category: string
           client_request_id: string | null
           created_at: string
@@ -1562,6 +1572,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attachments?: NonNullable<Json>
           category: string
           client_request_id?: string | null
           created_at?: string
@@ -1573,6 +1584,7 @@ export type Database = {
           status?: string
         }
         Update: {
+          attachments?: NonNullable<Json>
           category?: string
           client_request_id?: string | null
           created_at?: string
@@ -1688,6 +1700,7 @@ export type Database = {
       emis_operational_reports: {
         Row: {
           achievements: string
+          attachments: NonNullable<Json>
           author_staff_id: string
           challenges: string
           created_at: string
@@ -1710,6 +1723,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           achievements?: string
+          attachments?: NonNullable<Json>
           author_staff_id: string
           challenges?: string
           created_at?: string
@@ -1731,6 +1745,7 @@ export type Database = {
         }
         Update: {
           achievements?: string
+          attachments?: NonNullable<Json>
           author_staff_id?: string
           challenges?: string
           created_at?: string
@@ -2259,6 +2274,7 @@ export type Database = {
       }
       emis_scope_of_work: {
         Row: {
+          attachments: NonNullable<Json>
           created_at: string
           deliverables: string
           department_code: string | null
@@ -2278,6 +2294,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attachments?: NonNullable<Json>
           created_at?: string
           deliverables?: string
           department_code?: string | null
@@ -2296,6 +2313,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          attachments?: NonNullable<Json>
           created_at?: string
           deliverables?: string
           department_code?: string | null
@@ -3012,6 +3030,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_my_invitation: { Args: Record<PropertyKey, never>; Returns: Json }
       emis_admin_reporting_relationships: {
         Args: Record<PropertyKey, never>
         Returns: Json

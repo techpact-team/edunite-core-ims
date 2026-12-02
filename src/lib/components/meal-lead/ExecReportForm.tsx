@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { Send } from "lucide-react";
+import { Send, Paperclip } from "lucide-react";
 import { PrimaryButton, SecondaryButton } from "../ui-primitives";
 import { type ExecutiveReport, type ReportingWorkspace } from "../../types/reporting-framework";
 import { errorMsg, saveAction } from "./MealLeadHelpers";
+import { TaskDocumentUploader } from "../staff/TaskDocumentUploader";
+import { type TaskAttachment } from "../staff/use-task-attachments";
 
 export function ExecReportForm({
   workspace,
@@ -25,6 +27,7 @@ export function ExecReportForm({
   const [achievements, setAchievements] = useState(editing?.key_achievements ?? "");
   const [challenges, setChallenges] = useState(editing?.challenges ?? "");
   const [resourceNeeds, setResourceNeeds] = useState(editing?.resource_needs ?? "");
+  const [attachments, setAttachments] = useState<TaskAttachment[]>([]);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
@@ -50,6 +53,14 @@ export function ExecReportForm({
     }
     setBusy(true);
     try {
+      const attachmentMeta = (attachments ?? []).map((a) => ({
+        id: a.id,
+        name: a.name,
+        mimeType: a.mimeType,
+        size: a.size,
+        storagePath: a.storagePath,
+        uploadedAt: a.uploadedAt,
+      }));
       if (editing && editing.status === "changes_requested") {
         await saveAction("exr.resubmit", {
           id: editing.id,
@@ -58,6 +69,7 @@ export function ExecReportForm({
           key_achievements: achievements,
           challenges,
           resource_needs: resourceNeeds,
+          attachments: attachmentMeta,
         });
       } else {
         await saveAction(submit ? "exr.submit" : "exr.draft", {
@@ -70,6 +82,7 @@ export function ExecReportForm({
           challenges,
           resource_needs: resourceNeeds,
           source_report_ids: [],
+          attachments: attachmentMeta,
         });
       }
       onDone();
@@ -166,6 +179,23 @@ export function ExecReportForm({
           className="w-full border border-input rounded-lg px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-ring resize-none"
           value={resourceNeeds}
           onChange={(e) => setResourceNeeds(e.target.value)}
+        />
+      </div>
+
+      {/* Supporting documents upload area */}
+      <div className="rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20 p-3 space-y-1.5">
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-900 dark:text-emerald-300">
+          <Paperclip className="h-3 w-3" />
+          Supporting Documents
+        </div>
+        <p className="text-[11px] text-muted-foreground">
+          Attach any supporting document — any type up to 100 MB. Video is not allowed.
+        </p>
+        <TaskDocumentUploader
+          attachments={attachments}
+          onAttachmentsChange={setAttachments}
+          folder="exec-report"
+          compact
         />
       </div>
 
