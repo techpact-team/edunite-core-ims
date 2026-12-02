@@ -173,7 +173,10 @@ export const hrGrievanceReplyFn = createServerFn({ method: "POST" })
     const nextStatus = g.status === "submitted" ? "under_review" : g.status;
     await supabaseAdmin
       .from("emis_grievances")
-      .update({ status: nextStatus === "under_review" ? "awaiting_employee" : nextStatus, updated_at: new Date().toISOString() })
+      .update({
+        status: nextStatus === "under_review" ? "awaiting_employee" : nextStatus,
+        updated_at: new Date().toISOString(),
+      })
       .eq("grievance_id", data.grievanceId);
 
     // Notify the employee (never HR about their own reply).

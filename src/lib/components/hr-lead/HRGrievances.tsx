@@ -7,19 +7,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
-import {
-  Send,
-  CheckCircle2,
-  AlertCircle,
-  Paperclip,
-} from "lucide-react";
-import {
-  SubTabs,
-  PrimaryButton,
-  SecondaryButton,
-  StatusBadge,
-  EmptyState,
-} from "../ui-primitives";
+import { Send, CheckCircle2, AlertCircle, Paperclip } from "lucide-react";
+import { SubTabs, PrimaryButton, SecondaryButton, StatusBadge, EmptyState } from "../ui-primitives";
 import { hrGrievanceReplyFn, resolveGrievanceFn } from "@/lib/hr-dashboard.functions";
 import type { HRWorkspaceData, HRGrievanceRow, HRGrievanceMessageRow } from "./hrShared";
 import { fmtDate, fmtDateTime, inputCls, labelCls, HRHeader } from "./hrShared";
@@ -82,7 +71,11 @@ export function HRGrievances({
       <GrievanceDetail
         grievance={selected}
         data={data}
-        onBack={() => { setSelected(null); void loadGrievances(); onRefresh(); }}
+        onBack={() => {
+          setSelected(null);
+          void loadGrievances();
+          onRefresh();
+        }}
       />
     );
   }
@@ -101,7 +94,10 @@ export function HRGrievances({
       <HRHeader
         title="Staff Grievances"
         description="Confidential workplace concerns from staff. Reply, resolve, or close."
-        onRefresh={() => { void loadGrievances(); onRefresh(); }}
+        onRefresh={() => {
+          void loadGrievances();
+          onRefresh();
+        }}
         refreshing={loading}
       />
       {error && (
@@ -126,12 +122,18 @@ export function HRGrievances({
             </thead>
             <tbody className="divide-y divide-border">
               {filtered.map((g) => (
-                <tr key={g.grievance_id} onClick={() => setSelected(g)} className="cursor-pointer hover:bg-muted/30">
+                <tr
+                  key={g.grievance_id}
+                  onClick={() => setSelected(g)}
+                  className="cursor-pointer hover:bg-muted/30"
+                >
                   <td className="px-4 py-3 font-mono text-xs text-primary">{g.reference}</td>
                   <td className="px-4 py-3 font-medium text-foreground">{g.subject}</td>
                   <td className="px-4 py-3">{staffName(g.staff_id)}</td>
                   <td className="px-4 py-3 text-muted-foreground">{fmtDate(g.created_at)}</td>
-                  <td className="px-4 py-3"><StatusBadge status={g.status.replace(/_/g, " ")} /></td>
+                  <td className="px-4 py-3">
+                    <StatusBadge status={g.status.replace(/_/g, " ")} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -171,27 +173,38 @@ function GrievanceDetail({
     setL(false);
   }, [grievance.grievance_id]);
 
-  useEffect(() => { void loadMessages(); }, [loadMessages]);
+  useEffect(() => {
+    void loadMessages();
+  }, [loadMessages]);
 
   const staffName = (id: string) => data.staff.find((s) => s.staff_id === id)?.full_name ?? id;
 
   const sendReply = async () => {
-    setErr(null); setMsg(null);
-    if (!body.trim()) { setErr("Write a message first."); return; }
+    setErr(null);
+    setMsg(null);
+    if (!body.trim()) {
+      setErr("Write a message first.");
+      return;
+    }
     setBusy(true);
     try {
-      const res = await reply({ data: { grievanceId: grievance.grievance_id, body, fromHr: true } });
+      const res = await reply({
+        data: { grievanceId: grievance.grievance_id, body, fromHr: true },
+      });
       if (!res.ok) throw new Error(res.error);
       setBody("");
       setMsg("Reply sent. The staff member has been notified.");
       void loadMessages();
     } catch (e: any) {
       setErr(e?.message ?? "Could not send the reply.");
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   };
 
   const changeStatus = async (status: "resolved" | "closed" | "under_review") => {
-    setErr(null); setMsg(null);
+    setErr(null);
+    setMsg(null);
     setBusy(true);
     try {
       const res = await resolve({ data: { grievanceId: grievance.grievance_id, status } });
@@ -199,21 +212,37 @@ function GrievanceDetail({
       setMsg(`Grievance marked ${status.replace(/_/g, " ")}.`);
     } catch (e: any) {
       setErr(e?.message ?? "Could not update the status.");
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   };
 
   const isOpen = grievance.status !== "resolved" && grievance.status !== "closed";
 
   return (
     <div className="space-y-4">
-      <button onClick={onBack} className="text-sm text-muted-foreground hover:text-foreground">← Back to grievances</button>
-      <HRHeader title={grievance.subject} description={`Reference ${grievance.reference} · from ${staffName(grievance.staff_id)}`} />
+      <button onClick={onBack} className="text-sm text-muted-foreground hover:text-foreground">
+        ← Back to grievances
+      </button>
+      <HRHeader
+        title={grievance.subject}
+        description={`Reference ${grievance.reference} · from ${staffName(grievance.staff_id)}`}
+      />
 
       <div className="grid lg:grid-cols-3 gap-4">
         <div className="lg:col-span-1 bg-card border border-border rounded-xl p-4 space-y-3">
-          <div><p className={labelCls}>Category</p><p className="text-sm text-foreground">{grievance.category}</p></div>
-          <div><p className={labelCls}>Submitted</p><p className="text-sm text-foreground">{fmtDate(grievance.created_at)}</p></div>
-          <div><p className={labelCls}>Status</p><StatusBadge status={grievance.status.replace(/_/g, " ")} /></div>
+          <div>
+            <p className={labelCls}>Category</p>
+            <p className="text-sm text-foreground">{grievance.category}</p>
+          </div>
+          <div>
+            <p className={labelCls}>Submitted</p>
+            <p className="text-sm text-foreground">{fmtDate(grievance.created_at)}</p>
+          </div>
+          <div>
+            <p className={labelCls}>Status</p>
+            <StatusBadge status={grievance.status.replace(/_/g, " ")} />
+          </div>
           <div>
             <p className={labelCls}>Description</p>
             <p className="text-sm text-foreground whitespace-pre-wrap">{grievance.description}</p>
@@ -223,41 +252,79 @@ function GrievanceDetail({
             {(grievance.attachments ?? []).length > 0 ? (
               <ul className="text-sm space-y-1">
                 {(grievance.attachments ?? []).map((a: any, i: number) => (
-                  <li key={i} className="flex items-center gap-1.5 text-foreground"><Paperclip className="w-3.5 h-3.5 text-muted-foreground" />{a.name ?? a.filename ?? "document"}</li>
+                  <li key={i} className="flex items-center gap-1.5 text-foreground">
+                    <Paperclip className="w-3.5 h-3.5 text-muted-foreground" />
+                    {a.name ?? a.filename ?? "document"}
+                  </li>
                 ))}
               </ul>
-            ) : <p className="text-sm text-muted-foreground">None.</p>}
+            ) : (
+              <p className="text-sm text-muted-foreground">None.</p>
+            )}
           </div>
           {isOpen && (
             <div className="flex flex-col gap-2 pt-2 border-t border-border">
-              <SecondaryButton onClick={() => changeStatus("under_review")} disabled={busy}>Request Clarification</SecondaryButton>
-              <SecondaryButton onClick={() => changeStatus("resolved")} disabled={busy}>Mark Resolved</SecondaryButton>
-              <SecondaryButton onClick={() => changeStatus("closed")} disabled={busy}>Close Grievance</SecondaryButton>
+              <SecondaryButton onClick={() => changeStatus("under_review")} disabled={busy}>
+                Request Clarification
+              </SecondaryButton>
+              <SecondaryButton onClick={() => changeStatus("resolved")} disabled={busy}>
+                Mark Resolved
+              </SecondaryButton>
+              <SecondaryButton onClick={() => changeStatus("closed")} disabled={busy}>
+                Close Grievance
+              </SecondaryButton>
             </div>
           )}
         </div>
 
         <div className="lg:col-span-2 bg-card border border-border rounded-xl p-4 flex flex-col">
           <h3 className="text-sm font-bold text-foreground mb-3">Conversation</h3>
-          {err && <p className="text-sm text-destructive flex items-start gap-1.5 mb-2"><AlertCircle className="w-4 h-4 mt-0.5" />{err}</p>}
-          {msg && <p className="text-sm text-emerald-700 dark:text-emerald-400 flex items-start gap-1.5 mb-2"><CheckCircle2 className="w-4 h-4 mt-0.5" />{msg}</p>}
+          {err && (
+            <p className="text-sm text-destructive flex items-start gap-1.5 mb-2">
+              <AlertCircle className="w-4 h-4 mt-0.5" />
+              {err}
+            </p>
+          )}
+          {msg && (
+            <p className="text-sm text-emerald-700 dark:text-emerald-400 flex items-start gap-1.5 mb-2">
+              <CheckCircle2 className="w-4 h-4 mt-0.5" />
+              {msg}
+            </p>
+          )}
           <div className="flex-1 overflow-y-auto space-y-2 max-h-[400px] pr-1">
-            {loading ? <p className="text-sm text-muted-foreground text-center py-4">Loading…</p> :
-             messages.length === 0 ? <p className="text-sm text-muted-foreground text-center py-4">No messages yet.</p> :
-             messages.map((m) => {
-               const mine = m.from_hr;
-               return (
-                 <div key={m.id} className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${mine ? "bg-primary text-primary-foreground ml-auto" : "bg-muted text-foreground"}`}>
-                   <p className="whitespace-pre-wrap">{m.body}</p>
-                   <p className="text-[10px] opacity-70 mt-1">{fmtDateTime(m.created_at)}</p>
-                 </div>
-               );
-             })}
+            {loading ? (
+              <p className="text-sm text-muted-foreground text-center py-4">Loading…</p>
+            ) : messages.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">No messages yet.</p>
+            ) : (
+              messages.map((m) => {
+                const mine = m.from_hr;
+                return (
+                  <div
+                    key={m.id}
+                    className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${mine ? "bg-primary text-primary-foreground ml-auto" : "bg-muted text-foreground"}`}
+                  >
+                    <p className="whitespace-pre-wrap">{m.body}</p>
+                    <p className="text-[10px] opacity-70 mt-1">{fmtDateTime(m.created_at)}</p>
+                  </div>
+                );
+              })
+            )}
           </div>
           {isOpen && (
             <div className="border-t border-border pt-3 mt-3 flex gap-2">
-              <input className={inputCls + " flex-1"} value={body} onChange={(e) => setBody(e.target.value)} placeholder="Write a reply…" onKeyDown={(e) => { if (e.key === "Enter" && !busy) void sendReply(); }} />
-              <PrimaryButton onClick={sendReply} disabled={busy}><Send className="w-4 h-4" /> Send</PrimaryButton>
+              <input
+                className={inputCls + " flex-1"}
+                value={body}
+                onChange={(e) => setBody(e.target.value)}
+                placeholder="Write a reply…"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !busy) void sendReply();
+                }}
+              />
+              <PrimaryButton onClick={sendReply} disabled={busy}>
+                <Send className="w-4 h-4" /> Send
+              </PrimaryButton>
             </div>
           )}
         </div>

@@ -3,7 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { IMSProvider, useIMS } from "../ims-context";
 import { IMSNavbar } from "./Navigation";
 import { EmployeeSelfService } from "./EmployeeSelfService";
-import { HRWorkspace } from "./HRWorkspace";
+import { HRLeadDashboard } from "./hr-lead/HRLeadDashboard";
+import { hrViewFromTab, hrTabFromView } from "./hr-apps";
 import type { UserRole } from "../ims-types";
 import { FinanceDashboard } from "./FinanceDashboard";
 import { MEALModule } from "./MEALModule";
@@ -322,7 +323,12 @@ function ShellWithAuth() {
               <StaffDashboard activeSection={staffSection} onSectionChange={setStaffSection} />
             )}
             {effectiveTab === "policies" && <GovernanceAndReports view="policies" />}
-            {isHrTab && <HRWorkspace />}
+            {isHrTab && (
+              <HRLeadDashboard
+                activeSection={hrViewFromTab(effectiveTab)}
+                onSectionChange={(v) => setActiveTab(hrTabFromView(v))}
+              />
+            )}
             {isFinanceTab && (
               <FinanceDashboard
                 selectedEntity={selectedEntity}

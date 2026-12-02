@@ -5,13 +5,7 @@
  * emis_messages, emis_grievances).
  */
 import { supabase } from "@/integrations/supabase/client";
-import {
-  PageHeader,
-  StatCard,
-  SecondaryButton,
-  StatusBadge,
-  EmptyState,
-} from "../ui-primitives";
+import { PageHeader, StatCard, SecondaryButton, StatusBadge, EmptyState } from "../ui-primitives";
 import { RefreshCw } from "lucide-react";
 
 export interface HRStaffRow {
@@ -112,7 +106,8 @@ export interface HRWorkspaceData {
 export const inputCls =
   "w-full text-sm p-2.5 rounded-lg border border-input bg-background text-foreground focus:ring-2 focus:ring-primary focus:border-transparent focus:outline-none";
 
-export const labelCls = "block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1";
+export const labelCls =
+  "block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1";
 
 export function todayISO() {
   return new Date().toISOString().slice(0, 10);
@@ -125,7 +120,11 @@ export function monthISO() {
 export function fmtDate(d: string | null): string {
   if (!d) return "—";
   try {
-    return new Date(d).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    return new Date(d).toLocaleDateString(undefined, {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
   } catch {
     return d;
   }
@@ -141,7 +140,8 @@ export function fmtDateTime(d: string | null): string {
 }
 
 export function errorMsg(e: unknown): string {
-  if (e && typeof e === "object" && "message" in e) return String((e as { message: string }).message);
+  if (e && typeof e === "object" && "message" in e)
+    return String((e as { message: string }).message);
   return "An error occurred while loading data.";
 }
 
@@ -164,15 +164,40 @@ export async function resolveStaffId(): Promise<string | null> {
  * failure surfaces as an error rather than a misleading zero.
  */
 export async function loadHRWorkspace(): Promise<HRWorkspaceData> {
-  const [staffRes, deptRes, attRes, leaveRes, hrReqRes, formsRes, responsesRes] = await Promise.all([
-    supabase.from("emis_staff").select("staff_id, full_name, position, department_code, department_name, email, status").eq("status", "active").order("full_name"),
-    supabase.from("emis_departments").select("code, name, lead_staff_id, status").eq("status", "active").order("name"),
-    supabase.from("emis_attendance_records").select("*").order("attendance_date", { ascending: false }).limit(500),
-    supabase.from("emis_leave_requests").select("*").order("created_at", { ascending: false }).limit(300),
-    supabase.from("emis_hr_requests").select("id, request_type, subject, status, feedback, created_at, staff_id").order("created_at", { ascending: false }).limit(300),
-    (supabase as any).from("emis_hr.forms").select("*").order("created_at", { ascending: false }),
-    (supabase as any).from("emis_hr.responses").select("*").order("created_at", { ascending: false }),
-  ]);
+  const [staffRes, deptRes, attRes, leaveRes, hrReqRes, formsRes, responsesRes] = await Promise.all(
+    [
+      supabase
+        .from("emis_staff")
+        .select("staff_id, full_name, position, department_code, department_name, email, status")
+        .eq("status", "active")
+        .order("full_name"),
+      supabase
+        .from("emis_departments")
+        .select("code, name, lead_staff_id, status")
+        .eq("status", "active")
+        .order("name"),
+      supabase
+        .from("emis_attendance_records")
+        .select("*")
+        .order("attendance_date", { ascending: false })
+        .limit(500),
+      supabase
+        .from("emis_leave_requests")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(300),
+      supabase
+        .from("emis_hr_requests")
+        .select("id, request_type, subject, status, feedback, created_at, staff_id")
+        .order("created_at", { ascending: false })
+        .limit(300),
+      (supabase as any).from("emis_hr.forms").select("*").order("created_at", { ascending: false }),
+      (supabase as any)
+        .from("emis_hr.responses")
+        .select("*")
+        .order("created_at", { ascending: false }),
+    ],
+  );
 
   if (staffRes.error) throw staffRes.error;
   if (deptRes.error) throw deptRes.error;

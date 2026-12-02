@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import type { LauncherModule } from "./Navigation";
 import { EXEC_APPS } from "./exec-apps";
+import { HR_APPS } from "./hr-apps";
 import { isHRAdmin, isComplianceAdmin, isFinanceRole, isSupervisorRole } from "../data/roles";
 import type { UserAccount, UserRole } from "../ims-types";
 
@@ -460,8 +461,7 @@ export function resolveLauncherModules(
   const isSuperAdmin = isSuperAdminRole(role);
 
   if (isHRContext) {
-    // HR dashboard intentionally emptied — no launcher applications.
-    return [];
+    return HR_APPS;
   }
 
   if (isFinanceContext) {

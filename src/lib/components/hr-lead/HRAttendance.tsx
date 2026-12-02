@@ -10,13 +10,7 @@
  */
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import {
-  Download,
-  Send,
-  FileText,
-  CheckCircle2,
-  AlertCircle,
-} from "lucide-react";
+import { Download, Send, FileText, CheckCircle2, AlertCircle } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { submitMonthlyAttendanceFn } from "@/lib/hr-dashboard.functions";
 import { StaffAttendanceTab } from "../staff/StaffAttendanceTab";
@@ -140,16 +134,26 @@ function StaffAttendanceView({
         </div>
         <div>
           <label className={labelCls}>Department</label>
-          <select className={inputCls} value={deptFilter} onChange={(e) => setDeptFilter(e.target.value)}>
+          <select
+            className={inputCls}
+            value={deptFilter}
+            onChange={(e) => setDeptFilter(e.target.value)}
+          >
             <option value="">All</option>
             {departments.map((d) => (
-              <option key={d} value={d as string}>{d}</option>
+              <option key={d} value={d as string}>
+                {d}
+              </option>
             ))}
           </select>
         </div>
         <div>
           <label className={labelCls}>Status</label>
-          <select className={inputCls} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <select
+            className={inputCls}
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
             <option value="">All</option>
             <option value="submitted">Submitted</option>
             <option value="reviewed">Reviewed</option>
@@ -158,7 +162,12 @@ function StaffAttendanceView({
         </div>
         <div>
           <label className={labelCls}>Date</label>
-          <input type="date" className={inputCls} value={dateFilter} onChange={(e) => setDateFilter(e.target.value)} />
+          <input
+            type="date"
+            className={inputCls}
+            value={dateFilter}
+            onChange={(e) => setDateFilter(e.target.value)}
+          />
         </div>
       </div>
 
@@ -193,7 +202,9 @@ function StaffAttendanceView({
                   <td className="px-4 py-3">{a.time_in ?? "—"}</td>
                   <td className="px-4 py-3">{a.time_out ?? "—"}</td>
                   <td className="px-4 py-3 text-muted-foreground">{a.record_type}</td>
-                  <td className="px-4 py-3"><StatusBadge status={a.status} /></td>
+                  <td className="px-4 py-3">
+                    <StatusBadge status={a.status} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -336,33 +347,57 @@ function MonthlyReports({ data, onRefresh }: { data: HRWorkspaceData; onRefresh:
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
           <div>
             <label className={labelCls}>Reporting month</label>
-            <input type="month" className={inputCls} value={month} onChange={(e) => setMonth(e.target.value)} />
+            <input
+              type="month"
+              className={inputCls}
+              value={month}
+              onChange={(e) => setMonth(e.target.value)}
+            />
           </div>
           <div>
             <label className={labelCls}>Department</label>
             <select className={inputCls} value={dept} onChange={(e) => setDept(e.target.value)}>
               <option value="">All Authorized Departments</option>
               {departments.map((d) => (
-                <option key={d} value={d as string}>{d}</option>
+                <option key={d} value={d as string}>
+                  {d}
+                </option>
               ))}
             </select>
           </div>
           <div>
             <label className={labelCls}>Submit to Executive</label>
-            <select className={inputCls} value={recipient} onChange={(e) => setRecipient(e.target.value)}>
+            <select
+              className={inputCls}
+              value={recipient}
+              onChange={(e) => setRecipient(e.target.value)}
+            >
               {execStaff.map((s) => (
-                <option key={s.staff_id} value={s.staff_id}>{s.full_name} — {s.position}</option>
+                <option key={s.staff_id} value={s.staff_id}>
+                  {s.full_name} — {s.position}
+                </option>
               ))}
             </select>
           </div>
         </div>
         <div>
           <label className={labelCls}>Report title</label>
-          <input className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Monthly Staff Attendance — Nov 2026" />
+          <input
+            className={inputCls}
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="e.g. Monthly Staff Attendance — Nov 2026"
+          />
         </div>
         <div>
           <label className={labelCls}>Executive summary</label>
-          <textarea rows={4} className={inputCls} value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Summarise attendance, exceptions, and corrections for this period." />
+          <textarea
+            rows={4}
+            className={inputCls}
+            value={summary}
+            onChange={(e) => setSummary(e.target.value)}
+            placeholder="Summarise attendance, exceptions, and corrections for this period."
+          />
         </div>
 
         <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm text-muted-foreground">
@@ -395,7 +430,10 @@ function MonthlyReports({ data, onRefresh }: { data: HRWorkspaceData; onRefresh:
           <FileText className="w-4 h-4 text-primary" /> Records in this period
         </h3>
         {filteredRows.length === 0 ? (
-          <EmptyState message="No attendance in this period" hint="Choose a different month or department." />
+          <EmptyState
+            message="No attendance in this period"
+            hint="Choose a different month or department."
+          />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
@@ -411,11 +449,15 @@ function MonthlyReports({ data, onRefresh }: { data: HRWorkspaceData; onRefresh:
               <tbody className="divide-y divide-border">
                 {filteredRows.slice(0, 50).map((a) => (
                   <tr key={a.attendance_id}>
-                    <td className="px-3 py-2">{data.staff.find((s) => s.staff_id === a.staff_id)?.full_name ?? "—"}</td>
+                    <td className="px-3 py-2">
+                      {data.staff.find((s) => s.staff_id === a.staff_id)?.full_name ?? "—"}
+                    </td>
                     <td className="px-3 py-2">{fmtDate(a.attendance_date)}</td>
                     <td className="px-3 py-2">{a.time_in ?? "—"}</td>
                     <td className="px-3 py-2">{a.time_out ?? "—"}</td>
-                    <td className="px-3 py-2"><StatusBadge status={a.status} /></td>
+                    <td className="px-3 py-2">
+                      <StatusBadge status={a.status} />
+                    </td>
                   </tr>
                 ))}
               </tbody>

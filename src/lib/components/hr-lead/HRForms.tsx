@@ -16,13 +16,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
-import {
-  SubTabs,
-  PrimaryButton,
-  SecondaryButton,
-  StatusBadge,
-  EmptyState,
-} from "../ui-primitives";
+import { SubTabs, PrimaryButton, SecondaryButton, StatusBadge, EmptyState } from "../ui-primitives";
 import type { HRWorkspaceData } from "./hrShared";
 import { fmtDate, inputCls, labelCls, HRHeader, loadHRWorkspace } from "./hrShared";
 import type { HRViewId } from "../hr-apps";
@@ -128,18 +122,38 @@ function FormBuilder({ data, onRefresh }: { data: HRWorkspaceData; onRefresh: ()
   return (
     <div className="bg-card border border-border rounded-xl p-4 space-y-4">
       <h3 className="text-sm font-bold text-foreground">Create a form</h3>
-      {err && <p className="text-sm text-destructive flex items-start gap-1.5"><AlertCircle className="w-4 h-4 mt-0.5" />{err}</p>}
-      {msg && <p className="text-sm text-emerald-700 dark:text-emerald-400 flex items-start gap-1.5"><CheckCircle2 className="w-4 h-4 mt-0.5" />{msg}</p>}
+      {err && (
+        <p className="text-sm text-destructive flex items-start gap-1.5">
+          <AlertCircle className="w-4 h-4 mt-0.5" />
+          {err}
+        </p>
+      )}
+      {msg && (
+        <p className="text-sm text-emerald-700 dark:text-emerald-400 flex items-start gap-1.5">
+          <CheckCircle2 className="w-4 h-4 mt-0.5" />
+          {msg}
+        </p>
+      )}
       <div>
         <label className={labelCls}>Form title</label>
-        <input className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} maxLength={160} placeholder="e.g. Staff Performance Evaluation — Q4" />
+        <input
+          className={inputCls}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          maxLength={160}
+          placeholder="e.g. Staff Performance Evaluation — Q4"
+        />
       </div>
       <div className="grid sm:grid-cols-2 gap-3">
         <div>
           <label className={labelCls}>Publish to department</label>
           <select className={inputCls} value={dept} onChange={(e) => setDept(e.target.value)}>
             <option value="">Select department…</option>
-            {departments.map((d) => <option key={d} value={d as string}>{d}</option>)}
+            {departments.map((d) => (
+              <option key={d} value={d as string}>
+                {d}
+              </option>
+            ))}
           </select>
         </div>
         <div className="flex items-end">
@@ -153,26 +167,63 @@ function FormBuilder({ data, onRefresh }: { data: HRWorkspaceData; onRefresh: ()
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <span className="text-sm font-semibold text-foreground">Questions</span>
-          <SecondaryButton size="sm" onClick={() => setQs([...qs, { label: "", type: "text", required: true }])} disabled={qs.length >= 50}>
+          <SecondaryButton
+            size="sm"
+            onClick={() => setQs([...qs, { label: "", type: "text", required: true }])}
+            disabled={qs.length >= 50}
+          >
             <Plus className="w-3.5 h-3.5" /> Add question
           </SecondaryButton>
         </div>
         {qs.map((q, i) => (
           <div key={i} className="rounded-lg border border-border p-3 space-y-2">
-            <input className={inputCls} value={q.label} onChange={(e) => change(i, { label: e.target.value })} placeholder={`Question ${i + 1}`} maxLength={200} />
+            <input
+              className={inputCls}
+              value={q.label}
+              onChange={(e) => change(i, { label: e.target.value })}
+              placeholder={`Question ${i + 1}`}
+              maxLength={200}
+            />
             <div className="flex flex-wrap items-center gap-3">
-              <select className={inputCls + " w-auto"} value={q.type} onChange={(e) => change(i, { type: e.target.value as Question["type"] })}>
+              <select
+                className={inputCls + " w-auto"}
+                value={q.type}
+                onChange={(e) => change(i, { type: e.target.value as Question["type"] })}
+              >
                 <option value="text">Short answer</option>
                 <option value="number">Number</option>
                 <option value="date">Date</option>
               </select>
               <label className="flex items-center gap-1.5 text-sm text-foreground">
-                <input type="checkbox" checked={q.required} onChange={(e) => change(i, { required: e.target.checked })} /> Required
+                <input
+                  type="checkbox"
+                  checked={q.required}
+                  onChange={(e) => change(i, { required: e.target.checked })}
+                />{" "}
+                Required
               </label>
               <div className="ml-auto flex gap-1">
-                <button onClick={() => move(i, -1)} disabled={i === 0} className="p-1.5 rounded hover:bg-muted text-muted-foreground disabled:opacity-30"><ChevronUp className="w-4 h-4" /></button>
-                <button onClick={() => move(i, 1)} disabled={i === qs.length - 1} className="p-1.5 rounded hover:bg-muted text-muted-foreground disabled:opacity-30"><ChevronDown className="w-4 h-4" /></button>
-                <button onClick={() => setQs(qs.filter((_, idx) => idx !== i))} disabled={qs.length === 1} className="p-1.5 rounded hover:bg-muted text-destructive disabled:opacity-30"><Trash2 className="w-4 h-4" /></button>
+                <button
+                  onClick={() => move(i, -1)}
+                  disabled={i === 0}
+                  className="p-1.5 rounded hover:bg-muted text-muted-foreground disabled:opacity-30"
+                >
+                  <ChevronUp className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => move(i, 1)}
+                  disabled={i === qs.length - 1}
+                  className="p-1.5 rounded hover:bg-muted text-muted-foreground disabled:opacity-30"
+                >
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+                <button
+                  onClick={() => setQs(qs.filter((_, idx) => idx !== i))}
+                  disabled={qs.length === 1}
+                  className="p-1.5 rounded hover:bg-muted text-destructive disabled:opacity-30"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </button>
               </div>
             </div>
           </div>
@@ -180,7 +231,15 @@ function FormBuilder({ data, onRefresh }: { data: HRWorkspaceData; onRefresh: ()
       </div>
 
       <div className="flex justify-end gap-2">
-        <SecondaryButton onClick={() => { setQs([{ label: "", type: "text", required: true }]); setTitle(""); }} disabled={busy}>Clear</SecondaryButton>
+        <SecondaryButton
+          onClick={() => {
+            setQs([{ label: "", type: "text", required: true }]);
+            setTitle("");
+          }}
+          disabled={busy}
+        >
+          Clear
+        </SecondaryButton>
         <PrimaryButton onClick={publish} disabled={busy}>
           <Send className="w-4 h-4" /> {busy ? "Publishing…" : "Publish form"}
         </PrimaryButton>
@@ -202,9 +261,17 @@ function Responses({ data, onRefresh }: { data: HRWorkspaceData; onRefresh: () =
     <div className="space-y-3">
       <div className="bg-card border border-border rounded-xl p-3">
         <label className={labelCls}>Filter by form</label>
-        <select className={inputCls} value={formFilter} onChange={(e) => setFormFilter(e.target.value)}>
+        <select
+          className={inputCls}
+          value={formFilter}
+          onChange={(e) => setFormFilter(e.target.value)}
+        >
           <option value="">All forms</option>
-          {data.forms.map((f) => <option key={f.id} value={f.id}>{f.title}</option>)}
+          {data.forms.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.title}
+            </option>
+          ))}
         </select>
       </div>
       {responses.length === 0 ? (
@@ -226,7 +293,9 @@ function Responses({ data, onRefresh }: { data: HRWorkspaceData; onRefresh: () =
                   <td className="px-4 py-3 font-medium text-foreground">{formTitle(r.form_id)}</td>
                   <td className="px-4 py-3">{staffName(r.staff_id)}</td>
                   <td className="px-4 py-3 text-muted-foreground">{fmtDate(r.created_at)}</td>
-                  <td className="px-4 py-3"><StatusBadge status={r.reviewed_at ? "reviewed" : "pending"} /></td>
+                  <td className="px-4 py-3">
+                    <StatusBadge status={r.reviewed_at ? "reviewed" : "pending"} />
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -239,7 +308,12 @@ function Responses({ data, onRefresh }: { data: HRWorkspaceData; onRefresh: () =
 
 function PublishedForms({ data, onRefresh }: { data: HRWorkspaceData; onRefresh: () => void }) {
   if (data.forms.length === 0) {
-    return <EmptyState message="No published forms" hint="Create a form above to distribute it to staff." />;
+    return (
+      <EmptyState
+        message="No published forms"
+        hint="Create a form above to distribute it to staff."
+      />
+    );
   }
   return (
     <div className="grid sm:grid-cols-2 gap-3">
@@ -247,7 +321,9 @@ function PublishedForms({ data, onRefresh }: { data: HRWorkspaceData; onRefresh:
         <div key={f.id} className="bg-card border border-border rounded-xl p-4 space-y-2">
           <p className="text-sm font-bold text-foreground">{f.title}</p>
           <p className="text-xs text-muted-foreground">Department: {f.department}</p>
-          <p className="text-xs text-muted-foreground">{(f.questions ?? []).length} question(s) · Created {fmtDate(f.created_at)}</p>
+          <p className="text-xs text-muted-foreground">
+            {(f.questions ?? []).length} question(s) · Created {fmtDate(f.created_at)}
+          </p>
           <p className="text-xs text-muted-foreground">
             {f.review ? "Submissions reviewed by HR" : "Submissions received without review"}
           </p>

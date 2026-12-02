@@ -25,10 +25,7 @@ export interface HRLeadDashboardProps {
   onSectionChange?: (view: HRViewId) => void;
 }
 
-export function HRLeadDashboard({
-  activeSection,
-  onSectionChange,
-}: HRLeadDashboardProps = {}) {
+export function HRLeadDashboard({ activeSection, onSectionChange }: HRLeadDashboardProps = {}) {
   const [internalView, setInternalView] = useState<HRViewId>("overview");
   const view = activeSection ?? internalView;
   const setView = useCallback(
@@ -62,9 +59,14 @@ export function HRLeadDashboard({
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
-  const refresh = () => { setRefreshing(true); void load(); };
+  const refresh = () => {
+    setRefreshing(true);
+    void load();
+  };
 
   if (loading) {
     return (
@@ -77,7 +79,12 @@ export function HRLeadDashboard({
   if (error || !data) {
     return (
       <div className="space-y-4">
-        <HRHeader title="HR & People" description="Edunite2Serve human resources" onRefresh={refresh} refreshing={refreshing} />
+        <HRHeader
+          title="HR & People"
+          description="Edunite2Serve human resources"
+          onRefresh={refresh}
+          refreshing={refreshing}
+        />
         <HRErrorBanner error={error ?? "Unknown error"} />
       </div>
     );
@@ -88,10 +95,18 @@ export function HRLeadDashboard({
   return (
     <div className="space-y-5">
       {view === "overview" && <HROverview data={data} onNavigate={nav} />}
-      {view === "attendance" && <HRAttendance data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />}
-      {view === "leave" && <HRLeaveRequests data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />}
-      {view === "forms" && <HRForms data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />}
-      {view === "grievances" && <HRGrievances data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />}
+      {view === "attendance" && (
+        <HRAttendance data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
+      )}
+      {view === "leave" && (
+        <HRLeaveRequests data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
+      )}
+      {view === "forms" && (
+        <HRForms data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
+      )}
+      {view === "grievances" && (
+        <HRGrievances data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
+      )}
       {view === "messages" && <HRMessages />}
     </div>
   );
