@@ -315,7 +315,7 @@ function ShellWithAuth() {
                 onNavigate={(t: string) => setActiveTab(t)}
               />
             )}
-            {effectiveTab === "self-service" && <EmployeeSelfService />}
+            {effectiveTab === "self-service" && !isExecLead && <EmployeeSelfService />}
             {effectiveTab === "pa-dashboard" && <PersonalAssistantDashboard />}
             {effectiveTab === "vlc-lead" && <VlcLeadDashboard />}
             {isStaffTab && (

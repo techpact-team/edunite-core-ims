@@ -7,7 +7,7 @@ import { useIMS, BRAND_LOGO_URL } from "../ims-context";
 import { SystemNotification, UserRole } from "../ims-types";
 import { displayNameFromEmail, initialsFromDisplayName } from "../display-name";
 import { Bell, Boxes, LogOut, CheckCheck, X, Sun, Moon, UserRound, FileText } from "lucide-react";
-import { resolveLauncherModules, isRegularStaffRole } from "./launcher-modules";
+import { resolveLauncherModules, isRegularStaffRole, isExecutiveRole } from "./launcher-modules";
 import { STAFF_APPS } from "./staff-apps";
 import type { StaffTab } from "./staff/StaffDashboard";
 import { useRealtimeNotifications } from "../use-realtime-notifications";
@@ -122,7 +122,9 @@ export function IMSNavbar({
     activeTab === "staff-dashboard" ||
     activeTab === "staff-attendance" ||
     activeTab === "staff-sow";
-  const showUtilityButtons = (role as string) !== "unassigned" && (role as string) !== "suspended";
+  const isExec = isExecutiveRole(role);
+  const showUtilityButtons =
+    !isExec && (role as string) !== "unassigned" && (role as string) !== "suspended";
 
   const modules: LauncherModule[] = resolveLauncherModules(
     activeTab,

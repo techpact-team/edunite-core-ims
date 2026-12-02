@@ -313,6 +313,9 @@ export function canAccessTab(
     tab === "notifications" ||
     tab === "self-service"
   ) {
+    if (tab === "self-service" && isExec) {
+      return false;
+    }
     return r !== "auditor" && r !== "partner"
       ? true
       : tab === "policies" || tab === "notifications" || tab === "self-service";
