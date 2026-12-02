@@ -44,7 +44,7 @@ export function buildFinancialSubmission(
     return null;
   }
 
-  const ref = `E2S-FIN-2025-${Math.floor(1000 + Math.random() * 9000)}`;
+  const ref = `E2S-FIN-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
   const newReq: FinancialRequest = {
     id: `fin-req-${Date.now()}`,
     formCode: data.formCode,
@@ -123,9 +123,12 @@ export function buildFinancialAdvance(
   else if (action === "Admin Recommended" || action === "Management Recommended")
     newStatus = "Awaiting Executive Director Approval";
   else if (action === "ED Approved") {
-    if (currentUser.role !== "executive_director") {
+    if (
+      currentUser.role !== "executive_director" &&
+      (currentUser.role as string) !== "executive_lead"
+    ) {
       toast.error(
-        "Authority Matrix Violation: Final financial approval is restricted to the Executive Director!",
+        "Authority Matrix Violation: Final financial approval is restricted to the Executive Lead!",
       );
       return null;
     }

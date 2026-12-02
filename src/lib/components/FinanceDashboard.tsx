@@ -40,6 +40,7 @@ import {
 } from "./ui-primitives";
 import { FileUploader } from "./FileUploader";
 import { toast } from "sonner";
+import { StatusBarChart } from "./ui/DataCharts";
 
 export type DashboardTab =
   "overview" | "requests" | "approvals" | "payments" | "records" | "create";
@@ -54,13 +55,19 @@ type FormCode = "F01" | "F04" | "F05" | "F06" | "F07";
 /* Role / designation helpers                                         */
 /* ------------------------------------------------------------------ */
 
-function isFinanceStaff(userRole: UserRole): boolean {
+function isFinanceStaff(userRole: UserRole | string): boolean {
   return (
     userRole === "staff_finance" ||
     userRole === "management_finance" ||
     userRole === "finance_admin" ||
+    userRole === "finance_lead" ||
+    userRole === "finance_processing" ||
+    userRole === "finance_overview_review" ||
+    userRole === "finance_support" ||
     userRole === "executive_director" ||
-    userRole === "admin_finance"
+    userRole === "executive_lead" ||
+    userRole === "admin_finance" ||
+    userRole === "system_admin"
   );
 }
 
@@ -301,7 +308,10 @@ export function FinanceDashboard({
             </div>
             <div className="text-sm text-muted-foreground mt-2">
               Department:{" "}
-              {state.departments.find((d) => d.id === currentUser.departmentId)?.name ?? "—"}
+              {state.departments.find(
+                (d) => d.id === currentUser.departmentId || d.code === currentUser.departmentId,
+              )?.name ??
+                (currentUser.departmentId || "—")}
             </div>
           </div>
           <div className="bg-muted/30 rounded-lg p-5 border border-border">
@@ -326,10 +336,57 @@ export function FinanceDashboard({
           </div>
         </div>
 
+        <StatusBarChart
+          title="Requests by Processing Stage"
+          subtitle="Verified requests across active finance review stages"
+          emptyMessage="No financial requests recorded yet."
+          data={[
+            {
+              name: "Submitted",
+              value: requests.filter((r) => r.status === "Submitted to Staff Finance").length,
+              color: "#2696C2",
+            },
+            {
+              name: "Staff Review",
+              value: requests.filter(
+                (r) => r.status === "Admin Finance Review" || r.status === "Management Finance Review",
+              ).length,
+              color: "#6366F1",
+            },
+            {
+              name: "Executive",
+              value: requests.filter(
+                (r) =>
+                  r.status === "Awaiting Executive Director Approval" ||
+                  r.status === "Approved by Executive Director" ||
+                  r.status === "Payment Processing by Staff Finance",
+              ).length,
+              color: "#EA751B",
+            },
+            {
+              name: "Paid",
+              value: requests.filter(
+                (r) => r.status === "Paid & Reconciled" || r.status === "Executed",
+              ).length,
+              color: "#008A65",
+            },
+            {
+              name: "Returned",
+              value: requests.filter(
+                (r) =>
+                  r.status === "Returned" ||
+                  r.status === "Returned for Correction" ||
+                  r.status === "Rejected" ||
+                  r.status === "Declined",
+              ).length,
+              color: "#E11D48",
+            },
+          ]}
+        />
+
         <InfoCallout tone="info" icon={Info}>
-          Segregation of duties: you cannot approve, disburse, or confirm payment on a request you
-          created. The Finance Lead and Super Admin do not receive automatic payment approval
-          authority — only an Authorised Approver (or Executive Director) may approve payments.
+          Submitted requests must be reviewed and approved by an authorized reviewer other than the
+          creator.
         </InfoCallout>
       </SectionCard>
     </div>
@@ -493,7 +550,7 @@ export function FinanceDashboard({
                       )}
                       {isOwn && (
                         <span className="text-base text-amber-700 font-semibold bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 px-3 py-1 rounded-lg">
-                          SoD: cannot act on own request
+                          Awaiting separate reviewer
                         </span>
                       )}
                     </div>
@@ -705,7 +762,7 @@ export function FinanceDashboard({
                       )}
                       {isOwn && (
                         <span className="text-base text-amber-700 font-semibold bg-amber-100 dark:bg-amber-950/40 dark:text-amber-300 px-3 py-1 rounded-lg">
-                          SoD: cannot approve own request
+                          Awaiting separate reviewer
                         </span>
                       )}
                     </div>

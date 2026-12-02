@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useIMS } from "../ims-context";
+import { supabase } from "@/integrations/supabase/client";
 import {
   BookOpen,
   ShieldCheck,
@@ -28,6 +29,81 @@ export function GovernanceAndReports({
     downloadPolicy,
   } = useIMS();
 
+  const [dbPolicies, setDbPolicies] = useState<PolicyDocument[] | null>(null);
+  const [dbAckIds, setDbAckIds] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (view !== "policies") return;
+    let active = true;
+    (async () => {
+      try {
+        const [{ data: polRows }, { data: authData }] = await Promise.all([
+          (supabase as any).from("policies").select("*").order("reference"),
+          supabase.auth.getUser(),
+        ]);
+        if (!active) return;
+        if (Array.isArray(polRows) && polRows.length > 0) {
+          setDbPolicies(
+            polRows.map((p: any) => ({
+              id: p.id,
+              reference: p.reference,
+              title: p.title,
+              category: p.category,
+              version: p.version,
+              documentOwner: p.document_owner || "",
+              approvedBy: p.approved_by || "",
+              approvalReference: p.approval_reference || "",
+              approvalDate: p.approval_date || "",
+              effectiveDate: p.effective_date || "",
+              reviewDate: p.review_date || "",
+              status: p.status || "Approved & Active",
+              isProposed: Boolean(p.is_proposed),
+              summary: p.summary || "",
+              fileSize: p.file_size || "",
+              acknowledgementRequired: Boolean(p.acknowledgement_required),
+            })),
+          );
+        }
+        const uid = authData.user?.id;
+        if (uid) {
+          const { data: ackRows } = await (supabase as any)
+            .from("policy_acknowledgements")
+            .select("policy_id")
+            .eq("user_id", uid);
+          if (active && Array.isArray(ackRows)) {
+            setDbAckIds(new Set(ackRows.map((r: any) => String(r.policy_id))));
+          }
+        }
+      } catch {
+        // fallback cleanly to catalog state
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [view]);
+
+  const handleAcknowledgePolicy = async (policyId: string) => {
+    acknowledgePolicy(policyId);
+    setDbAckIds((prev) => new Set(prev).add(policyId));
+    try {
+      const { data: authData } = await supabase.auth.getUser();
+      const uid = authData.user?.id;
+      const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        policyId,
+      );
+      if (uid && isUuid) {
+        await (supabase as any)
+          .from("policy_acknowledgements")
+          .upsert({ user_id: uid, policy_id: policyId }, { onConflict: "user_id,policy_id" });
+      }
+    } catch {
+      // non-fatal if policy is local catalog only
+    }
+  };
+
+  const policiesList = dbPolicies ?? state.policies;
+
   // Add Dept state
   const [newDeptName, setNewDeptName] = useState("");
   const [newDeptCode, setNewDeptCode] = useState("");
@@ -41,8 +117,8 @@ export function GovernanceAndReports({
     addDepartment({
       name: newDeptName,
       code: newDeptCode.toUpperCase(),
-      headEmployeeId: "E2S-001",
-      headName: newDeptHead || "Dr. Miriam Mwangi",
+      headEmployeeId: currentUser.employeeId || "",
+      headName: newDeptHead.trim() || "Unassigned",
       budgetAllocated: Number(newDeptBudget),
       currency: "USD",
       description: newDeptDesc || "New operational unit",
@@ -69,8 +145,9 @@ export function GovernanceAndReports({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-            {state.policies.map((pol: PolicyDocument) => {
-              const acknowledged = currentUser.acknowledgedPolicyIds.includes(pol.id);
+            {policiesList.map((pol: PolicyDocument) => {
+              const acknowledged =
+                dbAckIds.has(pol.id) || currentUser.acknowledgedPolicyIds.includes(pol.id);
               return (
                 <div
                   key={pol.id}
@@ -118,7 +195,7 @@ export function GovernanceAndReports({
                           </span>
                         ) : (
                           <button
-                            onClick={() => acknowledgePolicy(pol.id)}
+                            onClick={() => void handleAcknowledgePolicy(pol.id)}
                             className="px-3 py-1 rounded bg-primary text-primary-foreground font-semibold hover:bg-primary/90 text-[11px]"
                           >
                             Acknowledge Receipt & Compliance

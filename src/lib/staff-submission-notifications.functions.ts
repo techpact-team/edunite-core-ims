@@ -7,6 +7,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const notifySchema = z.object({
   staffId: z.string().min(1),
@@ -16,9 +17,21 @@ const notifySchema = z.object({
 });
 
 export const notifyStaffSubmissionFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .validator((data) => notifySchema.parse(data))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: binding } = await supabaseAdmin
+      .from("emis_staff_auth_bindings")
+      .select("staff_id")
+      .eq("auth_user_id", context.userId)
+      .eq("is_active", true)
+      .maybeSingle();
+
+    if (!binding || binding.staff_id !== data.staffId) {
+      return { ok: false };
+    }
+
     const { notifyStaffSubmission } = await import("./staff-submission-notifications.server");
     const opts: Parameters<typeof notifyStaffSubmission>[0] = {
       adminClient: supabaseAdmin,
@@ -33,4 +46,133 @@ export const notifyStaffSubmissionFn = createServerFn({ method: "POST" })
       console.warn("[notifyStaffSubmissionFn] notification failed:", err);
     }
     return { ok: true };
+  });
+
+const financeNotifySchema = z.object({
+  event: z.enum([
+    "submitted",
+    "Staff Recommended",
+    "Admin Recommended",
+    "Management Recommended",
+    "ED Approved",
+    "Rejected",
+    "Returned",
+  ]),
+  reference: z.string().min(1).max(80),
+  title: z.string().min(1).max(200),
+  amountLabel: z.string().max(80).optional(),
+  requesterStaffId: z.string().max(64).optional(),
+  comments: z.string().max(300).optional(),
+});
+
+export const notifyFinanceUpdateFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data) => financeNotifySchema.parse(data))
+  .handler(async ({ data, context }) => {
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { storeInAppNotification } = await import("./notifications.server");
+
+      const { data: binding } = await supabaseAdmin
+        .from("emis_staff_auth_bindings")
+        .select("staff_id")
+        .eq("auth_user_id", context.userId)
+        .eq("is_active", true)
+        .maybeSingle();
+
+      const actorStaffId = binding?.staff_id ?? null;
+      if (!actorStaffId) return { ok: false };
+
+      const recipients = new Map<string, string>();
+      if (data.requesterStaffId && data.requesterStaffId !== actorStaffId) {
+        const note = data.comments ? ` (${data.comments.slice(0, 120)})` : "";
+        recipients.set(
+          data.requesterStaffId,
+          `Financial voucher ${data.reference} ("${data.title}") updated: ${data.event}${note}.`,
+        );
+      }
+
+      const targetRoles: string[] = [];
+      const targetDashboards: string[] = [];
+      let routeMsg = "";
+
+      if (data.event === "submitted") {
+        targetRoles.push("staff_finance");
+        targetDashboards.push("finance_processing");
+        const amt = data.amountLabel ? ` (${data.amountLabel})` : "";
+        routeMsg = `New financial requisition ${data.reference}${amt} submitted for Finance review: "${data.title}".`;
+      } else if (data.event === "Staff Recommended") {
+        targetRoles.push("management_finance", "finance_admin");
+        targetDashboards.push("finance_overview_review");
+        routeMsg = `Financial voucher ${data.reference} ("${data.title}") recommended by Staff Finance for management review.`;
+      } else if (data.event === "Admin Recommended" || data.event === "Management Recommended") {
+        targetRoles.push("executive_director");
+        targetDashboards.push("executive-dashboard");
+        routeMsg = `Financial voucher ${data.reference} ("${data.title}") awaiting Executive Lead approval.`;
+      } else if (data.event === "ED Approved") {
+        targetRoles.push("finance_admin", "staff_finance");
+        targetDashboards.push("finance_processing", "finance_overview_review");
+        routeMsg = `Financial voucher ${data.reference} approved by Executive Lead for payment execution.`;
+      }
+
+      if (targetRoles.length > 0 || targetDashboards.length > 0) {
+        const { getAdminDbClient } = await import("./server-guards");
+        const adminDb = await getAdminDbClient();
+        const [{ data: staffList }, { data: roleRows }] = await Promise.all([
+          adminDb
+            .from("emis_staff")
+            .select("staff_id, dashboard_key, department_code, status")
+            .eq("status", "active"),
+          adminDb
+            .from("emis_staff_role_assignments")
+            .select("staff_id, is_active, system_roles(role_name)")
+            .eq("is_active", true),
+        ]);
+
+        const staffRolesMap = new Map<string, string[]>();
+        for (const r of (roleRows ?? []) as Array<{
+          staff_id?: string;
+          system_roles?: { role_name?: string } | Array<{ role_name?: string }> | null;
+        }>) {
+          if (!r.staff_id) continue;
+          const sr = Array.isArray(r.system_roles) ? r.system_roles[0] : r.system_roles;
+          if (!sr?.role_name) continue;
+          const list = staffRolesMap.get(r.staff_id) ?? [];
+          list.push(sr.role_name);
+          staffRolesMap.set(r.staff_id, list);
+        }
+
+        for (const s of (staffList ?? []) as Array<{
+          staff_id: string;
+          dashboard_key?: string | null;
+          department_code?: string | null;
+          status?: string | null;
+        }>) {
+          if (!s.staff_id || s.staff_id === actorStaffId || s.staff_id === data.requesterStaffId) {
+            continue;
+          }
+          const assignedRoles = staffRolesMap.get(s.staff_id) ?? [];
+          const matchesRole = assignedRoles.some((rn) => targetRoles.includes(rn));
+          const matchesDash = Boolean(s.dashboard_key && targetDashboards.includes(s.dashboard_key));
+          const matchesFinDept =
+            data.event === "submitted" && s.department_code === "FINANCE" && assignedRoles.length === 0;
+          if (matchesRole || matchesDash || matchesFinDept) {
+            recipients.set(s.staff_id, routeMsg);
+          }
+        }
+      }
+
+      for (const [staffId, message] of recipients.entries()) {
+        await storeInAppNotification({
+          staffId,
+          type: "financial_request",
+          message,
+          adminClient: supabaseAdmin,
+        });
+      }
+      return { ok: true, notified: recipients.size };
+    } catch (err) {
+      console.warn("[notifyFinanceUpdateFn] notification failed:", err);
+      return { ok: false };
+    }
   });

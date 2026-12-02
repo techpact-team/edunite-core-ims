@@ -324,7 +324,7 @@ export const getSuperAdminStaffListFn = createServerFn({ method: "GET" })
         const metaName = ((userMeta.full_name || userMeta.name || "") as string).trim();
         const cleanMeta = metaName && !metaName.toLowerCase().includes("kumvana") ? metaName : null;
         fullName =
-          cleanMeta || (authUser?.email ? authUser.email.split("@")[0] : null) || "Lusungu";
+          cleanMeta || (authUser?.email ? authUser.email.split("@")[0] : null) || "System Administrator";
         // Auto-heal database row in background
         try {
           (supabaseAdmin as any)
@@ -687,7 +687,7 @@ export const getEmisAccessGrantsFn = createServerFn({ method: "GET" })
           ...g,
           emis_staff: {
             ...g.emis_staff,
-            full_name: "Lusungu",
+            full_name: "System Administrator",
           },
         };
       }

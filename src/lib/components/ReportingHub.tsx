@@ -144,7 +144,7 @@ export function ReportingHub() {
     <div className="space-y-5">
       <PageHeader
         title="Reporting"
-        description="Manage your reporting obligations across HR, operational, and executive channels"
+        description="Submit and track your reports."
         icon={Network}
       />
 

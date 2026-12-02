@@ -11,14 +11,35 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isCallerSuperAdmin, requireActiveStaffMiddleware, type StaffAuthContext } from "./server-guards";
+
+function canManageQrLocations(staff: StaffAuthContext): boolean {
+  if (isCallerSuperAdmin(staff)) return true;
+  const hrPerms = new Set(["hr.manage", "attendance.record", "system.super_admin.access"]);
+  const hrRoles = new Set(["hr_lead", "hr_admin", "coo", "hr-workspace", "hr-module"]);
+  return (
+    staff.permissions.some((p) => hrPerms.has(p)) ||
+    staff.roles.some((r) => hrRoles.has(r)) ||
+    Boolean(staff.dashboardKey && hrRoles.has(staff.dashboardKey))
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /* Admin: list locations                                               */
 /* ------------------------------------------------------------------ */
+type RpcSupabase = {
+  rpc: (
+    fn: string,
+    params?: Record<string, unknown>,
+  ) => Promise<{ data: unknown; error: { message: string } | null }>;
+};
+
 export const listQrLocationsFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const result = await (context.supabase as any).rpc("emis_qr_admin_locations");
+    const result = await (context.supabase as unknown as RpcSupabase).rpc(
+      "emis_qr_admin_locations",
+    );
     if (result.error) throw new Error(result.error.message);
     return (result.data ?? []) as unknown as QrLocationItem[];
   });
@@ -49,9 +70,12 @@ const LocationInput = z.object({
 });
 
 export const saveQrLocationFn = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveStaffMiddleware])
   .validator((d) => LocationInput.parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    if (!canManageQrLocations(context.staff)) {
+      throw new Error("HR or administrator permission required to manage QR locations.");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("emis_qr_locations").upsert(
       {
@@ -73,9 +97,12 @@ export const saveQrLocationFn = createServerFn({ method: "POST" })
 
 const RevokeInput = z.object({ locationId: z.string().uuid() });
 export const revokeQrLocationFn = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireActiveStaffMiddleware])
   .validator((d) => RevokeInput.parse(d))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    if (!canManageQrLocations(context.staff)) {
+      throw new Error("HR or administrator permission required to revoke QR locations.");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("emis_qr_locations")
@@ -93,7 +120,7 @@ export const issueQrTokenFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => IssueInput.parse(d))
   .handler(async ({ data, context }) => {
-    const result = await (context.supabase as any).rpc("emis_qr_issue", {
+    const result = await (context.supabase as unknown as RpcSupabase).rpc("emis_qr_issue", {
       p_location_id: data.locationId,
     });
     if (result.error) throw new Error(result.error.message);
@@ -116,7 +143,7 @@ export const registerQrAttendanceFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((d) => RegisterInput.parse(d))
   .handler(async ({ data, context }) => {
-    const result = await (context.supabase as any).rpc("emis_qr_register", {
+    const result = await (context.supabase as unknown as RpcSupabase).rpc("emis_qr_register", {
       p_nonce: data.nonce,
       p_signature: data.signature,
       p_lat: data.latitude ?? null,
@@ -139,7 +166,7 @@ export const qrReportingFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .validator((d) => ReportInput.parse(d))
   .handler(async ({ data, context }) => {
-    const result = await (context.supabase as any).rpc("emis_qr_reporting", {
+    const result = await (context.supabase as unknown as RpcSupabase).rpc("emis_qr_reporting", {
       p_from: data.from ?? null,
       p_to: data.to ?? null,
     });

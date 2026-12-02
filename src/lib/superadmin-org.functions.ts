@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSuperAdminMiddleware } from "./server-guards";
 
 /**
  * Super Admin Organization Management server functions.
@@ -211,7 +212,9 @@ async function audit(
 /* 1. Departments                                                     */
 /* ------------------------------------------------------------------ */
 
-export const getEmisDepartmentsFn = createServerFn({ method: "GET" }).handler(async () => {
+export const getEmisDepartmentsFn = createServerFn({ method: "GET" })
+  .middleware([requireSuperAdminMiddleware])
+  .handler(async () => {
   const supabaseAdmin = await getAdmin();
   if (!supabaseAdmin) return { ok: false, error: "Cloud backend not configured.", departments: [] };
 
@@ -261,6 +264,7 @@ export const getEmisDepartmentsFn = createServerFn({ method: "GET" }).handler(as
 });
 
 export const saveDepartmentFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdminMiddleware])
   .validator((d) =>
     z
       .object({
@@ -343,6 +347,7 @@ export const saveDepartmentFn = createServerFn({ method: "POST" })
   });
 
 export const archiveDepartmentFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdminMiddleware])
   .validator((d) =>
     z.object({ code: z.string(), actorId: z.string().default("Super Admin") }).parse(d),
   )
@@ -380,6 +385,7 @@ export const archiveDepartmentFn = createServerFn({ method: "POST" })
   });
 
 export const deleteDepartmentFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdminMiddleware])
   .validator((d) =>
     z
       .object({
@@ -454,6 +460,7 @@ export const deleteDepartmentFn = createServerFn({ method: "POST" })
 /* ------------------------------------------------------------------ */
 
 export const addStaffFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdminMiddleware])
   .validator((d) =>
     z
       .object({
@@ -584,6 +591,7 @@ export const addStaffFn = createServerFn({ method: "POST" })
   });
 
 export const deleteStaffFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdminMiddleware])
   .validator((d) =>
     z
       .object({
@@ -684,6 +692,7 @@ export const deleteStaffFn = createServerFn({ method: "POST" })
   });
 
 export const unenrollStaffFromDepartmentFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdminMiddleware])
   .validator((d) =>
     z
       .object({
@@ -729,6 +738,7 @@ export const unenrollStaffFromDepartmentFn = createServerFn({ method: "POST" })
   });
 
 export const updateStaffFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdminMiddleware])
   .validator((d) =>
     z
       .object({
@@ -783,6 +793,7 @@ export const updateStaffFn = createServerFn({ method: "POST" })
 /* ------------------------------------------------------------------ */
 
 export const enrollStaffInDepartmentFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdminMiddleware])
   .validator((d) =>
     z
       .object({
@@ -879,6 +890,7 @@ export const enrollStaffInDepartmentFn = createServerFn({ method: "POST" })
 /* ------------------------------------------------------------------ */
 
 export const getOrgRolesFn = createServerFn({ method: "GET" })
+  .middleware([requireSuperAdminMiddleware])
   .validator((d: { departmentCode?: string } | undefined) => d)
   .handler(async ({ data }) => {
     const supabaseAdmin = await getAdmin();
@@ -932,6 +944,7 @@ export const getOrgRolesFn = createServerFn({ method: "GET" })
   });
 
 export const saveOrgRoleFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdminMiddleware])
   .validator((d) =>
     z
       .object({
@@ -1005,6 +1018,7 @@ export const saveOrgRoleFn = createServerFn({ method: "POST" })
   });
 
 export const assignRoleToStaffFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdminMiddleware])
   .validator((d) =>
     z
       .object({
@@ -1107,6 +1121,7 @@ export const assignRoleToStaffFn = createServerFn({ method: "POST" })
 /* ------------------------------------------------------------------ */
 
 export const validateStaffForInvitationFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdminMiddleware])
   .validator((d) => z.object({ staffId: z.string() }).parse(d))
   .handler(async ({ data }) => {
     const supabaseAdmin = await getAdmin();
@@ -1185,8 +1200,22 @@ export const validateStaffForInvitationFn = createServerFn({ method: "POST" })
         .limit(1)
         .maybeSingle();
 
-      // Super Admin (D01) is active by default and cannot be invited
-      const isSuperAdmin = data.staffId === "D01" || staff.position === "Super Admin";
+      const [{ data: saGrant }, { data: saRole }] = await Promise.all([
+        supabaseAdmin
+          .from("emis_access_grants")
+          .select("grant_id")
+          .eq("staff_id", data.staffId)
+          .eq("permission", "system.super_admin.access")
+          .maybeSingle(),
+        supabaseAdmin
+          .from("emis_staff_role_assignments")
+          .select("role_code")
+          .eq("staff_id", data.staffId)
+          .eq("role_code", "super_admin")
+          .maybeSingle(),
+      ]);
+      const isSuperAdmin =
+        staff.dashboard_key === "superadmin" || Boolean(saGrant) || Boolean(saRole);
 
       // Only block invitation if the account is an active Super Admin or if their invitation has already been accepted
       if ((isSuperAdmin || inv?.activation_status === "accepted") && binding.is_active) {

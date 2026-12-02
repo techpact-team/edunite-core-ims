@@ -56,6 +56,7 @@ import {
 } from "./vlc-lead/types";
 import { AssignTaskModal } from "./vlc-lead/AssignTaskModal";
 import { CommentDrawer } from "./vlc-lead/CommentDrawer";
+import { StatusBarChart } from "./ui/DataCharts";
 
 type LeadTab = "overview" | "staff" | "tasks";
 
@@ -290,6 +291,34 @@ function OverviewTab({
           </span>
         </div>
       )}
+
+      <StatusBarChart
+        title="Task Completion by Stage"
+        subtitle="Active VLC team tasks grouped by stage"
+        emptyMessage="No VLC tasks recorded yet."
+        data={[
+          {
+            name: "To Do",
+            value: tasks.filter((t) => t.progression === "todo").length,
+            color: "#64748b",
+          },
+          {
+            name: "In Progress",
+            value: tasks.filter((t) => t.progression === "in_progress").length,
+            color: "#2696C2",
+          },
+          {
+            name: "Pending Review",
+            value: tasks.filter((t) => t.progression === "pending_review").length,
+            color: "#EA751B",
+          },
+          {
+            name: "Completed",
+            value: tasks.filter((t) => t.progression === "done").length,
+            color: "#008A65",
+          },
+        ]}
+      />
 
       <SectionCard
         title="Task distribution by staff"

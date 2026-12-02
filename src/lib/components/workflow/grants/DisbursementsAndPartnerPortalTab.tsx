@@ -39,10 +39,10 @@ export function DisbursementsAndPartnerPortalTab({
   // F22 form
   const [f22Form, setF22Form] = useState({
     entityId: (selectedEntity === "ALL" ? "E2S-MW" : selectedEntity) as LegalEntityId,
-    grantCode: "GNT-DANIDA-2024-01",
+    grantCode: "",
     partnerName: "",
-    trancheNumber: 2,
-    amount: 5000000,
+    trancheNumber: 1,
+    amount: 0,
     currency: "MWK" as "MWK" | "USD",
     scheduledDate: new Date().toISOString().substring(0, 10),
     dueDiligenceCompleted: true,
@@ -54,13 +54,12 @@ export function DisbursementsAndPartnerPortalTab({
 
   // F23 Partner report form
   const [f23Form, setF23Form] = useState({
-    grantCode: "GNT-DANIDA-2024-01",
-    partnerName:
-      currentUser.role === "partner" ? currentUser.name : "Nkhoma Community Health Action",
-    reportingPeriod: "Q1 2025 Interim Tranche",
-    reportedCost: 4500000,
-    receiptFileName: "Nkhoma_Q1_Vendor_Vouchers.zip",
-    summary: "WASH hygiene outreach and boreholes maintenance support",
+    grantCode: "",
+    partnerName: currentUser.role === "partner" ? currentUser.name : "",
+    reportingPeriod: "",
+    reportedCost: 0,
+    receiptFileName: "",
+    summary: "",
   });
 
   const filterByEntity = <T extends { entityId: LegalEntityId }>(list: T[]): T[] => {

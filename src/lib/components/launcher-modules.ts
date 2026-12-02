@@ -20,19 +20,26 @@ import {
   Banknote,
   TrendingUp,
   ArrowRight,
+  Home,
 } from "lucide-react";
 import type { LauncherModule } from "./Navigation";
 import { HR_APPS } from "./hr-apps";
 import { EXEC_APPS } from "./exec-apps";
 import { isHRAdmin, isComplianceAdmin, isFinanceRole, isSupervisorRole } from "../data/roles";
-import type { UserRole } from "../ims-types";
+import type { UserAccount, UserRole } from "../ims-types";
 
 /* ------------------------------------------------------------------ */
 /* Module catalogue for the cube launcher. Each entry carries the      */
-/* distinct colour used for its tile icon (DHIS2-inspired).             */
+/* distinct colour used for its tile icon.                             */
 /* ------------------------------------------------------------------ */
 export const ALL_MODULES: LauncherModule[] = [
-  { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, tile: "bg-brand text-white" },
+  {
+    id: "staff-dashboard",
+    label: "Staff Workspace",
+    icon: Home,
+    tile: "bg-[#008A65] text-white",
+  },
+  { id: "dashboard", label: "Operations", icon: LayoutDashboard, tile: "bg-brand text-white" },
   {
     id: "emis-workflows",
     label: "EMIS Workflows",
@@ -43,8 +50,7 @@ export const ALL_MODULES: LauncherModule[] = [
   { id: "self-service", label: "My Profile", icon: UserRound, tile: "bg-brand-green text-white" },
   { id: "policies", label: "Policies", icon: FileText, tile: "bg-brand-gold text-white" },
   { id: "pa-dashboard", label: "PA Desk", icon: Briefcase, tile: "bg-brand-gold text-white" },
-  { id: "hr-module", label: "HR & People", icon: Users, tile: "bg-brand-magenta text-white" },
-  { id: "hr-workspace", label: "HR workspace", icon: Users, tile: "bg-brand-magenta text-white" },
+  { id: "hr-workspace", label: "HR & People", icon: Users, tile: "bg-brand-magenta text-white" },
   { id: "finance-module", label: "Finance", icon: Wallet, tile: "bg-brand text-white" },
   {
     id: "procurement",
@@ -98,16 +104,10 @@ export const ALL_MODULES: LauncherModule[] = [
     icon: Users,
     tile: "bg-brand-cyan text-white",
   },
-  // The standalone "executive-dashboard" tile has been removed: it duplicated
-  // the ExecutiveDepartmentDashboard reached via the EXEC_APPS launcher tiles
-  // (exec-overview, exec-leads, exec-reports, exec-tasks, exec-escalations,
-  // exec-org-reports). Executive Leads no longer see a redundant tile.
 ];
 
 /**
- * The nine approved Super Admin applications. These are the ONLY tiles shown in
- * the Super Admin launcher. Each maps to an existing working module rendered
- * inside the Super Admin Control Centre (see AppShell tab routing).
+ * The nine approved Super Admin applications.
  */
 export const SUPER_ADMIN_APPS: LauncherModule[] = [
   { id: "super-admin", label: "Overview", icon: LayoutDashboard, tile: "bg-brand text-white" },
@@ -157,8 +157,7 @@ export const SUPER_ADMIN_APPS: LauncherModule[] = [
 ];
 
 /**
- * Finance Applications catalogue for the cube launcher.
- * Displayed when user is inside the Finance Dashboard.
+ * Finance Applications catalogue for the launcher.
  */
 export const FINANCE_APPS: LauncherModule[] = [
   { id: "finance-overview", label: "Overview", icon: Clock, tile: "bg-emerald-700 text-white" },
@@ -173,33 +172,176 @@ export const FINANCE_APPS: LauncherModule[] = [
   { id: "finance-records", label: "Records", icon: Banknote, tile: "bg-purple-600 text-white" },
 ];
 
+export function isSuperAdminRole(role: UserRole): boolean {
+  const r = role as string;
+  return r === "system_admin" || r === "platform_admin" || r === "super_admin" || r === "superadmin";
+}
+
+export function isExecutiveRole(role: UserRole): boolean {
+  const r = role as string;
+  return r === "executive_director" || r === "board" || r === "executive-dashboard";
+}
+
+export function isHRRole(role: UserRole): boolean {
+  const r = role as string;
+  return isHRAdmin(role) || r === "hr_lead" || r === "hr-workspace" || r === "hr-module";
+}
+
+export function isFinanceUser(
+  role: UserRole,
+  financeDesignation?: UserAccount["financeDesignation"],
+): boolean {
+  const r = role as string;
+  return (
+    isFinanceRole(role) ||
+    Boolean(financeDesignation) ||
+    r === "finance_overview_review" ||
+    r === "finance_processing" ||
+    r === "finance_support" ||
+    r === "finance-module"
+  );
+}
+
+export function isRegularStaffRole(
+  role: UserRole,
+  mealDesignation?: UserAccount["mealDesignation"],
+  financeDesignation?: UserAccount["financeDesignation"],
+): boolean {
+  const r = role as string;
+  if (mealDesignation || financeDesignation) return false;
+  return (
+    r === "employee" ||
+    r === "staff-dashboard" ||
+    r === "executive_support" ||
+    r === "emis-workflows" ||
+    r === "recruitment_ict_marketing_overview" ||
+    r === "give_hope_operations"
+  );
+}
+
+/**
+ * Authoritative client-side view guard paired with database RLS & RPC checks.
+ */
+export function canAccessTab(
+  tab: string,
+  role: UserRole,
+  mealDesignation?: UserAccount["mealDesignation"],
+  financeDesignation?: UserAccount["financeDesignation"],
+): boolean {
+  const r = role as string;
+  if (!tab) return false;
+  if (tab === "unassigned") return true;
+  if (r === "unassigned" || r === "suspended") return tab === "unassigned" || tab === "policies";
+
+  const isSuperAdmin = isSuperAdminRole(role);
+  const isExec = isExecutiveRole(role);
+  const isHR = isHRRole(role);
+  const isFinance = isFinanceUser(role, financeDesignation);
+  const isVlcLead = r === "vlc_lead" || r === "vlc_overview";
+  const isMealLead = mealDesignation === "lead" || r === "meal_lead";
+  const isOpsLead = r === "coo" || r === "lead_admin" || r === "operations_overview" || r === "farm_stew_national_overview";
+
+  if (tab === "super-admin" || tab.startsWith("admin-")) {
+    return isSuperAdmin;
+  }
+  if (tab.startsWith("exec-") || tab === "executive-dashboard") {
+    return isExec || isSuperAdmin;
+  }
+  if (tab === "pa-dashboard") {
+    return r === "personal_assistant" || isSuperAdmin;
+  }
+  if (tab === "vlc-lead") {
+    return isVlcLead || isOpsLead || isSuperAdmin;
+  }
+  if (tab === "meal-lead") {
+    return isMealLead || isSuperAdmin;
+  }
+  if (tab === "meal-module") {
+    return Boolean(mealDesignation) || isMealLead || isOpsLead || isSuperAdmin;
+  }
+  if (tab === "hr-module" || tab === "hr-workspace" || tab.startsWith("hr-")) {
+    return isHR;
+  }
+  if (tab === "finance-module" || tab.startsWith("finance-")) {
+    return isFinance || isSuperAdmin;
+  }
+  if (tab === "procurement") {
+    return r === "procurement_officer" || isFinance || isOpsLead || isSuperAdmin;
+  }
+  if (tab === "grants-assets") {
+    return (
+      r === "grant_owner" ||
+      r === "asset_custodian" ||
+      r === "partner" ||
+      r === "enterprise_lead" ||
+      isFinance ||
+      isOpsLead ||
+      isSuperAdmin
+    );
+  }
+  if (tab === "audit-logs") {
+    return (
+      isComplianceAdmin(role) ||
+      r === "auditor" ||
+      r === "independent_reviewer" ||
+      isSuperAdmin
+    );
+  }
+  if (tab === "departments" || tab === "dept-performance") {
+    return (
+      isSupervisorRole(role) ||
+      isOpsLead ||
+      isVlcLead ||
+      isMealLead ||
+      isSuperAdmin
+    );
+  }
+  if (tab === "operations" || tab === "dashboard" || tab === "emis-workflows") {
+    return (
+      isOpsLead ||
+      isSuperAdmin ||
+      r === "supervisor" ||
+      r === "line_manager" ||
+      r === "procurement_officer"
+    );
+  }
+  if (tab === "my-tasks") {
+    return !isRegularStaffRole(role, mealDesignation, financeDesignation);
+  }
+  if (
+    tab === "staff-dashboard" ||
+    tab === "staff-attendance" ||
+    tab === "staff-sow" ||
+    tab === "policies" ||
+    tab === "notifications" ||
+    tab === "self-service"
+  ) {
+    return r !== "auditor" && r !== "partner" ? true : tab === "policies" || tab === "notifications" || tab === "self-service";
+  }
+  if (tab === "reporting" || tab === "cross-dept" || tab === "forms") {
+    return r !== "auditor" && r !== "partner";
+  }
+  return false;
+}
+
 /* ------------------------------------------------------------------ */
 /* Role-based module visibility. Hiding a tile is presentation only —  */
 /* backend permission enforcement remains authoritative.               */
 /* ------------------------------------------------------------------ */
 export function visibleModules(
   role: UserRole,
-  mealDesignation?: "lead" | "monitor" | "collector" | "reviewer",
+  mealDesignation?: UserAccount["mealDesignation"],
+  financeDesignation?: UserAccount["financeDesignation"],
 ): LauncherModule[] {
-  const isSuperAdmin = role === "system_admin" || role === "platform_admin";
-  const isExecutiveLead =
-    (role as string) === "executive_director" ||
-    (role as string) === "board" ||
-    (role as string) === "executive-dashboard";
-
-  if (isSuperAdmin) {
+  const r = role as string;
+  if (isSuperAdminRole(role)) {
     return SUPER_ADMIN_APPS;
   }
-
-  // Executive Lead sees only the focused executive oversight applications —
-  // not the operational department modules (Finance, Procurement, HR admin,
-  // MEAL collection, etc.) which remain in their own authorized dashboards.
-  if (isExecutiveLead) {
+  if (isExecutiveRole(role)) {
     return EXEC_APPS;
   }
 
   const modules: LauncherModule[] = [];
-
   const addModuleById = (id: string) => {
     const found = ALL_MODULES.find((m) => m.id === id);
     if (found && !modules.some((m) => m.id === id)) {
@@ -207,128 +349,116 @@ export function visibleModules(
     }
   };
 
-  // Dashboard always
-  addModuleById("dashboard");
+  if (r === "unassigned" || r === "suspended") {
+    addModuleById("policies");
+    return modules;
+  }
 
-  // EMIS Workflows — everyone
-  addModuleById("emis-workflows");
+  if (r === "auditor" || r === "partner") {
+    if (r === "auditor") addModuleById("audit-logs");
+    if (r === "partner") addModuleById("grants-assets");
+    addModuleById("policies");
+    addModuleById("notifications");
+    addModuleById("self-service");
+    return modules;
+  }
 
-  // VLC Lead dashboard — FARM STEW VLC department lead (dashboard_key vlc_lead
-  // or vlc_overview, set by the auto-assignment migrations).
-  if ((role as string) === "vlc_lead" || (role as string) === "vlc_overview") {
+  // Regular Staff receive a minimal focused launcher (the 6 Staff apps are
+  // shown when on staff-dashboard; outside it, only essential personal items).
+  if (isRegularStaffRole(role, mealDesignation, financeDesignation)) {
+    addModuleById("staff-dashboard");
+    addModuleById("self-service");
+    addModuleById("policies");
+    addModuleById("cross-dept");
+    addModuleById("notifications");
+    return modules;
+  }
+
+  // Operational & Lead Roles — show primary desk + Staff Workspace (personal HR/attendance)
+  if (r === "coo" || r === "lead_admin" || r === "operations_overview" || r === "farm_stew_national_overview") {
+    addModuleById("dashboard");
+    addModuleById("emis-workflows");
+  }
+  if (r === "vlc_lead" || r === "vlc_overview") {
     addModuleById("vlc-lead");
   }
-
-  // My Tasks — everyone with a workflow role
-  addModuleById("my-tasks");
-
-  // My Profile — everyone
-  addModuleById("self-service");
-  addModuleById("hr-workspace");
-
-  // Policies — everyone (read-only)
-  addModuleById("policies");
-
-  // PA Desk — Personal Assistant to the Executive Lead
-  if (role === "personal_assistant") {
+  if (r === "personal_assistant") {
     addModuleById("pa-dashboard");
   }
-
-  // HR — HR administration (COO + legacy hr_admin)
-  if (isHRAdmin(role)) addModuleById("hr-module");
-
-  // Finance — finance roles
-  if (isFinanceRole(role)) addModuleById("finance-module");
-
-  // Procurement — procurement officer + finance roles + COO + lead admin
-  if (
-    role === "procurement_officer" ||
-    isFinanceRole(role) ||
-    role === "coo" ||
-    role === "lead_admin"
-  ) {
+  if (isHRRole(role)) {
+    addModuleById("hr-workspace");
+  }
+  if (isFinanceUser(role, financeDesignation)) {
+    addModuleById("finance-module");
+  }
+  if (r === "procurement_officer" || isFinanceUser(role, financeDesignation) || r === "coo" || r === "lead_admin") {
     addModuleById("procurement");
   }
-
-  // Grants & Assets — grant owner, asset custodian, partner, finance, COO, lead admin
   if (
-    role === "grant_owner" ||
-    role === "asset_custodian" ||
-    role === "partner" ||
-    isFinanceRole(role) ||
-    role === "coo" ||
-    role === "lead_admin"
+    r === "grant_owner" ||
+    r === "asset_custodian" ||
+    r === "enterprise_lead" ||
+    isFinanceUser(role, financeDesignation) ||
+    r === "coo" ||
+    r === "lead_admin"
   ) {
     addModuleById("grants-assets");
   }
-
-  // Departments — supervisors, leads, COO
-  if (isSupervisorRole(role) || role === "coo" || role === "lead_admin") {
-    addModuleById("departments");
-  }
-
-  // Forms — everyone
-  addModuleById("forms");
-
-  // MEAL — MEAL-designated staff, COO, lead admin
-  if (role === "coo" || role === "lead_admin" || mealDesignation) {
-    addModuleById("meal-module");
-  }
-  // MEAL Lead dashboard — MEAL Lead designation only
-  if (mealDesignation === "lead") {
+  if (mealDesignation === "lead" || r === "meal_lead") {
     addModuleById("meal-lead");
   }
-
-  // Audit & Compliance — compliance admin, auditor, independent reviewer
-  if (isComplianceAdmin(role) || role === "auditor" || role === "independent_reviewer") {
+  if (r === "coo" || r === "lead_admin" || mealDesignation || r === "meal_lead") {
+    addModuleById("meal-module");
+  }
+  if (isComplianceAdmin(role) || r === "independent_reviewer") {
     addModuleById("audit-logs");
   }
-
-  // Notifications — everyone
-  addModuleById("notifications");
-
-  // Reporting — everyone (all staff have HR + operational reporting obligations)
-  addModuleById("reporting");
-
-  // Departmental Performance — executive leadership, COO, lead admin
-  if (isSupervisorRole(role) || role === "coo" || role === "lead_admin") {
+  if (isSupervisorRole(role) || r === "coo" || r === "lead_admin" || r === "vlc_lead" || r === "vlc_overview" || mealDesignation === "lead" || r === "meal_lead") {
+    addModuleById("departments");
     addModuleById("dept-performance");
   }
 
-  // Cross-Department Coordination — everyone with a department can initiate
+  addModuleById("staff-dashboard");
+  addModuleById("reporting");
   addModuleById("cross-dept");
+  addModuleById("policies");
+  addModuleById("self-service");
+  addModuleById("notifications");
 
   return modules;
 }
 
 /**
  * Resolve the launcher modules for the current context.
- * Contexts: HR workspace, Finance dashboard, Executive dashboard, or default.
  */
 export function resolveLauncherModules(
   activeTab: string,
   role: UserRole,
-  mealDesignation?: "lead" | "monitor" | "collector" | "reviewer",
+  mealDesignation?: UserAccount["mealDesignation"],
+  financeDesignation?: UserAccount["financeDesignation"],
 ): LauncherModule[] {
   const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance-");
-  const isHRContext = activeTab === "hr-module" || activeTab.startsWith("hr-");
-  const r = role as string;
-  const isExecRole = r === "executive_director" || r === "board" || r === "executive-dashboard";
-  const isSuperAdmin = role === "system_admin" || role === "platform_admin";
+  const isHRContext =
+    activeTab === "hr-module" || activeTab === "hr-workspace" || activeTab.startsWith("hr-");
+  const isExecRole = isExecutiveRole(role);
+  const isSuperAdmin = isSuperAdminRole(role);
 
   if (isHRContext) {
     return [
       ...HR_APPS,
-      ...(isSuperAdmin
-        ? [
-            {
-              id: "super-admin",
-              label: "System Admin",
-              icon: Boxes,
-              tile: "bg-slate-700 text-white",
-            },
-          ]
-        : []),
+      isSuperAdmin
+        ? {
+            id: "super-admin",
+            label: "System Admin",
+            icon: Boxes,
+            tile: "bg-slate-700 text-white",
+          }
+        : {
+            id: "staff-dashboard",
+            label: "Staff Workspace",
+            icon: Home,
+            tile: "bg-slate-700 text-white",
+          },
     ];
   }
 
@@ -343,9 +473,9 @@ export function resolveLauncherModules(
             tile: "bg-slate-700 text-white",
           }
         : {
-            id: "dashboard",
-            label: "All Modules",
-            icon: Boxes,
+            id: "staff-dashboard",
+            label: "Staff Workspace",
+            icon: Home,
             tile: "bg-slate-700 text-white",
           },
     ];
@@ -355,5 +485,5 @@ export function resolveLauncherModules(
     return EXEC_APPS;
   }
 
-  return visibleModules(role, mealDesignation);
+  return visibleModules(role, mealDesignation, financeDesignation);
 }

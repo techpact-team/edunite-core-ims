@@ -2,33 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { announcementSchema, type AnnouncementResult } from "./notification-schemas";
+import { isCallerSuperAdmin, resolveCallerStaffContext } from "./server-guards";
 
 /**
  * Administrator-only notification actions.
- *
- * All three server functions verify the caller's identity with
- * requireSupabaseAuth and then confirm the caller holds the Super Admin
- * grant before performing any action. Mail API tokens are read only on the
- * server and never returned to the browser.
  */
-
-async function assertSuperAdmin(context: { userId: string; supabase: any }): Promise<boolean> {
-  const { getSafeAdmin } = await import("@/lib/safe-admin.server");
-  const admin = await getSafeAdmin();
-  if (!admin) return false;
-  const { data: binding } = await admin
-    .from("emis_staff_auth_bindings")
-    .select("staff_id, is_active")
-    .eq("auth_user_id", context.userId)
-    .maybeSingle();
-  if (!binding?.is_active) return false;
-  const { data: grant } = await admin
-    .from("emis_access_grants")
-    .select("grant_id")
-    .eq("staff_id", binding.staff_id)
-    .eq("permission", "system.super_admin.access")
-    .maybeSingle();
-  return Boolean(grant);
+async function assertSuperAdmin(context: { userId: string }): Promise<boolean> {
+  const ctx = await resolveCallerStaffContext(context.userId);
+  return isCallerSuperAdmin(ctx);
 }
 
 /** Count of active staff — used to confirm before a broadcast is sent. */

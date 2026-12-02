@@ -95,13 +95,13 @@ export function StaffLeaveTab() {
     setLoading(true);
     try {
       const [lv, hr] = await Promise.all([
-        supabase
+        (supabase as any)
           .from("emis_leave_requests")
-          .select("leave_id, category, start_date, end_date, status, employee_note, created_at")
+          .select("leave_id, category, start_date, end_date, status, employee_note, feedback, created_at")
           .eq("staff_id", staffId)
           .order("created_at", { ascending: false })
           .limit(30),
-        supabase
+        (supabase as any)
           .from("emis_hr_requests")
           .select("id, request_type, subject, status, feedback, created_at")
           .eq("staff_id", staffId)
@@ -117,6 +117,7 @@ export function StaffLeaveTab() {
           end_date: string;
           status: string;
           employee_note: string;
+          feedback?: string;
           created_at: string;
         };
         rows.push({
@@ -126,7 +127,7 @@ export function StaffLeaveTab() {
           detail: `${r.start_date}${r.end_date ? ` – ${r.end_date}` : ""}`,
           status: r.status || "pending",
           date: r.created_at,
-          feedback: r.employee_note || null,
+          feedback: r.feedback || r.employee_note || null,
         });
       }
       for (const raw of hr.data || []) {

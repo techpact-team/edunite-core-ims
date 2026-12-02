@@ -319,24 +319,55 @@ export function Attendance({ data, save }: PanelProps) {
 }
 
 export function HRRequestsPanel({ data, save }: PanelProps) {
+  const [feedbackMap, setFeedbackMap] = useState<Record<string, string>>({});
   return (
     <SectionCard title="HR requests" bodyClassName="space-y-3">
       {!data.hrRequests?.length && <EmptyState message="No HR requests from staff yet." />}
-      {data.hrRequests?.map((r) => (
-        <div className={row} key={r.id}>
-          <strong>
-            {r.request_type} · {r.subject}
-          </strong>
-          <p>{data.staff.find((s) => s.id === r.staff_id)?.name ?? r.staff_id}</p>
-          <p>{r.status}</p>
-          {r.feedback && <p>Feedback · {r.feedback}</p>}
-          {r.status !== "reviewed" && (
-            <PrimaryButton onClick={() => void save("hr_review", { id: r.id })}>
-              Mark reviewed
-            </PrimaryButton>
-          )}
-        </div>
-      ))}
+      {data.hrRequests?.map((r) => {
+        const fb = feedbackMap[r.id] ?? "";
+        const pending = r.status === "pending" || r.status === "submitted";
+        return (
+          <div className={row} key={r.id}>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <strong>
+                {r.request_type} · {r.subject}
+              </strong>
+              <span className="text-xs font-semibold capitalize px-2 py-0.5 rounded bg-muted text-muted-foreground">
+                {r.status}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Staff: {data.staff.find((s) => s.id === r.staff_id)?.name ?? r.staff_id} · Submitted{" "}
+              {r.created_at.slice(0, 10)}
+            </p>
+            {r.feedback && <p className="text-xs text-foreground/80">Feedback · {r.feedback}</p>}
+            {pending && (
+              <div className="space-y-2 pt-1">
+                <input
+                  className={field}
+                  placeholder="Optional HR response or decision note"
+                  value={fb}
+                  onChange={(e) => setFeedbackMap((prev) => ({ ...prev, [r.id]: e.target.value }))}
+                />
+                <div className="flex flex-wrap gap-2">
+                  <PrimaryButton onClick={() => void save("hr_approve", { id: r.id, feedback: fb })}>
+                    Approve
+                  </PrimaryButton>
+                  <SecondaryButton onClick={() => void save("hr_review", { id: r.id, feedback: fb })}>
+                    Mark reviewed
+                  </SecondaryButton>
+                  <SecondaryButton onClick={() => void save("hr_return", { id: r.id, feedback: fb })}>
+                    Return
+                  </SecondaryButton>
+                  <SecondaryButton onClick={() => void save("hr_reject", { id: r.id, feedback: fb })}>
+                    Decline
+                  </SecondaryButton>
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
     </SectionCard>
   );
 }

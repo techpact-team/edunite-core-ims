@@ -460,8 +460,8 @@ export function PersonalAssistantDashboard() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Executive Personal Assistant — Departmental Reporting Desk"
-        description="Consolidate departmental lead reports and brief the Executive Lead. Reports flow Department Leads → you → Executive Lead."
+        title="Executive Personal Assistant"
+        description="Review department reports and prepare briefings for the Executive Lead."
         icon={Briefcase}
         actions={
           <SecondaryButton onClick={load} disabled={loading}>
@@ -619,16 +619,11 @@ export function PersonalAssistantDashboard() {
               )}
               <div className="p-4 rounded-xl bg-muted/40 border border-border text-xs text-muted-foreground space-y-1">
                 <p className="font-semibold text-foreground flex items-center gap-1.5">
-                  <ClipboardList className="w-4 h-4" /> Reporting chain
+                  <ClipboardList className="w-4 h-4" /> Reporting summary
                 </p>
                 <p>
-                  Departmental Leads submit operational reports to you. You consolidate them and
-                  send an executive briefing directly to the Executive Lead. Follow-up actions
-                  assigned from accepted briefings appear under Follow-up Actions.
-                </p>
-                <p>
-                  You do not inherit Executive Director approval authority — finance, leave and HR
-                  approvals continue through their own configured approval hierarchies.
+                  Department leads submit operational reports here to prepare executive briefings and
+                  track follow-up actions.
                 </p>
               </div>
             </div>

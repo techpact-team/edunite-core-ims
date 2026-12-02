@@ -9,19 +9,56 @@ import { LeavePanel } from "./hr/LeavePanel";
 import { FormsPanel } from "./hr/FormsPanel";
 import { Reports } from "./hr/Reports";
 import { HRAttendanceAdminPanel } from "./hr/HRAttendanceAdminPanel";
-export function HRWorkspace() {
+import { HRReportingTab } from "./hr/HRReportingTab";
+import { QrManagementPanel } from "./superadmin/QrManagementPanel";
+export function HRWorkspace({
+  activeSection,
+  onSectionChange,
+}: {
+  activeSection?: string;
+  onSectionChange?: (section: string) => void;
+} = {}) {
   return (
     <StaffVerification>
-      <Dashboard />
+      <Dashboard
+        {...(activeSection ? { activeSection } : {})}
+        {...(onSectionChange ? { onSectionChange } : {})}
+      />
     </StaffVerification>
   );
 }
-function Dashboard() {
+function Dashboard({
+  activeSection,
+  onSectionChange,
+}: {
+  activeSection?: string;
+  onSectionChange?: (section: string) => void;
+}) {
   const [data, setData] = useState<Workspace | null>(null),
-    [tab, setTab] = useState(""),
+    [tab, setTab] = useState(() => {
+      if (activeSection === "people") return "records";
+      if (activeSection === "reporting") return "report-to-exec";
+      if (activeSection && activeSection !== "overview" && activeSection !== "workspace") {
+        return activeSection;
+      }
+      return "";
+    }),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!activeSection || activeSection === "workspace") return;
+    const mapped =
+      activeSection === "people"
+        ? "records"
+        : activeSection === "reporting"
+          ? "report-to-exec"
+          : activeSection === "overview"
+            ? ""
+            : activeSection;
+    setTab(mapped);
+  }, [activeSection]);
   const saving = useRef(false);
   const refresh = useCallback(async () => {
     setError("");
@@ -42,7 +79,12 @@ function Dashboard() {
     setError("");
     setNotice("");
     try {
-      const result = await (supabase.rpc as any)("emis_hr_save", {
+      const result = await (
+        supabase.rpc as unknown as (
+          fn: string,
+          args: Record<string, unknown>,
+        ) => Promise<{ error: unknown }>
+      )("emis_hr_save", {
         p_action: action,
         p_data: payload,
       });
@@ -66,11 +108,17 @@ function Dashboard() {
     ...(manager
       ? [
           { id: "attendance", label: "Attendance" },
+          { id: "qr-sites", label: "QR attendance sites" },
           { id: "activities", label: "Employment activities" },
         ]
       : []),
     { id: "forms", label: "HR forms" },
-    ...(manager ? [{ id: "reports", label: "Reports" }] : []),
+    ...(manager
+      ? [
+          { id: "reports", label: "Reports" },
+          { id: "report-to-exec", label: "Report to Executive" },
+        ]
+      : []),
   ];
   const active = tabs.some((t) => t.id === tab) ? tab : tabs[0]!.id;
   const reminders =
@@ -102,6 +150,17 @@ function Dashboard() {
               setTab(t);
               setNotice("");
               setError("");
+              if (onSectionChange) {
+                const sec =
+                  t === "records"
+                    ? "people"
+                    : t === "report-to-exec"
+                      ? "reporting"
+                      : t === "leave" || t === "attendance"
+                        ? t
+                        : "workspace";
+                onSectionChange(sec);
+              }
             }}
           />
           {reminders.length > 0 && (
@@ -117,10 +176,12 @@ function Dashboard() {
             {active === "records" && <Records data={data} save={save} />}
             {active === "activities" && <Activities data={data} save={save} />}
             {active === "attendance" && <HRAttendanceAdminPanel />}
+            {active === "qr-sites" && <QrManagementPanel />}
             {active === "leave" && <LeavePanel data={data} save={save} />}
             {active === "hr-requests" && <HRRequestsPanel data={data} save={save} />}
             {active === "forms" && <FormsPanel data={data} save={save} />}
             {active === "reports" && <Reports data={data} />}
+            {active === "report-to-exec" && <HRReportingTab />}
           </fieldset>
         </>
       ) : (

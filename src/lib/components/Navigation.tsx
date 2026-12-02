@@ -7,11 +7,14 @@ import { useIMS, BRAND_LOGO_URL } from "../ims-context";
 import { SystemNotification, UserRole } from "../ims-types";
 import { displayNameFromEmail, initialsFromDisplayName } from "../display-name";
 import { Bell, Boxes, LogOut, CheckCheck, X, Sun, Moon, UserRound, FileText } from "lucide-react";
-import { resolveLauncherModules } from "./launcher-modules";
-import { EXEC_APPS } from "./exec-apps";
+import {
+  resolveLauncherModules,
+  isRegularStaffRole,
+} from "./launcher-modules";
 import { STAFF_APPS } from "./staff-apps";
 import type { StaffTab } from "./staff/StaffDashboard";
 import { useRealtimeNotifications } from "../use-realtime-notifications";
+import { defaultTabForRole } from "./AuthSync";
 
 export interface NavItem {
   id: string;
@@ -112,20 +115,24 @@ export function IMSNavbar({
   const displayName = displayNameFromEmail(effectiveEmail);
   const initials = initialsFromDisplayName(displayName);
 
-  const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance-");
-  const isExecutiveRole =
-    (role as string) === "executive_director" ||
-    (role as string) === "board" ||
-    (role as string) === "executive-dashboard";
+  const isRegularStaff = isRegularStaffRole(
+    role,
+    currentUser.mealDesignation,
+    currentUser.financeDesignation,
+  );
   const isStaffDashboard =
+    isRegularStaff ||
     activeTab === "staff-dashboard" ||
     activeTab === "staff-attendance" ||
     activeTab === "staff-sow";
+  const showUtilityButtons =
+    (role as string) !== "unassigned" && (role as string) !== "suspended";
 
   const modules: LauncherModule[] = resolveLauncherModules(
     activeTab,
     role,
     currentUser.mealDesignation,
+    currentUser.financeDesignation,
   );
 
   const myNotifications = state.notifications.filter(
@@ -346,38 +353,45 @@ export function IMSNavbar({
               )}
             </div>
 
-            {/* Executive shared utility controls: My Profile + Policies (shared org resources).
-                Notifications stays on the bell above. Cube launcher provides the 6 executive sections. */}
-            {isExecutiveRole && (
+            {/* Quick utility controls: My Profile + Policies */}
+            {showUtilityButtons && (
               <>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
                       onClick={() => setActiveTab("self-service")}
-                      className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                      className={`p-2 rounded-md transition-colors ${
+                        activeTab === "self-service"
+                          ? "bg-primary/10 text-primary"
+                          : "hover:bg-muted text-muted-foreground hover:text-foreground"
+                      }`}
                       aria-label="My Profile"
                     >
                       <UserRound className="w-5 h-5" />
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>View and edit your personal profile</TooltipContent>
+                  <TooltipContent>My Profile</TooltipContent>
                 </Tooltip>
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <button
                       onClick={() => setActiveTab("policies")}
-                      className="p-2 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                      className={`p-2 rounded-md transition-colors ${
+                        activeTab === "policies"
+                          ? "bg-primary/10 text-primary"
+                          : "hover:bg-muted text-muted-foreground hover:text-foreground"
+                      }`}
                       aria-label="Policies"
                     >
                       <FileText className="w-5 h-5" />
                     </button>
                   </TooltipTrigger>
-                  <TooltipContent>Read organisational policies</TooltipContent>
+                  <TooltipContent>Policies</TooltipContent>
                 </Tooltip>
               </>
             )}
 
-            {/* Cube application launcher — opened by all roles, showing their focused role/context applications */}
+            {/* Application launcher */}
             <div className="relative" ref={launcherRef}>
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -396,34 +410,20 @@ export function IMSNavbar({
                     <span className="sr-only">Applications</span>
                   </button>
                 </TooltipTrigger>
-                <TooltipContent>Browse and open your workspace applications</TooltipContent>
+                <TooltipContent>Applications</TooltipContent>
               </Tooltip>
 
               {launcherOpen && (
                 <div
                   role="dialog"
                   aria-label="Application launcher"
-                  className={`absolute right-0 mt-2 rounded-2xl border shadow-2xl p-4 animate-in fade-in-0 zoom-in-95 origin-top-right z-50 ${
-                    isStaffDashboard
-                      ? "w-[440px] max-w-[calc(100vw-1rem)] bg-[#0d1117] text-white border-zinc-800"
-                      : "w-[20rem] sm:w-[26rem] max-w-[calc(100vw-1rem)] bg-popover border border-border rounded-xl shadow-lg p-3 sm:p-4"
-                  }`}
+                  className="absolute right-0 mt-2 w-[20rem] sm:w-[26rem] max-w-[calc(100vw-1rem)] bg-popover text-popover-foreground border border-border rounded-2xl shadow-xl p-3 sm:p-4 animate-in fade-in-0 zoom-in-95 origin-top-right z-50"
                 >
-                  <div className="flex items-center justify-between mb-3 pb-2 border-b border-border/40">
-                    <span
-                      className={`text-sm font-bold ${
-                        isStaffDashboard ? "text-white" : "text-foreground"
-                      }`}
-                    >
-                      Applications
-                    </span>
+                  <div className="flex items-center justify-between mb-3 pb-2 border-b border-border">
+                    <span className="text-sm font-bold text-foreground">Applications</span>
                     <button
                       onClick={() => setLauncherOpen(false)}
-                      className={`p-1 rounded-md ${
-                        isStaffDashboard
-                          ? "hover:bg-zinc-800 text-zinc-400 hover:text-white"
-                          : "hover:bg-muted text-muted-foreground"
-                      }`}
+                      className="p-1 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
                       aria-label="Close launcher"
                     >
                       <X className="w-4 h-4" />
@@ -431,11 +431,12 @@ export function IMSNavbar({
                   </div>
 
                   {isStaffDashboard ? (
-                    <div>
-                      <div className="grid grid-cols-3 gap-y-4 gap-x-2 py-2">
+                    <div className="space-y-3">
+                      <div className="grid grid-cols-3 gap-2 py-1">
                         {STAFF_APPS.map((app) => {
                           const IconComp = app.icon;
-                          const isActive = activeStaffSection === app.tabKey;
+                          const isActive =
+                            activeTab === "staff-dashboard" && activeStaffSection === app.tabKey;
                           return (
                             <button
                               key={app.id}
@@ -445,7 +446,9 @@ export function IMSNavbar({
                                 setLauncherOpen(false);
                               }}
                               className={`flex flex-col items-center text-center p-2 rounded-xl transition-all group ${
-                                isActive ? "bg-white/10 ring-1 ring-white/20" : "hover:bg-white/5"
+                                isActive
+                                  ? "bg-primary/10 ring-1 ring-primary/30"
+                                  : "hover:bg-muted"
                               }`}
                             >
                               <div
@@ -453,13 +456,24 @@ export function IMSNavbar({
                               >
                                 <IconComp className="w-5 h-5" />
                               </div>
-                              <span className="text-[11px] font-medium text-white/95 leading-tight line-clamp-2 max-w-[92px]">
+                              <span className="text-[11px] font-medium text-foreground leading-tight line-clamp-2 max-w-[92px]">
                                 {app.label}
                               </span>
                             </button>
                           );
                         })}
                       </div>
+                      {!isRegularStaff && defaultTabForRole(role) !== "staff-dashboard" && (
+                        <button
+                          onClick={() => {
+                            setActiveTab(defaultTabForRole(role));
+                            setLauncherOpen(false);
+                          }}
+                          className="w-full text-center text-xs font-semibold text-primary py-2 border-t border-border hover:bg-muted/60 rounded-b-lg transition-colors"
+                        >
+                          Back to Role Workspace
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <div className="grid grid-cols-2 xs:grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-2.5 max-h-[60vh] overflow-y-auto pr-1">

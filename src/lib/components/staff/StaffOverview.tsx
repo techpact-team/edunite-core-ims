@@ -10,12 +10,19 @@ import { useIMS } from "../../ims-context";
 import { displayNameFromEmail } from "../../display-name";
 import { CalendarClock, CheckSquare, FileText, Clock, TrendingUp, ArrowRight } from "lucide-react";
 import type { StaffTab } from "./StaffDashboard";
+import { StatusPieChart } from "../ui/DataCharts";
 
 interface OverviewData {
   pendingTasks: number;
   recentAttendance: { date: string; status: string }[];
   reportsPending: number;
   sowDrafts: number;
+  taskStatus: {
+    notStarted: number;
+    inProgress: number;
+    inReview: number;
+    done: number;
+  };
 }
 
 interface StaffProfile {
@@ -55,6 +62,7 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
     recentAttendance: [],
     reportsPending: 0,
     sowDrafts: 0,
+    taskStatus: { notStarted: 0, inProgress: 0, inReview: 0, done: 0 },
   });
   const [loading, setLoading] = useState(true);
 
@@ -125,7 +133,7 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
     let active = true;
     (async () => {
       try {
-        const [att, sow, opr] = await Promise.all([
+        const [att, sow, opr, tasksRes, execActRes] = await Promise.all([
           supabase
             .from("emis_attendance_records")
             .select("attendance_date, source_note")
@@ -142,16 +150,35 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
             .select("id")
             .eq("author_staff_id", staffId)
             .in("status", ["draft", "changes_requested"]),
+          (supabase as any)
+            .from("emis_staff_tasks")
+            .select("progression")
+            .or(`staff_id.eq.${staffId},assigned_to_staff_id.eq.${staffId}`),
+          supabase
+            .from("emis_executive_actions")
+            .select("id", { count: "exact", head: true })
+            .eq("assigned_to_staff_id", staffId)
+            .in("status", ["pending", "in_progress"]),
         ]);
         if (!active) return;
+        const staffTasks = (tasksRes?.data ?? []) as Array<{ progression?: string }>;
+        const taskStatus = {
+          notStarted: staffTasks.filter((t) => !t.progression || t.progression === "todo").length,
+          inProgress: staffTasks.filter((t) => t.progression === "in_progress").length,
+          inReview: staffTasks.filter((t) => t.progression === "pending_review").length,
+          done: staffTasks.filter((t) => t.progression === "done").length,
+        };
+        const pendingCount =
+          staffTasks.filter((t) => t.progression !== "done").length + (execActRes?.count ?? 0);
         setData({
-          pendingTasks: 0,
+          pendingTasks: pendingCount,
           recentAttendance: (att.data || []).map((r) => ({
             date: (r as { attendance_date: string }).attendance_date,
             status: "submitted",
           })),
           reportsPending: opr.data?.length ?? 0,
           sowDrafts: sow.data?.length ?? 0,
+          taskStatus,
         });
       } catch {
         // graceful fallback
@@ -180,7 +207,7 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
       tab: "reports" as StaffTab,
     },
     {
-      label: "Scope of Work Drafts",
+      label: "Work Plan Drafts",
       value: data.sowDrafts,
       icon: TrendingUp,
       color: "bg-brand-green text-white",
@@ -203,7 +230,7 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
           <h2 className="text-xl font-extrabold text-foreground">Loading your profile…</h2>
         ) : (
           <>
-            <h2 className="text-xl font-extrabold text-foreground">Welcome, {displayName}</h2>
+            <h2 className="text-xl font-extrabold text-foreground">{displayName}</h2>
             <p className="text-sm text-muted-foreground mt-1">
               {profile?.position || "Staff"}
               {profile?.department_name ? ` · ${profile.department_name}` : ""}
@@ -252,8 +279,21 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
         />
       </div>
 
-      {/* Recent attendance */}
-      <div className="rounded-xl border border-border bg-card p-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <StatusPieChart
+          title="My Task Status"
+          subtitle="Tasks assigned to you by stage"
+          emptyMessage="No tasks assigned yet."
+          data={[
+            { name: "To Do", value: data.taskStatus.notStarted, color: "#64748b" },
+            { name: "In Progress", value: data.taskStatus.inProgress, color: "#2696C2" },
+            { name: "Pending Review", value: data.taskStatus.inReview, color: "#EA751B" },
+            { name: "Completed", value: data.taskStatus.done, color: "#008A65" },
+          ]}
+        />
+
+        {/* Recent attendance */}
+        <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold text-foreground">Recent Attendance</h3>
           <button
@@ -286,6 +326,7 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
             ))}
           </div>
         )}
+        </div>
       </div>
     </div>
   );

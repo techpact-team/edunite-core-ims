@@ -58,8 +58,10 @@ const STATUSES: CrossDeptStatus[] = [
 export interface CrossDeptRequest {
   id: string;
   reference: string;
+  originating_department_code: string;
   originating_department_id: string;
   originating_department_name: string;
+  receiving_department_code: string;
   receiving_department_id: string;
   receiving_department_name: string;
   responsible_officer: string;
@@ -70,7 +72,7 @@ export interface CrossDeptRequest {
   due_date: string | null;
   created_at: string;
   completed_at: string | null;
-  created_by: string;
+  created_by_staff_id: string | null;
   supporting_docs: string[] | null;
   comments: { author: string; message: string; at: string }[] | null;
 }
@@ -99,21 +101,37 @@ export function CrossDepartmentCoordination({
   });
 
   const loadDepartments = useCallback(async () => {
-    const { data } = await supabase.from("emis_departments").select("id, name, code").order("name");
-    setDepartments((data ?? []) as any);
+    const { data } = await supabase.from("emis_departments").select("code, name").order("name");
+    const mapped = ((data ?? []) as { code: string; name: string }[]).map((d) => ({
+      id: d.code,
+      code: d.code,
+      name: d.name,
+    }));
+    setDepartments(mapped);
+    return mapped;
   }, []);
 
   const refresh = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      await loadDepartments();
+      const deptRows = await loadDepartments();
+      const deptNames = new Map(deptRows.map((d) => [d.code, d.name]));
       const { data, error: rErr } = await supabase
         .from("emis_cross_dept_requests")
         .select("*")
         .order("created_at", { ascending: false });
       if (rErr) throw rErr;
-      setRequests((data ?? []) as unknown as CrossDeptRequest[]);
+      const hydrated = ((data ?? []) as any[]).map((r) => ({
+        ...r,
+        originating_department_id: r.originating_department_code,
+        receiving_department_id: r.receiving_department_code,
+        originating_department_name:
+          deptNames.get(r.originating_department_code) ?? r.originating_department_code,
+        receiving_department_name:
+          deptNames.get(r.receiving_department_code) ?? r.receiving_department_code,
+      }));
+      setRequests(hydrated as CrossDeptRequest[]);
     } catch (e: any) {
       setError(e?.message || "Unable to load cross-department requests");
       setRequests([]);
@@ -160,6 +178,24 @@ export function CrossDepartmentCoordination({
     if (iErr) {
       toast.error(iErr.message);
       return;
+    }
+    try {
+      const { data: recStaff } = await (supabase as any)
+        .from("emis_staff")
+        .select("staff_id")
+        .eq("department_code", form.receiving_department_id)
+        .eq("status", "active");
+      if (Array.isArray(recStaff) && recStaff.length > 0) {
+        await (supabase as any).from("emis_notifications").insert(
+          recStaff.map((s: { staff_id: string }) => ({
+            recipient_staff_id: s.staff_id,
+            notification_type: "cross_dept_request",
+            message: `New cross-department request ${ref}: ${form.title.trim().slice(0, 140)}`,
+          })),
+        );
+      }
+    } catch {
+      // non-fatal if target department notification fails
     }
     toast.success(`Cross-department request ${ref} submitted.`);
     setForm({

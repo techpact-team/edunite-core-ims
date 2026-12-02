@@ -138,7 +138,7 @@ export function MyTasksView({
         </div>
 
         <div class="section">
-          <div class="section-title">Standard Master Sign-Off Block (Enforced Separation of Duties)</div>
+          <div class="section-title">Approval Record</div>
           <div class="signoff-grid">
             <div class="signoff-box">
               <div class="field-label">1. Prepared By</div>
@@ -189,8 +189,7 @@ export function MyTasksView({
             </span>
           </div>
           <p className="text-sm text-muted-foreground mt-1">
-            Standard master workflow: creator cannot review or approve own records; sign-off blocks
-            and approval rules strictly enforced.
+            Review assigned approvals and action items.
           </p>
         </div>
 

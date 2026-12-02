@@ -69,6 +69,7 @@ export function StaffScopeOfWorkTab() {
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [acknowledged, setAcknowledged] = useState<Set<string>>(new Set());
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<WorkPlanDraft>({
     period_label: "",
     title: "",
@@ -114,8 +115,7 @@ export function StaffScopeOfWorkTab() {
     }
   }
 
-  async function submitWorkPlan(e: React.FormEvent) {
-    e.preventDefault();
+  async function saveWorkPlan(submit: boolean) {
     setError("");
     setSuccess("");
     if (!draft.title.trim() || !draft.planned_activities.trim()) {
@@ -124,9 +124,11 @@ export function StaffScopeOfWorkTab() {
     }
     setBusy(true);
     try {
+      const action = editingId ? "sow.resubmit" : submit ? "sow.submit" : "sow.draft";
       const { error: rpcErr } = await supabase.rpc("emis_reporting_save", {
-        p_action: "sow.submit",
+        p_action: action,
         p_data: {
+          ...(editingId ? { id: editingId } : {}),
           department_code: currentUser.departmentId || null,
           period_label: draft.period_label || "Current Period",
           title: draft.title.trim(),
@@ -145,7 +147,15 @@ export function StaffScopeOfWorkTab() {
         },
       });
       if (rpcErr) throw rpcErr;
-      setSuccess("Work plan submitted successfully.");
+      setSuccess(
+        editingId
+          ? "Work plan updated and submitted."
+          : submit
+            ? "Work plan submitted successfully."
+            : "Work plan saved as draft.",
+      );
+      const savedTitle = draft.title.trim();
+      setEditingId(null);
       setDraft({
         period_label: "",
         title: "",
@@ -156,18 +166,25 @@ export function StaffScopeOfWorkTab() {
       });
       setShowForm(false);
       await loadSoW();
-      void notifyStaffSubmissionFn({
-        data: {
-          staffId: staffId ?? "",
-          kind: "operational_report",
-          summary: `Work plan submitted: ${draft.title.trim()}`,
-        },
-      });
+      if (submit || editingId) {
+        void notifyStaffSubmissionFn({
+          data: {
+            staffId: staffId ?? "",
+            kind: "operational_report",
+            summary: `Work plan submitted: ${savedTitle}`,
+          },
+        });
+      }
     } catch {
-      setError("We couldn't submit your work plan. Please try again.");
+      setError("We couldn't save your work plan. Please try again.");
     } finally {
       setBusy(false);
     }
+  }
+
+  async function submitWorkPlan(e: React.FormEvent) {
+    e.preventDefault();
+    await saveWorkPlan(true);
   }
 
   const statusBadge = (s: string) => {
@@ -191,8 +208,8 @@ export function StaffScopeOfWorkTab() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Scope of Work & Work Plans"
-        description="View your assigned responsibilities and submit work plans."
+        title="Work Plans"
+        description="Submit and track your work plans."
       />
 
       {success && (
@@ -208,25 +225,39 @@ export function StaffScopeOfWorkTab() {
         </div>
       )}
 
-      {/* Assigned Scope of Work */}
+      {/* Work Plans */}
       <div className="rounded-xl border border-border bg-card p-5 space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <ClipboardList className="w-4 h-4 text-primary" />
-            My Assigned Scope of Work
+            My Work Plans & Scope of Work
           </h3>
-          <PrimaryButton size="sm" onClick={() => setShowForm(!showForm)}>
-            <FileText className="w-4 h-4" /> Submit Work Plan
+          <PrimaryButton
+            size="sm"
+            onClick={() => {
+              setEditingId(null);
+              setDraft({
+                period_label: "",
+                title: "",
+                planned_activities: "",
+                expected_outcomes: "",
+                target_date: "",
+                attachments: [],
+              });
+              setShowForm(!showForm);
+            }}
+          >
+            <FileText className="w-4 h-4" /> New Work Plan
           </PrimaryButton>
         </div>
 
         {loading ? (
           <p className="text-sm text-muted-foreground text-center py-4">
-            Loading your assignments...
+            Loading work plans...
           </p>
         ) : sowList.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-4">
-            No Scope of Work has been assigned to you yet.
+            No work plans recorded yet.
           </p>
         ) : (
           <div className="space-y-3">
@@ -263,6 +294,27 @@ export function StaffScopeOfWorkTab() {
                       HR Feedback
                     </p>
                     <p className="text-foreground/80">{sow.hr_feedback}</p>
+                  </div>
+                )}
+                {(sow.status === "draft" || sow.status === "returned") && (
+                  <div className="flex justify-end">
+                    <SecondaryButton
+                      size="sm"
+                      onClick={() => {
+                        setEditingId(sow.id);
+                        setDraft({
+                          period_label: sow.period_label || "",
+                          title: sow.title || "",
+                          planned_activities: sow.responsibilities || "",
+                          expected_outcomes: sow.deliverables || "",
+                          target_date: sow.reporting_period || "",
+                          attachments: [],
+                        });
+                        setShowForm(true);
+                      }}
+                    >
+                      {sow.status === "returned" ? "Revise & Resubmit" : "Edit & Submit Draft"}
+                    </SecondaryButton>
                   </div>
                 )}
                 {sow.status === "accepted" && !acknowledged.has(sow.id) && (
@@ -346,12 +398,28 @@ export function StaffScopeOfWorkTab() {
               folder={`workplan-${staffId ?? "draft"}`}
             />
           </div>
-          <div className="flex gap-2 justify-end">
-            <SecondaryButton type="button" onClick={() => setShowForm(false)}>
+          <div className="flex gap-2 justify-end flex-wrap">
+            <SecondaryButton
+              type="button"
+              onClick={() => {
+                setShowForm(false);
+                setEditingId(null);
+              }}
+            >
               Cancel
             </SecondaryButton>
+            {!editingId && (
+              <SecondaryButton
+                type="button"
+                disabled={busy}
+                onClick={() => void saveWorkPlan(false)}
+              >
+                Save Draft
+              </SecondaryButton>
+            )}
             <PrimaryButton type="submit" disabled={busy}>
-              <Send className="w-4 h-4" /> Submit Work Plan
+              <Send className="w-4 h-4" />{" "}
+              {editingId ? "Submit Revision" : "Submit Work Plan"}
             </PrimaryButton>
           </div>
         </form>

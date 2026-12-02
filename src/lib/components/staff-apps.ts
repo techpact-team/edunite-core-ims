@@ -40,7 +40,7 @@ export const STAFF_APPS: StaffAppItem[] = [
   },
   {
     id: "scope-of-work",
-    label: "Scope of Work & Plans",
+    label: "Work Plans",
     icon: Briefcase,
     iconBg: "bg-[#9333ea] text-white",
     tabKey: "scope-of-work",

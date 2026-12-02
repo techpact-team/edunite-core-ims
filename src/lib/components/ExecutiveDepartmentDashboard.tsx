@@ -56,6 +56,7 @@ import {
   type RelationshipRow,
 } from "./exec-lead/execHelpers";
 import { ExecutiveActionsList } from "./exec-lead/ExecutiveActionsList";
+import { StatusPieChart } from "./ui/DataCharts";
 
 interface DepartmentLeadSummary {
   code: string;
@@ -562,11 +563,8 @@ export function ExecutiveDepartmentDashboard({
                 Organization-Wide Operational Summary
               </h3>
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Consolidates departmental submissions configured to report to the Executive Lead. Only
-              departments and leads created by Super Admin appear here — reports flow through the
-              configured reporting hierarchy, while HR and Finance administrative functions remain
-              separate.
+            <p className="text-sm text-muted-foreground">
+              Department reports and progress.
             </p>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-1">
               <MiniStat label="Configured Departments" value={departmentSummaries.length} />
@@ -648,6 +646,34 @@ export function ExecutiveDepartmentDashboard({
               )}
             </div>
           </div>
+
+          <StatusPieChart
+            title="Departmental Report Status"
+            subtitle="Verified submissions by review status"
+            emptyMessage="No departmental reports submitted yet."
+            data={[
+              {
+                name: "Pending Review",
+                value: reports.filter((r) => r.status === "submitted").length,
+                color: "#2696C2",
+              },
+              {
+                name: "Reviewed",
+                value: reports.filter((r) => r.status === "reviewed" || r.status === "closed").length,
+                color: "#008A65",
+              },
+              {
+                name: "Returned",
+                value: reports.filter((r) => r.status === "changes_requested").length,
+                color: "#EA751B",
+              },
+              {
+                name: "Escalations",
+                value: escalations.length,
+                color: "#E11D48",
+              },
+            ]}
+          />
 
           <div className="space-y-3">
             <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
@@ -1050,16 +1076,16 @@ export function ExecutiveDepartmentDashboard({
           <SectionHeader
             title="Organizational Reports"
             count={orgReportRows.length}
-            hint="Consolidated performance and operational report across all authorized departments — generated from actual EMIS records"
+            hint="Department summary and report status."
           />
           <div className="flex items-center justify-end gap-2">
             <SecondaryButton onClick={exportOrgReport} disabled={orgReportRows.length === 0}>
               <Download className="w-4 h-4" />
-              Export Consolidated Report (CSV)
+              Export Report (CSV)
             </SecondaryButton>
           </div>
           {orgReportRows.length === 0 ? (
-            <EmptyCard text="No departmental data available yet. Once departments are configured and reports flow in, a consolidated organizational report is generated here." />
+            <EmptyCard text="No departmental report data available." />
           ) : (
             <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-sm">
               <table className="w-full text-sm">

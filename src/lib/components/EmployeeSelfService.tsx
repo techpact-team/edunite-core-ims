@@ -55,11 +55,12 @@ export function EmployeeSelfService() {
   const [newValue, setNewValue] = useState("");
   const [changeReason, setChangeReason] = useState("");
 
+  const todayIso = new Date().toISOString().slice(0, 10);
   const [leaveType, setLeaveType] = useState<LeaveRequest["leaveType"]>("Annual Leave");
-  const [startDate, setStartDate] = useState("2025-05-05");
-  const [endDate, setEndDate] = useState("2025-05-09");
-  const [resumptionDate, setResumptionDate] = useState("2025-05-12");
-  const [daysRequested, setDaysRequested] = useState(5);
+  const [startDate, setStartDate] = useState(todayIso);
+  const [endDate, setEndDate] = useState(todayIso);
+  const [resumptionDate, setResumptionDate] = useState(todayIso);
+  const [daysRequested, setDaysRequested] = useState(1);
   const [coveringColleague, setCoveringColleague] = useState("");
   const [handoverNotes, setHandoverNotes] = useState("");
   const [leaveReason, setLeaveReason] = useState("");

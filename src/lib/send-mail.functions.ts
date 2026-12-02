@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSuperAdminMiddleware } from "./server-guards";
 
 const sendEmailSchema = z.object({
   to: z.string().email(),
@@ -11,6 +12,7 @@ const sendEmailSchema = z.object({
 });
 
 export const sendMailFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdminMiddleware])
   .validator((data: unknown) => sendEmailSchema.parse(data))
   .handler(async ({ data }) => {
     const { sendMail } = await import("./mail.server");

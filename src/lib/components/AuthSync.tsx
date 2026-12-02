@@ -3,19 +3,18 @@ import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useIMS } from "../ims-context";
-import { resolveMyRole } from "../auth-provisioning.functions";
+import { resolveMyRole, type RoleResolution } from "../auth-provisioning.functions";
 import { checkInitialSetupStatusFn } from "../superadmin-setup.functions";
 import { acceptMyInvitationFn } from "../invitation-acceptance.functions";
 import { createAuditLog } from "../actions/profile-actions";
 import { getInitialState, saveState, type IMSState } from "../ims-store";
-import type { UserRole } from "../ims-types";
+import type { UserAccount, UserRole } from "../ims-types";
 import { toast } from "sonner";
 
 /**
- * Maps an authenticated Cloud user's role to the default landing tab inside
- * the IMS shell. This drives the role-based dashboard redirection required by
- * chunk 03. The mapping is intentionally conservative — every role lands on a
- * view it is permitted to see; no role is granted a higher-privilege landing.
+ * Maps an authenticated Cloud user's role or dashboard_key to the default landing
+ * tab inside the IMS shell. The mapping is intentionally conservative — every
+ * role lands on a view it is permitted to see; no role is granted higher privileges.
  */
 export function defaultTabForRole(
   role: UserRole | string,
@@ -27,6 +26,7 @@ export function defaultTabForRole(
   switch (role) {
     case "system_admin":
     case "super_admin":
+    case "superadmin":
     case "platform_admin":
       return "super-admin";
     case "executive_director":
@@ -36,7 +36,8 @@ export function defaultTabForRole(
       return "exec-overview";
     case "hr_admin":
     case "hr-module":
-      return "hr-module";
+    case "hr-workspace":
+      return "hr-workspace";
     case "admin_finance":
     case "management_finance":
     case "staff_finance":
@@ -100,11 +101,9 @@ export function defaultTabForRole(
  * audit log, and save it back. The provider's own save effect will reconcile
  * on its next tick; on a full reload the entry is already present.
  */
-function recordLoginAudit(actorName: string, role: UserRole, ref: string, details: string) {
+function recordLoginAudit(actor: UserAccount, ref: string, details: string) {
   try {
     const state: IMSState = getInitialState();
-    const actor =
-      state.users.find((u) => u.role === role && u.name === actorName) ?? state.users[0]!;
     const audit = createAuditLog(actor, "USER_LOGIN", "AUTHENTICATION", ref, details);
     const next: IMSState = { ...state, auditLogs: [audit, ...state.auditLogs] };
     saveState(next);
@@ -114,23 +113,11 @@ function recordLoginAudit(actorName: string, role: UserRole, ref: string, detail
 }
 
 /**
- * AuthSync lives inside the IMSProvider tree and bridges the real Cloud
- * authentication session to the IMS persona model.
- *
- * Responsibilities (chunk 03):
- *  - On mount / auth state change, read the Cloud session.
- *  - Resolve the authenticated email to an IMS UserAccount by email.
- *  - Reject suspended / deactivated accounts (managedUsers.accountStatus).
- *  - Switch the IMS current persona to the matching account (or keep the
- *    default demo persona when no match exists, e.g. a brand-new staff
- *    account that has not yet been linked to an IMS persona).
- *  - Record a LOGIN audit-log entry once per session.
- *  - Expose the resolved landing tab so the shell can redirect.
- *
- * It renders nothing visible — it is a side-effect bridge.
+ * AuthSync lives inside the IMSProvider tree and bridges the real Supabase
+ * authentication session and `resolveMyRole` server payload to the IMS shell.
  */
 export function AuthSync({ onResolved }: { onResolved?: (tab: string, role: UserRole) => void }) {
-  const { state, switchUser, currentUser } = useIMS();
+  const { setSessionUser, currentUser } = useIMS();
   const navigate = useNavigate();
   const resolveMyRoleFn = useServerFn(resolveMyRole);
   const checkInitialSetupStatus = useServerFn(checkInitialSetupStatusFn);
@@ -148,49 +135,43 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string, role: User
       if (!active) return;
       const authUser = data.user;
       if (!authUser) {
-        // No session — the _authenticated route guard already redirects to
-        // /auth, so nothing to do here.
+        setSessionUser(null);
         return;
       }
 
       const email = (authUser.email ?? "").toLowerCase();
       lastAuthId.current = authUser.id;
 
-      // Mark this user's pending invitation as accepted (if any) and
-      // activate their staff auth binding so all workflow features gated
-      // on is_active become functional. Fire-and-forget — must not block
-      // the sign-in flow or error out the landing resolution.
+      // Mark this user's pending invitation as accepted (if any) and activate
+      // their staff auth binding so all workflow features gated on is_active work.
       if (acceptedInvitationRef.current !== authUser.id) {
         acceptedInvitationRef.current = authUser.id;
         try {
           await acceptMyInvitation();
         } catch {
-          // Non-fatal — invitation acceptance is best-effort on first
-          // sign-in; the user can still proceed with their normal role.
+          // Non-fatal — invitation acceptance is best-effort on first sign-in.
         }
       }
 
-      // 1. Resolve the database-driven role, department and profile.
-      //    This is the authoritative source for dashboard routing and
-      //    permission enforcement. Falls back to the local persona roster
-      //    only when the server call is unavailable (e.g. offline).
+      // Resolve the database-driven role, department, position, and dashboard_key.
+      let roleRes: RoleResolution | null = null;
       let dbRole: UserRole | null = null;
       let isSuperAdmin = false;
       let landOnHR = false;
       try {
         const res = await resolveMyRoleFn();
         if (active) {
+          roleRes = res;
           if (res.role) dbRole = res.role as UserRole;
           isSuperAdmin = Boolean(res.isSuperAdmin);
           landOnHR = "hrWorkspace" in res && res.hrWorkspace === true && !isSuperAdmin;
         }
       } catch {
-        // Server function may fail if Cloud is not reachable; fall through
-        // to the local persona resolution below.
+        // Server call failed — handled below as unassigned unless setup is incomplete.
       }
       if (!active) return;
 
-      // Check whether initial Super Admin setup is required
+      // Check whether initial Super Admin setup is required.
       if (!isSuperAdmin) {
         try {
           const setupStatus = await checkInitialSetupStatus();
@@ -205,87 +186,114 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string, role: User
             return;
           }
         } catch {
-          // If setup check fails, continue standard authentication flow
+          // Ignore and continue standard resolution
         }
       }
 
-      // 2. Match a local IMS persona by email so the shell's currentUser
-      //    (which drives the in-app UI) reflects the signed-in identity.
-      // Handle suspended/unassigned status from database-level binding
-      if (dbRole === ("suspended" as any)) {
+      if (dbRole === ("suspended" as any) || roleRes?.accountStatus === "suspended") {
         toast.error("Your account has been suspended. Please contact the administrator.");
+        setSessionUser(null);
         await supabase.auth.signOut();
         navigate({ to: "/auth" });
         return;
       }
-      if (dbRole === ("unassigned" as any)) {
-        // Double-check if the local persona is an administrator before denying access
-        const localMatch = state.users.find((u) => u.email.toLowerCase() === email);
-        if (
-          !localMatch ||
-          (localMatch.role !== "system_admin" && (localMatch.role as string) !== "super_admin")
-        ) {
-          toast.error("Your account setup is not complete. Please contact the Super Admin.");
-          await supabase.auth.signOut();
-          navigate({ to: "/auth" });
-          return;
-        }
-        dbRole = "system_admin" as UserRole;
+
+      if (dbRole === ("unassigned" as any) && !isSuperAdmin) {
+        toast.error("Your account setup is not complete. Please contact the Super Admin.");
+        setSessionUser(null);
+        await supabase.auth.signOut();
+        navigate({ to: "/auth" });
+        return;
       }
 
-      const match = state.users.find((u) => u.email.toLowerCase() === email);
+      const effectiveRole = (isSuperAdmin ? "system_admin" : dbRole ?? "employee") as UserRole;
+      const metaName =
+        typeof authUser.user_metadata?.["full_name"] === "string"
+          ? authUser.user_metadata["full_name"].trim()
+          : typeof authUser.user_metadata?.["name"] === "string"
+            ? authUser.user_metadata["name"].trim()
+            : "";
+      const resolvedName =
+        roleRes?.name?.trim() || metaName || email.split("@")[0] || "Staff Member";
 
-      if (match) {
-        // Enforce account status from the managed-user roster
-        const managed = state.managedUsers.find(
-          (m) => m.id === match.id || m.email.toLowerCase() === email,
+      const dk = (roleRes?.dashboardKey ?? "").toLowerCase();
+      const pos = (roleRes?.position ?? "").toLowerCase();
+      const roleStr = String(effectiveRole).toLowerCase();
+
+      const financeDesignation: UserAccount["financeDesignation"] =
+        roleStr === "management_finance" ||
+        dk === "finance_overview_review" ||
+        pos.includes("finance lead")
+          ? "lead"
+          : roleStr === "finance_admin"
+            ? "approver"
+            : roleStr === "staff_finance" || dk === "finance_processing"
+              ? "assistant"
+              : roleStr === "finance_support" || dk === "finance_support"
+                ? "volunteer"
+                : undefined;
+
+      const mealDesignation: UserAccount["mealDesignation"] =
+        roleStr === "meal_lead" || dk === "meal_lead" || pos.includes("meal lead")
+          ? "lead"
+          : roleStr === "independent_reviewer" || pos.includes("reviewer")
+            ? "reviewer"
+            : pos.includes("collector") || pos.includes("data")
+              ? "collector"
+              : dk.includes("meal") || roleRes?.departmentId === "MEAL"
+                ? "monitor"
+                : undefined;
+
+      const resolvedUser: UserAccount = {
+        id: authUser.id,
+        employeeId: roleRes?.staffId || roleRes?.employeeId || "",
+        name: resolvedName,
+        email,
+        role: effectiveRole,
+        departmentId: roleRes?.departmentId ?? "",
+        jobTitle: roleRes?.position || "Staff",
+        ...(roleRes?.position ? { position: roleRes.position } : {}),
+        ...(financeDesignation ? { financeDesignation } : {}),
+        ...(mealDesignation ? { mealDesignation } : {}),
+        employmentStatus: "Full-Time Active",
+        contractStartDate: "",
+        contractEndDate: "",
+        leaveBalance: {
+          annual: 0,
+          sick: 0,
+          compassionate: 0,
+          maternityPaternity: 0,
+        },
+        acknowledgedPolicyIds: [],
+      };
+
+      if (
+        currentUser.id !== resolvedUser.id ||
+        currentUser.role !== resolvedUser.role ||
+        currentUser.employeeId !== resolvedUser.employeeId ||
+        currentUser.name !== resolvedUser.name
+      ) {
+        setSessionUser(resolvedUser);
+      }
+
+      if (loggedRef.current !== authUser.id) {
+        loggedRef.current = authUser.id;
+        recordLoginAudit(
+          resolvedUser,
+          resolvedUser.employeeId || email,
+          `Authenticated user ${email} resolved to role ${effectiveRole}.`,
         );
-        const status = managed?.accountStatus ?? "Active";
-        if (status === "Suspended" || status === "Deactivated") {
-          toast.error(
-            `Account ${status.toLowerCase()}. Contact your administrator to restore access.`,
-          );
-          await supabase.auth.signOut();
-          navigate({ to: "/auth" });
-          return;
-        }
-
-        // Switch persona if the current persona is not the match
-        if (currentUser.id !== match.id) {
-          switchUser(match.id);
-        }
-
-        if (loggedRef.current !== match.id) {
-          loggedRef.current = match.id;
-          recordLoginAudit(
-            match.name,
-            match.role,
-            match.employeeId,
-            `User signed in (${match.role}). Account status: ${status}.`,
-          );
-        }
-
-        const effectiveRole = dbRole ?? "employee";
-        const tab = landOnHR
-          ? "hr-workspace"
-          : defaultTabForRole(effectiveRole, match.mealDesignation);
-        setResolved(tab);
-        onResolved?.(tab, effectiveRole);
-      } else {
-        const effectiveRole = dbRole ?? "employee";
-        if (loggedRef.current !== email) {
-          loggedRef.current = email;
-          recordLoginAudit(
-            currentUser.name,
-            effectiveRole,
-            email,
-            `Authenticated user ${email} resolved to role ${effectiveRole}.`,
-          );
-        }
-        const tab = landOnHR ? "hr-workspace" : defaultTabForRole(effectiveRole);
-        setResolved(tab);
-        onResolved?.(tab, effectiveRole);
       }
+
+      const routeHint =
+        isSuperAdmin
+          ? "system_admin"
+          : landOnHR
+            ? "hr-workspace"
+            : roleRes?.dashboardKey || effectiveRole;
+      const tab = defaultTabForRole(routeHint);
+      setResolved(tab);
+      onResolved?.(tab, effectiveRole);
     }
 
     resolve();

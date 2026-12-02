@@ -68,7 +68,10 @@ export function MEALModule() {
 
   const [activeTab, setActiveTab] = useState<MEALTab>("overview");
 
-  const isMEALLead = currentUser.role === "system_admin" || currentUser.mealDesignation === "lead";
+  const isMEALLead =
+    currentUser.role === "system_admin" ||
+    (currentUser.role as string) === "meal_lead" ||
+    currentUser.mealDesignation === "lead";
   const isMEALMonitor = currentUser.mealDesignation === "monitor" || isMEALLead;
   const isMEALCollector = currentUser.mealDesignation === "collector" || isMEALLead;
   const isMEALReviewer = currentUser.mealDesignation === "reviewer" || isMEALLead;

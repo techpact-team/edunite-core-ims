@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireActiveStaffMiddleware, requireSuperAdminMiddleware } from "./server-guards";
 import { sendMail } from "./mail.server";
 import {
   invitationEmail,
@@ -25,6 +27,7 @@ const inviteSchema = z.object({
 });
 
 export const sendInvitationEmailFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdminMiddleware])
   .validator((data: unknown) => inviteSchema.parse(data))
   .handler(async ({ data }) => {
     // Generate a genuine invitation link via the Supabase Admin API.
@@ -69,6 +72,7 @@ const resetSchema = z.object({
 });
 
 export const sendPasswordResetEmailFn = createServerFn({ method: "POST" })
+  .middleware([requireSuperAdminMiddleware])
   .validator((data: unknown) => resetSchema.parse(data))
   .handler(async ({ data }) => {
     let resetUrl = data.resetUrl || loginUrl();
@@ -102,8 +106,18 @@ const passwordChangedSchema = z.object({
 });
 
 export const sendPasswordChangedEmailFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .validator((data: unknown) => passwordChangedSchema.parse(data))
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { getSafeAdmin } = await import("@/lib/safe-admin.server");
+    const admin = await getSafeAdmin();
+    const { data: userRes } = admin
+      ? await admin.auth.admin.getUserById(context.userId)
+      : { data: { user: null } };
+    const callerEmail = userRes?.user?.email?.toLowerCase();
+    if (!callerEmail || callerEmail !== data.email.toLowerCase()) {
+      return { success: false, error: "Unauthorized confirmation target." };
+    }
     const { subject, html } = passwordChangedEmail({ email: data.email });
     const res = await sendMail({ to: data.email, subject, html });
     return res;
@@ -119,6 +133,7 @@ const notifSchema = z.object({
 });
 
 export const sendNotificationEmailFn = createServerFn({ method: "POST" })
+  .middleware([requireActiveStaffMiddleware])
   .validator((data: unknown) => notifSchema.parse(data))
   .handler(async ({ data }) => {
     const { subject, html } = notificationEmail({

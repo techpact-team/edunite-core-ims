@@ -1,11 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { IMSProvider, useIMS } from "../ims-context";
 import { IMSNavbar } from "./Navigation";
 import { EmployeeSelfService } from "./EmployeeSelfService";
-import { HRModule } from "./HRModule";
-import { HRAttendanceSection } from "./hr/HRAttendanceSection";
-import { HRStaffRoster } from "./hr/HRStaffRoster";
 import { HRWorkspace } from "./HRWorkspace";
 import type { UserRole } from "../ims-types";
 import { FinanceDashboard } from "./FinanceDashboard";
@@ -13,10 +10,6 @@ import { MEALModule } from "./MEALModule";
 import { MEALLeadDashboard } from "./MEALLeadDashboard";
 import { OperationsModule } from "./OperationsModule";
 import { GovernanceAndReports } from "./GovernanceAndReports";
-// The legacy generic ExecutiveDashboard (which greeted the signed-in user by
-// first name and leaned on demo personas) has been retired in favour of the
-// role-scoped ExecutiveDepartmentDashboard below. It is no longer imported.
-import { AdminSettingsModule } from "./AdminSettingsModule";
 import { SuperAdminDashboard } from "./superadmin/SuperAdminDashboard";
 import { SuperAdminSetupPage } from "./SuperAdminSetupPage";
 import { MyTasksView } from "./workflow/MyTasksView";
@@ -26,16 +19,33 @@ import { AuthSync, defaultTabForRole } from "./AuthSync";
 import type { LegalEntityId } from "../types/master-workflow";
 import { ReportingHub } from "./ReportingHub";
 import { ExecutiveDepartmentDashboard } from "./ExecutiveDepartmentDashboard";
-import {
-  ExecutiveFinancialPanel,
-  ExecutiveProcurementPanel,
-  ExecutivePersonnelPanel,
-} from "./exec-lead/ExecutiveDecisionPanels";
 import { PersonalAssistantDashboard } from "./PersonalAssistantDashboard";
 import { VlcLeadDashboard } from "./VlcLeadDashboard";
 import { StaffDashboard, type StaffTab } from "./staff/StaffDashboard";
 import { DepartmentalPerformance } from "./DepartmentalPerformance";
 import { CrossDepartmentCoordination } from "./CrossDepartmentCoordination";
+import { canAccessTab, isExecutiveRole, isSuperAdminRole } from "./launcher-modules";
+
+const STAFF_TABS: readonly StaffTab[] = [
+  "overview",
+  "attendance",
+  "scope-of-work",
+  "my-tasks",
+  "reports",
+  "leave",
+];
+
+function readUrlRoute(): { app: string | null; section: StaffTab | null } {
+  if (typeof window === "undefined") return { app: null, section: null };
+  const params = new URLSearchParams(window.location.search);
+  const app = params.get("app");
+  const rawSection = params.get("section");
+  const section =
+    rawSection && (STAFF_TABS as readonly string[]).includes(rawSection)
+      ? (rawSection as StaffTab)
+      : null;
+  return { app, section };
+}
 
 export function IMSAppShell() {
   return (
@@ -47,16 +57,82 @@ export function IMSAppShell() {
 
 function ShellWithAuth() {
   const { currentUser } = useIMS();
-  const [activeTab, setActiveTab] = useState<string>("staff-dashboard");
+  const initialRoute = useRef(readUrlRoute());
+  const [activeTab, setActiveTabState] = useState<string>(
+    initialRoute.current.app || "staff-dashboard",
+  );
+  const [staffSection, setStaffSectionState] = useState<StaffTab>(
+    initialRoute.current.section || "overview",
+  );
   const [role, setRole] = useState<UserRole>("employee");
-  const [activeStaffSection, setActiveStaffSection] = useState<StaffTab | undefined>(undefined);
-  const resolveTab = (tab: string, resolvedRole: UserRole) => {
-    setRole(resolvedRole);
-    setActiveTab(tab);
-  };
-  const [selectedEntity, setSelectedEntity] = useState<LegalEntityId | "ALL">("ALL");
+  const [roleResolved, setRoleResolved] = useState(false);
+  const [selectedEntity] = useState<LegalEntityId | "ALL">("ALL");
   const [authEmail, setAuthEmail] = useState<string>("");
-  const [staffSection, setStaffSection] = useState<StaffTab>("overview");
+
+  const pushUrl = useCallback((app: string, section?: StaffTab, replace = false) => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    url.searchParams.set("app", app);
+    if (app === "staff-dashboard" && section && section !== "overview") {
+      url.searchParams.set("section", section);
+    } else {
+      url.searchParams.delete("section");
+    }
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl === currentUrl) return;
+    if (replace) {
+      window.history.replaceState({ app, section }, "", nextUrl);
+    } else {
+      window.history.pushState({ app, section }, "", nextUrl);
+    }
+  }, []);
+
+  const setActiveTab = useCallback(
+    (nextTab: string) => {
+      setActiveTabState(nextTab);
+      pushUrl(nextTab, nextTab === "staff-dashboard" ? staffSection : undefined);
+    },
+    [pushUrl, staffSection],
+  );
+
+  const setStaffSection = useCallback(
+    (nextSection: StaffTab) => {
+      setStaffSectionState(nextSection);
+      pushUrl("staff-dashboard", nextSection);
+    },
+    [pushUrl],
+  );
+
+  // Sync Browser Back / Forward navigation with active view and staff section.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handlePopState = () => {
+      const { app, section } = readUrlRoute();
+      if (app) setActiveTabState(app);
+      if (section) setStaffSectionState(section);
+      else if (app === "staff-dashboard") setStaffSectionState("overview");
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  const resolveTab = useCallback(
+    (defaultTab: string, resolvedRole: UserRole) => {
+      setRole(resolvedRole);
+      setRoleResolved(true);
+      const requestedApp = initialRoute.current.app;
+      if (!requestedApp || requestedApp === "dashboard") {
+        setActiveTabState(defaultTab);
+        pushUrl(
+          defaultTab,
+          defaultTab === "staff-dashboard" ? staffSection : undefined,
+          true,
+        );
+      }
+    },
+    [pushUrl, staffSection],
+  );
 
   useEffect(() => {
     let active = true;
@@ -70,41 +146,36 @@ function ShellWithAuth() {
     };
   }, []);
 
+  // Enforce role-based tab access once authentication resolution completes.
   useEffect(() => {
-    setActiveTab((prev) => {
-      if (
-        !prev ||
-        prev === "dashboard" ||
-        (prev.startsWith("exec-") &&
-          currentUser.role !== "executive_director" &&
-          (role as string) !== "executive-dashboard")
-      ) {
-        return defaultTabForRole(currentUser.role || role);
-      }
-      return prev;
-    });
-  }, [currentUser.id, currentUser.role, role]);
-
-  // Gate executive dashboard access: only executive_director / board may
-  // render the ExecutiveDepartmentDashboard. Any other role that somehow
-  // lands on an exec-* tab is redirected to their correct landing tab.
-  useEffect(() => {
-    // The database-driven role for an Executive Lead is the dashboard_key
-    // "executive-dashboard" (set by the auto-assignment migrations), not the
-    // app_role enum value "executive_director". Accept both so the executive
-    // sections are not blanked out by this guard.
-    const r = role as string;
+    if (!roleResolved) return;
+    if (activeTab === "superadmin-setup") return;
     if (
-      activeTab.startsWith("exec-") &&
-      r !== "executive_director" &&
-      r !== "board" &&
-      r !== "system_admin" &&
-      r !== "platform_admin" &&
-      r !== "executive-dashboard"
+      !canAccessTab(
+        activeTab,
+        role,
+        currentUser.mealDesignation,
+        currentUser.financeDesignation,
+      )
     ) {
-      setActiveTab(defaultTabForRole(role));
+      const fallback = defaultTabForRole(currentUser.role || role);
+      setActiveTabState(fallback);
+      pushUrl(
+        fallback,
+        fallback === "staff-dashboard" ? staffSection : undefined,
+        true,
+      );
     }
-  }, [activeTab, role]);
+  }, [
+    roleResolved,
+    activeTab,
+    role,
+    currentUser.role,
+    currentUser.mealDesignation,
+    currentUser.financeDesignation,
+    pushUrl,
+    staffSection,
+  ]);
 
   if (activeTab === "superadmin-setup") {
     return (
@@ -112,19 +183,52 @@ function ShellWithAuth() {
         <AuthSync onResolved={resolveTab} />
         <SuperAdminSetupPage
           userEmail={authEmail || currentUser.email}
-          onActivated={() => resolveTab("super-admin", "system_admin")}
+          onActivated={() => {
+            setRole("system_admin");
+            setRoleResolved(true);
+            setActiveTab("super-admin");
+          }}
           onAlreadyDone={() => setActiveTab(defaultTabForRole(currentUser.role))}
         />
       </>
     );
   }
 
+  const isExecLead = isExecutiveRole(role);
+  const isSuperAdmin = isSuperAdminRole(role);
+  const allowed =
+    !roleResolved ||
+    canAccessTab(
+      activeTab,
+      role,
+      currentUser.mealDesignation,
+      currentUser.financeDesignation,
+    );
+  const effectiveTab = allowed ? activeTab : defaultTabForRole(currentUser.role || role);
+
+  const isSuperAdminTab =
+    isSuperAdmin &&
+    (effectiveTab === "super-admin" || effectiveTab.startsWith("admin-"));
+  const isExecTab =
+    (isExecLead || isSuperAdmin) &&
+    (effectiveTab.startsWith("exec-") || effectiveTab === "executive-dashboard");
+  const isHrTab =
+    effectiveTab === "hr-module" ||
+    effectiveTab === "hr-workspace" ||
+    effectiveTab.startsWith("hr-");
+  const isFinanceTab =
+    effectiveTab === "finance-module" || effectiveTab.startsWith("finance-");
+  const isStaffTab =
+    effectiveTab === "staff-dashboard" ||
+    effectiveTab === "staff-attendance" ||
+    effectiveTab === "staff-sow";
+
   return (
     <>
       <AuthSync onResolved={resolveTab} />
       <div className="min-h-screen bg-background text-foreground flex flex-col">
         <IMSNavbar
-          activeTab={activeTab}
+          activeTab={effectiveTab}
           setActiveTab={setActiveTab}
           role={role}
           activeStaffSection={staffSection}
@@ -133,167 +237,134 @@ function ShellWithAuth() {
 
         <main className="flex-1 w-full min-w-0">
           <div className="max-w-[1280px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
-            {/* Super Admin & Administrative Applications */}
-            {(role === "system_admin" || role === "platform_admin") &&
-              (activeTab === "super-admin" ||
-                activeTab === "admin-users" ||
-                activeTab === "admin-org" ||
-                activeTab === "admin-invitations" ||
-                activeTab === "admin-workflows" ||
-                activeTab === "admin-security" ||
-                activeTab === "admin-maintenance" ||
-                activeTab === "admin-settings" ||
-                activeTab === "admin-departments") && (
-                <SuperAdminDashboard
-                  activeModuleTab={
-                    activeTab === "admin-users"
-                      ? "users"
-                      : activeTab === "admin-org"
-                        ? "rbac"
-                        : activeTab === "admin-invitations"
-                          ? "invitations"
-                          : activeTab === "admin-workflows"
-                            ? "workflows"
-                            : activeTab === "admin-security"
-                              ? "audit"
-                              : activeTab === "admin-maintenance"
-                                ? "maintenance"
-                                : activeTab === "admin-settings"
-                                  ? "settings"
-                                  : activeTab === "admin-departments"
-                                    ? "departments"
-                                    : undefined
-                  }
-                  onNavigateModule={(tabId) => {
-                    const map: Record<string, string> = {
-                      overview: "super-admin",
-                      users: "admin-users",
-                      departments: "admin-departments",
-                      rbac: "admin-org",
-                      invitations: "admin-invitations",
-                      audit: "admin-security",
-                      settings: "admin-settings",
-                      workflows: "admin-workflows",
-                      maintenance: "admin-maintenance",
-                    };
-                    setActiveTab(map[tabId] ?? "super-admin");
-                  }}
-                />
-              )}
+            {isSuperAdminTab && (
+              <SuperAdminDashboard
+                activeModuleTab={
+                  effectiveTab === "admin-users"
+                    ? "users"
+                    : effectiveTab === "admin-org"
+                      ? "rbac"
+                      : effectiveTab === "admin-invitations"
+                        ? "invitations"
+                        : effectiveTab === "admin-workflows"
+                          ? "workflows"
+                          : effectiveTab === "admin-security"
+                            ? "audit"
+                            : effectiveTab === "admin-maintenance"
+                              ? "maintenance"
+                              : effectiveTab === "admin-settings"
+                                ? "settings"
+                                : effectiveTab === "admin-departments"
+                                  ? "departments"
+                                  : undefined
+                }
+                onNavigateModule={(tabId) => {
+                  const map: Record<string, string> = {
+                    overview: "super-admin",
+                    users: "admin-users",
+                    departments: "admin-departments",
+                    rbac: "admin-org",
+                    invitations: "admin-invitations",
+                    audit: "admin-security",
+                    settings: "admin-settings",
+                    workflows: "admin-workflows",
+                    maintenance: "admin-maintenance",
+                  };
+                  setActiveTab(map[tabId] ?? "super-admin");
+                }}
+              />
+            )}
 
-            {/* Operational Dashboards for Assigned Staff Roles */}
-            {(() => {
-              const r = role as string;
-              const isExecLead =
-                r === "executive_director" || r === "board" || r === "executive-dashboard";
-              return isExecLead &&
-                (activeTab === "exec-overview" ||
-                  activeTab === "exec-leads" ||
-                  activeTab === "exec-reports" ||
-                  activeTab === "exec-tasks" ||
-                  activeTab === "exec-escalations" ||
-                  activeTab === "exec-org-reports" ||
-                  activeTab === "executive-dashboard") ? (
-                <ExecutiveDepartmentDashboard
-                  activeSection={
-                    activeTab === "exec-leads"
-                      ? "departments"
-                      : activeTab === "exec-reports"
-                        ? "submissions"
-                        : activeTab === "exec-tasks"
-                          ? "tasks"
-                          : activeTab === "exec-escalations"
-                            ? "escalations"
-                            : activeTab === "exec-org-reports"
-                              ? "org-reports"
-                              : "overview"
-                  }
-                  onSectionChange={(sec) => {
-                    const map: Record<string, string> = {
-                      overview: "exec-overview",
-                      departments: "exec-leads",
-                      submissions: "exec-reports",
-                      tasks: "exec-tasks",
-                      escalations: "exec-escalations",
-                      "org-reports": "exec-org-reports",
-                    };
-                    setActiveTab(map[sec] ?? "exec-overview");
-                  }}
-                />
-              ) : null;
-            })()}
-            {/* Executive Lead cross-organisational decision panels —
-                Finance approvals, Procurement & quotations, Personnel & HR.
-                The Executive Lead oversees the whole organisation, so these
-                panels surface the decisions that rest with the ED under the
-                approved authority matrix, alongside the departmental reports
-                above. */}
-            {(() => {
-              const r = role as string;
-              const isExecLead =
-                r === "executive_director" || r === "board" || r === "executive-dashboard";
-              if (!isExecLead) return null;
-              if (activeTab === "exec-finance") return <ExecutiveFinancialPanel />;
-              if (activeTab === "exec-procurement") return <ExecutiveProcurementPanel />;
-              if (activeTab === "exec-personnel") return <ExecutivePersonnelPanel />;
-              return null;
-            })()}
-            {/* Operations Dashboard (formerly OperationsModule) */}
-            {(activeTab === "operations" || activeTab === "dashboard") && (
+            {isExecTab && (
+              <ExecutiveDepartmentDashboard
+                activeSection={
+                  effectiveTab === "exec-leads"
+                    ? "departments"
+                    : effectiveTab === "exec-reports"
+                      ? "submissions"
+                      : effectiveTab === "exec-tasks"
+                        ? "tasks"
+                        : effectiveTab === "exec-escalations"
+                          ? "escalations"
+                          : effectiveTab === "exec-org-reports"
+                            ? "org-reports"
+                            : "overview"
+                }
+                onSectionChange={(sec) => {
+                  const map: Record<string, string> = {
+                    overview: "exec-overview",
+                    departments: "exec-leads",
+                    submissions: "exec-reports",
+                    tasks: "exec-tasks",
+                    escalations: "exec-escalations",
+                    "org-reports": "exec-org-reports",
+                  };
+                  setActiveTab(map[sec] ?? "exec-overview");
+                }}
+              />
+            )}
+
+            {(effectiveTab === "operations" || effectiveTab === "dashboard") && (
               <OperationsModule defaultSection="procurement" selectedEntity={selectedEntity} />
             )}
-            {activeTab === "emis-workflows" && (
+            {effectiveTab === "emis-workflows" && (
               <EMISWorkflowsDashboard onNavigate={(t: string) => setActiveTab(t)} />
             )}
-            {activeTab === "my-tasks" && (
+            {effectiveTab === "my-tasks" && (
               <MyTasksView
                 selectedEntity={selectedEntity}
                 onNavigate={(t: string) => setActiveTab(t)}
               />
             )}
-            {activeTab === "self-service" && <EmployeeSelfService />}
-            {activeTab === "pa-dashboard" && <PersonalAssistantDashboard />}
-            {activeTab === "vlc-lead" && <VlcLeadDashboard />}
-            {(activeTab === "staff-dashboard" ||
-              activeTab === "staff-attendance" ||
-              activeTab === "staff-sow") && (
+            {effectiveTab === "self-service" && <EmployeeSelfService />}
+            {effectiveTab === "pa-dashboard" && <PersonalAssistantDashboard />}
+            {effectiveTab === "vlc-lead" && <VlcLeadDashboard />}
+            {isStaffTab && (
               <StaffDashboard activeSection={staffSection} onSectionChange={setStaffSection} />
             )}
-            {activeTab === "policies" && <GovernanceAndReports view="policies" />}
-            {(activeTab === "hr-module" || activeTab.startsWith("hr-")) && (
-              <HRModule
-                activeSubTab={
-                  activeTab === "hr-people"
-                    ? "people"
-                    : activeTab === "hr-leave"
-                      ? "leave"
-                      : activeTab === "hr-attendance"
-                        ? "attendance"
-                        : activeTab === "hr-reporting"
-                          ? "reporting"
-                          : "overview"
+            {effectiveTab === "policies" && <GovernanceAndReports view="policies" />}
+            {isHrTab && (
+              <HRWorkspace
+                activeSection={
+                  effectiveTab === "hr-workspace" || effectiveTab === "hr-module"
+                    ? "workspace"
+                    : effectiveTab === "hr-people"
+                      ? "people"
+                      : effectiveTab === "hr-leave"
+                        ? "leave"
+                        : effectiveTab === "hr-attendance"
+                          ? "attendance"
+                          : effectiveTab === "hr-reporting"
+                            ? "reporting"
+                            : "overview"
                 }
-                onSubTabChange={(subTab: string) => {
-                  setActiveTab(subTab === "overview" ? "hr-overview" : `hr-${subTab}`);
+                onSectionChange={(sec) => {
+                  const map: Record<string, string> = {
+                    workspace: "hr-workspace",
+                    overview: "hr-overview",
+                    people: "hr-people",
+                    leave: "hr-leave",
+                    attendance: "hr-attendance",
+                    reporting: "hr-reporting",
+                  };
+                  setActiveTab(map[sec] ?? "hr-workspace");
                 }}
               />
             )}
-            {activeTab === "hr-attendance" && <HRAttendanceSection />}
-            {activeTab === "hr-people" && <HRStaffRoster />}
-            {activeTab === "hr-workspace" && <HRWorkspace />}
-            {(activeTab === "finance-module" || activeTab.startsWith("finance-")) && (
+            {isFinanceTab && (
               <FinanceDashboard
                 selectedEntity={selectedEntity}
                 activeSubTab={
-                  activeTab === "finance-requests"
+                  effectiveTab === "finance-requests"
                     ? "requests"
-                    : activeTab === "finance-approvals"
+                    : effectiveTab === "finance-approvals"
                       ? "approvals"
-                      : activeTab === "finance-payments"
+                      : effectiveTab === "finance-payments"
                         ? "payments"
-                        : activeTab === "finance-records"
+                        : effectiveTab === "finance-records"
                           ? "records"
-                          : activeTab === "finance-create" || activeTab === "finance-new-request"
+                          : effectiveTab === "finance-create" ||
+                              effectiveTab === "finance-new-request"
                             ? "create"
                             : "overview"
                 }
@@ -302,63 +373,65 @@ function ShellWithAuth() {
                 }}
               />
             )}
-            {activeTab === "meal-module" && <MEALModule />}
-            {activeTab === "meal-lead" && <MEALLeadDashboard />}
-            {activeTab === "procurement" && (
+            {effectiveTab === "meal-module" && <MEALModule />}
+            {effectiveTab === "meal-lead" && <MEALLeadDashboard />}
+            {effectiveTab === "procurement" && (
               <OperationsModule defaultSection="procurement" selectedEntity={selectedEntity} />
             )}
-            {activeTab === "grants-assets" && <OperationsModule defaultSection="grants-assets" />}
-            {activeTab === "departments" && <GovernanceAndReports view="departments" />}
-            {activeTab === "forms" && <GovernanceAndReports view="forms" />}
-            {activeTab === "audit-logs" && (
+            {effectiveTab === "grants-assets" && <OperationsModule defaultSection="grants-assets" />}
+            {effectiveTab === "departments" && <GovernanceAndReports view="departments" />}
+            {effectiveTab === "forms" && <GovernanceAndReports view="forms" />}
+            {effectiveTab === "audit-logs" && (
               <div className="space-y-6">
                 <ComplianceAuditView selectedEntity={selectedEntity} />
                 <GovernanceAndReports view="audit" />
               </div>
             )}
-            {activeTab === "notifications" && <GovernanceAndReports view="notifications" />}
-            {activeTab === "reporting" && <ReportingHub />}
-            {activeTab === "dept-performance" && <DepartmentalPerformance scope="org" />}
-            {activeTab === "cross-dept" && <CrossDepartmentCoordination />}
+            {effectiveTab === "notifications" && <GovernanceAndReports view="notifications" />}
+            {effectiveTab === "reporting" && <ReportingHub />}
+            {effectiveTab === "dept-performance" && <DepartmentalPerformance scope="org" />}
+            {effectiveTab === "cross-dept" && <CrossDepartmentCoordination />}
 
-            {/* Universal Fallback: If an unrecognized tab is requested, render a clean
-                helpful message and redirect to the staff-dashboard instead of showing a blank screen */}
-            {activeTab !== "superadmin-setup" &&
-              !activeTab.startsWith("admin-") &&
-              activeTab !== "super-admin" &&
-              !activeTab.startsWith("exec-") &&
-              activeTab !== "executive-dashboard" &&
-              activeTab !== "operations" &&
-              activeTab !== "dashboard" &&
-              activeTab !== "emis-workflows" &&
-              activeTab !== "my-tasks" &&
-              activeTab !== "self-service" &&
-              activeTab !== "pa-dashboard" &&
-              activeTab !== "vlc-lead" &&
-              activeTab !== "staff-dashboard" &&
-              activeTab !== "staff-attendance" &&
-              activeTab !== "staff-sow" &&
-              activeTab !== "policies" &&
-              !activeTab.startsWith("hr-") &&
-              activeTab !== "hr-module" &&
-              activeTab !== "hr-workspace" &&
-              !activeTab.startsWith("finance-") &&
-              activeTab !== "finance-module" &&
-              activeTab !== "meal-module" &&
-              activeTab !== "meal-lead" &&
-              activeTab !== "procurement" &&
-              activeTab !== "grants-assets" &&
-              activeTab !== "departments" &&
-              activeTab !== "forms" &&
-              activeTab !== "audit-logs" &&
-              activeTab !== "notifications" &&
-              activeTab !== "reporting" &&
-              activeTab !== "dept-performance" &&
-              activeTab !== "cross-dept" && (
+            {effectiveTab === "unassigned" && (
+              <div className="bg-card border border-border rounded-xl p-8 text-center space-y-3 max-w-lg mx-auto mt-8">
+                <h3 className="text-lg font-bold text-foreground">Account Pending Role Assignment</h3>
+                <p className="text-sm text-muted-foreground">
+                  Your account has not yet been assigned to an EMIS department or workspace role.
+                  Contact your administrator to complete onboarding.
+                </p>
+              </div>
+            )}
+
+            {effectiveTab !== "unassigned" &&
+              effectiveTab !== "superadmin-setup" &&
+              !isSuperAdminTab &&
+              !isExecTab &&
+              !isHrTab &&
+              !isFinanceTab &&
+              !isStaffTab &&
+              effectiveTab !== "operations" &&
+              effectiveTab !== "dashboard" &&
+              effectiveTab !== "emis-workflows" &&
+              effectiveTab !== "my-tasks" &&
+              effectiveTab !== "self-service" &&
+              effectiveTab !== "pa-dashboard" &&
+              effectiveTab !== "vlc-lead" &&
+              effectiveTab !== "policies" &&
+              effectiveTab !== "meal-module" &&
+              effectiveTab !== "meal-lead" &&
+              effectiveTab !== "procurement" &&
+              effectiveTab !== "grants-assets" &&
+              effectiveTab !== "departments" &&
+              effectiveTab !== "forms" &&
+              effectiveTab !== "audit-logs" &&
+              effectiveTab !== "notifications" &&
+              effectiveTab !== "reporting" &&
+              effectiveTab !== "dept-performance" &&
+              effectiveTab !== "cross-dept" && (
                 <div className="bg-card border border-border rounded-xl p-8 text-center space-y-4">
                   <h3 className="text-lg font-bold text-foreground">Workspace Not Found</h3>
                   <p className="text-sm text-muted-foreground">
-                    The requested view (&ldquo;{activeTab}&rdquo;) is not available.
+                    The requested view is not available for your role.
                   </p>
                   <button
                     onClick={() => setActiveTab(defaultTabForRole(role))}

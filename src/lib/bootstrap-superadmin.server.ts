@@ -8,7 +8,8 @@ export async function bootstrapSuperAdmin(customEmail?: string, customStaffId?: 
   const admin = await getSafeAdmin();
   if (!admin) return { ok: false, error: "Cloud backend not configured." };
 
-  const email = customEmail ?? process.env["SUPERADMIN_BOOTSTRAP_EMAIL"] ?? "yohanechepe@gmail.com";
+  const email = customEmail ?? process.env["SUPERADMIN_BOOTSTRAP_EMAIL"];
+  if (!email) return { ok: false, error: "Bootstrap email not configured." };
   const password = process.env["SUPERADMIN_BOOTSTRAP_PASSWORD"];
   if (!password) return { ok: false, error: "Bootstrap password not configured." };
   let staffId = customStaffId ?? process.env["SUPERADMIN_BOOTSTRAP_STAFF_ID"] ?? "D01";

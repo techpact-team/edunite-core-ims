@@ -35,11 +35,10 @@ import {
   PrimaryButton,
   SecondaryButton,
   EmptyState,
-  InfoCallout,
   RefChip,
   StatusBadge,
 } from "../ui-primitives";
-import { useIMS } from "../../ims-context";
+import { loadWorkspace as loadHrWorkspace, type Workspace as HrWorkspace } from "./workspace";
 import {
   type ReportingWorkspace,
   type ExecutiveReport,
@@ -360,8 +359,8 @@ function FieldRow({ label, value }: { label: string; value?: string }) {
 // ── Main tab ──────────────────────────────────────────────────────────────────
 
 export function HRReportingTab() {
-  const { state } = useIMS();
   const [workspace, setWorkspace] = useState<ReportingWorkspace | null>(null);
+  const [hrData, setHrData] = useState<HrWorkspace | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
@@ -371,7 +370,12 @@ export function HRReportingTab() {
     setLoading(true);
     setError("");
     try {
-      setWorkspace(await loadWorkspace());
+      const [repWs, hrWs] = await Promise.all([
+        loadWorkspace(),
+        loadHrWorkspace().catch(() => null),
+      ]);
+      setWorkspace(repWs);
+      setHrData(hrWs);
     } catch (e) {
       setWorkspace(null);
       setError(errorMsg(e));
@@ -384,15 +388,19 @@ export function HRReportingTab() {
     void refresh();
   }, [refresh]);
 
-  // Live staff-request metrics from the IMS store.
-  const pendingLeaves = state.leaveRequests.filter(
-    (l) => l.status !== "Approved" && !l.status.includes("Rejected"),
+  const leaves = hrData?.leaves ?? [];
+  const hrRequests = hrData?.hrRequests ?? [];
+  const hrActivities = hrData?.activities ?? [];
+  const staffOnRecord = hrData?.staff.length ?? 0;
+
+  const pendingLeaves = leaves.filter(
+    (l) => l.status === "submitted" || l.status === "pending",
   ).length;
-  const pendingProfile = state.profileChangeRequests.filter(
-    (p) => p.status === "Pending HR Review",
+  const approvedLeaves = leaves.filter((l) => l.status === "approved").length;
+  const pendingHrRequests = hrRequests.filter(
+    (r) => r.status === "pending" || r.status === "submitted",
   ).length;
-  const pendingDocs = state.employeeDocs.filter((d) => d.status === "Pending Review").length;
-  const openGrievances = state.grievances.filter((g) => g.status !== "Closed").length;
+  const pendingActivities = hrActivities.filter((a) => !a.completed_at).length;
 
   const execReports = workspace?.executiveReports ?? [];
   const execRoutes = workspace?.routes.filter((r) => r.category === "executive") ?? [];
@@ -409,8 +417,8 @@ export function HRReportingTab() {
   return (
     <div className="space-y-6">
       <SectionCard
-        title="Report to Executive Lead"
-        description="Summarise the staff requests HR has handled and submit to the Executive Lead for oversight"
+        title="Executive HR Reporting"
+        description="Submit consolidated HR updates to Executive Lead."
         icon={FileText}
         actions={
           <SecondaryButton onClick={() => void refresh()} disabled={loading}>
@@ -419,12 +427,9 @@ export function HRReportingTab() {
           </SecondaryButton>
         }
       >
-        <InfoCallout tone="info" icon={FileText}>
-          Use this module to keep the Executive Lead informed about the volume and status of staff
-          requests — leave, profile changes, documentation, and grievances — without exposing
-          confidential personnel records. The Executive reviews your summary and may return it with
-          feedback or assign follow-up actions.
-        </InfoCallout>
+        <p className="text-xs text-muted-foreground">
+          Metrics reflect live EMIS leave, HR request, and staff records.
+        </p>
       </SectionCard>
 
       {/* Staff request metrics */}
@@ -437,30 +442,30 @@ export function HRReportingTab() {
           tone="pending"
         />
         <StatCard
-          label="Profile Changes"
-          value={pendingProfile}
-          hint="Awaiting HR review"
+          label="Approved Leave"
+          value={approvedLeaves}
+          hint="Cleared leave"
           icon={ShieldCheck}
+          tone="positive"
+        />
+        <StatCard
+          label="Open HR Requests"
+          value={pendingHrRequests}
+          hint="Awaiting action"
+          icon={ShieldAlert}
           tone="review"
         />
         <StatCard
-          label="Docs Pending"
-          value={pendingDocs}
-          hint="Awaiting review"
+          label="Open HR Actions"
+          value={pendingActivities}
+          hint="Follow-ups due"
           icon={FileText}
           tone="warning"
         />
         <StatCard
-          label="Open Grievances"
-          value={openGrievances}
-          hint="Under investigation"
-          icon={ShieldAlert}
-          tone="pending"
-        />
-        <StatCard
-          label="Staff on Record"
-          value={state.users.length}
-          hint="Total personnel"
+          label="Active Staff"
+          value={staffOnRecord}
+          hint="Managed directory"
           icon={Users}
           tone="neutral"
         />
@@ -556,42 +561,40 @@ export function HRReportingTab() {
       {/* Recent staff requests reference (read-only summary for HR to compile) */}
       <SectionCard
         title="Recent Staff Requests"
-        description="Reference list to help compile your executive report"
+        description="Recent leave and HR submissions from staff"
         icon={Inbox}
         bodyClassName="space-y-2"
       >
-        {state.leaveRequests.length === 0 &&
-        state.profileChangeRequests.length === 0 &&
-        state.employeeDocs.length === 0 ? (
+        {leaves.length === 0 && hrRequests.length === 0 ? (
           <EmptyState message="No recent staff requests on record." />
         ) : (
           <div className="space-y-2">
-            {state.leaveRequests.slice(0, 5).map((l) => (
+            {leaves.slice(0, 5).map((l) => (
               <div
-                key={l.id}
+                key={l.leave_id}
                 className="flex items-center justify-between gap-3 p-2.5 rounded-lg border border-border bg-card"
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <RefChip>{l.reference}</RefChip>
+                  <RefChip>{l.staff_id}</RefChip>
                   <span className="text-sm text-foreground truncate">
-                    {l.employeeName} — {l.leaveType} ({l.daysRequested}d)
+                    {l.name} — {l.category} ({l.start_date} to {l.end_date})
                   </span>
                 </div>
                 <StatusBadge status={l.status} />
               </div>
             ))}
-            {state.profileChangeRequests.slice(0, 3).map((p) => (
+            {hrRequests.slice(0, 5).map((req) => (
               <div
-                key={p.id}
+                key={req.id}
                 className="flex items-center justify-between gap-3 p-2.5 rounded-lg border border-border bg-card"
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <RefChip>{p.employeeId}</RefChip>
+                  <RefChip>{req.staff_id}</RefChip>
                   <span className="text-sm text-foreground truncate">
-                    {p.employeeName} — {p.fieldName} update
+                    {req.request_type} — {req.subject}
                   </span>
                 </div>
-                <StatusBadge status={p.status} />
+                <StatusBadge status={req.status} />
               </div>
             ))}
           </div>

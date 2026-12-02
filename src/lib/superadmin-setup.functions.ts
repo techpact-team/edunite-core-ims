@@ -145,7 +145,7 @@ export const activateInitialSuperAdminFn = createServerFn({ method: "POST" })
 
       // 3. Find or create staff record with the Super Admin's verified name
       const userMeta = (authUser.user?.user_metadata as any) || {};
-      const adminName = userMeta.full_name || userMeta.name || userEmail.split("@")[0] || "Lusungu";
+      const adminName = userMeta.full_name || userMeta.name || userEmail.split("@")[0] || "Super Admin";
 
       const { data: staffMatch } = await admin
         .from("emis_staff")
@@ -274,24 +274,44 @@ export const repairSuperAdminPrivilegesFn = createServerFn({ method: "POST" })
         return { ok: false, error: "Authenticated session required." };
       }
 
-      // Verify that this user has an existing binding or grant
+      // Caller must ALREADY hold an active staff binding paired with Super Admin
+      // role/grant/dashboard authority — never fall back to a default staff ID.
       const { data: bindRow } = await admin
         .from("emis_staff_auth_bindings")
-        .select("*")
+        .select("staff_id, is_active")
         .eq("auth_user_id", userId)
+        .eq("is_active", true)
         .maybeSingle();
 
-      const staffId = bindRow?.staff_id || "D01";
+      if (!bindRow?.staff_id) {
+        return { ok: false, error: "Authorized Super Admin binding required." };
+      }
 
-      await admin.from("emis_staff_auth_bindings").upsert(
-        {
-          auth_user_id: userId,
-          staff_id: staffId,
-          is_active: true,
-          bound_at: new Date().toISOString(),
-        },
-        { onConflict: "auth_user_id" },
-      );
+      const staffId = bindRow.staff_id;
+      const [{ data: staffRow }, { data: roleRow }, { data: grantRow }] = await Promise.all([
+        admin.from("emis_staff").select("dashboard_key, status").eq("staff_id", staffId).maybeSingle(),
+        admin
+          .from("emis_staff_role_assignments")
+          .select("role_code, is_active")
+          .eq("staff_id", staffId)
+          .eq("role_code", "super_admin")
+          .maybeSingle(),
+        admin
+          .from("emis_access_grants")
+          .select("grant_id")
+          .eq("staff_id", staffId)
+          .eq("permission", "system.super_admin.access")
+          .maybeSingle(),
+      ]);
+
+      const alreadySuperAdmin =
+        Boolean(grantRow) ||
+        (Boolean(roleRow) && roleRow?.is_active !== false) ||
+        staffRow?.dashboard_key === "superadmin";
+
+      if (!alreadySuperAdmin || staffRow?.status === "suspended") {
+        return { ok: false, error: "Super Admin authorization required to run privilege repair." };
+      }
 
       await admin.from("emis_staff_role_assignments").upsert(
         {

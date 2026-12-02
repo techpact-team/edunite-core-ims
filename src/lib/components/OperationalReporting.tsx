@@ -283,8 +283,7 @@ function RoutesPanel({ routes }: { routes: ReportingWorkspace["routes"] }) {
   if (routes.length === 0) {
     return (
       <div className="p-4 border border-border rounded-xl bg-muted/40 text-sm text-muted-foreground">
-        No reporting routes configured yet. Contact the Super Admin to set up your reporting
-        relationships.
+        No reporting routes assigned yet.
       </div>
     );
   }
@@ -375,7 +374,7 @@ export function OperationalReporting() {
     <div className="space-y-4">
       <PageHeader
         title="My Reporting"
-        description="Submit work reports and track your reporting obligations"
+        description="Submit and track your reports."
         icon={Inbox}
         actions={
           <SecondaryButton onClick={load} disabled={loading}>

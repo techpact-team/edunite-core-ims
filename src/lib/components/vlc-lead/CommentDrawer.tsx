@@ -3,6 +3,7 @@
  */
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useIMS } from "../../ims-context";
 import { StatusBadge, EmptyState, PrimaryButton } from "../ui-primitives";
 import { MessageSquare, Send, AlertCircle, RefreshCw, Paperclip } from "lucide-react";
 import {
@@ -25,6 +26,7 @@ export function CommentDrawer({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { currentUser } = useIMS();
   const [text, setText] = useState("");
   const [posting, setPosting] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -39,11 +41,13 @@ export function CommentDrawer({
     if (!text.trim()) return;
     setPosting(true);
     setErr(null);
+    const actorName = currentUser.name || "Team Lead";
+    const actorStaffId = currentUser.employeeId || null;
     try {
       const newComment: TaskComment = {
         id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        author: "VLC Lead",
-        authorStaffId: null,
+        author: actorName,
+        authorStaffId: actorStaffId,
         text: text.trim(),
         createdAt: new Date().toISOString(),
       };
@@ -59,7 +63,7 @@ export function CommentDrawer({
         void (supabase as any).from("emis_notifications").insert({
           recipient_staff_id: task.assigned_to_staff_id,
           notification_type: "task_comment",
-          message: `VLC Lead commented on task "${task.title.slice(0, 180)}".`,
+          message: `${actorName} commented on task "${task.title.slice(0, 180)}".`,
         });
       }
       onSaved();

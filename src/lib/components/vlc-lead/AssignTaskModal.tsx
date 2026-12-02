@@ -3,6 +3,7 @@
  */
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useIMS } from "../../ims-context";
 import { Field, PrimaryButton, SecondaryButton } from "../ui-primitives";
 import { Plus, Send, AlertCircle, RefreshCw } from "lucide-react";
 import { COLUMNS, VLC_DEPT, type VlcStaff, type ProgressionStage } from "./types";
@@ -16,6 +17,7 @@ export function AssignTaskModal({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { currentUser } = useIMS();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [assignedTo, setAssignedTo] = useState("");
@@ -56,10 +58,11 @@ export function AssignTaskModal({
       if (insErr) throw insErr;
       const assigned = staff.find((s) => s.staff_id === assignedTo);
       if (assigned) {
+        const actorName = currentUser.name || "Team Lead";
         void (supabase as any).from("emis_notifications").insert({
           recipient_staff_id: assignedTo,
           notification_type: "task_assigned",
-          message: `VLC Lead assigned you a new task: "${title.trim().slice(0, 200)}"${dueDate ? ` (due ${dueDate})` : ""}.`,
+          message: `${actorName} assigned you a new task: "${title.trim().slice(0, 200)}"${dueDate ? ` (due ${dueDate})` : ""}.`,
         });
       }
       onSaved();

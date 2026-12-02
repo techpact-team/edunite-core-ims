@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as ApiBootstrapSuperadminRouteImport } from './routes/api/bootstrap-superadmin'
+import { Route as ApiHealthCheckRouteImport } from './routes/api/health-check'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -45,6 +46,11 @@ const ApiBootstrapSuperadminRoute = ApiBootstrapSuperadminRouteImport.update({
   path: '/api/bootstrap-superadmin',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHealthCheckRoute = ApiHealthCheckRouteImport.update({
+  id: '/api/health-check',
+  path: '/api/health-check',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/setup': typeof SetupRoute
   '/app': typeof AuthenticatedAppRoute
   '/api/bootstrap-superadmin': typeof ApiBootstrapSuperadminRoute
+  '/api/health-check': typeof ApiHealthCheckRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/app': typeof AuthenticatedAppRoute
   '/api/bootstrap-superadmin': typeof ApiBootstrapSuperadminRoute
+  '/api/health-check': typeof ApiHealthCheckRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -68,12 +76,25 @@ export interface FileRoutesById {
   '/setup': typeof SetupRoute
   '/_authenticated/app': typeof AuthenticatedAppRoute
   '/api/bootstrap-superadmin': typeof ApiBootstrapSuperadminRoute
+  '/api/health-check': typeof ApiHealthCheckRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/setup' | '/app' | '/api/bootstrap-superadmin'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/setup'
+    | '/app'
+    | '/api/bootstrap-superadmin'
+    | '/api/health-check'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/setup' | '/app' | '/api/bootstrap-superadmin'
+  to:
+    | '/'
+    | '/auth'
+    | '/setup'
+    | '/app'
+    | '/api/bootstrap-superadmin'
+    | '/api/health-check'
   id:
     | '__root__'
     | '/'
@@ -82,6 +103,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/_authenticated/app'
     | '/api/bootstrap-superadmin'
+    | '/api/health-check'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -90,6 +112,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   SetupRoute: typeof SetupRoute
   ApiBootstrapSuperadminRoute: typeof ApiBootstrapSuperadminRoute
+  ApiHealthCheckRoute: typeof ApiHealthCheckRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -136,6 +159,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiBootstrapSuperadminRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/health-check': {
+      id: '/api/health-check'
+      path: '/api/health-check'
+      fullPath: '/api/health-check'
+      preLoaderRoute: typeof ApiHealthCheckRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -156,6 +186,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   SetupRoute: SetupRoute,
   ApiBootstrapSuperadminRoute: ApiBootstrapSuperadminRoute,
+  ApiHealthCheckRoute: ApiHealthCheckRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

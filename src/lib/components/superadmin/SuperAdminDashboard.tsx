@@ -512,10 +512,16 @@ function SystemSettingsTab() {
   const integrationSettings = [
     { label: "Email Delivery", value: "Hostinger SMTP (emis@edunite2serve.org)" },
     { label: "Application Domain", value: "emis.edunite2serve.org" },
-    { label: "Authentication Provider", value: "Cloud Auth (email + password + 2FA)" },
-    { label: "Database", value: "Cloud Postgres (RLS enforced)" },
+    { label: "Authentication Provider", value: "Supabase Auth (email + password)" },
+    { label: "Database", value: "Postgres (RLS enforced)" },
     { label: "File Storage", value: "Private bucket: emis-evidence" },
-    { label: "Staff Roster", value: "33 entries across 8 departments" },
+    {
+      label: "Staff Roster",
+      value:
+        state.users.length > 0
+          ? `${state.users.length} staff across ${state.departments.length} departments`
+          : "Connected to EMIS directory",
+    },
   ];
 
   return (

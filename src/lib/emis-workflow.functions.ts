@@ -1,5 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import {
+  getAdminDbClient,
+  isCallerSuperAdmin,
+  requireActiveStaffMiddleware,
+  type StaffAuthContext,
+} from "./server-guards";
 
 export type EMISRecordType = "W01" | "W02" | "W03" | "W04" | "W05" | "W06" | "W07";
 
@@ -30,15 +36,55 @@ export interface EMISWorkflowRecord {
   updated_at: string;
 }
 
+function hasFinanceAccess(staff: StaffAuthContext): boolean {
+  if (isCallerSuperAdmin(staff)) return true;
+  const financeSet = new Set([
+    "staff_finance",
+    "management_finance",
+    "finance_admin",
+    "admin_finance",
+    "finance_support",
+    "executive_director",
+    "independent_reviewer",
+    "coo",
+    "finance_overview_review",
+    "finance_processing",
+    "finance-module",
+    "executive-dashboard",
+  ]);
+  return (
+    staff.roles.some((r) => financeSet.has(r)) ||
+    Boolean(staff.dashboardKey && financeSet.has(staff.dashboardKey))
+  );
+}
+
+function hasMealAccess(staff: StaffAuthContext): boolean {
+  if (isCallerSuperAdmin(staff)) return true;
+  const mealSet = new Set([
+    "meal_lead",
+    "coo",
+    "lead_admin",
+    "executive_director",
+    "executive-dashboard",
+    "meal-module",
+    "meal-lead",
+  ]);
+  return (
+    staff.roles.some((r) => mealSet.has(r)) ||
+    Boolean(staff.dashboardKey && mealSet.has(staff.dashboardKey)) ||
+    staff.departmentCode === "MEAL"
+  );
+}
+
 const listSchema = z.object({
   recordType: z.enum(["W01", "W02", "W03", "W04", "W05", "W06", "W07"]).optional(),
 });
 
 export const listEmisRecords = createServerFn({ method: "GET" })
+  .middleware([requireActiveStaffMiddleware])
   .validator((raw: unknown) => listSchema.parse(raw))
-  .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const admin = supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient<any>;
+  .handler(async ({ data, context }) => {
+    const admin = await getAdminDbClient();
     let query = admin
       .from("emis_workflow_records")
       .select("*")
@@ -53,7 +99,20 @@ export const listEmisRecords = createServerFn({ method: "GET" })
     if (error) {
       throw new Error(`Failed to load EMIS records: ${error.message}`);
     }
-    return (rows ?? []) as unknown as EMISWorkflowRecord[];
+
+    const staff = context.staff;
+    const allRows = (rows ?? []) as unknown as EMISWorkflowRecord[];
+
+    // Enforce record-level visibility: Finance / MEAL department records are
+    // scoped to authorized roles or the creator/assignee.
+    return allRows.filter((row) => {
+      if (row.created_by_staff_id === staff.staffId || row.current_assignee_staff_id === staff.staffId) {
+        return true;
+      }
+      if (row.record_type === "W05") return hasFinanceAccess(staff);
+      if (row.record_type === "W06") return hasMealAccess(staff);
+      return true;
+    });
   });
 
 const saveSchema = z.object({
@@ -68,13 +127,62 @@ const saveSchema = z.object({
   currentAssigneeName: z.string().optional(),
 });
 
+const FINANCE_ADVANCE_STATUSES = new Set([
+  "Admin Finance Review",
+  "Management Finance Review",
+  "Awaiting Executive Director Approval",
+  "Approved by Executive Director",
+  "Payment Processing by Staff Finance",
+  "Paid & Reconciled",
+  "Approved",
+  "Executed",
+  "Rejected",
+  "Declined",
+  "Returned",
+  "Returned for Correction",
+]);
+
 export const saveEmisRecord = createServerFn({ method: "POST" })
+  .middleware([requireActiveStaffMiddleware])
   .validator((raw: unknown) => saveSchema.parse(raw))
-  .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const admin = supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient<any>;
+  .handler(async ({ data, context }) => {
+    const admin = await getAdminDbClient();
+    const staff = context.staff;
 
     if (data.id) {
+      const { data: existing, error: fetchErr } = await admin
+        .from("emis_workflow_records")
+        .select("id, record_type, status, created_by_staff_id")
+        .eq("id", data.id)
+        .maybeSingle();
+
+      if (fetchErr || !existing) {
+        throw new Error("EMIS record not found.");
+      }
+
+      // Enforce Finance reviewer separation and authorization when advancing W05 records.
+      if (existing["record_type"] === "W05" && data.status !== existing["status"]) {
+        if (FINANCE_ADVANCE_STATUSES.has(data.status)) {
+          if (!hasFinanceAccess(staff)) {
+            throw new Error("Finance approval authority required.");
+          }
+          if (
+            existing["created_by_staff_id"] &&
+            existing["created_by_staff_id"] === staff.staffId
+          ) {
+            throw new Error("Creators cannot review or approve their own financial requests.");
+          }
+        }
+      }
+
+      if (
+        existing["record_type"] === "W06" &&
+        !hasMealAccess(staff) &&
+        existing["created_by_staff_id"] !== staff.staffId
+      ) {
+        throw new Error("MEAL workspace permission required.");
+      }
+
       const { data: updated, error } = await admin
         .from("emis_workflow_records")
         .update({
@@ -101,7 +209,7 @@ export const saveEmisRecord = createServerFn({ method: "POST" })
         reference: data.reference,
         status: data.status,
         payload: data.payload,
-        created_by_staff_id: data.createdByStaffId ?? null,
+        created_by_staff_id: staff.staffId,
         created_by_name: data.createdByName ?? null,
         current_assignee_staff_id: data.currentAssigneeStaffId ?? null,
         current_assignee_name: data.currentAssigneeName ?? null,
@@ -121,10 +229,30 @@ const voidSchema = z.object({
 });
 
 export const voidEmisRecord = createServerFn({ method: "POST" })
+  .middleware([requireActiveStaffMiddleware])
   .validator((raw: unknown) => voidSchema.parse(raw))
-  .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const admin = supabaseAdmin as unknown as import("@supabase/supabase-js").SupabaseClient<any>;
+  .handler(async ({ data, context }) => {
+    const admin = await getAdminDbClient();
+    const staff = context.staff;
+
+    const { data: existing } = await admin
+      .from("emis_workflow_records")
+      .select("id, record_type, created_by_staff_id")
+      .eq("id", data.id)
+      .maybeSingle();
+
+    if (!existing) {
+      throw new Error("EMIS record not found.");
+    }
+
+    const canVoid =
+      isCallerSuperAdmin(staff) ||
+      existing["created_by_staff_id"] === staff.staffId ||
+      (existing["record_type"] === "W05" && hasFinanceAccess(staff));
+    if (!canVoid) {
+      throw new Error("Permission required to void this record.");
+    }
+
     const { data: voided, error } = await admin
       .from("emis_workflow_records")
       .update({

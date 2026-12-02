@@ -33,6 +33,7 @@ import {
   TrendingUp,
   RefreshCw,
 } from "lucide-react";
+import { StatusBarChart } from "./ui/DataCharts";
 
 interface DeptMetric {
   departmentCode: string;
@@ -249,6 +250,17 @@ export function DepartmentalPerformance({
               tone="positive"
             />
           </div>
+
+          {metrics.byDepartment.length > 0 && (
+            <StatusBarChart
+              title="Tasks Completed by Department"
+              subtitle="Completed work items recorded per department"
+              data={metrics.byDepartment.map((d) => ({
+                name: d.departmentCode,
+                value: d.tasksCompleted,
+              }))}
+            />
+          )}
 
           <div className="bg-card border border-border rounded-xl overflow-hidden">
             <div className="px-4 py-3 border-b border-border flex items-center justify-between">

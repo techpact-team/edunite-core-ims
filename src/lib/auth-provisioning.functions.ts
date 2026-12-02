@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { isCallerSuperAdmin, resolveCallerStaffContext } from "./server-guards";
 
 /**
  * The app_role enum in the Cloud database mirrors the IMS UserRole union
@@ -66,9 +67,10 @@ export const provisionUser = createServerFn({ method: "POST" })
     // so cast the client permissively until the migration regenerates types.ts.
     const db = context.supabase as unknown as import("@supabase/supabase-js").SupabaseClient<any>;
     const { data: callerRoles } = await db.from("user_roles").select("role").eq("user_id", userId);
-    const isAdmin = (callerRoles ?? []).some(
+    const hasLegacyAdminRole = (callerRoles ?? []).some(
       (r: { role: string }) => r.role === "system_admin" || r.role === "platform_admin",
     );
+    const isAdmin = hasLegacyAdminRole || isCallerSuperAdmin(await resolveCallerStaffContext(userId));
     if (!isAdmin) {
       return {
         ok: false,

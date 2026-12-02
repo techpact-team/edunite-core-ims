@@ -5,9 +5,6 @@ import {
   ListTodo,
   ShieldAlert,
   TrendingUp,
-  Wallet,
-  ShoppingCart,
-  UsersRound,
 } from "lucide-react";
 import type { LauncherModule } from "./Navigation";
 
@@ -17,26 +14,17 @@ export type ExecutiveViewId =
   | "reports"
   | "tasks"
   | "escalations"
-  | "org_reports"
-  | "finance"
-  | "procurement"
-  | "personnel";
+  | "org_reports";
 
 /**
- * Executive Lead Applications catalogue for the Cube Launcher.
- * Nine functional application tiles — the six executive management sections
- * plus three cross-organisational decision panels (Finance, Procurement,
- * Personnel) that the Executive Lead, who oversees the whole organisation,
- * uses to authorise and direct operational activity:
- * 1. Overview                 — LayoutDashboard (Green)
- * 2. Department Leads         — Users           (Blue)
- * 3. Reports & Submissions    — FileText        (Purple / Magenta)
- * 4. Executive Tasks          — ListTodo        (Orange)
- * 5. Escalations & Decisions  — ShieldAlert     (Red / Rose)
- * 6. Organizational Reports   — TrendingUp      (Teal / Deep Green)
- * 7. Finance & Approvals      — Wallet         (Emerald)
- * 8. Procurement & Quotes     — ShoppingCart    (Cyan)
- * 9. Personnel & HR           — UsersRound      (Deep Green)
+ * Executive Lead Applications catalogue for the Application Launcher.
+ * Strictly aligned with the six Executive Lead views:
+ * 1. Overview
+ * 2. Department Leads
+ * 3. Reports & Submissions
+ * 4. Executive Tasks
+ * 5. Escalations & Decisions
+ * 6. Organizational Reports
  */
 export const EXEC_APPS: LauncherModule[] = [
   {
@@ -74,23 +62,5 @@ export const EXEC_APPS: LauncherModule[] = [
     label: "Organizational Reports",
     icon: TrendingUp,
     tile: "bg-[#007F86] text-white hover:bg-[#00696f]",
-  },
-  {
-    id: "exec-finance",
-    label: "Finance & Approvals",
-    icon: Wallet,
-    tile: "bg-[#047857] text-white hover:bg-[#036549]",
-  },
-  {
-    id: "exec-procurement",
-    label: "Procurement & Quotes",
-    icon: ShoppingCart,
-    tile: "bg-[#0e7490] text-white hover:bg-[#0b5a6f]",
-  },
-  {
-    id: "exec-personnel",
-    label: "Personnel & HR",
-    icon: UsersRound,
-    tile: "bg-[#15803d] text-white hover:bg-[#116530]",
   },
 ];

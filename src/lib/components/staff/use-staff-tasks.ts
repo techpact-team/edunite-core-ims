@@ -78,7 +78,8 @@ export function useStaffTasks() {
         setTasks(mapped);
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(mapped));
       } else {
-        seedInitialTasksIfEmpty();
+        setTasks([]);
+        localStorage.removeItem(LOCAL_STORAGE_KEY);
       }
     } catch {
       loadLocalFallback();
@@ -95,104 +96,7 @@ export function useStaffTasks() {
         return;
       }
     } catch {}
-    seedInitialTasksIfEmpty();
-  };
-
-  const seedInitialTasksIfEmpty = async () => {
-    const defaultTasks: StaffTask[] = [
-      {
-        task_id: "starter-1",
-        title: "Complete weekly attendance and work plan review",
-        description: "Verify check-in history and cross-reference with department sprint goals.",
-        progression: "todo",
-        priority: "high",
-        start_date: new Date().toISOString().slice(0, 10),
-        due_date: new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 10),
-        jira_key: "EDU-101",
-        jira_issue_type: "Task",
-        position: 0,
-        tags: ["Attendance", "Compliance"],
-        estimated_hours: 2,
-        completed_at: null,
-        created_at: new Date().toISOString(),
-        reminder_state: {},
-      },
-      {
-        task_id: "starter-2",
-        title: "Update learner interaction log & MEAL checklist",
-        description: "Submit latest verification records to supervisor for sign-off.",
-        progression: "in_progress",
-        priority: "medium",
-        start_date: new Date().toISOString().slice(0, 10),
-        due_date: new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 10),
-        jira_key: "EDU-104",
-        jira_issue_type: "Story",
-        position: 1,
-        tags: ["MEAL", "Learner"],
-        estimated_hours: 4,
-        completed_at: null,
-        created_at: new Date().toISOString(),
-        reminder_state: {},
-      },
-      {
-        task_id: "starter-3",
-        title: "Prepare quarterly operational expenditure breakdown",
-        description: "Pending supervisor and finance coordinator approval before closure.",
-        progression: "pending_review",
-        priority: "urgent",
-        start_date: new Date(Date.now() - 86400000).toISOString().slice(0, 10),
-        due_date: new Date(Date.now() + 86400000).toISOString().slice(0, 10),
-        jira_key: "FIN-88",
-        jira_issue_type: "Task",
-        position: 2,
-        tags: ["Finance", "Audit"],
-        estimated_hours: 6,
-        completed_at: null,
-        created_at: new Date().toISOString(),
-        reminder_state: {},
-      },
-      {
-        task_id: "starter-4",
-        title: "Sign Edunite Safeguarding and Code of Conduct",
-        description: "Annual verification acknowledged and stored in HR profile.",
-        progression: "done",
-        priority: "low",
-        start_date: new Date(Date.now() - 86400000 * 3).toISOString().slice(0, 10),
-        due_date: new Date(Date.now() - 86400000).toISOString().slice(0, 10),
-        jira_key: "HR-12",
-        jira_issue_type: "Task",
-        position: 3,
-        tags: ["HR", "Completed"],
-        estimated_hours: 1,
-        completed_at: new Date().toISOString(),
-        created_at: new Date().toISOString(),
-        reminder_state: {},
-      },
-    ];
-
-    setTasks(defaultTasks);
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(defaultTasks));
-
-    if (currentUserId) {
-      for (const t of defaultTasks) {
-        void supabase.from("emis_staff_tasks" as any).insert({
-          user_id: currentUserId,
-          staff_id: currentStaffId,
-          title: t.title,
-          description: t.description,
-          progression: t.progression,
-          priority: t.priority,
-          start_date: t.start_date,
-          due_date: t.due_date,
-          jira_key: t.jira_key,
-          jira_issue_type: t.jira_issue_type,
-          position: t.position,
-          tags: t.tags,
-          estimated_hours: t.estimated_hours,
-          reminder_state: t.reminder_state ?? {},
-        });
-      }
-    }
+    setTasks([]);
   };
 
   useEffect(() => {

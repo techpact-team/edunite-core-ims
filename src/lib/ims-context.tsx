@@ -1,5 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef } from "react";
 import { GUEST_USER } from "./current-user";
+import { supabase } from "@/integrations/supabase/client";
+import { listEmisRecords, saveEmisRecord, type EMISRecordType } from "./emis-workflow.functions";
 import { IMSState, getInitialState, saveState } from "./ims-store";
 import {
   UserAccount,
@@ -201,6 +203,183 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
   const [sessionUser, setSessionUser] = useState<UserAccount | null>(null);
   const currentUser = sessionUser ?? GUEST_USER;
 
+  const hydratedForUserRef = useRef<string | null>(null);
+  const dbIdByItemKeyRef = useRef<Map<string, string>>(new Map());
+  const lastSyncedJsonRef = useRef<Map<string, string>>(new Map());
+
+  // Hydrate shared financial requests (W05), MEAL records (W06), departments,
+  // and staff directory from Postgres once a verified user session is active.
+  useEffect(() => {
+    const uid = sessionUser?.id;
+    if (!uid || uid === GUEST_USER.id || hydratedForUserRef.current === uid) return;
+    let active = true;
+
+    (async () => {
+      try {
+        const [finRows, mealRows, deptRes, staffRes] = await Promise.all([
+          listEmisRecords({ data: { recordType: "W05" } }).catch(() => []),
+          listEmisRecords({ data: { recordType: "W06" } }).catch(() => []),
+          (supabase as any).from("emis_departments").select("code, name, description").order("name"),
+          (supabase as any)
+            .from("emis_staff")
+            .select("staff_id, full_name, position, department_code, email, status")
+            .eq("status", "active")
+            .order("full_name"),
+        ]);
+        if (!active) return;
+
+        const hydratedFin: FinancialRequest[] = [];
+        for (const r of finRows as any[]) {
+          const payload = (r.payload ?? {}) as Record<string, any>;
+          const id = String(payload["id"] || r.id);
+          const item: FinancialRequest = {
+            ...(payload as any),
+            id,
+            reference: r.reference || payload["reference"],
+            status: (r.status || payload["status"]) as FinancialRequest["status"],
+          };
+          dbIdByItemKeyRef.current.set(`W05:${id}`, r.id);
+          lastSyncedJsonRef.current.set(`W05:${id}`, JSON.stringify(item));
+          hydratedFin.push(item);
+        }
+
+        const plans: MealPlan[] = [];
+        const monitoring: MealMonitoringRecord[] = [];
+        const evaluations: MealEvaluationRecord[] = [];
+        const learnings: MealLearningRecord[] = [];
+        const reports: MealReport[] = [];
+
+        for (const r of mealRows as any[]) {
+          const payload = (r.payload ?? {}) as Record<string, any>;
+          const kind = payload["__mealKind"];
+          const id = String(payload["id"] || r.id);
+          const cleanPayload = { ...payload };
+          delete cleanPayload["__mealKind"];
+          const item = {
+            ...cleanPayload,
+            id,
+            reference: r.reference || payload["reference"],
+            status: r.status || payload["status"],
+          };
+          dbIdByItemKeyRef.current.set(`W06:${id}`, r.id);
+          lastSyncedJsonRef.current.set(`W06:${id}`, JSON.stringify(item));
+          if (kind === "plan") plans.push(item as MealPlan);
+          else if (kind === "monitoring") monitoring.push(item as MealMonitoringRecord);
+          else if (kind === "evaluation") evaluations.push(item as MealEvaluationRecord);
+          else if (kind === "learning") learnings.push(item as MealLearningRecord);
+          else if (kind === "report") reports.push(item as MealReport);
+        }
+
+        const dbDepts: Department[] = Array.isArray(deptRes?.data)
+          ? deptRes.data.map((d: any) => ({
+              id: d.code,
+              code: d.code,
+              name: d.name,
+              description: d.description || "",
+              headEmployeeId: "",
+              headName: "",
+              budgetAllocated: 0,
+              currency: "USD",
+              active: true,
+            }))
+          : [];
+
+        const dbUsers: UserAccount[] = Array.isArray(staffRes?.data)
+          ? staffRes.data.map((s: any) => ({
+              id: s.staff_id,
+              employeeId: s.staff_id,
+              name: s.full_name,
+              email: s.email || "",
+              role: "employee" as UserRole,
+              departmentId: s.department_code || "",
+              jobTitle: s.position || "Staff",
+              ...(s.position ? { position: s.position } : {}),
+              employmentStatus: "Full-Time Active",
+              contractStartDate: "",
+              contractEndDate: "",
+              leaveBalance: { annual: 0, sick: 0, compassionate: 0, maternityPaternity: 0 },
+              acknowledgedPolicyIds: [],
+            }))
+          : [];
+
+        hydratedForUserRef.current = uid;
+        setState((prev) => ({
+          ...prev,
+          ...(hydratedFin.length > 0 ? { financialRequests: hydratedFin } : {}),
+          ...(plans.length > 0 ? { mealPlans: plans } : {}),
+          ...(monitoring.length > 0 ? { mealMonitoringRecords: monitoring } : {}),
+          ...(evaluations.length > 0 ? { mealEvaluationRecords: evaluations } : {}),
+          ...(learnings.length > 0 ? { mealLearningRecords: learnings } : {}),
+          ...(reports.length > 0 ? { mealReports: reports } : {}),
+          ...(dbDepts.length > 0 ? { departments: dbDepts } : {}),
+          ...(dbUsers.length > 0 ? { users: dbUsers } : {}),
+        }));
+      } catch {
+        hydratedForUserRef.current = uid;
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [sessionUser?.id]);
+
+  // Persist changed Financial (W05) & MEAL (W06) workflow items to Postgres
+  useEffect(() => {
+    const uid = sessionUser?.id;
+    if (!uid || uid === GUEST_USER.id || hydratedForUserRef.current !== uid) return;
+
+    const syncBatch = (
+      recordType: EMISRecordType,
+      items: { id: string; reference: string; status: string }[],
+      mealKind?: string,
+    ) => {
+      for (const item of items) {
+        const key = `${recordType}:${item.id}`;
+        const serialized = JSON.stringify(item);
+        if (lastSyncedJsonRef.current.get(key) === serialized) continue;
+        lastSyncedJsonRef.current.set(key, serialized);
+        const existingDbId = dbIdByItemKeyRef.current.get(key);
+        const payload = mealKind ? { ...item, __mealKind: mealKind } : { ...item };
+        void saveEmisRecord({
+          data: {
+            ...(existingDbId ? { id: existingDbId } : {}),
+            recordType,
+            reference: item.reference,
+            status: item.status,
+            payload: payload as any,
+            ...(currentUser.employeeId ? { createdByStaffId: currentUser.employeeId } : {}),
+            ...(currentUser.name ? { createdByName: currentUser.name } : {}),
+          },
+        })
+          .then((saved: any) => {
+            if (saved?.id) dbIdByItemKeyRef.current.set(key, saved.id);
+          })
+          .catch(() => {
+            // Allow retry on next state update if transient network failure occurs
+            lastSyncedJsonRef.current.delete(key);
+          });
+      }
+    };
+
+    syncBatch("W05", state.financialRequests as any[]);
+    syncBatch("W06", state.mealPlans as any[], "plan");
+    syncBatch("W06", state.mealMonitoringRecords as any[], "monitoring");
+    syncBatch("W06", state.mealEvaluationRecords as any[], "evaluation");
+    syncBatch("W06", state.mealLearningRecords as any[], "learning");
+    syncBatch("W06", state.mealReports as any[], "report");
+  }, [
+    sessionUser?.id,
+    currentUser.employeeId,
+    currentUser.name,
+    state.financialRequests,
+    state.mealPlans,
+    state.mealMonitoringRecords,
+    state.mealEvaluationRecords,
+    state.mealLearningRecords,
+    state.mealReports,
+  ]);
+
   // Governance / service-desk / supplier / milestone / maintenance actions
   const orgActions = useIMSOrgActions(state, currentUser, setState);
   // Superadmin Control Centre actions
@@ -335,6 +514,18 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     if (!result) return;
     setState((prev) => ({ ...prev, ...result.patch }));
     toast.success(`Financial Requisition ${result.ref} routed to Staff Finance.`);
+    void import("./staff-submission-notifications.functions")
+      .then(({ notifyFinanceUpdateFn }) =>
+        notifyFinanceUpdateFn({
+          data: {
+            event: "submitted",
+            reference: result.ref,
+            title: data.formName,
+            amountLabel: `${data.currency} ${data.amount.toLocaleString()}`,
+          },
+        }),
+      )
+      .catch(() => {});
   };
 
   const advanceFinancialRequest = (
@@ -354,6 +545,19 @@ export function IMSProvider({ children }: { children: React.ReactNode }) {
     if (!patch) return;
     setState((prev) => ({ ...prev, ...patch }));
     toast.success(`Financial Voucher ${req.reference}: ${action}`);
+    void import("./staff-submission-notifications.functions")
+      .then(({ notifyFinanceUpdateFn }) =>
+        notifyFinanceUpdateFn({
+          data: {
+            event: action,
+            reference: req.reference,
+            title: req.formName,
+            ...(req.requesterId ? { requesterStaffId: req.requesterId } : {}),
+            ...(comments ? { comments } : {}),
+          },
+        }),
+      )
+      .catch(() => {});
   };
 
   const disbursePayment = (
