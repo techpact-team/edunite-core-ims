@@ -48,6 +48,21 @@ function readUrlRoute(): { app: string | null; section: StaffTab | null } {
   return { app, section };
 }
 
+/** Map an exec-* tab id to the dashboard's internal section id. */
+function execSectionFromTab(tab: string): string {
+  const map: Record<string, string> = {
+    "exec-overview": "overview",
+    "exec-leads": "leads",
+    "exec-lead-reports": "lead-reports",
+    "exec-pending-reviews": "pending-reviews",
+    "exec-reviewed-reports": "reviewed-reports",
+    "exec-tasks": "tasks",
+    "exec-overdue-tasks": "overdue-tasks",
+    "exec-report-detail": "report-detail",
+  };
+  return map[tab] ?? "overview";
+}
+
 export function IMSAppShell() {
   return (
     <IMSProvider>
@@ -69,6 +84,8 @@ function ShellWithAuth() {
   const [roleResolved, setRoleResolved] = useState(false);
   const [selectedEntity] = useState<LegalEntityId | "ALL">("ALL");
   const [authEmail, setAuthEmail] = useState<string>("");
+  const [execReportId, setExecReportId] = useState<string | null>(null);
+  const [lastExecTabBeforeDetail, setLastExecTabBeforeDetail] = useState<string | null>(null);
 
   const pushUrl = useCallback((app: string, section?: StaffTab, replace = false) => {
     if (typeof window === "undefined") return;
@@ -91,10 +108,15 @@ function ShellWithAuth() {
 
   const setActiveTab = useCallback(
     (nextTab: string) => {
+      if (nextTab === "exec-report-detail") {
+        if (activeTab.startsWith("exec-") && activeTab !== "exec-report-detail") {
+          setLastExecTabBeforeDetail(activeTab);
+        }
+      }
       setActiveTabState(nextTab);
       pushUrl(nextTab, nextTab === "staff-dashboard" ? staffSection : undefined);
     },
-    [pushUrl, staffSection],
+    [pushUrl, staffSection, activeTab],
   );
 
   const setStaffSection = useCallback(
@@ -258,30 +280,26 @@ function ShellWithAuth() {
 
             {isExecTab && (
               <ExecutiveDepartmentDashboard
-                activeSection={
-                  effectiveTab === "exec-leads"
-                    ? "departments"
-                    : effectiveTab === "exec-reports"
-                      ? "submissions"
-                      : effectiveTab === "exec-tasks"
-                        ? "tasks"
-                        : effectiveTab === "exec-escalations"
-                          ? "escalations"
-                          : effectiveTab === "exec-org-reports"
-                            ? "org-reports"
-                            : "overview"
-                }
+                activeSection={execSectionFromTab(effectiveTab) as any}
                 onSectionChange={(sec) => {
                   const map: Record<string, string> = {
                     overview: "exec-overview",
-                    departments: "exec-leads",
-                    submissions: "exec-reports",
+                    leads: "exec-leads",
+                    "lead-reports": "exec-lead-reports",
+                    "pending-reviews": "exec-pending-reviews",
+                    "reviewed-reports": "exec-reviewed-reports",
                     tasks: "exec-tasks",
-                    escalations: "exec-escalations",
-                    "org-reports": "exec-org-reports",
+                    "overdue-tasks": "exec-overdue-tasks",
+                    "report-detail": "exec-report-detail",
                   };
                   setActiveTab(map[sec] ?? "exec-overview");
                 }}
+                onOpenReport={(reportId: string) => {
+                  setExecReportId(reportId);
+                  setActiveTab("exec-report-detail");
+                }}
+                reportId={execReportId}
+                onBackFromReport={() => setActiveTab(lastExecTabBeforeDetail ?? "exec-overview")}
               />
             )}
 

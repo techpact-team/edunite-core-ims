@@ -1,18 +1,207 @@
 /**
- * ExecutiveDepartmentDashboard — intentionally empty.
+ * ExecutiveDepartmentDashboard — Executive Director Dashboard.
  *
- * All previous Executive dashboard content has been removed per request.
- * The component is retained (and exports the same props) so routing and
- * the Application Launcher continue to compile; it now renders nothing.
+ * Rebuilt per the EMIS Executive Director Dashboard spec. Minimal, action-
+ * oriented, driven entirely by live EMIS records.
+ *
+ *   Overview          — five clickable statistics.
+ *   1. Department Leads
+ *   2. Department Lead Reports
+ *   3. Pending Review Reports   (review → status flips to Reviewed → email)
+ *   4. Reviewed Reports
+ *   5. Task Assignment
+ *   6. Overdue Tasks Assigned to Leads (No Report)
+ *
+ * No fictional data. A failed query shows an error, never a misleading zero.
  */
+import { useState, useCallback, useEffect, useMemo } from "react";
+import { RefreshCw } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useIMS } from "../ims-context";
+import { PageHeader, SecondaryButton } from "./ui-primitives";
+import type { Section, DeptRow, StaffRow, TaskRow, ExecReport } from "./exec-lead/execShared";
+import { errorMsg, todayISO } from "./exec-lead/execShared";
+import { Overview } from "./exec-lead/Overview";
+import { DepartmentLeads } from "./exec-lead/DepartmentLeads";
+import { LeadReportsList, PendingReviews, ReviewedReports } from "./exec-lead/LeadReports";
+import { ReportDetail } from "./exec-lead/ReportDetail";
+import { TaskAssignment } from "./exec-lead/TaskAssignment";
+import { OverdueTasks } from "./exec-lead/OverdueTasks";
+
 export interface ExecutiveDepartmentDashboardProps {
-  activeSection?:
-    "overview" | "departments" | "submissions" | "tasks" | "escalations" | "org-reports";
-  onSectionChange?: (
-    section: "overview" | "departments" | "submissions" | "tasks" | "escalations" | "org-reports",
-  ) => void;
+  activeSection?: Section;
+  onSectionChange?: (section: Section) => void;
+  reportId?: string | null;
+  onOpenReport?: (reportId: string) => void;
+  onBackFromReport?: () => void;
 }
 
-export function ExecutiveDepartmentDashboard(_props: ExecutiveDepartmentDashboardProps = {}) {
-  return null;
+export function ExecutiveDepartmentDashboard({
+  activeSection,
+  onSectionChange,
+  reportId,
+  onOpenReport,
+  onBackFromReport,
+}: ExecutiveDepartmentDashboardProps = {}) {
+  const [internalSection, setInternalSection] = useState<Section>("overview");
+  const section = activeSection ?? internalSection;
+  const setSection = useCallback(
+    (s: Section) => {
+      setInternalSection(s);
+      onSectionChange?.(s);
+    },
+    [onSectionChange],
+  );
+
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [reports, setReports] = useState<ExecReport[]>([]);
+  const [departments, setDepartments] = useState<DeptRow[]>([]);
+  const [staff, setStaff] = useState<StaffRow[]>([]);
+  const [tasks, setTasks] = useState<TaskRow[]>([]);
+
+  const loadData = useCallback(async () => {
+    try {
+      setError(null);
+      const [repRes, deptRes, stfRes, taskRes] = await Promise.all([
+        (supabase as any)
+          .from("emis_executive_reports")
+          .select(
+            "*, author:author_staff_id (staff_id, full_name, position, department_code, department_name, email), recipient:recipient_staff_id (staff_id, full_name, position)",
+          )
+          .order("created_at", { ascending: false }),
+        (supabase as any).from("emis_departments").select("code, name, lead_staff_id, status").eq("status", "active").order("name"),
+        (supabase as any).from("emis_staff").select("staff_id, full_name, position, department_code, department_name, email, status").eq("status", "active").order("full_name"),
+        (supabase as any).from("emis_staff_tasks").select("*").order("due_date", { ascending: true }),
+      ]);
+      if (repRes.error) throw repRes.error;
+      if (deptRes.error) throw deptRes.error;
+      if (stfRes.error) throw stfRes.error;
+      if (taskRes.error) throw taskRes.error;
+
+      const mapped: ExecReport[] = (repRes.data ?? []).map((r: any) => ({
+        id: r.id,
+        reference: r.reference,
+        author_staff_id: r.author_staff_id,
+        recipient_staff_id: r.recipient_staff_id,
+        department_code: r.department_code,
+        period_label: r.period_label,
+        title: r.title,
+        executive_summary: r.executive_summary,
+        key_achievements: r.key_achievements || "",
+        challenges: r.challenges || "",
+        resource_needs: r.resource_needs || "",
+        status: r.status,
+        feedback: r.feedback || "",
+        reviewed_by: r.reviewed_by,
+        reviewed_at: r.reviewed_at,
+        source_report_ids: r.source_report_ids || [],
+        created_at: r.created_at,
+        updated_at: r.updated_at,
+        author_name: r.author?.full_name,
+        author_position: r.author?.position,
+        author_dept_name: r.author?.department_name,
+        author_email: r.author?.email,
+        recipient_name: r.recipient?.full_name,
+        attachments: r.attachments || [],
+      }));
+      setReports(mapped);
+      setDepartments(deptRes.data ?? []);
+      setStaff(stfRes.data ?? []);
+      setTasks((taskRes.data ?? []) as TaskRow[]);
+    } catch (err) {
+      setError(errorMsg(err));
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  const refresh = () => {
+    setRefreshing(true);
+    void loadData();
+  };
+
+  const pendingReports = useMemo(() => reports.filter((r) => r.status === "submitted"), [reports]);
+  const reviewedReports = useMemo(() => reports.filter((r) => r.status === "reviewed"), [reports]);
+  const leadStaff = useMemo(() => {
+    const leadIds = new Set(departments.map((d) => d.lead_staff_id).filter(Boolean) as string[]);
+    return staff.filter((s) => leadIds.has(s.staff_id));
+  }, [departments, staff]);
+  const openTasks = useMemo(() => tasks.filter((t) => t.progression === "todo" || t.progression === "in_progress"), [tasks]);
+  const overdueTasks = useMemo(() => {
+    const t = todayISO();
+    return tasks.filter(
+      (t2) =>
+        (t2.progression === "todo" || t2.progression === "in_progress") &&
+        t2.due_date && t2.due_date < t && !t2.completed_at,
+    );
+  }, [tasks]);
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-24">
+        <RefreshCw className="w-6 h-6 animate-spin text-muted-foreground" />
+        <span className="ml-3 text-sm text-muted-foreground">Loading Executive Dashboard…</span>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <PageHeader title="Executive Director" subtitle="Organizational oversight" />
+          <SecondaryButton onClick={refresh} disabled={refreshing}>
+            <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} /> Retry
+          </SecondaryButton>
+        </div>
+        <div className="p-6 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200">
+          <p className="font-semibold">Data could not be loaded</p>
+          <p className="text-sm mt-1">{error}</p>
+          <p className="text-xs mt-2 text-rose-600 dark:text-rose-300">
+            Statistics are not shown because the query failed — no misleading zeros are displayed.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-5">
+      <div className="flex items-center justify-between">
+        <PageHeader title="Executive Director" subtitle="Edunite2Serve organizational oversight" />
+        <SecondaryButton onClick={refresh} disabled={refreshing}>
+          <RefreshCw className={`w-4 h-4 ${refreshing ? "animate-spin" : ""}`} /> Refresh
+        </SecondaryButton>
+      </div>
+
+      {section === "overview" && (
+        <Overview
+          deptCount={departments.length}
+          pendingCount={pendingReports.length}
+          reviewedCount={reviewedReports.length}
+          openTaskCount={openTasks.length}
+          overdueCount={overdueTasks.length}
+          onNavigate={setSection}
+        />
+      )}
+      {section === "leads" && (
+        <DepartmentLeads departments={departments} staff={staff} reports={reports} tasks={tasks} onOpenReport={onOpenReport} />
+      )}
+      {section === "lead-reports" && <LeadReportsList reports={reports} onOpenReport={onOpenReport} />}
+      {section === "pending-reviews" && <PendingReviews reports={pendingReports} onOpenReport={onOpenReport} />}
+      {section === "reviewed-reports" && <ReviewedReports reports={reviewedReports} onOpenReport={onOpenReport} />}
+      {section === "tasks" && <TaskAssignment tasks={tasks} leadStaff={leadStaff} onAssigned={refresh} />}
+      {section === "overdue-tasks" && <OverdueTasks tasks={overdueTasks} staff={staff} />}
+      {section === "report-detail" && (
+        <ReportDetail reportId={reportId} reports={reports} onBack={onBackFromReport} onReviewed={refresh} />
+      )}
+    </div>
+  );
 }
