@@ -23,7 +23,6 @@ import {
   Home,
 } from "lucide-react";
 import type { LauncherModule } from "./Navigation";
-import { HR_APPS } from "./hr-apps";
 import { EXEC_APPS } from "./exec-apps";
 import { isHRAdmin, isComplianceAdmin, isFinanceRole, isSupervisorRole } from "../data/roles";
 import type { UserAccount, UserRole } from "../ims-types";
@@ -50,7 +49,6 @@ export const ALL_MODULES: LauncherModule[] = [
   { id: "self-service", label: "My Profile", icon: UserRound, tile: "bg-brand-green text-white" },
   { id: "policies", label: "Policies", icon: FileText, tile: "bg-brand-gold text-white" },
   { id: "pa-dashboard", label: "PA Desk", icon: Briefcase, tile: "bg-brand-gold text-white" },
-  { id: "hr-workspace", label: "HR & People", icon: Users, tile: "bg-brand-magenta text-white" },
   { id: "finance-module", label: "Finance", icon: Wallet, tile: "bg-brand text-white" },
   {
     id: "procurement",
@@ -392,9 +390,7 @@ export function visibleModules(
   if (r === "personal_assistant") {
     addModuleById("pa-dashboard");
   }
-  if (isHRRole(role)) {
-    addModuleById("hr-workspace");
-  }
+  // HR dashboard intentionally emptied — no launcher module for HR roles.
   if (isFinanceUser(role, financeDesignation)) {
     addModuleById("finance-module");
   }
@@ -464,22 +460,8 @@ export function resolveLauncherModules(
   const isSuperAdmin = isSuperAdminRole(role);
 
   if (isHRContext) {
-    return [
-      ...HR_APPS,
-      isSuperAdmin
-        ? {
-            id: "super-admin",
-            label: "System Admin",
-            icon: Boxes,
-            tile: "bg-slate-700 text-white",
-          }
-        : {
-            id: "staff-dashboard",
-            label: "Staff Workspace",
-            icon: Home,
-            tile: "bg-slate-700 text-white",
-          },
-    ];
+    // HR dashboard intentionally emptied — no launcher applications.
+    return [];
   }
 
   if (isFinanceContext) {

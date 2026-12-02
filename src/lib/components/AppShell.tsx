@@ -322,34 +322,7 @@ function ShellWithAuth() {
               <StaffDashboard activeSection={staffSection} onSectionChange={setStaffSection} />
             )}
             {effectiveTab === "policies" && <GovernanceAndReports view="policies" />}
-            {isHrTab && (
-              <HRWorkspace
-                activeSection={
-                  effectiveTab === "hr-workspace" || effectiveTab === "hr-module"
-                    ? "workspace"
-                    : effectiveTab === "hr-people"
-                      ? "people"
-                      : effectiveTab === "hr-leave"
-                        ? "leave"
-                        : effectiveTab === "hr-attendance"
-                          ? "attendance"
-                          : effectiveTab === "hr-reporting"
-                            ? "reporting"
-                            : "overview"
-                }
-                onSectionChange={(sec) => {
-                  const map: Record<string, string> = {
-                    workspace: "hr-workspace",
-                    overview: "hr-overview",
-                    people: "hr-people",
-                    leave: "hr-leave",
-                    attendance: "hr-attendance",
-                    reporting: "hr-reporting",
-                  };
-                  setActiveTab(map[sec] ?? "hr-workspace");
-                }}
-              />
-            )}
+            {isHrTab && <HRWorkspace />}
             {isFinanceTab && (
               <FinanceDashboard
                 selectedEntity={selectedEntity}
