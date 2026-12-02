@@ -289,17 +289,19 @@ export function StaffMyTasksTab() {
         {COLUMNS.map((col) => {
           const colTasks = filteredTasks.filter((t) => t.progression === col.id);
           const isOver = dragOverCol === col.id;
+          // Done is Lead-only: staff cannot drop into it.
+          const dropDisabled = col.id === "done";
           const ColIcon = col.icon;
 
           return (
             <div
               key={col.id}
-              onDragOver={(e) => handleDragOver(e, col.id)}
-              onDragLeave={(e) => handleDragLeave(e, col.id)}
-              onDrop={(e) => handleDrop(e, col.id)}
+              onDragOver={(e) => (dropDisabled ? undefined : handleDragOver(e, col.id))}
+              onDragLeave={(e) => (dropDisabled ? undefined : handleDragLeave(e, col.id))}
+              onDrop={(e) => (dropDisabled ? undefined : handleDrop(e, col.id))}
               className={`flex flex-col rounded-xl border bg-card/70 border-border/80 shadow-xs transition-all duration-150 min-h-[460px] ${
                 isOver ? "ring-2 ring-primary bg-primary/5 border-primary/50" : ""
-              } border-t-4 ${col.accentBorder}`}
+              } ${dropDisabled ? "opacity-90" : ""} border-t-4 ${col.accentBorder}`}
             >
               <div className="p-3.5 border-b border-border/60 flex items-center justify-between bg-muted/20">
                 <div className="flex items-center gap-2">
@@ -329,13 +331,22 @@ export function StaffMyTasksTab() {
                         : "border-border/60 text-muted-foreground/70"
                     }`}
                   >
-                    <p className="text-xs">Drag tasks here</p>
-                    <button
-                      onClick={() => handleOpenCreate(col.id)}
-                      className="text-[11px] text-primary mt-1 hover:underline flex items-center gap-1"
-                    >
-                      <Plus className="h-3 w-3" /> or click to add
-                    </button>
+                    {dropDisabled ? (
+                      <>
+                        <CheckCircle2 className="h-5 w-5 mb-1 text-emerald-500/70" />
+                        <p className="text-xs">Completed by your Lead</p>
+                      </>
+                    ) : (
+                      <>
+                        <p className="text-xs">Drag tasks here</p>
+                        <button
+                          onClick={() => handleOpenCreate(col.id)}
+                          className="text-[11px] text-primary mt-1 hover:underline flex items-center gap-1"
+                        >
+                          <Plus className="h-3 w-3" /> or click to add
+                        </button>
+                      </>
+                    )}
                   </div>
                 ) : (
                   colTasks.map((task) => (

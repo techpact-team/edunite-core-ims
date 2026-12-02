@@ -183,10 +183,16 @@ export function useStaffTasks() {
       attachments?: StaffTask["attachments"];
     },
   ) => {
+    // Lead-only completion rule: staff cannot mark their own work Done. The
+    // staff UI may move a task up to Pending Review to submit for review; the
+    // assigned reviewer (Lead) completes it.
+    if (data.progression === "done") {
+      return;
+    }
     if (editingTask) {
       const updated = {
         ...data,
-        completed_at: data.progression === "done" ? new Date().toISOString() : null,
+        completed_at: null,
         updated_at: new Date().toISOString(),
         attachments: data.attachments ?? editingTask.attachments ?? [],
       };
@@ -231,7 +237,7 @@ export function useStaffTasks() {
         position: tasks.filter((t) => t.progression === data.progression).length,
         tags: data.tags,
         estimated_hours: data.estimated_hours,
-        completed_at: data.progression === "done" ? new Date().toISOString() : null,
+        completed_at: null,
         created_at: new Date().toISOString(),
         reminder_state: {},
         attachments: data.attachments ?? [],
@@ -289,13 +295,20 @@ export function useStaffTasks() {
     const task = tasks.find((t) => t.task_id === taskId);
     if (!task || task.progression === targetCol) return;
 
+    // Lead-only completion rule: staff cannot move a task directly to Done.
+    // Only the assigned reviewer (Lead) may mark work complete. The staff UI
+    // may move tasks up to Pending Review to submit work for review.
+    if (targetCol === "done") {
+      return;
+    }
+
     startTransition(() => {
       const next = tasks.map((t) =>
         t.task_id === taskId
           ? {
               ...t,
               progression: targetCol,
-              completed_at: targetCol === "done" ? new Date().toISOString() : null,
+              completed_at: null,
             }
           : t,
       );
@@ -308,7 +321,7 @@ export function useStaffTasks() {
         .from("emis_staff_tasks" as any)
         .update({
           progression: targetCol,
-          completed_at: targetCol === "done" ? new Date().toISOString() : null,
+          completed_at: null,
           updated_at: new Date().toISOString(),
         })
         .eq("task_id", taskId);

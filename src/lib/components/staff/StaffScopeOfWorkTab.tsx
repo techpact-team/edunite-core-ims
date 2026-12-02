@@ -36,8 +36,20 @@ interface WorkPlanDraft {
   title: string;
   planned_activities: string;
   expected_outcomes: string;
-  target_date: string;
+  start_date: string;
+  end_date: string;
   attachments: TaskAttachment[];
+}
+
+/** Format an ISO/date string as DD-MM-YYYY for consistent display. */
+function formatDDMMYYYY(value?: string | null): string {
+  if (!value) return "";
+  const d = new Date(value.length <= 10 ? `${value}T00:00:00` : value);
+  if (isNaN(d.getTime())) return value;
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yyyy = d.getFullYear();
+  return `${dd}-${mm}-${yyyy}`;
 }
 
 export function StaffScopeOfWorkTab() {
@@ -75,7 +87,8 @@ export function StaffScopeOfWorkTab() {
     title: "",
     planned_activities: "",
     expected_outcomes: "",
-    target_date: "",
+    start_date: "",
+    end_date: "",
     attachments: [],
   });
 
@@ -118,24 +131,36 @@ export function StaffScopeOfWorkTab() {
   async function saveWorkPlan(submit: boolean) {
     setError("");
     setSuccess("");
-    if (!draft.title.trim() || !draft.planned_activities.trim()) {
-      setError("Please complete the title and planned activities.");
+    // Only title + reporting period + attachment are required. Planned
+    // activities and expected outcomes live inside the attached document — no
+    // double-entry.
+    if (!draft.title.trim() || !draft.start_date || !draft.end_date) {
+      setError("Please complete the title, reporting period, and attachment.");
+      return;
+    }
+    if (!draft.attachments || draft.attachments.length === 0) {
+      setError("Please attach your work plan document.");
       return;
     }
     setBusy(true);
     try {
       const action = editingId ? "sow.resubmit" : submit ? "sow.submit" : "sow.draft";
+      const periodLabel =
+        draft.period_label ||
+        `${formatDDMMYYYY(draft.start_date)} – ${formatDDMMYYYY(draft.end_date)}`;
       const { error: rpcErr } = await supabase.rpc("emis_reporting_save", {
         p_action: action,
         p_data: {
           ...(editingId ? { id: editingId } : {}),
           department_code: currentUser.departmentId || null,
-          period_label: draft.period_label || "Current Period",
+          period_label: periodLabel,
           title: draft.title.trim(),
           responsibilities: draft.planned_activities.trim(),
           key_activities: draft.planned_activities.trim(),
           deliverables: draft.expected_outcomes || "",
-          reporting_period: draft.target_date || "",
+          reporting_period: `${formatDDMMYYYY(draft.start_date)} to ${formatDDMMYYYY(draft.end_date)}`,
+          start_date: draft.start_date,
+          end_date: draft.end_date,
           attachments: (draft.attachments ?? []).map((a) => ({
             id: a.id,
             name: a.name,
@@ -161,7 +186,8 @@ export function StaffScopeOfWorkTab() {
         title: "",
         planned_activities: "",
         expected_outcomes: "",
-        target_date: "",
+        start_date: "",
+        end_date: "",
         attachments: [],
       });
       setShowForm(false);
@@ -238,7 +264,8 @@ export function StaffScopeOfWorkTab() {
                 title: "",
                 planned_activities: "",
                 expected_outcomes: "",
-                target_date: "",
+                start_date: "",
+                end_date: "",
                 attachments: [],
               });
               setShowForm(!showForm);
@@ -302,7 +329,8 @@ export function StaffScopeOfWorkTab() {
                           title: sow.title || "",
                           planned_activities: sow.responsibilities || "",
                           expected_outcomes: sow.deliverables || "",
-                          target_date: sow.reporting_period || "",
+                          start_date: "",
+                          end_date: "",
                           attachments: [],
                         });
                         setShowForm(true);
@@ -332,25 +360,6 @@ export function StaffScopeOfWorkTab() {
           className="rounded-xl border border-border bg-card p-5 space-y-4"
         >
           <h3 className="text-sm font-semibold text-foreground">Submit a Work Plan</h3>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Reporting Period" required>
-              <input
-                type="text"
-                value={draft.period_label}
-                onChange={(e) => setDraft({ ...draft, period_label: e.target.value })}
-                placeholder="e.g. Week 48 — Nov 2026"
-                className="w-full h-10 rounded-lg bg-background border border-input px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-              />
-            </Field>
-            <Field label="Target Completion Date">
-              <input
-                type="date"
-                value={draft.target_date}
-                onChange={(e) => setDraft({ ...draft, target_date: e.target.value })}
-                className="w-full h-10 rounded-lg bg-background border border-input px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
-              />
-            </Field>
-          </div>
           <Field label="Work Plan Title" required>
             <input
               type="text"
@@ -360,21 +369,48 @@ export function StaffScopeOfWorkTab() {
               className="w-full h-10 rounded-lg bg-background border border-input px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </Field>
-          <Field label="Planned Activities" required>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Start Date (DD-MM-YYYY)" required>
+              <input
+                type="date"
+                value={draft.start_date}
+                onChange={(e) => setDraft({ ...draft, start_date: e.target.value })}
+                className="w-full h-10 rounded-lg bg-background border border-input px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+            </Field>
+            <Field label="End Date (DD-MM-YYYY)" required>
+              <input
+                type="date"
+                value={draft.end_date}
+                onChange={(e) => setDraft({ ...draft, end_date: e.target.value })}
+                className="w-full h-10 rounded-lg bg-background border border-input px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+              />
+            </Field>
+          </div>
+          <Field label="Reporting Period Label">
+            <input
+              type="text"
+              value={draft.period_label}
+              onChange={(e) => setDraft({ ...draft, period_label: e.target.value })}
+              placeholder="Optional — e.g. Week 48, Nov 2026 (auto-derived from dates if blank)"
+              className="w-full h-10 rounded-lg bg-background border border-input px-3 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+            />
+          </Field>
+          <Field label="Planned Activities (optional — include in attachment if preferred)">
             <textarea
-              rows={4}
+              rows={3}
               value={draft.planned_activities}
               onChange={(e) => setDraft({ ...draft, planned_activities: e.target.value })}
-              placeholder="Describe the activities you plan to carry out..."
+              placeholder="Optional — these details can stay in the attached document."
               className="w-full rounded-lg bg-background border border-input px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
             />
           </Field>
-          <Field label="Expected Outcomes">
+          <Field label="Expected Outcomes (optional)">
             <textarea
-              rows={3}
+              rows={2}
               value={draft.expected_outcomes}
               onChange={(e) => setDraft({ ...draft, expected_outcomes: e.target.value })}
-              placeholder="What results do you expect to achieve?"
+              placeholder="Optional — only if not covered in the attachment."
               className="w-full rounded-lg bg-background border border-input px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
             />
           </Field>

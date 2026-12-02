@@ -168,8 +168,10 @@ export function TaskModal({
                 <option value="todo">To Do</option>
                 <option value="in_progress">In Progress</option>
                 <option value="pending_review">Pending Review</option>
-                <option value="done">Done</option>
               </select>
+              <p className="text-[10px] text-muted-foreground mt-1">
+                Only your assigned Lead can mark a task Done.
+              </p>
             </div>
 
             <div>

@@ -14,6 +14,7 @@ import { CalendarDays, Inbox, Send, Paperclip } from "lucide-react";
 import { notifyStaffSubmissionFn } from "@/lib/staff-submission-notifications.functions";
 import { TaskDocumentUploader } from "./TaskDocumentUploader";
 import { TaskAttachment } from "./use-task-attachments";
+import { SuggestionForm } from "./SuggestionForm";
 
 const LEAVE_TYPES = [
   "Annual Leave",
@@ -450,6 +451,9 @@ export function StaffLeaveTab() {
           </div>
         )}
       </div>
+
+      {/* Anonymous Suggestion Form */}
+      <SuggestionForm />
     </div>
   );
 }
