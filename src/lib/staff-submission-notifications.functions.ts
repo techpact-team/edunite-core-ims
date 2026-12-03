@@ -185,7 +185,13 @@ export const notifyFinanceUpdateFn = createServerFn({ method: "POST" })
 const workflowNotifySchema = z.object({
   recipients: z.array(z.string().min(1)).max(50).optional(),
   departmentCode: z.string().min(1).max(60).optional(),
-  type: z.enum(["task_assigned", "task_comment", "cross_dept_request", "cross_dept_update"]),
+  type: z.enum([
+    "task_assigned",
+    "task_comment",
+    "cross_dept_request",
+    "cross_dept_update",
+    "report_submitted",
+  ]),
   message: z.string().min(2).max(500),
 });
 

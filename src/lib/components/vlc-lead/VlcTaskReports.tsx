@@ -20,7 +20,10 @@ import {
 } from "../ui-primitives";
 import { FileText, Send, AlertCircle, RefreshCw, Paperclip, Inbox } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
-import { notifyStaffSubmissionFn } from "@/lib/staff-submission-notifications.functions";
+import {
+  notifyStaffSubmissionFn,
+  dispatchWorkflowNotificationFn,
+} from "@/lib/staff-submission-notifications.functions";
 import { TaskDocumentUploader } from "../staff/TaskDocumentUploader";
 import { type TaskAttachment } from "../staff/use-task-attachments";
 import type { VlcViewId } from "../vlc-apps";
@@ -67,6 +70,7 @@ export function VlcTaskReports({
   onRefresh: () => void;
 }) {
   const notifySubmission = useServerFn(notifyStaffSubmissionFn);
+  const dispatchNotification = useServerFn(dispatchWorkflowNotificationFn);
   const [staffId, setStaffId] = useState<string | null>(null);
   const [workspace, setWorkspace] = useState<ReportingWorkspace | null>(null);
   const [loading, setLoading] = useState(true);
@@ -173,6 +177,19 @@ export function VlcTaskReports({
           kind: "operational_report",
           category: selectedRoute?.category ?? "operational",
           summary: `Report "${title.trim().slice(0, 120)}" submitted to ${selectedRoute?.recipient_name ?? "recipient"}.`,
+        },
+      }).catch(() => {});
+
+      // Direct in-app notification to the chosen recipient's notification bell.
+      // This bypasses the reporting-relationship lookup (which can come back
+      // empty when the route category differs) and inserts straight into
+      // emis_notifications for the explicit recipientId we already hold.
+      const reportLabel = title.trim().slice(0, 90);
+      void dispatchNotification({
+        data: {
+          recipients: [recipientId],
+          type: "report_submitted",
+          message: `New report "${reportLabel}" (${reportType}) was submitted to you for review. Reporting period: ${period.trim() || "—"}.`,
         },
       }).catch(() => {});
 
