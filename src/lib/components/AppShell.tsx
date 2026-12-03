@@ -151,11 +151,7 @@ function ShellWithAuth() {
       const requestedApp = initialRoute.current.app;
       // If no valid app was requested, or if it was the generic dashboard/staff-dashboard fallback,
       // route directly to the user's authorized default dashboard
-      if (
-        !requestedApp ||
-        requestedApp === "dashboard" ||
-        requestedApp === "staff-dashboard"
-      ) {
+      if (!requestedApp || requestedApp === "dashboard" || requestedApp === "staff-dashboard") {
         setActiveTabState(defaultTab);
         pushUrl(defaultTab, defaultTab === "staff-dashboard" ? staffSection : undefined, true);
       } else if (
@@ -226,9 +222,7 @@ function ShellWithAuth() {
               <div className="w-20 h-20 rounded-2xl border-2 border-primary border-t-transparent animate-spin absolute" />
             </div>
             <div className="space-y-1">
-              <h3 className="text-base font-bold text-foreground">
-                Connecting to your workspace…
-              </h3>
+              <h3 className="text-base font-bold text-foreground">Connecting to your workspace…</h3>
               <p className="text-xs text-muted-foreground">
                 Loading authorized department dashboard and permissions.
               </p>

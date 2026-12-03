@@ -8,7 +8,7 @@
  * Assistant according to the configured reporting relationship, and feedback
  * returns to the VLC Lead.
  */
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   SectionCard,
@@ -32,7 +32,13 @@ import type {
   ReportingWorkspace,
   ReportingRoute,
   OperationalReport,
+  ExecutiveReport,
 } from "../../types/reporting-framework";
+
+/** A unified view of a submitted report (operational or executive). */
+type AnyReport = (OperationalReport | ExecutiveReport) & {
+  _kind?: "operational" | "executive";
+};
 
 const REPORT_TYPES = [
   "Operational Report",
@@ -212,7 +218,24 @@ export function VlcTaskReports({
     }
   };
 
-  const myReports: OperationalReport[] = workspace?.operationalReports ?? [];
+  // Merge operational AND executive reports authored by this Lead. The VLC
+  // Lead submits to the Executive Director through an executive route, so
+  // those reports (and the ED's review feedback) live in executiveReports.
+  // Without merging, submitted executive reports and their review feedback
+  // never appeared on the dashboard.
+  const myReports: AnyReport[] = useMemo(() => {
+    const opr = (workspace?.operationalReports ?? []).map((r) => ({
+      ...r,
+      _kind: "operational" as const,
+    }));
+    const exr = (workspace?.executiveReports ?? []).map((r) => ({
+      ...r,
+      _kind: "executive" as const,
+    }));
+    return [...opr, ...exr].sort(
+      (a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime(),
+    );
+  }, [workspace]);
 
   return (
     <div className="space-y-5">
@@ -365,25 +388,49 @@ export function VlcTaskReports({
             />
           ) : (
             <div className="space-y-2.5">
-              {myReports.map((r) => (
-                <div key={r.id} className="rounded-lg border border-border/70 p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-foreground truncate">{r.title}</p>
-                      <p className="text-xs text-muted-foreground">
-                        To: {r.recipient_name ?? "—"} · {r.period_label ?? "—"}
-                      </p>
+              {myReports.map((r) => {
+                const kind =
+                  (r as AnyReport)._kind ??
+                  ("executive_summary" in r ? "executive" : "operational");
+                return (
+                  <div key={r.id} className="rounded-lg border border-border/70 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-foreground truncate">{r.title}</p>
+                        <p className="text-xs text-muted-foreground">
+                          To: {r.recipient_name ?? "—"} · {r.period_label ?? "—"}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <span
+                          className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
+                            kind === "executive"
+                              ? "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+                              : "bg-sky-100 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300"
+                          }`}
+                        >
+                          {kind === "executive" ? "Executive" : "Operational"}
+                        </span>
+                        <StatusBadge status={r.status} className="text-[11px] !px-2 !py-0.5" />
+                      </div>
                     </div>
-                    <StatusBadge status={r.status} className="text-[11px] !px-2 !py-0.5" />
+                    <p className="text-xs text-muted-foreground mt-1">{fmtDate(r.created_at)}</p>
+                    {r.feedback && (
+                      <div className="text-xs text-foreground mt-1.5 border-t border-border/40 pt-1.5 space-y-0.5">
+                        <p className="font-semibold text-emerald-700 dark:text-emerald-400">
+                          Review feedback
+                        </p>
+                        <p className="text-muted-foreground whitespace-pre-wrap">{r.feedback}</p>
+                        {r.reviewed_at && (
+                          <p className="text-[11px] text-muted-foreground">
+                            Reviewed {fmtDate(r.reviewed_at)}
+                          </p>
+                        )}
+                      </div>
+                    )}
                   </div>
-                  <p className="text-xs text-muted-foreground mt-1">{fmtDate(r.created_at)}</p>
-                  {r.feedback && (
-                    <p className="text-xs text-muted-foreground mt-1.5 border-t border-border/40 pt-1.5">
-                      Feedback: {r.feedback}
-                    </p>
-                  )}
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </SectionCard>
