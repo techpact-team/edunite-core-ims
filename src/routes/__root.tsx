@@ -82,9 +82,9 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
         <p className="mt-2 text-sm text-muted-foreground">
           An error occurred while loading this view. You can reload or return to the main dashboard.
         </p>
-        {error?.message && (
+        {(error as Error)?.message && (
           <div className="mt-3 p-2.5 rounded-lg border border-destructive/20 bg-destructive/5 text-xs text-destructive font-mono text-left overflow-auto max-h-36">
-            <div className="font-semibold">{error.message}</div>
+            <div className="font-semibold">{(error as Error).message}</div>
             {(error as Error)?.stack && (
               <pre className="text-[10px] text-muted-foreground mt-1 whitespace-pre-wrap">
                 {(error as Error).stack!.split("\n").slice(0, 5).join("\n")}
