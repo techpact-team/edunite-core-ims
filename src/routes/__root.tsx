@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 import { Toaster } from "../components/ui/sonner";
@@ -37,7 +38,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -84,9 +85,9 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         {error?.message && (
           <div className="mt-3 p-2.5 rounded-lg border border-destructive/20 bg-destructive/5 text-xs text-destructive font-mono text-left overflow-auto max-h-36">
             <div className="font-semibold">{error.message}</div>
-            {error.stack && (
+            {(error as Error)?.stack && (
               <pre className="text-[10px] text-muted-foreground mt-1 whitespace-pre-wrap">
-                {error.stack.split("\n").slice(0, 5).join("\n")}
+                {(error as Error).stack!.split("\n").slice(0, 5).join("\n")}
               </pre>
             )}
           </div>

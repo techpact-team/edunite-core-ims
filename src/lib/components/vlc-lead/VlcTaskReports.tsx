@@ -142,15 +142,21 @@ export function VlcTaskReports({
     }
     setBusy(true);
     try {
-      await saveAction("opr.submit", {
+      const isExecutive = selectedRoute?.category === "executive";
+      const action = isExecutive ? "exr.submit" : "opr.submit";
+      await saveAction(action, {
         title: title.trim(),
         report_category: reportType,
         period_label: period.trim(),
         recipient_staff_id: recipientId,
+        department_code: "VLC",
         summary: summary.trim(),
+        executive_summary: summary.trim(),
         achievements: achievements.trim(),
+        key_achievements: achievements.trim(),
         challenges: challenges.trim(),
         next_steps: nextSteps.trim(),
+        resource_needs: nextSteps.trim(),
         attachments: attachmentMeta(attachments),
       });
 
