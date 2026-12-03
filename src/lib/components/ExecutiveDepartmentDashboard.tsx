@@ -236,6 +236,7 @@ export function ExecutiveDepartmentDashboard({
         <ReportDetail
           reportId={reportId}
           reports={reports}
+          leadStaff={leadStaff}
           onBack={onBackFromReport}
           onReviewed={refresh}
         />

@@ -3,23 +3,28 @@
  * Review → status flips to "reviewed" → email dispatched → Lead notified.
  */
 import { useEffect, useState } from "react";
-import { Send, Paperclip } from "lucide-react";
+import { Send, Download, Loader2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import type { ExecReport } from "./execShared";
+import { supabase } from "@/integrations/supabase/client";
+import type { ExecReport, StaffRow } from "./execShared";
 import { reviewExecutiveReport } from "../../executive.functions";
 import { StatusBadge, EmptyState, BackButton, DetailField, FormField } from "./execUi";
 import { fmtDateTime } from "./execShared";
 import { PrimaryButton } from "../ui-primitives";
 
+const ATTACHMENT_BUCKET = "emis-attachments";
+
 export function ReportDetail({
   reportId,
   reports,
+  leadStaff,
   onBack,
   onReviewed,
 }: {
   reportId?: string | null | undefined;
   reports: ExecReport[];
+  leadStaff?: StaffRow[];
   onBack?: (() => void) | undefined;
   onReviewed?: (() => void) | undefined;
 }) {
@@ -30,10 +35,62 @@ export function ReportDetail({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [emailStatus, setEmailStatus] = useState<string | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (report) setRecipient(report.author_staff_id);
   }, [report]);
+
+  // Build the list of selectable Leads: every Lead registered in the system
+  // by the super admin (passed in from the dashboard), de-duplicated, with the
+  // report's author/recipient always available as a fallback.
+  const selectableLeads: StaffRow[] = (() => {
+    const map = new Map<string, StaffRow>();
+    const seed: StaffRow[] = [];
+    if (report?.author_staff_id)
+      seed.push({
+        staff_id: report.author_staff_id,
+        full_name: report.author_name ?? "Report author",
+        position: report.author_position ?? "",
+        department_code: report.department_code ?? null,
+        department_name: report.author_dept_name ?? null,
+        email: report.author_email ?? null,
+        status: "active",
+      });
+    for (const s of leadStaff ?? []) map.set(s.staff_id, s);
+    for (const s of seed) if (!map.has(s.staff_id)) map.set(s.staff_id, s);
+    return Array.from(map.values()).sort((a, b) => a.full_name.localeCompare(b.full_name));
+  })();
+
+  const downloadAttachment = async (att: any, idx: number) => {
+    const path: string | undefined = att.storagePath || att.path;
+    if (!path) {
+      toast.error("This attachment has no stored file path.");
+      return;
+    }
+    const key = att.id ?? `att-${idx}`;
+    setDownloadingId(key);
+    try {
+      const { data, error } = await supabase.storage
+        .from(ATTACHMENT_BUCKET)
+        .createSignedUrl(path, 300);
+      if (error || !data?.signedUrl) {
+        toast.error(error?.message || "Could not generate a download link.");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = data.signedUrl;
+      a.download = att.name || att.filename || `attachment-${idx + 1}`;
+      a.rel = "noopener";
+      a.target = "_blank";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   if (!report) {
     return (
@@ -126,18 +183,27 @@ export function ReportDetail({
               <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
                 Attachments
               </h3>
-              {report.attachments.map((att: any, i: number) => (
-                <a
-                  key={i}
-                  href={att.url || att.path}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2 text-sm text-primary hover:underline"
-                >
-                  <Paperclip className="w-4 h-4" />{" "}
-                  {att.name || att.filename || `Attachment ${i + 1}`}
-                </a>
-              ))}
+              {report.attachments.map((att: any, i: number) => {
+                const key = att.id ?? `att-${i}`;
+                const isDownloading = downloadingId === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => downloadAttachment(att, i)}
+                    className="w-full flex items-center gap-2 text-sm text-primary hover:underline text-left"
+                  >
+                    {isDownloading ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Download className="w-4 h-4" />
+                    )}{" "}
+                    <span className="truncate">
+                      {att.name || att.filename || `Attachment ${i + 1}`}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           )}
 
@@ -175,15 +241,18 @@ export function ReportDetail({
                 className="input-base"
                 disabled={!isPending}
               >
-                <option value={report.author_staff_id}>
-                  {report.author_name ?? "Report author"}
-                </option>
-                {report.recipient_staff_id &&
-                  report.recipient_staff_id !== report.author_staff_id && (
-                    <option value={report.recipient_staff_id}>
-                      {report.recipient_name ?? "Recipient"}
-                    </option>
-                  )}
+                {selectableLeads.length === 0 && (
+                  <option value={report.author_staff_id}>
+                    {report.author_name ?? "Report author"}
+                  </option>
+                )}
+                {selectableLeads.map((s) => (
+                  <option key={s.staff_id} value={s.staff_id}>
+                    {s.full_name}
+                    {s.position ? ` — ${s.position}` : ""}
+                    {s.department_code ? ` (${s.department_code})` : ""}
+                  </option>
+                ))}
               </select>
             </FormField>
             <FormField label="Review outcome">
