@@ -32,7 +32,7 @@ interface TaskDocumentUploaderProps {
 }
 
 export function TaskDocumentUploader({
-  attachments,
+  attachments: initialAttachments,
   onAttachmentsChange,
   folder,
   label = "Attach documents",
@@ -45,8 +45,12 @@ export function TaskDocumentUploader({
   >([]);
   const [error, setError] = useState<string | null>(null);
 
-  const { upload, remove, download, uploading } = useTaskAttachments({
-    attachments,
+  // The hook owns the live attachment list (it updates on upload/remove).
+  // Destructure its `attachments` so the effect below syncs the HOOK's state
+  // back to the parent — previously the effect watched the prop, so uploads
+  // updated the hook internally but never reached the parent's submit payload.
+  const { attachments, upload, remove, download, uploading } = useTaskAttachments({
+    attachments: initialAttachments,
   });
 
   // Keep the parent state in sync whenever our hook state changes.

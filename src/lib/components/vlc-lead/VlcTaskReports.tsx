@@ -105,9 +105,15 @@ export function VlcTaskReports({
       if (error) throw error;
       const ws = data as unknown as ReportingWorkspace;
       setWorkspace(ws);
-      const operationalRoutes = (ws.routes ?? []).filter((r) => r.category === "operational");
-      const firstRecipient = operationalRoutes[0]?.recipient_staff_id ?? "";
-      if (operationalRoutes.length > 0 && !recipientId) {
+      // Match the dropdown exactly: operational AND executive routes. The VLC
+      // Lead reports to the Executive Director via an executive route, so only
+      // looking at operational routes left recipientId empty and tripped the
+      // "Select a recipient" validation even though a route was shown.
+      const selectableRoutes = (ws.routes ?? []).filter(
+        (r) => r.category === "operational" || r.category === "executive",
+      );
+      const firstRecipient = selectableRoutes[0]?.recipient_staff_id ?? "";
+      if (selectableRoutes.length > 0 && !recipientId) {
         setRecipientId(firstRecipient);
       }
     } catch (e: any) {
