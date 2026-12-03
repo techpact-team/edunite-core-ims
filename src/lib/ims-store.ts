@@ -80,7 +80,13 @@ import {
   INITIAL_EMAIL_LOGS,
 } from "./data/admin-settings";
 
-const STORAGE_KEY = "edunite2serve_ims_state_v4";
+// NOTE: the IMS shell used to hydrate itself from a localStorage snapshot on
+// every load. That stale local cache was the "fallback" users landed on after
+// login — it shadowed the real Cloud session and showed the previous user's
+// dashboard instead of the freshly-resolved one. Dashboards (Executive, VLC,
+// HR, Staff) are driven by live EMIS records via Supabase, so the persisted
+// fallback is no longer needed. getInitialState now always returns a fresh
+// state and saveState is a no-op; identity and data come from the DB.
 
 export interface IMSState {
   currentUserId: string;
@@ -191,70 +197,14 @@ export function getInitialState(): IMSState {
     mealReports: [],
   };
 
-  if (typeof window === "undefined") return fresh;
-
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (!Array.isArray(parsed.users)) parsed.users = fresh.users;
-      if (!Array.isArray(parsed.departments)) parsed.departments = fresh.departments;
-      if (!Array.isArray(parsed.policies)) parsed.policies = fresh.policies;
-      if (!Array.isArray(parsed.employeeDocs)) parsed.employeeDocs = fresh.employeeDocs;
-      if (!Array.isArray(parsed.profileChangeRequests)) parsed.profileChangeRequests = [];
-      if (!Array.isArray(parsed.leaveRequests)) parsed.leaveRequests = fresh.leaveRequests;
-      if (!Array.isArray(parsed.financialRequests))
-        parsed.financialRequests = fresh.financialRequests;
-      if (!Array.isArray(parsed.procurementRequisitions))
-        parsed.procurementRequisitions = fresh.procurementRequisitions;
-      if (!Array.isArray(parsed.projects)) parsed.projects = fresh.projects;
-      if (!Array.isArray(parsed.assets)) parsed.assets = fresh.assets;
-      if (!Array.isArray(parsed.grievances)) parsed.grievances = fresh.grievances;
-      if (!Array.isArray(parsed.notifications)) parsed.notifications = fresh.notifications;
-      if (!Array.isArray(parsed.auditLogs)) parsed.auditLogs = fresh.auditLogs;
-      if (!Array.isArray(parsed.attachments)) parsed.attachments = [];
-      if (!Array.isArray(parsed.hrForms)) parsed.hrForms = [];
-      if (!Array.isArray(parsed.hrFormResponses)) parsed.hrFormResponses = [];
-      if (!Array.isArray(parsed.mealPlans)) parsed.mealPlans = [];
-      if (!Array.isArray(parsed.mealMonitoringRecords)) parsed.mealMonitoringRecords = [];
-      if (!Array.isArray(parsed.mealEvaluationRecords)) parsed.mealEvaluationRecords = [];
-      if (!Array.isArray(parsed.mealLearningRecords)) parsed.mealLearningRecords = [];
-      if (!Array.isArray(parsed.mealReports)) parsed.mealReports = [];
-      // Backfill new governance slices for older persisted states
-      const defaults = governanceDefaults();
-      for (const key of Object.keys(defaults) as (keyof typeof defaults)[]) {
-        if (!Array.isArray(parsed[key])) parsed[key] = defaults[key];
-      }
-      // Backfill admin slices (non-array scalars handled individually)
-      const admin = adminDefaults();
-      if (!parsed.orgSettings) parsed.orgSettings = admin.orgSettings;
-      if (!parsed.employeeIdConfig) parsed.employeeIdConfig = admin.employeeIdConfig;
-      if (!Array.isArray(parsed.managedUsers)) {
-        parsed.managedUsers = admin.managedUsers;
-      }
-      if (!Array.isArray(parsed.roleDefinitions)) parsed.roleDefinitions = admin.roleDefinitions;
-      if (!Array.isArray(parsed.emailTemplates)) parsed.emailTemplates = admin.emailTemplates;
-      if (!Array.isArray(parsed.emailLogs)) parsed.emailLogs = admin.emailLogs;
-      return parsed as IMSState;
-    }
-  } catch (e) {
-    console.error("Failed to read IMS storage", e);
-  }
-
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
-  } catch (err) {
-    console.error("Failed to write initial state", err);
-  }
-
+  // Dashboards are driven by live EMIS records, not a localStorage snapshot.
+  // Always return a fresh state so a stale local cache never shadows the
+  // signed-in Cloud session on login.
   return fresh;
 }
 
-export function saveState(state: IMSState) {
-  if (typeof window === "undefined") return;
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch (err) {
-    console.error("Failed to save IMS state", err);
-  }
+export function saveState(_state: IMSState) {
+  // No-op: persistence removed. The IMS shell is driven by live EMIS records
+  // via Supabase; a localStorage fallback is no longer needed or wanted.
+  return;
 }

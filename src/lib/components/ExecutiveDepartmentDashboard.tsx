@@ -140,10 +140,15 @@ export function ExecutiveDepartmentDashboard({
 
   const pendingReports = useMemo(() => reports.filter((r) => r.status === "submitted"), [reports]);
   const reviewedReports = useMemo(() => reports.filter((r) => r.status === "reviewed"), [reports]);
-  const leadStaff = useMemo(() => {
-    const leadIds = new Set(departments.map((d) => d.lead_staff_id).filter(Boolean) as string[]);
-    return staff.filter((s) => leadIds.has(s.staff_id));
-  }, [departments, staff]);
+  // Pull EVERY invited (active) staff member whose position is a Lead role —
+  // e.g. HR Lead, VLC Lead, Finance Lead, MEAL Lead — not just the one
+  // configured as a department's lead_staff_id. The Executive Director can
+  // assign tasks to and review reports from any Lead across the organisation.
+  // Each Lead is pooled with three attributes: Name, Email, and position.
+  const leadStaff = useMemo(
+    () => staff.filter((s) => (s.position || "").toLowerCase().includes("lead")),
+    [staff],
+  );
   const openTasks = useMemo(
     () => tasks.filter((t) => t.progression === "todo" || t.progression === "in_progress"),
     [tasks],

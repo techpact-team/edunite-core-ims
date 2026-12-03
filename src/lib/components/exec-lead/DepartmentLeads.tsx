@@ -52,9 +52,10 @@ export function DepartmentLeads({
           <table className="w-full text-sm">
             <thead className="bg-muted/50 text-muted-foreground">
               <tr>
-                <th className="text-left font-semibold px-4 py-3">Lead</th>
-                <th className="text-left font-semibold px-4 py-3">Department</th>
+                <th className="text-left font-semibold px-4 py-3">Name</th>
+                <th className="text-left font-semibold px-4 py-3">Email</th>
                 <th className="text-left font-semibold px-4 py-3">Position</th>
+                <th className="text-left font-semibold px-4 py-3">Department</th>
                 <th className="text-center font-semibold px-4 py-3">Submitted</th>
                 <th className="text-center font-semibold px-4 py-3">Pending</th>
                 <th className="text-center font-semibold px-4 py-3">Open Tasks</th>
@@ -72,8 +73,21 @@ export function DepartmentLeads({
                       <span className="text-muted-foreground italic">Unassigned</span>
                     )}
                   </td>
-                  <td className="px-4 py-3">{dept.name}</td>
+                  <td className="px-4 py-3 text-muted-foreground">
+                    {lead?.email ? (
+                      <a
+                        href={`mailto:${lead.email}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="hover:text-foreground underline decoration-dotted"
+                      >
+                        {lead.email}
+                      </a>
+                    ) : (
+                      "—"
+                    )}
+                  </td>
                   <td className="px-4 py-3 text-muted-foreground">{lead?.position ?? "—"}</td>
+                  <td className="px-4 py-3">{dept.name}</td>
                   <td className="px-4 py-3 text-center">{submitted}</td>
                   <td className="px-4 py-3 text-center">
                     {pending > 0 ? <span className="font-bold text-[#EA751B]">{pending}</span> : 0}

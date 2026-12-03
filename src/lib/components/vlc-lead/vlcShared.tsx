@@ -95,17 +95,22 @@ export async function resolveStaffId(): Promise<string | null> {
  * failure surfaces as an error rather than a misleading zero.
  */
 export async function loadVlcWorkspace(): Promise<VlcWorkspaceData> {
+  // Pull every invited (active) staff member whose role/department ends in
+  // "VLC" — e.g. "VLC", "Nairobi VLC", "Kampala VLC" — so the VLC Lead sees
+  // the whole Virtual Learning Community team, not just a single exact
+  // department code. Tasks are scoped the same way.
+  const vlcFilter = "%VLC";
   const [staffRes, tasksRes, attRes, leaveRes, reportsRes] = await Promise.all([
     supabase
       .from("emis_staff")
       .select("staff_id, full_name, position, department_name, department_code, region, status")
-      .eq("department_code", VLC_DEPT)
+      .ilike("department_code", vlcFilter)
       .eq("status", "active")
       .order("full_name"),
     (supabase as any)
       .from("emis_staff_tasks")
       .select("*")
-      .eq("department_code", VLC_DEPT)
+      .ilike("department_code", vlcFilter)
       .order("position", { ascending: true })
       .order("created_at", { ascending: false }),
     supabase
