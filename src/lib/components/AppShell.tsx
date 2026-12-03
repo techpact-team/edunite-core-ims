@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { IMSProvider, useIMS } from "../ims-context";
+import { IMSProvider, useIMS, BRAND_LOGO_URL } from "../ims-context";
 import { IMSNavbar } from "./Navigation";
 import { EmployeeSelfService } from "./EmployeeSelfService";
 import { HRLeadDashboard } from "./hr-lead/HRLeadDashboard";
@@ -77,7 +77,9 @@ function ShellWithAuth() {
   const { currentUser } = useIMS();
   const initialRoute = useRef(readUrlRoute());
   const [activeTab, setActiveTabState] = useState<string>(
-    initialRoute.current.app || "staff-dashboard",
+    initialRoute.current.app && initialRoute.current.app !== "dashboard"
+      ? initialRoute.current.app
+      : "",
   );
   const [staffSection, setStaffSectionState] = useState<StaffTab>(
     initialRoute.current.section || "overview",
@@ -147,12 +149,30 @@ function ShellWithAuth() {
       setRole(resolvedRole);
       setRoleResolved(true);
       const requestedApp = initialRoute.current.app;
-      if (!requestedApp || requestedApp === "dashboard") {
+      // If no valid app was requested, or if it was the generic dashboard/staff-dashboard fallback,
+      // route directly to the user's authorized default dashboard
+      if (
+        !requestedApp ||
+        requestedApp === "dashboard" ||
+        requestedApp === "staff-dashboard"
+      ) {
         setActiveTabState(defaultTab);
         pushUrl(defaultTab, defaultTab === "staff-dashboard" ? staffSection : undefined, true);
+      } else if (
+        !canAccessTab(
+          requestedApp,
+          resolvedRole,
+          currentUser.mealDesignation,
+          currentUser.financeDesignation,
+        )
+      ) {
+        setActiveTabState(defaultTab);
+        pushUrl(defaultTab, defaultTab === "staff-dashboard" ? staffSection : undefined, true);
+      } else {
+        setActiveTabState(requestedApp);
       }
     },
-    [pushUrl, staffSection],
+    [pushUrl, staffSection, currentUser.mealDesignation, currentUser.financeDesignation],
   );
 
   useEffect(() => {
@@ -188,6 +208,36 @@ function ShellWithAuth() {
     pushUrl,
     staffSection,
   ]);
+
+  if (!roleResolved) {
+    return (
+      <>
+        <AuthSync onResolved={resolveTab} />
+        <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6">
+          <div className="flex flex-col items-center max-w-sm text-center space-y-4">
+            <div className="relative flex items-center justify-center w-20 h-20">
+              <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center">
+                <img
+                  src={BRAND_LOGO_URL}
+                  alt="Edunite2Serve"
+                  className="w-10 h-10 object-contain"
+                />
+              </div>
+              <div className="w-20 h-20 rounded-2xl border-2 border-primary border-t-transparent animate-spin absolute" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-base font-bold text-foreground">
+                Connecting to your workspace…
+              </h3>
+              <p className="text-xs text-muted-foreground">
+                Loading authorized department dashboard and permissions.
+              </p>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   if (activeTab === "superadmin-setup") {
     return (

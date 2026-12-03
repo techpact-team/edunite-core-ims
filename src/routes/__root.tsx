@@ -199,6 +199,12 @@ function RootComponent() {
   const router = useRouter();
 
   useEffect(() => {
+    try {
+      localStorage.removeItem("edunite2serve_ims_state_v4");
+      localStorage.removeItem("emis_fallback_state");
+    } catch {
+      // ignore
+    }
     const { data } = supabase.auth.onAuthStateChange((event) => {
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();

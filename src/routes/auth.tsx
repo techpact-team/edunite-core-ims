@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { BRAND_LOGO_URL } from "@/lib/ims-context";
 import { requestPasswordResetFn } from "@/lib/password-reset.functions";
 import { sendPasswordChangedEmailFn } from "@/lib/account-emails.functions";
+import { defaultTabForRole } from "@/lib/components/AuthSync";
 import {
   Loader2,
   Eye,

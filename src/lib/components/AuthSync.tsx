@@ -285,11 +285,34 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string, role: User
         );
       }
 
-      const routeHint = isSuperAdmin
+      let routeHint = isSuperAdmin
         ? "system_admin"
         : landOnHR
           ? "hr-workspace"
           : roleRes?.dashboardKey || effectiveRole;
+
+      if (routeHint === "employee" || routeHint === "staff-dashboard") {
+        const p = (roleRes?.position || "").toLowerCase();
+        const d = (roleRes?.departmentId || "").toLowerCase();
+        if (p.includes("super admin") || p.includes("system admin")) {
+          routeHint = "system_admin";
+        } else if (p.includes("executive director") || p.includes("executive") || d === "ed") {
+          routeHint = "executive_director";
+        } else if (p.includes("vlc lead") || (p.includes("lead") && d.endsWith("vlc"))) {
+          routeHint = "vlc_lead";
+        } else if (p.includes("hr lead") || p.includes("human resources lead")) {
+          routeHint = "hr-workspace";
+        } else if (p.includes("meal lead")) {
+          routeHint = "meal_lead";
+        } else if (p.includes("finance lead")) {
+          routeHint = "finance_overview_review";
+        } else if (p.includes("operations lead")) {
+          routeHint = "operations_overview";
+        } else if (p.includes("personal assistant") || p.includes("executive assistant")) {
+          routeHint = "personal_assistant";
+        }
+      }
+
       const tab = defaultTabForRole(routeHint);
       setResolved(tab);
       onResolved?.(tab, effectiveRole);
