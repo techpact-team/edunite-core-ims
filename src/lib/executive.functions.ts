@@ -33,6 +33,46 @@ async function adminClient() {
   return supabaseAdmin as any;
 }
 
+const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+/**
+ * Resolve a Lead's contact email. emis_staff.email is nullable and is often
+ * blank for Leads whose address lives on their auth account, so fall back to
+ * auth.users.email via the active staff auth binding. Returns null only when
+ * no valid address exists anywhere.
+ */
+async function resolveLeadEmail(
+  admin: any,
+  staffId: string,
+): Promise<{ email: string | null; full_name: string | null }> {
+  const { data: staff } = await admin
+    .from("emis_staff")
+    .select("email, full_name")
+    .eq("staff_id", staffId)
+    .maybeSingle();
+  const full_name = staff?.full_name ?? null;
+  let email = staff?.email ?? null;
+  if (!email || !EMAIL_RE.test(email)) {
+    const { data: binding } = await admin
+      .from("emis_staff_auth_bindings")
+      .select("auth_user_id")
+      .eq("staff_id", staffId)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (binding?.auth_user_id) {
+      const { data: authUser } = await admin
+        .from("auth.users")
+        .select("email")
+        .eq("id", binding.auth_user_id)
+        .maybeSingle();
+      if (authUser?.email && EMAIL_RE.test(authUser.email)) {
+        email = authUser.email;
+      }
+    }
+  }
+  return { email: email && EMAIL_RE.test(email) ? email : null, full_name };
+}
+
 const REVIEW_OUTCOMES = ["correct", "refinements_needed"] as const;
 
 const reviewSchema = z.object({
@@ -135,13 +175,11 @@ export const reviewExecutiveReport = createServerFn({ method: "POST" })
     // 4. Dispatch a real email to the Lead's configured address.
     let email: { success: boolean; messageId?: string; error?: string } | undefined;
     try {
-      const { data: leadRow } = await admin
-        .from("emis_staff")
-        .select("email, full_name")
-        .eq("staff_id", data.recipientStaffId)
-        .maybeSingle();
-      const to = leadRow?.email;
-      if (to && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) {
+      const { email: to, full_name: leadFullName } = await resolveLeadEmail(
+        admin,
+        data.recipientStaffId,
+      );
+      if (to) {
         const { sendMail } = await import("./mail.server");
         const base =
           (typeof process !== "undefined" && process.env["APP_BASE_URL"]) ||
@@ -154,7 +192,7 @@ export const reviewExecutiveReport = createServerFn({ method: "POST" })
         const html = `
           <div style="font-family:Mulish,Arial,sans-serif;max-width:600px;margin:auto;color:#1f2937;">
             <h2 style="color:#008A65;">EMIS — Departmental Report Reviewed</h2>
-            <p>Dear ${leadRow?.full_name || "Lead"},</p>
+            <p>Dear ${leadFullName || "Lead"},</p>
             <p>Your departmental report has been reviewed by the Executive Director.</p>
             <table style="width:100%;border-collapse:collapse;margin:16px 0;">
               <tr><td style="padding:6px 0;font-weight:600;">Report:</td><td>${escapeHtml(report.title)}</td></tr>
@@ -270,17 +308,16 @@ export const requestProgressReport = createServerFn({ method: "POST" })
     // Best-effort email.
     let email: { success: boolean; error?: string } | undefined;
     try {
-      const { data: lead } = await admin
-        .from("emis_staff")
-        .select("email, full_name")
-        .eq("staff_id", data.recipientStaffId)
-        .maybeSingle();
-      if (lead?.email && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(lead.email)) {
+      const { email: to, full_name: leadFullName } = await resolveLeadEmail(
+        admin,
+        data.recipientStaffId,
+      );
+      if (to) {
         const { sendMail } = await import("./mail.server");
         const res = await sendMail({
-          to: lead.email,
+          to,
           subject: "EMIS — Progress Report Requested",
-          html: `<div style="font-family:Mulish,Arial,sans-serif;color:#1f2937;"><h2 style="color:#008A65;">Progress Report Requested</h2><p>Dear ${lead.full_name || "Lead"},</p><p>The Executive Director has requested a progress report for an overdue task assigned to you.</p><p style="white-space:pre-wrap;background:#f9fafb;padding:12px;border-left:4px solid #008A65;">${escapeHtml(data.message)}</p><p>Please update the task in EMIS with your current progress.</p></div>`,
+          html: `<div style="font-family:Mulish,Arial,sans-serif;color:#1f2937;"><h2 style="color:#008A65;">Progress Report Requested</h2><p>Dear ${leadFullName || "Lead"},</p><p>The Executive Director has requested a progress report for an overdue task assigned to you.</p><p style="white-space:pre-wrap;background:#f9fafb;padding:12px;border-left:4px solid #008A65;">${escapeHtml(data.message)}</p><p>Please update the task in EMIS with your current progress.</p></div>`,
         });
         email = { success: res.success };
         if (res.error) email.error = res.error;
