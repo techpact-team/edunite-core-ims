@@ -22,7 +22,18 @@ import {
   StatusBadge,
   Field,
 } from "../ui-primitives";
-import { Inbox, Send, AlertCircle, RotateCcw, Search, X, Eye, ArrowRight } from "lucide-react";
+import {
+  Inbox,
+  Send,
+  AlertCircle,
+  RotateCcw,
+  Search,
+  X,
+  Eye,
+  ArrowRight,
+  Download,
+  MessageSquare,
+} from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { dispatchWorkflowNotificationFn } from "@/lib/staff-submission-notifications.functions";
 import type { FinanceWorkspaceData, FinanceRequisition } from "./FinanceShared";
@@ -49,6 +60,7 @@ export function FinanceRequisitions({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -97,7 +109,7 @@ export function FinanceRequisitions({
 
   const actOn = async (
     req: FinanceRequisition,
-    action: "review" | "return" | "forward",
+    action: "review" | "return" | "forward" | "message",
     comment: string,
   ) => {
     setErr(null);
@@ -122,6 +134,14 @@ export function FinanceRequisitions({
           return;
         }
         patch["status"] = "Returned for Correction";
+      } else if (action === "message") {
+        if (!comment.trim()) {
+          setErr("Type a message to send to the requester.");
+          setBusy(false);
+          return;
+        }
+        // Informational update only — the requisition status is unchanged so
+        // the workflow stage is not advanced or rolled back.
       } else if (action === "forward") {
         patch["status"] = "Forwarded to Executive Director";
         patch["forwarded_to_ed_at"] = nowIso;
@@ -158,7 +178,9 @@ export function FinanceRequisitions({
                 ? `Your requisition ${req.reference} was forwarded by the CFO to the Executive Director.`
                 : action === "return"
                   ? `Your requisition ${req.reference} was returned for correction by the CFO. ${comment.trim().slice(0, 160)}`
-                  : `Your requisition ${req.reference} is under CFO review.`,
+                  : action === "message"
+                    ? `Update from the CFO on requisition ${req.reference}: ${comment.trim().slice(0, 200)}`
+                    : `Your requisition ${req.reference} is under CFO review.`,
           },
         }).catch(() => {});
       }
@@ -168,10 +190,13 @@ export function FinanceRequisitions({
           ? `Requisition ${req.reference} forwarded to the Executive Director.`
           : action === "return"
             ? `Requisition ${req.reference} returned for correction.`
-            : `Requisition ${req.reference} marked under review.`,
+            : action === "message"
+              ? `Update sent to ${req.created_by_name ?? "the requester"}.`
+              : `Requisition ${req.reference} marked under review.`,
       );
       setOpenReq(null);
       setReviewComment("");
+      setMessage("");
       onRefresh();
     } catch (e: any) {
       setErr(e?.message ?? "Could not update the requisition.");
@@ -312,9 +337,13 @@ export function FinanceRequisitions({
           cfoStaffId={cfoStaffId}
           comment={reviewComment}
           setComment={setReviewComment}
+          message={message}
+          setMessage={setMessage}
+          onMessage={() => actOn(openReq, "message", message)}
           onClose={() => {
             setOpenReq(null);
             setReviewComment("");
+            setMessage("");
           }}
           onAct={(action) => actOn(openReq, action, reviewComment)}
           busy={busy}
@@ -333,6 +362,9 @@ function RequisitionDetail({
   req,
   comment,
   setComment,
+  message,
+  setMessage,
+  onMessage,
   onClose,
   onAct,
   busy,
@@ -342,12 +374,49 @@ function RequisitionDetail({
   cfoStaffId: string | null;
   comment: string;
   setComment: (v: string) => void;
+  message: string;
+  setMessage: (v: string) => void;
+  onMessage: () => void;
   onClose: () => void;
-  onAct: (action: "review" | "return" | "forward") => void;
+  onAct: (action: "review" | "return" | "forward" | "message") => void;
   busy: boolean;
   onNavigate: (v: FinanceViewId) => void;
 }) {
   const comments = Array.isArray(req.comments) ? req.comments : [];
+  const [downloading, setDownloading] = useState<string | null>(null);
+  const [downloadErr, setDownloadErr] = useState<string | null>(null);
+
+  const downloadDoc = async (d: any) => {
+    setDownloadErr(null);
+    const path = d?.storagePath;
+    if (!path) {
+      setDownloadErr("This attachment has no stored document.");
+      return;
+    }
+    setDownloading(path);
+    try {
+      const { data, error } = await supabase.storage
+        .from("emis-attachments")
+        .createSignedUrl(path, 300);
+      if (error || !data?.signedUrl) {
+        setDownloadErr(error?.message ?? "Could not generate a download link.");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = data.signedUrl;
+      a.download = d?.name ?? "attachment";
+      a.rel = "noopener";
+      a.target = "_blank";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (e: any) {
+      setDownloadErr(e?.message ?? "Could not download the document.");
+    } finally {
+      setDownloading(null);
+    }
+  };
   const canForward =
     req.status === "Submitted" || req.status === "Resubmitted" || req.status === "Under CFO Review";
   const alreadyForwarded = req.status === "Forwarded to Executive Director";
@@ -400,12 +469,29 @@ function RequisitionDetail({
                 {(req.supporting_docs ?? []).map((d: any, i: number) => (
                   <li key={i} className="flex items-center gap-2 text-foreground">
                     <span className="text-primary">📎</span>
-                    <span className="truncate">
+                    <span className="truncate flex-1">
                       {d.name ?? d.storagePath ?? `attachment ${i + 1}`}
                     </span>
+                    {d.storagePath && (
+                      <button
+                        type="button"
+                        onClick={() => void downloadDoc(d)}
+                        disabled={downloading === d.storagePath}
+                        className="text-muted-foreground hover:text-primary inline-flex items-center gap-1 text-xs font-semibold disabled:opacity-50"
+                        title="Download document"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        {downloading === d.storagePath ? "Preparing…" : "Download"}
+                      </button>
+                    )}
                   </li>
                 ))}
               </ul>
+              {downloadErr && (
+                <p className="text-[11px] text-destructive flex items-center gap-1">
+                  <AlertCircle className="h-3 w-3" /> {downloadErr}
+                </p>
+              )}
             </div>
           )}
 
@@ -441,6 +527,27 @@ function RequisitionDetail({
               onChange={(e) => setComment(e.target.value)}
               placeholder="Add review notes for the requesting Lead or ED…"
             />
+          </Field>
+
+          <Field
+            label="Send an Update to the Requester"
+            hint="A quick note (e.g. 'Received', 'Under review', 'Thank you') confirming the request reached Finance. This does not change the requisition status."
+          >
+            <div className="flex gap-2">
+              <input
+                className={inputCls}
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="e.g. Received — under review"
+              />
+              <SecondaryButton
+                onClick={onMessage}
+                disabled={busy || !message.trim()}
+                icon={<MessageSquare className="w-4 h-4" />}
+              >
+                Send Update
+              </SecondaryButton>
+            </div>
           </Field>
 
           <div className="flex flex-wrap gap-2 justify-end pt-2 border-t border-border">

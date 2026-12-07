@@ -406,6 +406,26 @@ export function VlcFinanceRequests() {
                       {r.cfo_comments}
                     </p>
                   )}
+                  {Array.isArray(r.comments) &&
+                    r.comments.filter((c: any) => c.author && c.author !== "VLC Lead").length >
+                      0 && (
+                      <div className="text-xs mt-1.5 border-t border-border/40 pt-1.5 space-y-1">
+                        {r.comments
+                          .filter((c: any) => c.author && c.author !== "VLC Lead")
+                          .map((c: any, i: number) => (
+                            <p key={i} className="text-foreground">
+                              <span className="font-semibold text-muted-foreground">
+                                {c.author}:
+                              </span>{" "}
+                              {c.message}
+                              <span className="text-muted-foreground/70">
+                                {" "}
+                                · {fmtDateTime(c.at)}
+                              </span>
+                            </p>
+                          ))}
+                      </div>
+                    )}
                   {r.ed_decision && (
                     <p className="text-xs mt-1">
                       <span className="font-semibold text-muted-foreground">ED decision: </span>
