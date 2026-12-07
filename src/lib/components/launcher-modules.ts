@@ -4,7 +4,6 @@ import {
   UserRound,
   FileText,
   Users,
-  Wallet,
   ShoppingCart,
   Landmark,
   Building2,
@@ -14,10 +13,6 @@ import {
   Target,
   Network,
   Briefcase,
-  Boxes,
-  Clock,
-  CreditCard,
-  Banknote,
   TrendingUp,
   ArrowRight,
   Home,
@@ -51,7 +46,6 @@ export const ALL_MODULES: LauncherModule[] = [
   { id: "self-service", label: "My Profile", icon: UserRound, tile: "bg-brand-green text-white" },
   { id: "policies", label: "Policies", icon: FileText, tile: "bg-brand-gold text-white" },
   { id: "pa-dashboard", label: "PA Desk", icon: Briefcase, tile: "bg-brand-gold text-white" },
-  { id: "finance-module", label: "Finance", icon: Wallet, tile: "bg-brand text-white" },
   {
     id: "procurement",
     label: "Procurement",
@@ -156,21 +150,6 @@ export const SUPER_ADMIN_APPS: LauncherModule[] = [
   },
 ];
 
-/**
- * Finance Applications catalogue for the launcher.
- */
-export const FINANCE_APPS: LauncherModule[] = [
-  { id: "finance-overview", label: "Overview", icon: Clock, tile: "bg-emerald-700 text-white" },
-  { id: "finance-requests", label: "Requests", icon: FileText, tile: "bg-sky-600 text-white" },
-  {
-    id: "finance-approvals",
-    label: "Approvals",
-    icon: CreditCard,
-    tile: "bg-amber-600 text-white",
-  },
-  { id: "finance-payments", label: "Payments", icon: Wallet, tile: "bg-teal-600 text-white" },
-  { id: "finance-records", label: "Records", icon: Banknote, tile: "bg-purple-600 text-white" },
-];
 
 export function isSuperAdminRole(role: UserRole): boolean {
   const r = role as string;
@@ -267,9 +246,6 @@ export function canAccessTab(
   }
   if (tab === "hr-module" || tab === "hr-workspace" || tab.startsWith("hr-")) {
     return isHR;
-  }
-  if (tab === "finance-module" || tab.startsWith("finance-")) {
-    return isFinance || isSuperAdmin;
   }
   if (tab === "procurement") {
     return r === "procurement_officer" || isFinance || isOpsLead || isSuperAdmin;
@@ -394,9 +370,6 @@ export function visibleModules(
     addModuleById("pa-dashboard");
   }
   // HR dashboard intentionally emptied — no launcher module for HR roles.
-  if (isFinanceUser(role, financeDesignation)) {
-    addModuleById("finance-module");
-  }
   if (
     r === "procurement_officer" ||
     isFinanceUser(role, financeDesignation) ||
@@ -456,7 +429,6 @@ export function resolveLauncherModules(
   mealDesignation?: UserAccount["mealDesignation"],
   financeDesignation?: UserAccount["financeDesignation"],
 ): LauncherModule[] {
-  const isFinanceContext = activeTab === "finance-module" || activeTab.startsWith("finance-");
   const isHRContext =
     activeTab === "hr-module" || activeTab === "hr-workspace" || activeTab.startsWith("hr-");
   const isVlcContext = activeTab === "vlc-lead" || activeTab.startsWith("vlc-");
@@ -470,25 +442,6 @@ export function resolveLauncherModules(
 
   if (isVlcContext && isVlcLead) {
     return VLC_APPS;
-  }
-
-  if (isFinanceContext) {
-    return [
-      ...FINANCE_APPS,
-      isSuperAdmin
-        ? {
-            id: "super-admin",
-            label: "System Admin",
-            icon: Boxes,
-            tile: "bg-slate-700 text-white",
-          }
-        : {
-            id: "staff-dashboard",
-            label: "Staff Workspace",
-            icon: Home,
-            tile: "bg-slate-700 text-white",
-          },
-    ];
   }
 
   if (isExecRole) {

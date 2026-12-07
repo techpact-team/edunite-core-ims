@@ -19,11 +19,9 @@ export function dashboardTabForRole(role: UserRole): string {
       return "hr-module";
     case "admin_finance":
     case "finance_admin":
-      return "finance-module";
     case "management_finance":
-      return "finance-module";
     case "staff_finance":
-      return "finance-module";
+      return "self-service";
     case "independent_reviewer":
       return "audit-logs";
     case "supervisor":

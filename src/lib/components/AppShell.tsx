@@ -8,7 +8,6 @@ import { hrViewFromTab, hrTabFromView } from "./hr-apps";
 import { VlcLeadDashboard } from "./VlcLeadDashboard";
 import { vlcViewFromTab, vlcTabFromView } from "./vlc-apps";
 import type { UserRole } from "../ims-types";
-import { FinanceDashboard } from "./FinanceDashboard";
 import { MEALModule } from "./MEALModule";
 import { MEALLeadDashboard } from "./MEALLeadDashboard";
 import { OperationsModule } from "./OperationsModule";
@@ -266,7 +265,6 @@ function ShellWithAuth() {
     effectiveTab === "hr-module" ||
     effectiveTab === "hr-workspace" ||
     effectiveTab.startsWith("hr-");
-  const isFinanceTab = effectiveTab === "finance-module" || effectiveTab.startsWith("finance-");
   const isStaffTab =
     effectiveTab === "staff-dashboard" ||
     effectiveTab === "staff-attendance" ||
@@ -380,28 +378,6 @@ function ShellWithAuth() {
                 onSectionChange={(v) => setActiveTab(hrTabFromView(v))}
               />
             )}
-            {isFinanceTab && (
-              <FinanceDashboard
-                selectedEntity={selectedEntity}
-                activeSubTab={
-                  effectiveTab === "finance-requests"
-                    ? "requests"
-                    : effectiveTab === "finance-approvals"
-                      ? "approvals"
-                      : effectiveTab === "finance-payments"
-                        ? "payments"
-                        : effectiveTab === "finance-records"
-                          ? "records"
-                          : effectiveTab === "finance-create" ||
-                              effectiveTab === "finance-new-request"
-                            ? "create"
-                            : "overview"
-                }
-                onSubTabChange={(subTab) => {
-                  setActiveTab(subTab === "overview" ? "finance-overview" : `finance-${subTab}`);
-                }}
-              />
-            )}
             {effectiveTab === "meal-module" && <MEALModule />}
             {effectiveTab === "meal-lead" && <MEALLeadDashboard />}
             {effectiveTab === "procurement" && (
@@ -440,7 +416,6 @@ function ShellWithAuth() {
               !isSuperAdminTab &&
               !isExecTab &&
               !isHrTab &&
-              !isFinanceTab &&
               !isStaffTab &&
               effectiveTab !== "operations" &&
               effectiveTab !== "dashboard" &&
