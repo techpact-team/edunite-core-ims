@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import { Toaster } from "../components/ui/sonner";
 import { TooltipProvider } from "../components/ui/tooltip";
 import { supabase } from "../integrations/supabase/client";
+import { EmisChatWidget } from "../lib/components/emis-chat/EmisChatWidget";
 
 import appCss from "../styles.css?url";
 import { reportVibeError } from "../lib/vibe-error-reporting";
@@ -187,6 +188,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <TooltipProvider delayDuration={150} skipDelayDuration={200}>
           {children}
         </TooltipProvider>
+        <EmisChatWidget />
         <Toaster position="top-right" richColors />
         <Scripts />
       </body>
