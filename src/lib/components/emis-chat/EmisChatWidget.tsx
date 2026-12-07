@@ -1,192 +1,134 @@
 import { useEffect, useRef, useState } from "react";
-import { chatWidgetConfig, loadChatCore } from "../../chat-widget-config";
 import { chatWidgetCopy } from "../../chat-widget-copy";
 import { chatWidgetStyles } from "./chat-widget-styles";
-import { ChatIcon, SendIcon, PaperclipIcon } from "./chat-widget-icons";
-import { MessageBubble } from "./MessageBubble";
-import { ContactForm } from "./ContactForm";
-import type { ChatState } from "./chat-widget-types";
+import { ChatIcon, SendIcon } from "./chat-widget-icons";
+import { emisKnowledgeBase, type EmisKbEntry } from "./emis-knowledge-base";
+
+type Role = "user" | "assistant";
+interface ChatMessage {
+  id: string;
+  role: Role;
+  text: string;
+  ts: number;
+}
+
+const WELCOME: ChatMessage = {
+  id: "welcome",
+  role: "assistant",
+  text: "Hi! I'm the EMIS Assistant. I can answer quick questions about the Edunite2Serve system — requisitions, tasks, attendance, leave, dashboards, roles and more. What would you like to know?",
+  ts: Date.now(),
+};
+
+function normalize(s: string): string {
+  return s
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function scoreEntry(entry: EmisKbEntry, q: string): number {
+  const nq = normalize(q);
+  if (!nq) return 0;
+  let score = 0;
+  for (const kw of entry.keywords) {
+    const nk = normalize(kw);
+    if (!nk) continue;
+    if (nq.includes(nk)) {
+      // Longer keyword matches weigh more.
+      score += 1 + Math.min(nk.length / 6, 2);
+    }
+  }
+  return score;
+}
+
+function findAnswer(question: string): string {
+  const nq = normalize(question);
+  if (!nq) {
+    return "Could you type your question? For example: “How do I submit a requisition?”";
+  }
+
+  let best: EmisKbEntry | null = null;
+  let bestScore = 0;
+  for (const entry of emisKnowledgeBase) {
+    const s = scoreEntry(entry, question);
+    if (s > bestScore) {
+      bestScore = s;
+      best = entry;
+    }
+  }
+
+  if (best && bestScore > 0) return best.answer;
+
+  // Greetings / small talk.
+  if (/\b(hi|hello|hey|greetings|good (morning|afternoon|evening))\b/.test(nq)) {
+    return "Hello! I'm the EMIS Assistant. Ask me anything about the Edunite2Serve system — for example: how to submit a requisition, where to find your tasks, or how leave approval works.";
+  }
+  if (/\b(thanks|thank you|thx|appreciate)\b/.test(nq)) {
+    return "You're welcome! Is there anything else you'd like to know about EMIS?";
+  }
+  if (/\b(bye|goodbye|see you|cya)\b/.test(nq)) {
+    return "Goodbye! Feel free to open the EMIS Assistant anytime you need quick help.";
+  }
+  if (/\b(who are you|what are you|your name|what can you do|help)\b/.test(nq)) {
+    return "I'm the EMIS Assistant — a built-in guide for the Edunite2Serve Integrated Management System. I can explain how requisitions, tasks, attendance, leave, dashboards and roles work. Try asking “How do I submit a requisition?” or “Where are my tasks?”.";
+  }
+
+  return "I'm not sure I have a specific answer for that yet, but I can help with EMIS topics like requisitions, finance approvals, tasks, attendance, leave, dashboards, roles and password resets. Could you rephrase, or pick one of the quick questions below?";
+}
 
 export function EmisChatWidget() {
-  const [client, setClient] = useState<any>(null);
-  const [state, setState] = useState<ChatState>({});
   const [open, setOpen] = useState(false);
-  const [text, setText] = useState("");
   const [showTeaser, setShowTeaser] = useState(true);
-  const [formValues, setFormValues] = useState<Record<string, string>>({});
-  const [formErr, setFormErr] = useState<string | null>(null);
-  const [consent, setConsent] = useState(false);
-  const [quickSent, setQuickSent] = useState(false);
+  const [text, setText] = useState("");
+  const [messages, setMessages] = useState<ChatMessage[]>([WELCOME]);
+  const [typing, setTyping] = useState(false);
 
-  const panelRef = useRef<HTMLDivElement | null>(null);
   const threadRef = useRef<HTMLDivElement | null>(null);
-  const unsubRef = useRef<(() => void) | null>(null);
-  const openIntentRef = useRef(false);
-
-  // Create the chat client once, after first paint.
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const core = await loadChatCore(chatWidgetConfig.coreUrl);
-        if (cancelled) return;
-        const createChatClient = (core as any).createChatClient;
-        if (typeof createChatClient !== "function") {
-          setState({ error: { message: "Chat core unavailable." } });
-          return;
-        }
-        const chat = createChatClient({
-          locationId: chatWidgetConfig.locationId,
-          widgetId: chatWidgetConfig.chatWidgetId,
-          marketplaceUrl: chatWidgetConfig.marketplaceUrl,
-          source: chatWidgetConfig.source,
-        });
-        if (cancelled) {
-          chat.close?.();
-          return;
-        }
-        unsubRef.current = chat.subscribe((s: ChatState) => setState(s ?? {}));
-        setClient(chat);
-        if (openIntentRef.current) {
-          openIntentRef.current = false;
-          chat.setPanelOpen(true);
-          await chat.open();
-        }
-      } catch (e: any) {
-        if (!cancelled) setState({ error: { message: e?.message ?? "Could not load chat." } });
-      }
-    })();
-    return () => {
-      cancelled = true;
-      unsubRef.current?.();
-      unsubRef.current = null;
-    };
-  }, []);
-
-  // Attach the captcha anchor once the panel is mounted.
-  useEffect(() => {
-    if (client && open && panelRef.current) {
-      client.setCaptchaAnchor?.(panelRef.current);
-    }
-  }, [client, open]);
+  const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const idRef = useRef(1);
 
   // Scroll to bottom on new messages / typing.
   useEffect(() => {
     const el = threadRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [state.messages, state.agentTyping]);
+  }, [messages, typing, open]);
 
-  // Prefetch the core on idle.
+  // Focus the input when the panel opens.
   useEffect(() => {
-    const onIdle = () => loadChatCore(chatWidgetConfig.coreUrl);
-    if ("requestIdleCallback" in window) {
-      (window as any).requestIdleCallback(onIdle, { timeout: 4000 });
-    } else {
-      setTimeout(onIdle, 2000);
-    }
-  }, []);
+    if (!open) return;
+    const t = setTimeout(() => inputRef.current?.focus(), 80);
+    return () => clearTimeout(t);
+  }, [open]);
 
-  const openPanel = async () => {
-    setShowTeaser(false);
-    if (!client) {
-      openIntentRef.current = true;
-      setOpen(true);
-      return;
-    }
-    client.setPanelOpen(true);
-    setOpen(true);
-    try {
-      await client.open();
-    } catch (e: any) {
-      setState((s) => ({
-        ...s,
-        error: { message: e?.message ?? "Could not open chat." },
-      }));
-    }
+  // Hide the teaser after a little while so it doesn't linger.
+  useEffect(() => {
+    if (!showTeaser) return;
+    const t = setTimeout(() => setShowTeaser(false), 12000);
+    return () => clearTimeout(t);
+  }, [showTeaser]);
+
+  const pushMessage = (role: Role, text: string) => {
+    setMessages((prev) => [...prev, { id: `m${idRef.current++}`, role, text, ts: Date.now() }]);
   };
 
-  const closePanel = () => {
-    setOpen(false);
-    client?.setPanelOpen?.(false);
+  const respond = (question: string) => {
+    setTyping(true);
+    const answer = findAnswer(question);
+    const delay = Math.min(400 + answer.length * 6, 1400);
+    setTimeout(() => {
+      setTyping(false);
+      pushMessage("assistant", answer);
+    }, delay);
   };
 
-  const sendMessage = async (content: string) => {
-    if (!client) return;
-    const uploading = (state.attachments ?? []).some((a) => a.status === "uploading");
-    const ready = (state.attachments ?? [])
-      .filter((a) => a.status === "uploaded")
-      .map((a) => a.url);
+  const sendMessage = (content: string) => {
     const body = content.trim();
-    if (!state.canSend || uploading || (!body && !ready.length)) return;
+    if (!body || typing) return;
+    pushMessage("user", body);
     setText("");
-    setQuickSent(true);
-    try {
-      await client.sendMessage({ text: body, attachments: ready });
-    } catch (e: any) {
-      setState((s) => ({ ...s, error: { message: e?.message ?? "Send failed." } }));
-    }
+    respond(body);
   };
-
-  const onPickFile = async (file: File) => {
-    if (!client) return;
-    try {
-      await client.uploadAttachment(file);
-    } catch {
-      /* core surfaces upload_failed */
-    }
-  };
-
-  const submitForm = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!client) return;
-    setFormErr(null);
-    const fields = state.config?.contactForm?.fields ?? [];
-    const missing = fields
-      .filter((f: any) => f.required && !(formValues[f.value] ?? "").trim())
-      .map((f: any) => f.label || f.value);
-    if (missing.length) {
-      setFormErr(`Please fill in: ${missing.join(", ")}.`);
-      return;
-    }
-    if (state.config?.compliance?.consentRequired && !consent) {
-      setFormErr("Please accept the consent notice to continue.");
-      return;
-    }
-    const payload = Object.fromEntries(
-      fields.map((f: any) => [f.value, formValues[f.value] ?? ""]),
-    );
-    try {
-      await client.submitContactForm({ ...payload, consentGiven: consent });
-    } catch (err: any) {
-      setFormErr(err?.message ?? "Could not submit.");
-    }
-  };
-
-  const restart = async () => {
-    if (!client) return;
-    try {
-      await client.reset?.();
-      await client.open?.();
-    } catch {
-      /* ignore */
-    }
-  };
-
-  const cfg = state.config;
-  const hasConfig = !!cfg;
-  const liveChat = state.activeChatType === "liveChat";
-  const emailChat = state.activeChatType === "emailChat";
-  const attCfg = cfg?.liveChat?.attachments ?? {};
-  const attachmentsEnabled = !!attCfg.enabled;
-  const uploading = (state.attachments ?? []).some((a) => a.status === "uploading");
-  const hasReadyAttachment = (state.attachments ?? []).some((a) => a.status === "uploaded");
-  const showComposer =
-    liveChat &&
-    !state.showContactForm &&
-    !state.feedbackRequested &&
-    !state.feedbackSubmitted &&
-    !state.ended;
-  const messages = state.messages ?? [];
 
   return (
     <>
@@ -195,11 +137,17 @@ export function EmisChatWidget() {
           {showTeaser && (
             <div
               className="emis-chat-teaser"
-              onClick={openPanel}
+              onClick={() => {
+                setShowTeaser(false);
+                setOpen(true);
+              }}
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") openPanel();
+                if (e.key === "Enter" || e.key === " ") {
+                  setShowTeaser(false);
+                  setOpen(true);
+                }
               }}
             >
               <span>{chatWidgetCopy.teaser}</span>
@@ -217,20 +165,19 @@ export function EmisChatWidget() {
           )}
           <button
             className="emis-chat-launcher"
-            onClick={openPanel}
+            onClick={() => {
+              setShowTeaser(false);
+              setOpen(true);
+            }}
             aria-label="Open EMIS chat"
-            onMouseEnter={() => loadChatCore(chatWidgetConfig.coreUrl)}
           >
             <ChatIcon />
-            {state.unreadCount ? (
-              <span className="emis-chat-badge">{state.unreadCount}</span>
-            ) : null}
           </button>
         </div>
       )}
 
       {open && (
-        <div className="emis-chat-panel" ref={panelRef}>
+        <div className="emis-chat-panel">
           <div className="emis-chat-header">
             <div className="emis-chat-header-info">
               <div className="emis-chat-avatar">
@@ -239,235 +186,73 @@ export function EmisChatWidget() {
               <div>
                 <div className="emis-chat-title">{chatWidgetCopy.heading}</div>
                 <div className="emis-chat-sub">
-                  {state.agentTyping ? "Typing…" : chatWidgetCopy.subHeading}
+                  {typing ? "Typing…" : chatWidgetCopy.subHeading}
                 </div>
               </div>
             </div>
-            <button className="emis-chat-close" onClick={closePanel} aria-label="Close chat">
+            <button
+              className="emis-chat-close"
+              onClick={() => setOpen(false)}
+              aria-label="Close chat"
+            >
               ×
             </button>
           </div>
 
           <div className="emis-chat-body">
-            {!hasConfig && (
-              <div className="emis-chat-loading">
-                {state.error?.message ? (
-                  <>
-                    <p className="emis-chat-err">{state.error.message}</p>
-                    <button className="emis-chat-btn" onClick={() => client?.open?.()}>
-                      Retry
-                    </button>
-                  </>
-                ) : (
-                  <p>Starting EMIS…</p>
-                )}
-              </div>
-            )}
-
-            {hasConfig && state.awaitingChatTypeSelection && (
-              <div className="emis-chat-card">
-                <p className="emis-chat-card-q">How would you like to chat?</p>
-                <div className="emis-chat-type-opts">
-                  <button
-                    className="emis-chat-btn"
-                    onClick={() => client?.setActiveChatType?.("liveChat")}
-                  >
-                    Live Chat
-                  </button>
-                  <button
-                    className="emis-chat-btn"
-                    onClick={() => client?.setActiveChatType?.("emailChat")}
-                  >
-                    SMS / Email
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {hasConfig && emailChat && (
-              <>
-                {!state.contactFormSubmitted ? (
-                  <ContactForm
-                    state={state}
-                    formValues={formValues}
-                    setFormValues={setFormValues}
-                    consent={consent}
-                    setConsent={setConsent}
-                    formErr={formErr}
-                    onSubmit={submitForm}
-                  />
-                ) : (
-                  <div className="emis-chat-thanks">
-                    <p>Thanks! Your message has been received.</p>
-                  </div>
-                )}
-              </>
-            )}
-
-            {hasConfig && liveChat && (
-              <>
-                <div className="emis-chat-thread" ref={threadRef}>
-                  {state.hasMoreHistory && (
-                    <button
-                      className="emis-chat-history"
-                      onClick={() => {
-                        const el = threadRef.current;
-                        const prev = el?.scrollHeight ?? 0;
-                        client?.loadOlderMessages?.();
-                        requestAnimationFrame(() => {
-                          if (el) el.scrollTop = el.scrollHeight - prev;
-                        });
-                      }}
-                    >
-                      {state.historyLoading ? "Loading…" : "Load earlier messages"}
-                    </button>
-                  )}
-                  {messages.map((m, i) => (
-                    <MessageBubble key={i} msg={m} />
-                  ))}
-                  {state.agentTyping && (
-                    <div className="emis-chat-typing">
-                      <span /> <span /> <span />
-                    </div>
-                  )}
-                </div>
-
-                {!quickSent && messages.length === 0 && !state.showContactForm && (
-                  <div className="emis-chat-quick">
-                    {chatWidgetCopy.quickReplies.map((q) => (
-                      <button
-                        key={q}
-                        className="emis-chat-quick-chip"
-                        onClick={() => sendMessage(q)}
-                      >
-                        {q}
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {state.showContactForm && (
-                  <ContactForm
-                    state={state}
-                    formValues={formValues}
-                    setFormValues={setFormValues}
-                    consent={consent}
-                    setConsent={setConsent}
-                    formErr={formErr}
-                    onSubmit={submitForm}
-                  />
-                )}
-
-                {state.feedbackRequested && !state.feedbackSubmitted && (
-                  <div className="emis-chat-card">
-                    <p className="emis-chat-card-q">
-                      {cfg?.liveChat?.feedbackMessage ?? "How did we do?"}
+            <div className="emis-chat-thread" ref={threadRef}>
+              {messages.map((m) => (
+                <div key={m.id} className={`emis-chat-msg ${m.role === "user" ? "out" : "in"}`}>
+                  <div className="emis-chat-bubble">
+                    <p className="emis-chat-bubble-text" style={{ whiteSpace: "pre-wrap" }}>
+                      {m.text}
                     </p>
-                    <div className="emis-chat-feedback">
-                      <button onClick={() => client?.sendFeedback?.("positive")}>👍</button>
-                      <button onClick={() => client?.sendFeedback?.("negative")}>👎</button>
-                    </div>
                   </div>
-                )}
+                </div>
+              ))}
+              {typing && (
+                <div className="emis-chat-typing">
+                  <span /> <span /> <span />
+                </div>
+              )}
+            </div>
 
-                {state.feedbackSubmitted && !state.feedbackRequested && (
-                  <div className="emis-chat-card">
-                    <p>{cfg?.liveChat?.feedbackNote ?? "Thanks for your feedback."}</p>
-                    <button className="emis-chat-btn" onClick={restart}>
-                      Start a new chat
-                    </button>
-                  </div>
-                )}
-
-                {state.ended && (
-                  <div className="emis-chat-card">
-                    <button className="emis-chat-btn" onClick={restart}>
-                      Restart conversation
-                    </button>
-                  </div>
-                )}
-
-                {state.error?.message && !state.captchaRequired && (
-                  <p className="emis-chat-status">{state.error.message}</p>
-                )}
-                {state.captchaRequired && (
-                  <p className="emis-chat-status">
-                    {state.captchaStatusMessage ?? "Please complete the verification."}
-                  </p>
-                )}
-                {(state.connection === "reconnecting" || state.connection === "offline") && (
-                  <p className="emis-chat-status">Reconnecting…</p>
-                )}
-
-                {showComposer && (
-                  <div className="emis-chat-composer">
-                    {(state.attachments ?? []).map((a) => (
-                      <div key={a.id} className="emis-chat-chip">
-                        <span className="truncate">{a.name}</span>
-                        {a.status === "uploading" && (
-                          <span className="emis-chat-chip-prog">
-                            {Math.round((a.progress ?? 0) * 100)}%
-                          </span>
-                        )}
-                        {a.status === "failed" && (
-                          <span className="emis-chat-chip-fail">failed</span>
-                        )}
-                        <button
-                          onClick={() => client?.removeAttachment?.(a.id)}
-                          aria-label="Remove"
-                        >
-                          ×
-                        </button>
-                      </div>
-                    ))}
-                    <div className="emis-chat-composer-row">
-                      {attachmentsEnabled &&
-                        (state.attachments ?? []).length < (attCfg.maxFiles ?? 5) && (
-                          <label className="emis-chat-attach" aria-label="Attach file">
-                            <PaperclipIcon />
-                            <input
-                              type="file"
-                              className="hidden"
-                              accept={attCfg.acceptedTypes}
-                              onChange={(e) => {
-                                const f = e.target.files?.[0];
-                                if (f) onPickFile(f);
-                                e.target.value = "";
-                              }}
-                            />
-                          </label>
-                        )}
-                      <textarea
-                        className="emis-chat-input"
-                        rows={1}
-                        value={text}
-                        placeholder="Type a message…"
-                        onChange={(e) => setText(e.target.value)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" && !e.shiftKey) {
-                            e.preventDefault();
-                            sendMessage(text);
-                          }
-                        }}
-                      />
-                      <button
-                        className="emis-chat-send"
-                        disabled={
-                          !state.canSend ||
-                          uploading ||
-                          state.captchaRequired ||
-                          (!text.trim() && !hasReadyAttachment)
-                        }
-                        onClick={() => sendMessage(text)}
-                        aria-label="Send"
-                      >
-                        <SendIcon />
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </>
+            {!typing && messages.length <= 1 && (
+              <div className="emis-chat-quick">
+                {chatWidgetCopy.quickReplies.map((q) => (
+                  <button key={q} className="emis-chat-quick-chip" onClick={() => sendMessage(q)}>
+                    {q}
+                  </button>
+                ))}
+              </div>
             )}
+
+            <div className="emis-chat-composer">
+              <div className="emis-chat-composer-row">
+                <textarea
+                  ref={inputRef}
+                  className="emis-chat-input"
+                  rows={1}
+                  value={text}
+                  placeholder="Type a message…"
+                  onChange={(e) => setText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      sendMessage(text);
+                    }
+                  }}
+                />
+                <button
+                  className="emis-chat-send"
+                  disabled={!text.trim() || typing}
+                  onClick={() => sendMessage(text)}
+                  aria-label="Send"
+                >
+                  <SendIcon />
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

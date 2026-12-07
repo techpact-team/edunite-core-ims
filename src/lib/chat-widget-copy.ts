@@ -4,5 +4,10 @@ export const chatWidgetCopy = {
   subHeading: "Quick help for the Edunite2Serve system",
   teaser: "Got a quick question about EMIS? I'm here to help.",
   launcherLabel: "EMIS",
-  quickReplies: ["How do I submit a requisition?", "Where are my tasks?", "How to reset password?"],
+  quickReplies: [
+    "How do I submit a requisition?",
+    "Where are my tasks?",
+    "How to reset password?",
+    "How does leave approval work?",
+  ],
 };
