@@ -102,7 +102,11 @@ export const requestPasswordResetFn = createServerFn({ method: "POST" })
         sent = res.success;
         if (!res.success) sendError = res.error;
       } else {
-        console.warn("[PasswordReset] No recovery token generated for:", normalizedEmail, sendError);
+        console.warn(
+          "[PasswordReset] No recovery token generated for:",
+          normalizedEmail,
+          sendError,
+        );
       }
     } catch (e) {
       console.error("[PasswordReset] delivery failed:", e);

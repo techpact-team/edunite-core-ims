@@ -18,11 +18,7 @@
  * Supabase's own link would carry it — same exposure, but consumed on a
  * real user gesture instead of on a bot pre-fetch.
  */
-export function toAppSetupLink(
-  actionLink: string,
-  fallbackUrl: string,
-  email?: string,
-): string {
+export function toAppSetupLink(actionLink: string, fallbackUrl: string, email?: string): string {
   try {
     const url = new URL(actionLink);
     const token = url.searchParams.get("token");

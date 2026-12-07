@@ -1,6 +1,7 @@
 import { createMiddleware, createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { toAppSetupLink } from "@/lib/invite-link";
 
 /**
  * Super Admin Server Functions for EMIS
@@ -699,7 +700,4 @@ export const getEmisAccessGrantsFn = createServerFn({ method: "GET" })
     return { ok: true, grants: sanitizedGrants };
   });
 
-export {
-  grantSuperAdminAccessFn,
-  revokeSuperAdminAccessFn,
-} from "./superadmin-grants.functions";
+export { grantSuperAdminAccessFn, revokeSuperAdminAccessFn } from "./superadmin-grants.functions";
