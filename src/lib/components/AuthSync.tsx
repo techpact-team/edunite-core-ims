@@ -85,7 +85,7 @@ export function defaultTabForRole(
     case "enterprise_lead":
       return "grants-assets";
     case "meal_lead":
-      return "meal-lead";
+      return "meal-module";
     case "enterprise_overview":
     case "vlc_overview":
       return "vlc-lead";

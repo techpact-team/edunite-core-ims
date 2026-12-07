@@ -11,7 +11,6 @@ import { FinanceLeadDashboard } from "./FinanceLeadDashboard";
 import { financeViewFromTab, financeTabFromView } from "./finance-apps";
 import type { UserRole } from "../ims-types";
 import { MEALModule } from "./MEALModule";
-import { MEALLeadDashboard } from "./MEALLeadDashboard";
 import { OperationsModule } from "./OperationsModule";
 import { GovernanceAndReports } from "./GovernanceAndReports";
 import { SuperAdminDashboard } from "./superadmin/SuperAdminDashboard";
@@ -388,7 +387,6 @@ function ShellWithAuth() {
               />
             )}
             {effectiveTab === "meal-module" && <MEALModule />}
-            {effectiveTab === "meal-lead" && <MEALLeadDashboard />}
             {effectiveTab === "procurement" && (
               <OperationsModule defaultSection="procurement" selectedEntity={selectedEntity} />
             )}
@@ -436,7 +434,6 @@ function ShellWithAuth() {
               !isFinanceTab &&
               effectiveTab !== "policies" &&
               effectiveTab !== "meal-module" &&
-              effectiveTab !== "meal-lead" &&
               effectiveTab !== "procurement" &&
               effectiveTab !== "grants-assets" &&
               effectiveTab !== "departments" &&

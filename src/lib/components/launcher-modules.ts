@@ -63,12 +63,6 @@ export const ALL_MODULES: LauncherModule[] = [
   { id: "forms", label: "Forms", icon: FolderKanban, tile: "bg-brand-gold text-white" },
   { id: "meal-module", label: "MEAL", icon: Target, tile: "bg-brand-purple text-white" },
   {
-    id: "meal-lead",
-    label: "MEAL Lead",
-    icon: Target,
-    tile: "bg-brand-purple text-white",
-  },
-  {
     id: "audit-logs",
     label: "Audit & Compliance",
     icon: ShieldCheck,
@@ -247,9 +241,6 @@ export function canAccessTab(
   if (tab === "finance-lead" || tab.startsWith("finance-")) {
     return isFinance || isSuperAdmin;
   }
-  if (tab === "meal-lead") {
-    return isMealLead || isSuperAdmin;
-  }
   if (tab === "meal-module") {
     return Boolean(mealDesignation) || isMealLead || isOpsLead || isSuperAdmin;
   }
@@ -403,9 +394,6 @@ export function visibleModules(
     r === "lead_admin"
   ) {
     addModuleById("grants-assets");
-  }
-  if (mealDesignation === "lead" || r === "meal_lead") {
-    addModuleById("meal-lead");
   }
   if (r === "coo" || r === "lead_admin" || mealDesignation || r === "meal_lead") {
     addModuleById("meal-module");

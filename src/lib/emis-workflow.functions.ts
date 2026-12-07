@@ -69,7 +69,6 @@ function hasMealAccess(staff: StaffAuthContext): boolean {
     "executive_director",
     "executive-dashboard",
     "meal-module",
-    "meal-lead",
   ]);
   return (
     staff.roles.some((r) => mealSet.has(r)) ||
