@@ -12,7 +12,16 @@ import { supabase } from "@/integrations/supabase/client";
 import { PageHeader, SecondaryButton } from "../ui-primitives";
 import { RefreshCw, Landmark } from "lucide-react";
 
-export const FINANCE_DEPT = "FINANCE";
+/**
+ * The actual Finance department code in EMIS (emis_departments.code = 'FD',
+ * "Finance Department"). The earlier code hard-coded "FINANCE", which is not a
+ * real department, so no requisition ever reached the CFO inbox and the ED
+ * notifications were dispatched to a non-existent department.
+ */
+export const FINANCE_DEPT = "FD";
+
+/** The Executive Director's department code (emis_departments.code = 'ED'). */
+export const EXEC_DEPT = "ED";
 
 /** A financial requisition routed to the CFO (a cross-dept request to FINANCE). */
 export interface FinanceRequisition {
@@ -34,15 +43,22 @@ export interface FinanceRequisition {
   supporting_docs: any[] | null;
   comments: any[] | null;
   // Finance-specific metadata stored alongside the cross-dept request
+  amount: number | null;
+  currency: string | null;
   cfo_comments: string | null;
   forwarded_to_ed_at: string | null;
   ed_decision: string | null;
   ed_decision_at: string | null;
+  ed_decided_by_staff_id: string | null;
   ed_feedback: string | null;
   invoice_requested_at: string | null;
+  invoice_requested_by_staff_id: string | null;
+  invoice_request_instructions: string | null;
   invoice_reference: string | null;
   invoice_storage_path: string | null;
   invoice_submitted_at: string | null;
+  invoice_feedback: string | null;
+  invoice_feedback_at: string | null;
 }
 
 export interface FinanceStaff {
@@ -148,6 +164,52 @@ function deptNameMap(rows: { code: string; name: string }[]): Map<string, string
   return new Map(rows.map((d) => [d.code, d.name]));
 }
 
+/** Map a raw emis_cross_dept_requests row into the FinanceRequisition shape. */
+export function mapRequisitionRow(
+  r: any,
+  deptNames: Map<string, string>,
+  staffById: Map<string, FinanceStaff>,
+): FinanceRequisition {
+  return {
+    id: r.id,
+    reference: r.reference,
+    originating_department_code: r.originating_department_code,
+    originating_department_name:
+      deptNames.get(r.originating_department_code) ?? r.originating_department_code,
+    receiving_department_code: r.receiving_department_code,
+    responsible_officer: r.responsible_officer ?? null,
+    priority: r.priority,
+    title: r.title,
+    description: r.description ?? null,
+    status: r.status,
+    due_date: r.due_date ?? null,
+    created_at: r.created_at,
+    completed_at: r.completed_at ?? null,
+    created_by_staff_id: r.created_by_staff_id ?? null,
+    created_by_name: r.created_by_staff_id
+      ? (staffById.get(r.created_by_staff_id)?.full_name ?? null)
+      : null,
+    supporting_docs: r.supporting_docs ?? null,
+    comments: r.comments ?? null,
+    amount: r.amount != null ? Number(r.amount) : null,
+    currency: r.currency ?? null,
+    cfo_comments: r.cfo_comments ?? null,
+    forwarded_to_ed_at: r.forwarded_to_ed_at ?? null,
+    ed_decision: r.ed_decision ?? null,
+    ed_decision_at: r.ed_decision_at ?? null,
+    ed_decided_by_staff_id: r.ed_decided_by_staff_id ?? null,
+    ed_feedback: r.ed_feedback ?? null,
+    invoice_requested_at: r.invoice_requested_at ?? null,
+    invoice_requested_by_staff_id: r.invoice_requested_by_staff_id ?? null,
+    invoice_request_instructions: r.invoice_request_instructions ?? null,
+    invoice_reference: r.invoice_reference ?? null,
+    invoice_storage_path: r.invoice_storage_path ?? null,
+    invoice_submitted_at: r.invoice_submitted_at ?? null,
+    invoice_feedback: r.invoice_feedback ?? null,
+    invoice_feedback_at: r.invoice_feedback_at ?? null,
+  };
+}
+
 /**
  * Load the CFO dashboard data in parallel. Each query is guarded so a single
  * failure surfaces as an error rather than a misleading zero.
@@ -182,37 +244,9 @@ export async function loadFinanceWorkspace(): Promise<FinanceWorkspaceData> {
   const staffRows = (staffRes.data ?? []) as FinanceStaff[];
   const staffById = new Map(staffRows.map((s) => [s.staff_id, s]));
 
-  const requisitions: FinanceRequisition[] = ((reqRes.data ?? []) as any[]).map((r) => ({
-    id: r.id,
-    reference: r.reference,
-    originating_department_code: r.originating_department_code,
-    originating_department_name:
-      deptNames.get(r.originating_department_code) ?? r.originating_department_code,
-    receiving_department_code: r.receiving_department_code,
-    responsible_officer: r.responsible_officer ?? null,
-    priority: r.priority,
-    title: r.title,
-    description: r.description ?? null,
-    status: r.status,
-    due_date: r.due_date ?? null,
-    created_at: r.created_at,
-    completed_at: r.completed_at ?? null,
-    created_by_staff_id: r.created_by_staff_id ?? null,
-    created_by_name: r.created_by_staff_id
-      ? (staffById.get(r.created_by_staff_id)?.full_name ?? null)
-      : null,
-    supporting_docs: r.supporting_docs ?? null,
-    comments: r.comments ?? null,
-    cfo_comments: r.cfo_comments ?? null,
-    forwarded_to_ed_at: r.forwarded_to_ed_at ?? null,
-    ed_decision: r.ed_decision ?? null,
-    ed_decision_at: r.ed_decision_at ?? null,
-    ed_feedback: r.ed_feedback ?? null,
-    invoice_requested_at: r.invoice_requested_at ?? null,
-    invoice_reference: r.invoice_reference ?? null,
-    invoice_storage_path: r.invoice_storage_path ?? null,
-    invoice_submitted_at: r.invoice_submitted_at ?? null,
-  }));
+  const requisitions: FinanceRequisition[] = ((reqRes.data ?? []) as any[]).map((r) =>
+    mapRequisitionRow(r, deptNames, staffById),
+  );
 
   // Finance Managers = finance-department staff the CFO can assign work to.
   // The CFO themselves is excluded from the assignable list.

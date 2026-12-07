@@ -691,13 +691,29 @@ export type Database = {
       }
       emis_cross_dept_requests: {
         Row: {
+          amount: number | null
+          cfo_comments: string | null
           comments: NonNullable<Json>
           completed_at: string | null
           created_at: string
           created_by_staff_id: string | null
+          currency: string | null
           description: string | null
           due_date: string | null
+          ed_decided_by_staff_id: string | null
+          ed_decision: string | null
+          ed_decision_at: string | null
+          ed_feedback: string | null
+          forwarded_to_ed_at: string | null
           id: string
+          invoice_feedback: string | null
+          invoice_feedback_at: string | null
+          invoice_reference: string | null
+          invoice_request_instructions: string | null
+          invoice_requested_at: string | null
+          invoice_requested_by_staff_id: string | null
+          invoice_storage_path: string | null
+          invoice_submitted_at: string | null
           originating_department_code: string
           priority: string
           receiving_department_code: string
@@ -710,13 +726,29 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          amount?: number | null
+          cfo_comments?: string | null
           comments?: NonNullable<Json>
           completed_at?: string | null
           created_at?: string
           created_by_staff_id?: string | null
+          currency?: string | null
           description?: string | null
           due_date?: string | null
+          ed_decided_by_staff_id?: string | null
+          ed_decision?: string | null
+          ed_decision_at?: string | null
+          ed_feedback?: string | null
+          forwarded_to_ed_at?: string | null
           id?: string
+          invoice_feedback?: string | null
+          invoice_feedback_at?: string | null
+          invoice_reference?: string | null
+          invoice_request_instructions?: string | null
+          invoice_requested_at?: string | null
+          invoice_requested_by_staff_id?: string | null
+          invoice_storage_path?: string | null
+          invoice_submitted_at?: string | null
           originating_department_code: string
           priority?: string
           receiving_department_code: string
@@ -728,13 +760,29 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          amount?: number | null
+          cfo_comments?: string | null
           comments?: NonNullable<Json>
           completed_at?: string | null
           created_at?: string
           created_by_staff_id?: string | null
+          currency?: string | null
           description?: string | null
           due_date?: string | null
+          ed_decided_by_staff_id?: string | null
+          ed_decision?: string | null
+          ed_decision_at?: string | null
+          ed_feedback?: string | null
+          forwarded_to_ed_at?: string | null
           id?: string
+          invoice_feedback?: string | null
+          invoice_feedback_at?: string | null
+          invoice_reference?: string | null
+          invoice_request_instructions?: string | null
+          invoice_requested_at?: string | null
+          invoice_requested_by_staff_id?: string | null
+          invoice_storage_path?: string | null
+          invoice_submitted_at?: string | null
           originating_department_code?: string
           priority?: string
           receiving_department_code?: string

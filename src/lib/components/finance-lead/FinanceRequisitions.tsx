@@ -142,7 +142,7 @@ export function FinanceRequisitions({
         // notify ED via role/department dispatch
         void dispatch({
           data: {
-            departmentCode: "EXEC",
+            departmentCode: "ED",
             type: "cross_dept_request",
             message: `Financial requisition ${req.reference} ("${req.title.slice(0, 120)}") forwarded by the CFO for your authorized decision.`,
           },
@@ -250,6 +250,7 @@ export function FinanceRequisitions({
                 <tr className="text-left text-xs uppercase text-muted-foreground border-b border-border">
                   <th className="py-2 pr-3 font-semibold">Reference</th>
                   <th className="py-2 pr-3 font-semibold">Request</th>
+                  <th className="py-2 pr-3 font-semibold">Amount</th>
                   <th className="py-2 pr-3 font-semibold">From</th>
                   <th className="py-2 pr-3 font-semibold">Submitted</th>
                   <th className="py-2 pr-3 font-semibold">Status</th>
@@ -274,6 +275,9 @@ export function FinanceRequisitions({
                           Officer: {r.responsible_officer}
                         </div>
                       )}
+                    </td>
+                    <td className="py-2.5 pr-3 text-foreground whitespace-nowrap">
+                      {r.currency ?? ""} {r.amount != null ? Number(r.amount).toLocaleString() : "—"}
                     </td>
                     <td className="py-2.5 pr-3 text-muted-foreground">
                       <div className="font-medium text-foreground">
@@ -365,6 +369,10 @@ function RequisitionDetail({
             <Detail label="From Department" value={req.originating_department_name} />
             <Detail label="Submitted By" value={req.created_by_name ?? "—"} />
             <Detail label="Priority" value={req.priority} />
+            <Detail
+              label="Amount"
+              value={`${req.currency ?? ""} ${req.amount != null ? Number(req.amount).toLocaleString() : "—"}`}
+            />
             <Detail label="Due Date" value={fmtDate(req.due_date)} />
             <Detail label="Submitted" value={fmtDateTime(req.created_at)} />
             <div>

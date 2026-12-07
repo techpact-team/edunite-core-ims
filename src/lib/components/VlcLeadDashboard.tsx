@@ -104,7 +104,7 @@ export function VlcLeadDashboard({ activeSection, onSectionChange }: VlcLeadDash
         <VlcTeamTasks data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
       )}
       {view === "attendance" && <VlcMyAttendance onNavigate={nav} onRefresh={refresh} />}
-      {view === "finance" && <VlcFinanceRequests onNavigate={nav} />}
+      {view === "finance" && <VlcFinanceRequests />}
       {view === "leave" && <VlcLeaveRequests onNavigate={nav} onRefresh={refresh} />}
       {view === "reports" && <VlcTaskReports onNavigate={nav} onRefresh={refresh} />}
       {view === "policies" && <VlcPolicies />}
