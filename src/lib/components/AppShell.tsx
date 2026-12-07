@@ -62,6 +62,7 @@ function execSectionFromTab(tab: string): string {
     "exec-reviewed-reports": "reviewed-reports",
     "exec-tasks": "tasks",
     "exec-overdue-tasks": "overdue-tasks",
+    "exec-finance-requisitions": "finance-requisitions",
     "exec-report-detail": "report-detail",
   };
   return map[tab] ?? "overview";
@@ -342,6 +343,7 @@ function ShellWithAuth() {
                     "reviewed-reports": "exec-reviewed-reports",
                     tasks: "exec-tasks",
                     "overdue-tasks": "exec-overdue-tasks",
+                    "finance-requisitions": "exec-finance-requisitions",
                     "report-detail": "exec-report-detail",
                   };
                   setActiveTab(map[sec] ?? "exec-overview");

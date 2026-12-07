@@ -258,6 +258,49 @@ export function ExecutiveFinanceRequisitions() {
     }
   };
 
+  const sendMessageToCfo = async (req: FinanceRequisition, message: string) => {
+    setErr(null);
+    setMsg(null);
+    if (!message.trim()) {
+      setErr("Type a message to send to the Finance Lead (CFO).");
+      return;
+    }
+    setBusy(true);
+    try {
+      const nowIso = new Date().toISOString();
+      const patch: Record<string, unknown> = {
+        updated_at: nowIso,
+        comments: appendComment(req, {
+          author: "Executive Director",
+          at: nowIso,
+          action: "ed_message_cfo",
+          message: message.trim().slice(0, 1000),
+        }),
+      };
+      const { error } = await (supabase as any)
+        .from("emis_cross_dept_requests")
+        .update(patch)
+        .eq("id", req.id);
+      if (error) throw error;
+
+      // Notify the Finance Lead (CFO) department of the ED's message.
+      void dispatch({
+        data: {
+          departmentCode: FINANCE_DEPT,
+          type: "cross_dept_update",
+          message: `Message from the Executive Director on requisition ${req.reference} ("${req.title.slice(0, 100)}"): ${message.trim().slice(0, 200)}`,
+        },
+      }).catch(() => {});
+
+      setMsg(`Message sent to the Finance Lead (CFO) for ${req.reference}.`);
+      await load();
+    } catch (e: any) {
+      setErr(e?.message ?? "Could not send the message to the CFO.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const sendInvoiceFeedback = async (
     req: FinanceRequisition,
     feedback: string,
@@ -422,6 +465,7 @@ export function ExecutiveFinanceRequisitions() {
             onDecide: decide,
             onRequestInvoice: requestInvoice,
             onInvoiceFeedback: sendInvoiceFeedback,
+            onMessageCfo: sendMessageToCfo,
           }}
           busy={busy}
           err={err}

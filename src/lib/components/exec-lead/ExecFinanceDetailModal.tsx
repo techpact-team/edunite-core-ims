@@ -34,6 +34,8 @@ export interface ExecFinanceActions {
   ) => void;
   onRequestInvoice: (req: FinanceRequisition, instructions: string) => void;
   onInvoiceFeedback: (req: FinanceRequisition, feedback: string, acknowledge: boolean) => void;
+  /** Send a free-form message to the Finance Lead (CFO) at any workflow stage. */
+  onMessageCfo: (req: FinanceRequisition, message: string) => void;
 }
 
 export function ExecFinanceDetailModal({
@@ -55,6 +57,7 @@ export function ExecFinanceDetailModal({
   const [decisionComment, setDecisionComment] = useState("");
   const [invoiceInstructions, setInvoiceInstructions] = useState("");
   const [invoiceFeedback, setInvoiceFeedback] = useState("");
+  const [cfoMessage, setCfoMessage] = useState("");
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [downloadErr, setDownloadErr] = useState<string | null>(null);
 
@@ -222,6 +225,33 @@ export function ExecFinanceDetailModal({
               </ol>
             </div>
           )}
+
+          {/* ED → CFO message channel (available at every stage) */}
+          <div className="space-y-2 border-t border-border pt-4">
+            <Field
+              label="Message to the Finance Lead (CFO)"
+              hint="Use this to update the CFO at any time — for example, whether to proceed with an invoice, request changes, or share a decision context."
+            >
+              <textarea
+                className={`${inputCls} min-h-[70px] resize-none`}
+                value={cfoMessage}
+                onChange={(e) => setCfoMessage(e.target.value)}
+                placeholder="Type a message to the Finance Lead (CFO)…"
+              />
+            </Field>
+            <div className="flex justify-end">
+              <PrimaryButton
+                onClick={() => {
+                  actions.onMessageCfo(req, cfoMessage);
+                  setCfoMessage("");
+                }}
+                disabled={busy || !cfoMessage.trim()}
+                icon={<Send className="w-4 h-4" />}
+              >
+                Send to CFO
+              </PrimaryButton>
+            </div>
+          </div>
 
           {/* ED decision actions */}
           {isAwaitingDecision && (
