@@ -11,6 +11,8 @@ import { FinanceLeadDashboard } from "./FinanceLeadDashboard";
 import { financeViewFromTab, financeTabFromView } from "./finance-apps";
 import type { UserRole } from "../ims-types";
 import { MEALModule } from "./MEALModule";
+import { MEALLeadDashboard } from "./MEALLeadDashboard";
+import { mealViewFromTab, mealTabFromView } from "./meal-lead-apps";
 import { OperationsModule } from "./OperationsModule";
 import { GovernanceAndReports } from "./GovernanceAndReports";
 import { SuperAdminDashboard } from "./superadmin/SuperAdminDashboard";
@@ -272,6 +274,9 @@ function ShellWithAuth() {
     effectiveTab === "staff-sow";
   const isVlcTab = effectiveTab === "vlc-lead" || effectiveTab.startsWith("vlc-");
   const isFinanceTab = effectiveTab === "finance-lead" || effectiveTab.startsWith("finance-");
+  const isMealLeadTab =
+    effectiveTab === "meal-lead" ||
+    (effectiveTab.startsWith("meal-") && effectiveTab !== "meal-module");
 
   return (
     <>
@@ -387,6 +392,12 @@ function ShellWithAuth() {
               />
             )}
             {effectiveTab === "meal-module" && <MEALModule />}
+            {isMealLeadTab && (
+              <MEALLeadDashboard
+                activeSection={mealViewFromTab(effectiveTab)}
+                onSectionChange={(v) => setActiveTab(mealTabFromView(v))}
+              />
+            )}
             {effectiveTab === "procurement" && (
               <OperationsModule defaultSection="procurement" selectedEntity={selectedEntity} />
             )}
@@ -432,6 +443,7 @@ function ShellWithAuth() {
               effectiveTab !== "pa-dashboard" &&
               !isVlcTab &&
               !isFinanceTab &&
+              !isMealLeadTab &&
               effectiveTab !== "policies" &&
               effectiveTab !== "meal-module" &&
               effectiveTab !== "procurement" &&

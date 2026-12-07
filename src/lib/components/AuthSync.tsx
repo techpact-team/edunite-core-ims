@@ -21,6 +21,7 @@ export function defaultTabForRole(
   mealDesignation?: "lead" | "monitor" | "collector" | "reviewer",
 ): string {
   if (mealDesignation && role !== "system_admin") {
+    if (mealDesignation === "lead" || role === "meal_lead") return "meal-overview";
     return "meal-module";
   }
   switch (role) {
@@ -85,7 +86,7 @@ export function defaultTabForRole(
     case "enterprise_lead":
       return "grants-assets";
     case "meal_lead":
-      return "meal-module";
+      return "meal-overview";
     case "enterprise_overview":
     case "vlc_overview":
       return "vlc-lead";

@@ -22,6 +22,7 @@ import { EXEC_APPS } from "./exec-apps";
 import { HR_APPS } from "./hr-apps";
 import { VLC_APPS } from "./vlc-apps";
 import { FINANCE_APPS } from "./finance-apps";
+import { MEAL_ALL_APPS } from "./meal-lead-apps";
 import { isHRAdmin, isComplianceAdmin, isFinanceRole, isSupervisorRole } from "../data/roles";
 import type { UserAccount, UserRole } from "../ims-types";
 
@@ -244,6 +245,9 @@ export function canAccessTab(
   if (tab === "meal-module") {
     return Boolean(mealDesignation) || isMealLead || isOpsLead || isSuperAdmin;
   }
+  if (tab === "meal-lead" || /^meal-(overview|data|messages|exec|assistant)$/.test(tab)) {
+    return isMealLead || isSuperAdmin;
+  }
   if (tab === "hr-module" || tab === "hr-workspace" || tab.startsWith("hr-")) {
     return isHR;
   }
@@ -373,6 +377,11 @@ export function visibleModules(
   if (r === "vlc_lead" || r === "vlc_overview") {
     return [...VLC_APPS];
   }
+  // MEAL Lead — the four MEAL reporting applications + Overview + MEAL module.
+  if (r === "meal_lead" || mealDesignation === "lead") {
+    const mm = ALL_MODULES.find((m) => m.id === "meal-module");
+    return [...MEAL_ALL_APPS, ...(mm ? [mm] : [])];
+  }
   if (r === "personal_assistant") {
     addModuleById("pa-dashboard");
   }
@@ -451,6 +460,13 @@ export function resolveLauncherModules(
 
   if (isFinanceContext && isFinanceUser(role, financeDesignation)) {
     return FINANCE_APPS;
+  }
+
+  const isMealLeadContext =
+    activeTab === "meal-lead" || /^meal-(overview|data|messages|exec|assistant)$/.test(activeTab);
+  if (isMealLeadContext && (mealDesignation === "lead" || (role as string) === "meal_lead")) {
+    const mm = ALL_MODULES.find((m) => m.id === "meal-module");
+    return [...MEAL_ALL_APPS, ...(mm ? [mm] : [])];
   }
 
   if (isExecRole) {
