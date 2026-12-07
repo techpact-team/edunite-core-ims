@@ -86,7 +86,9 @@ async function sendViaHostingerApi(opts: {
   if (getReplyTo()) body["replyTo"] = getReplyTo();
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
+  // Fail fast: a slow primary must not hold up prompt delivery of
+  // time-sensitive invitations and notifications — fall back quickly.
+  const timeout = setTimeout(() => controller.abort(), 12000);
 
   try {
     const res = await fetch(
@@ -178,11 +180,15 @@ async function sendViaResend(opts: {
     reply_to: getReplyTo(),
     subject: opts.subject,
     html: opts.html,
+    // Mark transactional invitations/notifications as high priority so
+    // receiving MTAs and clients surface them promptly.
+    headers: { "X-Priority": "1", Importance: "high" },
   };
   if (opts.text) body["text"] = opts.text;
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 20000);
+  // Fail fast so a slow/ailing transport falls back without holding up delivery.
+  const timeout = setTimeout(() => controller.abort(), 12000);
 
   try {
     const res = await fetch("https://api.resend.com/emails", {
@@ -317,28 +323,33 @@ export async function sendMail(opts: {
     process.env["SMTP_PASSWORD"],
   );
 
+  // Resend is a purpose-built transactional API with strong, prompt
+  // deliverability — prefer it for time-sensitive invitations and
+  // notifications so recipients see them quickly. Hostinger Mail API and
+  // Hostinger SMTP remain as automatic fallbacks so mail still goes out if
+  // Resend is unavailable or its sending domain is not yet verified.
+  if (hasResend) {
+    const resendResult = await sendViaResend(opts);
+    if (resendResult.success) return resendResult;
+    console.warn(
+      `[sendMail] Resend delivery failed (${resendResult.error}); falling back to Hostinger.`,
+    );
+    if (hasHostingerApi) {
+      const hostinger = await sendViaHostingerApi(opts);
+      if (hostinger.success) return hostinger;
+    }
+    if (hasSmtp) return sendViaSmtp(opts);
+    return resendResult;
+  }
+
   if (hasHostingerApi) {
     const primary = await sendViaHostingerApi(opts);
     if (primary.success) return primary;
     console.warn(
       `[sendMail] Hostinger Mail API attempt failed (${primary.error}); trying fallback transport.`,
     );
-    if (hasResend) {
-      const resend = await sendViaResend(opts);
-      if (resend.success) return resend;
-    }
     if (hasSmtp) return sendViaSmtp(opts);
     return primary;
-  }
-
-  if (hasResend) {
-    const resendResult = await sendViaResend(opts);
-    if (resendResult.success) return resendResult;
-    console.warn(
-      `[sendMail] Resend delivery failed (${resendResult.error}); falling back to Hostinger SMTP.`,
-    );
-    if (hasSmtp) return sendViaSmtp(opts);
-    return resendResult;
   }
 
   if (hasSmtp) return sendViaSmtp(opts);
