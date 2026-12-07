@@ -1,12 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 /**
- * TEMPORARY diagnostic endpoint — fires a real test email through both the
- * Hostinger Mail API and Resend transports and returns the raw provider
- * responses so we can see exactly where delivery breaks. Remove after use.
+ * TEMPORARY diagnostic endpoint — fires a real test email through the
+ * Hostinger Mail API and several Resend sender-domain variants, then returns
+ * the raw provider responses so we can see exactly where delivery breaks.
+ * Remove after use.
  */
 
-const HOSTINGER_API_BASE = "https://api.mail.hostinger.com";
 const SENDER_DISPLAY_NAME = "EDUNITE2SERVE MANAGEMENT INTEGRATED SYSTEM";
 const SENDER_ADDRESS = "info@edunite2serve.org";
 
@@ -25,7 +25,7 @@ async function sendViaHostingerApi(to: string) {
   };
   try {
     const res = await fetch(
-      `${HOSTINGER_API_BASE}/api/v1/mailboxes/${encodeURIComponent(mailboxId)}/send`,
+      `https://api.mail.hostinger.com/api/v1/mailboxes/${encodeURIComponent(mailboxId)}/send`,
       {
         method: "POST",
         headers: {
@@ -43,37 +43,25 @@ async function sendViaHostingerApi(to: string) {
     } catch {
       /* non-JSON */
     }
-    return {
-      configured: true,
-      status: res.status,
-      ok: res.ok,
-      raw: raw.slice(0, 800),
-      parsed,
-    };
+    return { configured: true, status: res.status, ok: res.ok, raw: raw.slice(0, 400), parsed };
   } catch (err: any) {
     return { configured: true, error: err?.message ?? String(err) };
   }
 }
 
-async function sendViaResend(to: string) {
+async function sendViaResendVariant(to: string, from: string) {
   const apiKey = process.env["RESEND_API_KEY"];
-  if (!apiKey) {
-    return { configured: false };
-  }
-  const from = "invitations@notify.edunite2serve.org";
+  if (!apiKey) return { configured: false, from };
   const body = {
     from: `"Edunite2Serve EMIS" <${from}>`,
     to,
-    subject: "EMIS Mail Diagnostic — Resend",
-    html: "<p>This is a diagnostic test from the Edunite2Serve EMIS mail transport (Resend path).</p>",
+    subject: `EMIS Mail Diagnostic — Resend (${from})`,
+    html: `<p>Diagnostic test from Edunite2Serve EMIS (Resend path, from ${from}).</p>`,
   };
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
     const raw = await res.text();
@@ -88,11 +76,11 @@ async function sendViaResend(to: string) {
       from,
       status: res.status,
       ok: res.ok,
-      raw: raw.slice(0, 800),
+      raw: raw.slice(0, 400),
       parsed,
     };
   } catch (err: any) {
-    return { configured: true, error: err?.message ?? String(err) };
+    return { configured: true, from, error: err?.message ?? String(err) };
   }
 }
 
@@ -105,18 +93,28 @@ async function generateInviteLink(email: string) {
       process.env["PUBLIC_SITE_URL"] ||
       "https://emis.edunite2serve.org";
     const redirectUrl = `${appBaseUrl.replace(/\/$/, "")}/auth`;
-    const { data: linkData, error: linkErr } = await (supabaseAdmin as any).auth.admin.generateLink(
-      {
-        type: "invite",
-        email,
-        options: { redirectTo: redirectUrl },
-      },
-    );
+    // Try "invite" first; for an existing user it errors, so also try "recovery".
+    const invite = await (supabaseAdmin as any).auth.admin.generateLink({
+      type: "invite",
+      email,
+      options: { redirectTo: redirectUrl },
+    });
+    const recovery = await (supabaseAdmin as any).auth.admin.generateLink({
+      type: "recovery",
+      email,
+      options: { redirectTo: redirectUrl },
+    });
     return {
       configured: true,
       redirectUrl,
-      actionLink: linkData?.properties?.action_link ?? null,
-      error: linkErr?.message ?? null,
+      invite: {
+        actionLink: invite?.data?.properties?.action_link ?? null,
+        error: invite?.error?.message ?? null,
+      },
+      recovery: {
+        actionLink: recovery?.data?.properties?.action_link ?? null,
+        error: recovery?.error?.message ?? null,
+      },
     };
   } catch (err: any) {
     return { configured: true, error: err?.message ?? String(err) };
@@ -129,9 +127,11 @@ export const Route = createFileRoute("/api/mail-diagnostic")({
       GET: async ({ request }) => {
         const url = new URL(request.url);
         const to = url.searchParams.get("to") || "luspermhango@gmail.com";
-        const [hostinger, resend, inviteLink] = await Promise.all([
+        const [hostinger, resendNotify, resendApex, resendInfo, inviteLink] = await Promise.all([
           sendViaHostingerApi(to),
-          sendViaResend(to),
+          sendViaResendVariant(to, "invitations@notify.edunite2serve.org"),
+          sendViaResendVariant(to, "invitations@edunite2serve.org"),
+          sendViaResendVariant(to, "info@edunite2serve.org"),
           generateInviteLink(to),
         ]);
         return new Response(
@@ -139,21 +139,14 @@ export const Route = createFileRoute("/api/mail-diagnostic")({
             {
               to,
               timestamp: new Date().toISOString(),
-              hostinger: {
-                senderAddress: SENDER_ADDRESS,
-                senderDisplayName: SENDER_DISPLAY_NAME,
-                ...hostinger,
-              },
-              resend,
+              hostinger: { senderAddress: SENDER_ADDRESS, ...hostinger },
+              resendVariants: { notify: resendNotify, apex: resendApex, info: resendInfo },
               inviteLink,
             },
             null,
             2,
           ),
-          {
-            status: 200,
-            headers: { "Content-Type": "application/json" },
-          },
+          { status: 200, headers: { "Content-Type": "application/json" } },
         );
       },
     },
