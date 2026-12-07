@@ -47,6 +47,8 @@ function hasFinanceAccess(staff: StaffAuthContext): boolean {
     "executive_director",
     "independent_reviewer",
     "coo",
+    "finance-lead",
+    "finance_lead",
     "finance_overview_review",
     "finance_processing",
     "finance-module",

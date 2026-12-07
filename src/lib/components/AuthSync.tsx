@@ -42,11 +42,13 @@ export function defaultTabForRole(
     case "management_finance":
     case "staff_finance":
     case "independent_reviewer":
+    case "finance-lead":
+    case "finance_lead":
     case "finance_overview_review":
     case "finance_processing":
     case "finance_support":
     case "finance-module":
-      return "finance-module";
+      return "finance-lead";
     case "procurement_officer":
     case "procurement":
       return "procurement";
@@ -223,6 +225,7 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string, role: User
       const financeDesignation: UserAccount["financeDesignation"] =
         roleStr === "management_finance" ||
         dk === "finance_overview_review" ||
+        dk === "finance-lead" ||
         pos.includes("finance lead")
           ? "lead"
           : roleStr === "finance_admin"
@@ -305,7 +308,7 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string, role: User
         } else if (p.includes("meal lead")) {
           routeHint = "meal_lead";
         } else if (p.includes("finance lead")) {
-          routeHint = "finance_overview_review";
+          routeHint = "finance-lead";
         } else if (p.includes("operations lead")) {
           routeHint = "operations_overview";
         } else if (p.includes("personal assistant") || p.includes("executive assistant")) {

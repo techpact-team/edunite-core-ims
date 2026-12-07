@@ -40,9 +40,10 @@ export const OPERATIONAL_DASHBOARDS: OperationalDashboardOption[] = [
     departmentCategory: "ADMIN",
   },
   {
-    key: "finance_overview_review",
-    name: "Finance Overview & Review",
-    description: "Financial reconciliations, budget tracking, transaction auditing, and approvals.",
+    key: "finance-lead",
+    name: "Finance Lead Dashboard",
+    description:
+      "CFO workspace: receive departmental requisitions, assign Finance Manager tasks, forward reviewed requisitions to the Executive Director, and submit invoices.",
     departmentCategory: "FINANCE",
   },
   {

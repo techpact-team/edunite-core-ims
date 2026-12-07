@@ -60,7 +60,7 @@ export function resolveDashboardForStaff(input: {
     return { dashboardKey: "hr-module", dashboardName: "Human Resources Management" };
   }
   if (pos.includes("finance") && pos.includes("lead")) {
-    return { dashboardKey: "finance_overview_review", dashboardName: "Finance Overview & Review" };
+    return { dashboardKey: "finance-lead", dashboardName: "Finance Lead Dashboard" };
   }
   if (pos.includes("meal") && (pos.includes("lead") || pos.includes("coordinator"))) {
     return { dashboardKey: "meal_lead", dashboardName: "MEAL Lead Dashboard" };
