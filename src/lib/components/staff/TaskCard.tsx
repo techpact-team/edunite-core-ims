@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   AlarmClock,
   Paperclip,
+  Send,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -93,9 +94,18 @@ interface TaskCardProps {
   onDragStart: (e: React.DragEvent, id: string) => void;
   onClick: () => void;
   onDelete: (id: string, e: React.MouseEvent) => void;
+  /** Open the completed-task report form for this task. */
+  onSubmitReport?: (task: StaffTask) => void;
 }
 
-export function TaskCard({ task, isDragged, onDragStart, onClick, onDelete }: TaskCardProps) {
+export function TaskCard({
+  task,
+  isDragged,
+  onDragStart,
+  onClick,
+  onDelete,
+  onSubmitReport,
+}: TaskCardProps) {
   const overdue = task.progression !== "done" && isOverdue(task.due_date);
   const approaching = task.progression !== "done" && isApproaching(task.due_date);
   const days = daysUntilDue(task.due_date);
@@ -174,6 +184,42 @@ export function TaskCard({ task, isDragged, onDragStart, onClick, onDelete }: Ta
               {tag}
             </span>
           ))}
+        </div>
+      )}
+
+      {/* Review feedback returned by the Team Lead on the linked report */}
+      {task.review_feedback && (
+        <div className="mb-2 rounded-md border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 px-2.5 py-1.5">
+          <p className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 uppercase tracking-wide">
+            Lead feedback
+          </p>
+          <p className="text-[11px] text-foreground whitespace-pre-wrap line-clamp-3">
+            {task.review_feedback}
+          </p>
+        </div>
+      )}
+
+      {/* Submit / review-status action */}
+      {task.progression !== "done" && (
+        <div className="mb-2">
+          {task.linked_report_id && task.progression === "pending_review" ? (
+            <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300">
+              <AlertCircle className="h-3 w-3" /> Submitted for review
+            </span>
+          ) : (
+            onSubmitReport && (
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSubmitReport(task);
+                }}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                title="Report completed work to your Team Lead"
+              >
+                <Send className="h-3 w-3" /> Submit Task Report
+              </button>
+            )
+          )}
         </div>
       )}
 

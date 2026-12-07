@@ -17,7 +17,7 @@ import { StaffScopeOfWorkTab } from "./StaffScopeOfWorkTab";
 import { StaffMyTasksTab } from "./StaffMyTasksTab";
 import { StaffLeaveTab } from "./StaffLeaveTab";
 import { PrivateMessaging } from "./PrivateMessaging";
-import { ReportingHub } from "../ReportingHub";
+import { StaffReportsTab } from "./StaffReportsTab";
 
 export type StaffTab =
   "overview" | "attendance" | "scope-of-work" | "my-tasks" | "reports" | "leave" | "messages";
@@ -46,7 +46,7 @@ export function StaffDashboard({ activeSection, onSectionChange }: StaffDashboar
       {tab === "attendance" && <StaffAttendanceTab />}
       {tab === "scope-of-work" && <StaffScopeOfWorkTab />}
       {tab === "my-tasks" && <StaffMyTasksTab />}
-      {tab === "reports" && <ReportingHub />}
+      {tab === "reports" && <StaffReportsTab />}
       {tab === "leave" && <StaffLeaveTab />}
       {tab === "messages" && <PrivateMessaging />}
     </div>

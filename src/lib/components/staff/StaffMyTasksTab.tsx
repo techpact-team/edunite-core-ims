@@ -9,7 +9,7 @@
  * - Quick filter, priority badges, tags, and inline task updates
  * - Works seamlessly with Supabase persistence and localStorage fallback
  */
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { PageHeader } from "../ui-primitives";
 import {
   ListTodo,
@@ -44,8 +44,10 @@ import {
   exportTasksToJiraJSON,
 } from "./task-jira-export";
 import { TaskModal } from "./TaskModal";
+import { SubmitTaskReportModal } from "./SubmitTaskReportModal";
 import { useStaffTasks } from "./use-staff-tasks";
 import { COLUMNS, TaskCard } from "./TaskCard";
+import { supabase } from "@/integrations/supabase/client";
 
 export function StaffMyTasksTab() {
   const { tasks, loading, loadTasks, saveTask, deleteTask, moveTask } = useStaffTasks();
@@ -61,6 +63,70 @@ export function StaffMyTasksTab() {
   const [defaultColumn, setDefaultColumn] = useState<ProgressionStage>("todo");
   const [saving, setSaving] = useState(false);
   const [exportNotice, setExportNotice] = useState<string | null>(null);
+
+  // Completed-task report submission modal
+  const [reportTask, setReportTask] = useState<StaffTask | null>(null);
+
+  // ── Reconcile task status from the Team Lead's review of the linked report ──
+  // When a staff member submits a task report (opr.submit) the task moves to
+  // Pending Review. The Lead reviews the report (accept → 'reviewed', return →
+  // 'changes_requested') in their inbox. Here we sync the task progression and
+  // capture the Lead's feedback so it shows on the card — no manual refresh
+  // needed. This is read-only against the reporting workspace RPC.
+  useEffect(() => {
+    if (tasks.length === 0) return;
+    let active = true;
+    (async () => {
+      const linked = tasks.filter(
+        (t) =>
+          t.linked_report_id &&
+          (t.progression === "pending_review" || t.progression === "in_progress"),
+      );
+      if (linked.length === 0) return;
+      try {
+        const { data, error } = await (supabase.rpc as any)("emis_reporting_workspace");
+        if (error || !active) return;
+        const reports = ((data as any)?.operationalReports ?? []) as Array<{
+          id: string;
+          status: string;
+          feedback: string;
+        }>;
+        const byId = new Map(reports.map((r) => [r.id, r]));
+        for (const t of linked) {
+          const rep = byId.get(t.linked_report_id as string);
+          if (!rep) continue;
+          let nextProgression: ProgressionStage | null = null;
+          if (rep.status === "reviewed") nextProgression = "done";
+          else if (rep.status === "changes_requested") nextProgression = "in_progress";
+          if (nextProgression && nextProgression !== t.progression) {
+            // Update DB (done is allowed here because it's driven by the Lead's
+            // review decision, not a self-completion by the staff member).
+            await supabase
+              .from("emis_staff_tasks" as any)
+              .update({
+                progression: nextProgression,
+                completed_at: nextProgression === "done" ? new Date().toISOString() : null,
+                review_feedback: rep.feedback ?? null,
+                updated_at: new Date().toISOString(),
+              })
+              .eq("task_id", t.task_id);
+          } else if (rep.feedback && rep.feedback !== t.review_feedback) {
+            await supabase
+              .from("emis_staff_tasks" as any)
+              .update({ review_feedback: rep.feedback })
+              .eq("task_id", t.task_id);
+          }
+        }
+        if (active) void loadTasks();
+      } catch {
+        // reconcile is best-effort
+      }
+    })();
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tasks.length]);
 
   const handleOpenCreate = (progression: ProgressionStage = "todo") => {
     setEditingTask(null);
@@ -357,6 +423,7 @@ export function StaffMyTasksTab() {
                       onDragStart={handleDragStart}
                       onClick={() => handleOpenEdit(task)}
                       onDelete={handleDelete}
+                      onSubmitReport={(t) => setReportTask(t)}
                     />
                   ))
                 )}
@@ -374,6 +441,13 @@ export function StaffMyTasksTab() {
         onSave={handleSave}
         onDelete={(id) => handleDelete(id)}
         saving={saving}
+      />
+
+      <SubmitTaskReportModal
+        task={reportTask}
+        isOpen={!!reportTask}
+        onClose={() => setReportTask(null)}
+        onSubmitted={() => void loadTasks()}
       />
     </div>
   );

@@ -74,6 +74,8 @@ export function useStaffTasks() {
           created_at: row.created_at || new Date().toISOString(),
           reminder_state: row.reminder_state ?? null,
           attachments: Array.isArray(row.attachments) ? row.attachments : [],
+          linked_report_id: row.linked_report_id ?? null,
+          review_feedback: row.review_feedback ?? null,
         }));
         setTasks(mapped);
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(mapped));

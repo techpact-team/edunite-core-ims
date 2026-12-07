@@ -2713,10 +2713,12 @@ export type Database = {
           estimated_hours: number | null
           jira_issue_type: string | null
           jira_key: string | null
+          linked_report_id: string | null
           position: number
           priority: string
           progression: string
           reminder_state: NonNullable<Json>
+          review_feedback: string | null
           staff_id: string | null
           start_date: string | null
           tags: string[] | null
@@ -2738,10 +2740,12 @@ export type Database = {
           estimated_hours?: number | null
           jira_issue_type?: string | null
           jira_key?: string | null
+          linked_report_id?: string | null
           position?: number
           priority?: string
           progression?: string
           reminder_state?: NonNullable<Json>
+          review_feedback?: string | null
           staff_id?: string | null
           start_date?: string | null
           tags?: string[] | null
@@ -2762,10 +2766,12 @@ export type Database = {
           estimated_hours?: number | null
           jira_issue_type?: string | null
           jira_key?: string | null
+          linked_report_id?: string | null
           position?: number
           priority?: string
           progression?: string
           reminder_state?: NonNullable<Json>
+          review_feedback?: string | null
           staff_id?: string | null
           start_date?: string | null
           tags?: string[] | null
@@ -2781,6 +2787,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "emis_staff"
             referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_staff_tasks_linked_report_id_fkey"
+            columns: ["linked_report_id"]
+            isOneToOne: false
+            referencedRelation: "emis_operational_reports"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "emis_staff_tasks_staff_id_fkey"

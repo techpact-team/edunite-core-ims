@@ -8,7 +8,15 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useIMS } from "../../ims-context";
 import { displayNameFromEmail } from "../../display-name";
-import { CalendarClock, CheckSquare, FileText, Clock, TrendingUp, ArrowRight } from "lucide-react";
+import {
+  CalendarClock,
+  CheckSquare,
+  FileText,
+  Clock,
+  TrendingUp,
+  ArrowRight,
+  ClipboardList,
+} from "lucide-react";
 import type { StaffTab } from "./StaffDashboard";
 import { StatusPieChart } from "../ui/DataCharts";
 
@@ -17,6 +25,7 @@ interface OverviewData {
   recentAttendance: { date: string; status: string }[];
   reportsPending: number;
   sowDrafts: number;
+  hrFormsAwaiting: number;
   taskStatus: {
     notStarted: number;
     inProgress: number;
@@ -62,6 +71,7 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
     recentAttendance: [],
     reportsPending: 0,
     sowDrafts: 0,
+    hrFormsAwaiting: 0,
     taskStatus: { notStarted: 0, inProgress: 0, inReview: 0, done: 0 },
   });
   const [loading, setLoading] = useState(true);
@@ -133,7 +143,7 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
     let active = true;
     (async () => {
       try {
-        const [att, sow, opr, tasksRes, execActRes] = await Promise.all([
+        const [att, sow, opr, tasksRes, execActRes, hrWsRes] = await Promise.all([
           supabase
             .from("emis_attendance_records")
             .select("attendance_date, source_note")
@@ -159,6 +169,9 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
             .select("id", { count: "exact", head: true })
             .eq("assigned_to_staff_id", staffId)
             .in("status", ["pending", "in_progress"]),
+          // HR forms published to this staff member's department + their own
+          // responses, so we can count forms still awaiting a response.
+          (supabase.rpc as any)("emis_hr_workspace"),
         ]);
         if (!active) return;
         const staffTasks = (tasksRes?.data ?? []) as Array<{ progression?: string }>;
@@ -170,6 +183,14 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
         };
         const pendingCount =
           staffTasks.filter((t) => t.progression !== "done").length + (execActRes?.count ?? 0);
+
+        // HR forms awaiting response = forms in my dept without a submitted response.
+        const hrWs = hrWsRes?.data as any;
+        const hrForms: any[] = hrWs?.forms ?? [];
+        const hrResponses: any[] = hrWs?.responses ?? [];
+        const respondedFormIds = new Set(hrResponses.map((r) => r.form_id));
+        const hrFormsAwaiting = hrForms.filter((f) => !respondedFormIds.has(f.id)).length;
+
         setData({
           pendingTasks: pendingCount,
           recentAttendance: (att.data || []).map((r) => ({
@@ -178,6 +199,7 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
           })),
           reportsPending: opr.data?.length ?? 0,
           sowDrafts: sow.data?.length ?? 0,
+          hrFormsAwaiting,
           taskStatus,
         });
       } catch {
@@ -204,6 +226,13 @@ export function StaffOverview({ onNavigate }: { onNavigate: (t: StaffTab) => voi
       value: data.reportsPending,
       icon: FileText,
       color: "bg-brand-cyan text-white",
+      tab: "reports" as StaffTab,
+    },
+    {
+      label: "HR Forms Awaiting",
+      value: data.hrFormsAwaiting,
+      icon: ClipboardList,
+      color: "bg-indigo-500 text-white",
       tab: "reports" as StaffTab,
     },
     {

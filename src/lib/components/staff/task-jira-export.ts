@@ -40,6 +40,13 @@ export interface StaffTask {
     approaching_sent?: string | null;
     overdue_sent?: string | null;
   } | null;
+  /** When a completed-task report is submitted to a Team Lead, this holds the
+   *  emis_operational_reports.id the task is linked to. The Lead's review of
+   *  that report drives the task's status (accepted → Done, returned → In
+   *  Progress). */
+  linked_report_id?: string | null;
+  /** Review feedback returned by the Team Lead on the linked report. */
+  review_feedback?: string | null;
 }
 
 /** Approaching-due reminder fires this many days before the due date. */
