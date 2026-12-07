@@ -452,3 +452,35 @@ body {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+
+/* Fallback utilities for legacy brand color classes used in launcher tiles */
+@utility bg-brand {
+  background-color: #008a65;
+}
+@utility bg-brand-cyan {
+  background-color: #0284c7;
+}
+@utility bg-brand-green {
+  background-color: #10b981;
+}
+@utility bg-brand-gold {
+  background-color: #d97706;
+}
+@utility bg-brand-orange {
+  background-color: #ea580c;
+}
+@utility bg-brand-purple {
+  background-color: #7c3aed;
+}
+@utility bg-brand-magenta {
+  background-color: #c026d3;
+}
+@utility bg-brand-teal {
+  background-color: #0d9488;
+}
+@utility bg-brand-sky {
+  background-color: #0284c7;
+}
+@utility bg-brand-deepgreen {
+  background-color: #065f46;
+}

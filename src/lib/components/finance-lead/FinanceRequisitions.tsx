@@ -277,7 +277,8 @@ export function FinanceRequisitions({
                       )}
                     </td>
                     <td className="py-2.5 pr-3 text-foreground whitespace-nowrap">
-                      {r.currency ?? ""} {r.amount != null ? Number(r.amount).toLocaleString() : "—"}
+                      {r.currency ?? ""}{" "}
+                      {r.amount != null ? Number(r.amount).toLocaleString() : "—"}
                     </td>
                     <td className="py-2.5 pr-3 text-muted-foreground">
                       <div className="font-medium text-foreground">

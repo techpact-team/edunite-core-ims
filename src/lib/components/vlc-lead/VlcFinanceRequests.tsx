@@ -394,7 +394,8 @@ export function VlcFinanceRequests() {
                   </div>
                   <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground">
                     <span>
-                      {r.currency ?? ""} {r.amount != null ? Number(r.amount).toLocaleString() : "—"}
+                      {r.currency ?? ""}{" "}
+                      {r.amount != null ? Number(r.amount).toLocaleString() : "—"}
                     </span>
                     <span>{fmtDate(r.created_at)}</span>
                   </div>
@@ -425,7 +426,8 @@ export function VlcFinanceRequests() {
                   )}
                   {r.invoice_submitted_at && (
                     <p className="text-xs text-emerald-700 dark:text-emerald-400 mt-1">
-                      Invoice {r.invoice_reference ?? ""} submitted {fmtDate(r.invoice_submitted_at)}
+                      Invoice {r.invoice_reference ?? ""} submitted{" "}
+                      {fmtDate(r.invoice_submitted_at)}
                     </p>
                   )}
                   {r.status === "Returned for Correction" && (
@@ -454,7 +456,10 @@ export function VlcFinanceRequests() {
                 <h3 className="font-bold text-foreground">Revise &amp; Resubmit</h3>
                 <p className="text-xs text-muted-foreground font-mono">{revise.reference}</p>
               </div>
-              <button onClick={() => setRevise(null)} className="text-muted-foreground hover:text-foreground">
+              <button
+                onClick={() => setRevise(null)}
+                className="text-muted-foreground hover:text-foreground"
+              >
                 ✕
               </button>
             </div>
@@ -464,7 +469,9 @@ export function VlcFinanceRequests() {
                   <p className="text-[11px] font-semibold uppercase text-muted-foreground">
                     CFO correction request
                   </p>
-                  <p className="text-foreground mt-0.5 whitespace-pre-wrap">{revise.cfo_comments}</p>
+                  <p className="text-foreground mt-0.5 whitespace-pre-wrap">
+                    {revise.cfo_comments}
+                  </p>
                 </div>
               )}
               <Field label="Request Title" required>
@@ -524,7 +531,11 @@ export function VlcFinanceRequests() {
                 <SecondaryButton onClick={() => setRevise(null)} disabled={busy}>
                   Cancel
                 </SecondaryButton>
-                <PrimaryButton onClick={resubmit} disabled={busy} icon={<Send className="w-4 h-4" />}>
+                <PrimaryButton
+                  onClick={resubmit}
+                  disabled={busy}
+                  icon={<Send className="w-4 h-4" />}
+                >
                   {busy ? "Resubmitting…" : "Resubmit Requisition"}
                 </PrimaryButton>
               </div>
@@ -532,7 +543,6 @@ export function VlcFinanceRequests() {
           </div>
         </div>
       )}
-
     </div>
   );
 }
