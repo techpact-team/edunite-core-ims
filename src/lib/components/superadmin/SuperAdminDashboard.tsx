@@ -290,14 +290,22 @@ export function SuperAdminDashboard({
 
   const handleResend = useCallback(
     async (invitationId: string) => {
-      const staff = state.staffList.find((s) => s.staffId === invitationId);
-      if (!staff?.email) {
+      // The Invitations tab passes the invitation record id. In the derived
+      // invitations list that id equals the staffId, but resolve defensively
+      // from both the invitation record and the staff roster so a resend never
+      // silently fails when the staff email was only just attached.
+      const inv = invitations.find((i) => i.id === invitationId);
+      const staffId = inv?.staffId ?? invitationId;
+      const invEmail = inv?.email && inv.email !== "—" ? inv.email : undefined;
+      const staff = state.staffList.find((s) => s.staffId === staffId);
+      const email = invEmail ?? staff?.email;
+      if (!email) {
         toast.error("No email on file for this staff member.");
         return { success: false, error: "No email" };
       }
-      return handleSendInvitation(invitationId, staff.email);
+      return handleSendInvitation(staffId, email);
     },
-    [state.staffList, handleSendInvitation],
+    [invitations, state.staffList, handleSendInvitation],
   );
 
   if (state.loading) {
