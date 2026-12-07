@@ -144,6 +144,11 @@ export const provisionUser = createServerFn({ method: "POST" })
 
     let setupLink = redirectUrl;
     try {
+      // type "invite" is correct for a brand-new user. If the auth user already
+      // exists (e.g. a resend), Supabase rejects "invite" with "already
+      // registered" — fall back to a "recovery" link, which works for an
+      // existing user and lets them set their password. We must never fall
+      // back to a tokenless /auth URL or the recipient cannot set a password.
       const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
         type: "invite",
         email: data.email,
@@ -151,8 +156,19 @@ export const provisionUser = createServerFn({ method: "POST" })
       });
       if (!linkErr && linkData?.properties?.action_link) {
         setupLink = linkData.properties.action_link;
-      } else if (linkErr) {
-        console.warn("[Provision] invite link generation failed:", linkErr.message);
+      } else {
+        const { data: recData, error: recErr } = await supabaseAdmin.auth.admin.generateLink({
+          type: "recovery",
+          email: data.email,
+          options: { redirectTo: redirectUrl },
+        });
+        if (!recErr && recData?.properties?.action_link) {
+          setupLink = recData.properties.action_link;
+        } else if (linkErr) {
+          console.warn("[Provision] invite link generation failed:", linkErr.message);
+        } else if (recErr) {
+          console.warn("[Provision] recovery link generation failed:", recErr.message);
+        }
       }
     } catch (e) {
       console.warn("[Provision] invite link generation error:", e);

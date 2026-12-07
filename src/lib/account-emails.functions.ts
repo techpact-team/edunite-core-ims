@@ -31,8 +31,10 @@ export const sendInvitationEmailFn = createServerFn({ method: "POST" })
   .validator((data: unknown) => inviteSchema.parse(data))
   .handler(async ({ data }) => {
     // Generate a genuine invitation link via the Supabase Admin API.
-    // type "invite" is the correct credential for inviting an existing user
-    // to set their password — NOT "recovery" (which is for password resets).
+    // type "invite" is correct for a brand-new user. If the auth user already
+    // exists (e.g. a resend), Supabase rejects "invite" — fall back to a
+    // "recovery" link so the recipient can still set their password. We never
+    // fall back to a tokenless /auth URL.
     let setupLink = loginUrl();
     try {
       const { getSafeAdmin } = await import("@/lib/safe-admin.server");
@@ -45,8 +47,19 @@ export const sendInvitationEmailFn = createServerFn({ method: "POST" })
         });
         if (!linkErr && linkData?.properties?.action_link) {
           setupLink = linkData.properties.action_link;
-        } else if (linkErr) {
-          console.warn("[Invitation] invite link generation failed:", linkErr.message);
+        } else {
+          const { data: recData, error: recErr } = await admin.auth.admin.generateLink({
+            type: "recovery",
+            email: data.email,
+            options: { redirectTo: loginUrl() },
+          });
+          if (!recErr && recData?.properties?.action_link) {
+            setupLink = recData.properties.action_link;
+          } else if (linkErr) {
+            console.warn("[Invitation] invite link generation failed:", linkErr.message);
+          } else if (recErr) {
+            console.warn("[Invitation] recovery link generation failed:", recErr.message);
+          }
         }
       }
     } catch (e) {

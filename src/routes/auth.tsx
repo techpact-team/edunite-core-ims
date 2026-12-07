@@ -74,45 +74,78 @@ function AuthPage() {
     if (error) setError(null);
   }
 
-  // Detect a password-recovery or invitation token in the URL hash.
-  // Cloud appends #access_token=...&type=recovery (or type=invite) when the
-  // user clicks the link. Instead of redirecting to /app, we switch to the
-  // "reset" mode so the user can set a new password using the verified session.
+  // Detect a password-setup / invitation token in the URL. Cloud email links
+  // arrive in two shapes depending on the auth flow: PKCE links carry the code
+  // in the query string (?code=...&type=recovery), implicit links carry tokens
+  // in the hash (#access_token=...&type=invite). We inspect BOTH, surface
+  // expired/invalid links clearly, and listen for the PASSWORD_RECOVERY /
+  // SIGNED_IN auth events so the async PKCE code exchange reliably switches
+  // the page into password-setup mode even when the client has already cleaned
+  // the URL. Without this, a PKCE link lands the user on the sign-in form with
+  // no way to set their password.
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const hash = window.location.hash;
-    if (!hash) return;
 
-    const params = new URLSearchParams(hash.replace(/^#/, ""));
-    const tokenType = params.get("type");
-    const hasAccessToken = params.has("access_token") || params.has("refresh_token");
+    const hashParams = new URLSearchParams((window.location.hash || "").replace(/^#/, ""));
+    const searchParams = new URLSearchParams(window.location.search || "");
+    const get = (key: string) => searchParams.get(key) ?? hashParams.get(key);
 
-    if (!hasAccessToken) return;
+    const tokenType = get("type");
+    const hasCode = Boolean(get("code"));
+    const hasAccessToken = hashParams.has("access_token") || hashParams.has("refresh_token");
+    const errorCode = get("error_code") || get("error");
 
-    if (tokenType === "recovery" || tokenType === "invite") {
-      // The link established a session. Verify it's usable, then show the
-      // password-setup form. If the token is expired/invalid, show an error.
-      supabase.auth
-        .getSession()
-        .then(({ data, error: sessionErr }) => {
-          if (sessionErr || !data.session) {
-            setError(
-              "This link has expired or is no longer valid. Please request a new one below.",
-            );
-            setMode("forgot");
-            // Clean the stale hash so it doesn't loop.
-            if (typeof window !== "undefined") {
-              window.history.replaceState(null, "", window.location.pathname);
-            }
-            return;
-          }
-          setMode("reset");
-        })
-        .catch(() => {
-          setError("We couldn't verify this link. Please request a new one below.");
-          setMode("forgot");
-        });
+    const cleanUrl = () => {
+      if (typeof window !== "undefined") {
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+    };
+
+    // Supabase redirects with error params when a link is expired/invalid.
+    if (errorCode) {
+      const friendly =
+        errorCode === "otp_expired" || errorCode === "access_token_expired"
+          ? "This invitation link has expired. Please request a new one below."
+          : errorCode === "otp_disabled" || errorCode === "access_token_invalid"
+            ? "This link is no longer valid. Please request a new one below."
+            : "We couldn't verify this link. Please request a new one below.";
+      setError(friendly);
+      setMode("forgot");
+      cleanUrl();
+      return;
     }
+
+    const isSetupLink =
+      hasAccessToken ||
+      hasCode ||
+      tokenType === "recovery" ||
+      tokenType === "invite" ||
+      tokenType === "signup";
+
+    if (!isSetupLink) return;
+
+    // Switch to password-setup mode immediately so the form is visible while
+    // the client finishes exchanging the token into a session.
+    setMode("reset");
+
+    // Confirm an already-established session, and listen for the async PKCE
+    // exchange so we never get stuck if the URL was cleaned before this ran.
+    let settled = false;
+    const confirmSession = (session: unknown) => {
+      if (settled || !session) return;
+      settled = true;
+      setMode("reset");
+    };
+
+    supabase.auth.getSession().then(({ data }) => confirmSession(data?.session));
+
+    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") {
+        confirmSession(session);
+      }
+    });
+
+    return () => sub.subscription.unsubscribe();
   }, []);
 
   async function handleResetSubmit(e: React.FormEvent) {
@@ -364,6 +397,17 @@ function AuthPage() {
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setError(null);
+                  setMode("forgot");
+                }}
+                className="w-full text-center text-xs font-medium text-muted-foreground hover:text-primary transition-colors pt-1"
+              >
+                Link not working? Request a new one
               </button>
             </form>
           ) : (
