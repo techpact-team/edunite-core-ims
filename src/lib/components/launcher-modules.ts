@@ -21,6 +21,7 @@ import type { LauncherModule } from "./Navigation";
 import { EXEC_APPS } from "./exec-apps";
 import { HR_APPS } from "./hr-apps";
 import { VLC_APPS } from "./vlc-apps";
+import { FINANCE_APPS } from "./finance-apps";
 import { isHRAdmin, isComplianceAdmin, isFinanceRole, isSupervisorRole } from "../data/roles";
 import type { UserAccount, UserRole } from "../ims-types";
 
@@ -97,6 +98,12 @@ export const ALL_MODULES: LauncherModule[] = [
     label: "VLC Lead",
     icon: Users,
     tile: "bg-brand-cyan text-white",
+  },
+  {
+    id: "finance-lead",
+    label: "Finance Lead",
+    icon: Landmark,
+    tile: "bg-brand text-white",
   },
 ];
 
@@ -238,6 +245,9 @@ export function canAccessTab(
   if (tab === "vlc-lead" || tab.startsWith("vlc-")) {
     return isVlcLead || isOpsLead || isSuperAdmin;
   }
+  if (tab === "finance-lead" || tab.startsWith("finance-")) {
+    return isFinance || isSuperAdmin;
+  }
   if (tab === "meal-lead") {
     return isMealLead || isSuperAdmin;
   }
@@ -362,6 +372,10 @@ export function visibleModules(
     addModuleById("dashboard");
     addModuleById("emis-workflows");
   }
+  // Finance Lead (CFO) — the four Finance applications.
+  if (isFinanceUser(role, financeDesignation) && (r === "finance_admin" || r === "management_finance" || r === "finance_lead")) {
+    return [...FINANCE_APPS];
+  }
   // VLC Lead — the seven VLC applications.
   if (r === "vlc_lead" || r === "vlc_overview") {
     return [...VLC_APPS];
@@ -432,6 +446,7 @@ export function resolveLauncherModules(
   const isHRContext =
     activeTab === "hr-module" || activeTab === "hr-workspace" || activeTab.startsWith("hr-");
   const isVlcContext = activeTab === "vlc-lead" || activeTab.startsWith("vlc-");
+  const isFinanceContext = activeTab === "finance-lead" || activeTab.startsWith("finance-");
   const isExecRole = isExecutiveRole(role);
   const isSuperAdmin = isSuperAdminRole(role);
   const isVlcLead = (role as string) === "vlc_lead" || (role as string) === "vlc_overview";
@@ -442,6 +457,10 @@ export function resolveLauncherModules(
 
   if (isVlcContext && isVlcLead) {
     return VLC_APPS;
+  }
+
+  if (isFinanceContext && isFinanceUser(role, financeDesignation)) {
+    return FINANCE_APPS;
   }
 
   if (isExecRole) {

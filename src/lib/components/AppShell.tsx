@@ -7,6 +7,8 @@ import { HRLeadDashboard } from "./hr-lead/HRLeadDashboard";
 import { hrViewFromTab, hrTabFromView } from "./hr-apps";
 import { VlcLeadDashboard } from "./VlcLeadDashboard";
 import { vlcViewFromTab, vlcTabFromView } from "./vlc-apps";
+import { FinanceLeadDashboard } from "./FinanceLeadDashboard";
+import { financeViewFromTab, financeTabFromView } from "./finance-apps";
 import type { UserRole } from "../ims-types";
 import { MEALModule } from "./MEALModule";
 import { MEALLeadDashboard } from "./MEALLeadDashboard";
@@ -270,6 +272,7 @@ function ShellWithAuth() {
     effectiveTab === "staff-attendance" ||
     effectiveTab === "staff-sow";
   const isVlcTab = effectiveTab === "vlc-lead" || effectiveTab.startsWith("vlc-");
+  const isFinanceTab = effectiveTab === "finance-lead" || effectiveTab.startsWith("finance-");
 
   return (
     <>
@@ -368,6 +371,12 @@ function ShellWithAuth() {
                 onSectionChange={(v) => setActiveTab(vlcTabFromView(v))}
               />
             )}
+            {isFinanceTab && (
+              <FinanceLeadDashboard
+                activeSection={financeViewFromTab(effectiveTab)}
+                onSectionChange={(v) => setActiveTab(financeTabFromView(v))}
+              />
+            )}
             {isStaffTab && (
               <StaffDashboard activeSection={staffSection} onSectionChange={setStaffSection} />
             )}
@@ -424,6 +433,7 @@ function ShellWithAuth() {
               effectiveTab !== "self-service" &&
               effectiveTab !== "pa-dashboard" &&
               !isVlcTab &&
+              !isFinanceTab &&
               effectiveTab !== "policies" &&
               effectiveTab !== "meal-module" &&
               effectiveTab !== "meal-lead" &&
