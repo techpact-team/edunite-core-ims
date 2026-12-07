@@ -416,7 +416,6 @@ export function visibleModules(
     r === "lead_admin" ||
     r === "vlc_lead" ||
     r === "vlc_overview" ||
-    mealDesignation === "lead" ||
     r === "meal_lead"
   ) {
     addModuleById("departments");
