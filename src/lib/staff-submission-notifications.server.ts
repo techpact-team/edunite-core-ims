@@ -93,7 +93,12 @@ export async function notifyStaffSubmission(opts: {
   const staffInApp: Record<string, unknown> = {
     recipient_staff_id: opts.staffId,
     notification_type: `${opts.kind}_confirmation`,
-    message: `Your ${kindLabel.toLowerCase()} has been submitted. ${opts.summary}`.slice(0, 500),
+    message:
+      `Your ${kindLabel.toLowerCase()} has been submitted successfully. ${opts.summary}`.slice(
+        0,
+        500,
+      ),
+    record_type: opts.kind,
   };
   await opts.adminClient.from("emis_notifications").insert(staffInApp);
 
@@ -103,10 +108,12 @@ export async function notifyStaffSubmission(opts: {
       recipient_staff_id: r.staff_id,
       notification_type: `${opts.kind}_submission`,
       message:
-        `${staffName} submitted a ${kindLabel.toLowerCase()} for your review. ${opts.summary}`.slice(
+        `A ${kindLabel.toLowerCase()} has been submitted by ${staffName} for your review. ${opts.summary}`.slice(
           0,
           500,
         ),
+      record_type: opts.kind,
+      actor_staff_id: opts.staffId,
     };
     await opts.adminClient.from("emis_notifications").insert(inApp);
   }

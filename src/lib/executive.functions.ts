@@ -167,8 +167,11 @@ export const reviewExecutiveReport = createServerFn({ method: "POST" })
     const { error: notifErr } = await admin.from("emis_notifications").insert({
       recipient_staff_id: data.recipientStaffId,
       notification_type: "executive_report_reviewed",
-      message: `Your report "${report.title}" was reviewed by the Executive Director: ${outcomeLabel}.`,
+      message: `Your report "${report.title}" has been reviewed by the Executive Director (${outcomeLabel}). Open it to read the feedback.`,
       work_id: data.reportId,
+      record_id: data.reportId,
+      record_type: "executive_report",
+      actor_staff_id: staffCtx.staffId,
     });
     const inAppOk = !notifErr;
 
@@ -280,8 +283,11 @@ export const assignExecutiveTask = createServerFn({ method: "POST" })
     const { error: notifErr } = await admin.from("emis_notifications").insert({
       recipient_staff_id: data.assignedToStaffId,
       notification_type: "executive_task_assigned",
-      message: `New task assigned by the Executive Director: "${data.title}". Due ${data.dueDate}.`,
+      message: `You have been assigned a new task by the Executive Director: "${data.title}". It is due ${data.dueDate}. Open the task to review the details.`,
       work_id: inserted?.task_id ?? null,
+      record_id: inserted?.task_id ?? null,
+      record_type: "task",
+      actor_staff_id: staffCtx.staffId,
     });
 
     return { ok: true, taskId: inserted?.task_id, inAppOk: !notifErr };
@@ -301,8 +307,11 @@ export const requestProgressReport = createServerFn({ method: "POST" })
     const { error: notifErr } = await admin.from("emis_notifications").insert({
       recipient_staff_id: data.recipientStaffId,
       notification_type: "executive_progress_request",
-      message: `The Executive Director requested a progress report for an overdue task: ${data.message.slice(0, 200)}`,
+      message: `The Executive Director has requested a progress update for an overdue task assigned to you. Please update the task with your current progress.`,
       work_id: data.taskId,
+      record_id: data.taskId,
+      record_type: "task",
+      actor_staff_id: staffCtx.staffId,
     });
 
     // Best-effort email.

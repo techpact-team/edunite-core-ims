@@ -10,7 +10,8 @@ import { Bell, Boxes, LogOut, CheckCheck, X, Sun, Moon, UserRound, FileText } fr
 import { resolveLauncherModules, isRegularStaffRole, isExecutiveRole } from "./launcher-modules";
 import { STAFF_APPS } from "./staff-apps";
 import type { StaffTab } from "./staff/StaffDashboard";
-import { useRealtimeNotifications } from "../use-realtime-notifications";
+import { useRealtimeNotifications, type LiveNotification } from "../use-realtime-notifications";
+import { notificationNavTarget } from "../notification-routing";
 import { defaultTabForRole } from "./AuthSync";
 
 export interface NavItem {
@@ -173,6 +174,21 @@ export function IMSNavbar({
     setExpandedAdmin(null);
   };
 
+  // Deep-link a live (server-persisted) notification to the dashboard
+  // application that holds its associated record, and mark it read. Reading
+  // never deletes it — the row stays in history for auditing.
+  const handleLiveNotifClick = (n: LiveNotification) => {
+    liveNotifs.markRead(n.notification_id);
+    const target = notificationNavTarget(n);
+    if (target.staffSection && onNavigateStaffSection) {
+      setActiveTab("staff-dashboard");
+      onNavigateStaffSection(target.staffSection as StaffTab);
+    } else {
+      setActiveTab(target.tab);
+    }
+    setNotifOpen(false);
+  };
+
   const handleSignOut = async () => {
     await supabase.auth.signOut();
     toast.info("Signed out.");
@@ -313,9 +329,12 @@ export function IMSNavbar({
                       </div>
                       <div className="divide-y divide-border">
                         {liveNotifs.notifications.slice(0, 6).map((n) => (
-                          <div
+                          <button
                             key={n.notification_id}
-                            className={`px-4 py-2.5 flex gap-3 ${!n.read_at ? "bg-primary/5" : ""}`}
+                            onClick={() => handleLiveNotifClick(n)}
+                            className={`w-full text-left px-4 py-2.5 flex gap-3 hover:bg-muted/60 transition-colors ${
+                              !n.read_at ? "bg-primary/5" : ""
+                            }`}
                           >
                             {!n.read_at && (
                               <span className="mt-1.5 w-2 h-2 rounded-full bg-primary shrink-0" />
@@ -323,7 +342,7 @@ export function IMSNavbar({
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center justify-between gap-2">
                                 <span className="text-xs font-semibold text-foreground truncate">
-                                  {n.notification_type}
+                                  {n.notification_type.replace(/_/g, " ")}
                                 </span>
                                 <span className="text-[10px] text-muted-foreground shrink-0">
                                   {new Date(n.created_at).toLocaleDateString()}
@@ -333,7 +352,7 @@ export function IMSNavbar({
                                 {n.message}
                               </p>
                             </div>
-                          </div>
+                          </button>
                         ))}
                       </div>
                     </div>

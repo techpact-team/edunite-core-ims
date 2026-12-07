@@ -17,6 +17,9 @@ export interface LiveNotification {
   created_at: string;
   read_at: string | null;
   work_id: string | null;
+  record_id: string | null;
+  record_type: string | null;
+  actor_staff_id: string | null;
 }
 
 export function useRealtimeNotifications() {
@@ -27,7 +30,9 @@ export function useRealtimeNotifications() {
     try {
       const { data, error } = await supabase
         .from("emis_notifications")
-        .select("notification_id, notification_type, message, created_at, read_at, work_id")
+        .select(
+          "notification_id, notification_type, message, created_at, read_at, work_id, record_id, record_type, actor_staff_id",
+        )
         .order("created_at", { ascending: false })
         .limit(20);
       if (error) return;

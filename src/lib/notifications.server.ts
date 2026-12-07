@@ -49,6 +49,12 @@ export async function storeInAppNotification(opts: {
   type: string;
   message: string;
   workId?: string | null | undefined;
+  /** The record this notification concerns (for deep-linking + audit). */
+  recordId?: string | null | undefined;
+  /** The kind of record, e.g. "task", "leave", "finance_requisition". */
+  recordType?: string | null | undefined;
+  /** The staff id of the user who initiated the event, for the audit trail. */
+  actorStaffId?: string | null | undefined;
   adminClient: any;
 }): Promise<NonNullable<DeliveryResult["inApp"]>> {
   const insert: Record<string, unknown> = {
@@ -57,6 +63,9 @@ export async function storeInAppNotification(opts: {
     message: opts.message.slice(0, 500),
   };
   if (opts.workId) insert["work_id"] = opts.workId;
+  if (opts.recordId) insert["record_id"] = opts.recordId;
+  if (opts.recordType) insert["record_type"] = opts.recordType;
+  if (opts.actorStaffId) insert["actor_staff_id"] = opts.actorStaffId;
   const { error } = await opts.adminClient.from("emis_notifications").insert(insert);
   const result: NonNullable<DeliveryResult["inApp"]> = { success: !error };
   if (error?.message) result.error = error.message;
@@ -71,6 +80,9 @@ export async function notifyStaffMember(opts: {
   type: string;
   message: string;
   workId?: string | null | undefined;
+  recordId?: string | null | undefined;
+  recordType?: string | null | undefined;
+  actorStaffId?: string | null | undefined;
   includeEmail?: boolean;
   adminClient: any;
 }): Promise<DeliveryResult> {
@@ -79,6 +91,9 @@ export async function notifyStaffMember(opts: {
     type: opts.type,
     message: opts.message,
     workId: opts.workId,
+    recordId: opts.recordId,
+    recordType: opts.recordType,
+    actorStaffId: opts.actorStaffId,
     adminClient: opts.adminClient,
   });
   const email =

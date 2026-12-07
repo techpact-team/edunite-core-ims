@@ -32,6 +32,12 @@ export type ExecutiveViewId =
  */
 export const EXEC_APPS: LauncherModule[] = [
   {
+    id: "exec-overview",
+    label: "Overview",
+    icon: LayoutDashboard,
+    tile: "bg-[#008A65] text-white hover:bg-[#007555]",
+  },
+  {
     id: "exec-leads",
     label: "Department Leads",
     icon: Users,

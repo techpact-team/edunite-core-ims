@@ -1831,31 +1831,40 @@ export type Database = {
       }
       emis_notifications: {
         Row: {
+          actor_staff_id: string | null
           created_at: string
           message: string
           notification_id: string
           notification_type: string
           read_at: string | null
           recipient_staff_id: string | null
+          record_id: string | null
+          record_type: string | null
           work_id: string | null
         }
         ComputedFields: never
         Insert: {
+          actor_staff_id?: string | null
           created_at?: string
           message: string
           notification_id?: string
           notification_type: string
           read_at?: string | null
           recipient_staff_id?: string | null
+          record_id?: string | null
+          record_type?: string | null
           work_id?: string | null
         }
         Update: {
+          actor_staff_id?: string | null
           created_at?: string
           message?: string
           notification_id?: string
           notification_type?: string
           read_at?: string | null
           recipient_staff_id?: string | null
+          record_id?: string | null
+          record_type?: string | null
           work_id?: string | null
         }
         Relationships: [

@@ -72,13 +72,20 @@ export const forwardLeaveToExecutiveFn = createServerFn({ method: "POST" })
     await storeInAppNotification({
       staffId: data.approverStaffId,
       type: "hr_leave",
-      message: `A leave request (${leave.category}) awaits your approval.`,
+      message: `A new leave request (${leave.category}) has been forwarded to you for approval. Open it to review the details.`,
+      recordId: leave.leave_id,
+      recordType: "leave",
+      actorStaffId,
       adminClient: supabaseAdmin,
     });
     await storeInAppNotification({
       staffId: leave.staff_id as string,
       type: "hr_leave",
-      message: "Your leave request was reviewed by HR and forwarded to the Executive for approval.",
+      message:
+        "Your leave request has been reviewed by HR and forwarded to the Executive Director for approval.",
+      recordId: leave.leave_id,
+      recordType: "leave",
+      actorStaffId,
       adminClient: supabaseAdmin,
     });
 
@@ -132,8 +139,11 @@ export const submitMonthlyAttendanceFn = createServerFn({ method: "POST" })
     await storeInAppNotification({
       staffId: data.recipientStaffId,
       type: "executive_report",
-      message: `A consolidated monthly attendance report (${data.periodLabel}) awaits your review: ${rep.reference}`,
+      message: `A consolidated monthly attendance report (${data.periodLabel}) has been submitted and is awaiting your review.`,
       workId: rep.id,
+      recordId: rep.id,
+      recordType: "executive_report",
+      actorStaffId,
       adminClient: supabaseAdmin,
     });
 
@@ -184,8 +194,11 @@ export const hrGrievanceReplyFn = createServerFn({ method: "POST" })
       await storeInAppNotification({
         staffId: g.staff_id,
         type: "grievance_reply",
-        message: `HR replied to your grievance (${g.reference}).`,
+        message: `HR has replied to your grievance (${g.reference}). Open it to read the response.`,
         workId: g.grievance_id,
+        recordId: g.grievance_id,
+        recordType: "grievance",
+        actorStaffId: context.staff.staffId,
         adminClient: supabaseAdmin,
       });
     }
@@ -220,8 +233,11 @@ export const resolveGrievanceFn = createServerFn({ method: "POST" })
     await storeInAppNotification({
       staffId: g.staff_id,
       type: "grievance_status",
-      message: `Your grievance (${g.reference}) was marked ${data.status.replace(/_/g, " ")}.`,
+      message: `Your grievance (${g.reference}) has been marked as ${data.status.replace(/_/g, " ")}.`,
       workId: g.grievance_id,
+      recordId: g.grievance_id,
+      recordType: "grievance",
+      actorStaffId: context.staff.staffId,
       adminClient: supabaseAdmin,
     });
     return { ok: true };

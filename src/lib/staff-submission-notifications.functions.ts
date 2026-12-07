@@ -64,6 +64,7 @@ const financeNotifySchema = z.object({
   amountLabel: z.string().max(80).optional(),
   requesterStaffId: z.string().max(64).optional(),
   comments: z.string().max(300).optional(),
+  recordId: z.string().max(120).optional(),
 });
 
 export const notifyFinanceUpdateFn = createServerFn({ method: "POST" })
@@ -86,10 +87,10 @@ export const notifyFinanceUpdateFn = createServerFn({ method: "POST" })
 
       const recipients = new Map<string, string>();
       if (data.requesterStaffId && data.requesterStaffId !== actorStaffId) {
-        const note = data.comments ? ` (${data.comments.slice(0, 120)})` : "";
+        const note = data.comments ? ` Comments: ${data.comments.slice(0, 120)}.` : "";
         recipients.set(
           data.requesterStaffId,
-          `Financial voucher ${data.reference} ("${data.title}") updated: ${data.event}${note}.`,
+          `Your financial requisition ${data.reference} ("${data.title}") has been updated: ${data.event}.${note}`,
         );
       }
 
@@ -100,20 +101,28 @@ export const notifyFinanceUpdateFn = createServerFn({ method: "POST" })
       if (data.event === "submitted") {
         targetRoles.push("staff_finance");
         targetDashboards.push("finance_processing");
-        const amt = data.amountLabel ? ` (${data.amountLabel})` : "";
-        routeMsg = `New financial requisition ${data.reference}${amt} submitted for Finance review: "${data.title}".`;
+        const amt = data.amountLabel ? ` Amount: ${data.amountLabel}.` : "";
+        routeMsg = `A new financial requisition has been submitted for your review: ${data.reference} — "${data.title}".${amt}`;
       } else if (data.event === "Staff Recommended") {
         targetRoles.push("management_finance", "finance_admin");
         targetDashboards.push("finance_overview_review");
-        routeMsg = `Financial voucher ${data.reference} ("${data.title}") recommended by Staff Finance for management review.`;
+        routeMsg = `A reviewed financial requisition (${data.reference} — "${data.title}") has been recommended by Staff Finance and forwarded to you for a decision.`;
       } else if (data.event === "Admin Recommended" || data.event === "Management Recommended") {
         targetRoles.push("executive_director");
         targetDashboards.push("executive-dashboard");
-        routeMsg = `Financial voucher ${data.reference} ("${data.title}") awaiting Executive Lead approval.`;
+        routeMsg = `A reviewed financial requisition (${data.reference} — "${data.title}") has been forwarded to you for a decision.`;
       } else if (data.event === "ED Approved") {
         targetRoles.push("finance_admin", "staff_finance");
         targetDashboards.push("finance_processing", "finance_overview_review");
-        routeMsg = `Financial voucher ${data.reference} approved by Executive Lead for payment execution.`;
+        routeMsg = `Financial requisition ${data.reference} ("${data.title}") has been approved by the Executive Director for payment execution.`;
+      } else if (data.event === "Rejected") {
+        targetRoles.push("finance_admin", "staff_finance");
+        targetDashboards.push("finance_processing", "finance_overview_review");
+        routeMsg = `Financial requisition ${data.reference} ("${data.title}") has been rejected.`;
+      } else if (data.event === "Returned") {
+        targetRoles.push("finance_admin", "staff_finance");
+        targetDashboards.push("finance_processing", "finance_overview_review");
+        routeMsg = `Financial requisition ${data.reference} ("${data.title}") has been returned for correction. Please review the feedback and resubmit it.`;
       }
 
       if (targetRoles.length > 0 || targetDashboards.length > 0) {
@@ -172,6 +181,9 @@ export const notifyFinanceUpdateFn = createServerFn({ method: "POST" })
           staffId,
           type: "financial_request",
           message,
+          recordId: data.recordId ?? data.reference,
+          recordType: "finance_requisition",
+          actorStaffId,
           adminClient: supabaseAdmin,
         });
       }
@@ -193,6 +205,8 @@ const workflowNotifySchema = z.object({
     "report_submitted",
   ]),
   message: z.string().min(2).max(500),
+  recordId: z.string().max(120).optional(),
+  recordType: z.string().max(60).optional(),
 });
 
 /**
@@ -235,6 +249,9 @@ export const dispatchWorkflowNotificationFn = createServerFn({ method: "POST" })
           staffId,
           type: data.type,
           message: data.message,
+          recordId: data.recordId,
+          recordType: data.recordType,
+          actorStaffId: context.staff.staffId,
           adminClient: supabaseAdmin,
         });
       }
