@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireActiveStaffMiddleware, requireSuperAdminMiddleware } from "./server-guards";
 import { sendMail } from "./mail.server";
+import { toAppSetupLink } from "./invite-link";
 import {
   invitationEmail,
   passwordResetEmail,
@@ -46,7 +47,7 @@ export const sendInvitationEmailFn = createServerFn({ method: "POST" })
           options: { redirectTo: loginUrl() },
         });
         if (!linkErr && linkData?.properties?.action_link) {
-          setupLink = linkData.properties.action_link;
+          setupLink = toAppSetupLink(linkData.properties.action_link, loginUrl());
         } else {
           const { data: recData, error: recErr } = await admin.auth.admin.generateLink({
             type: "recovery",
@@ -54,7 +55,7 @@ export const sendInvitationEmailFn = createServerFn({ method: "POST" })
             options: { redirectTo: loginUrl() },
           });
           if (!recErr && recData?.properties?.action_link) {
-            setupLink = recData.properties.action_link;
+            setupLink = toAppSetupLink(recData.properties.action_link, loginUrl());
           } else if (linkErr) {
             console.warn("[Invitation] invite link generation failed:", linkErr.message);
           } else if (recErr) {
@@ -99,7 +100,7 @@ export const sendPasswordResetEmailFn = createServerFn({ method: "POST" })
           options: { redirectTo: resetUrl },
         });
         if (!linkErr && linkData?.properties?.action_link) {
-          resetUrl = linkData.properties.action_link;
+          resetUrl = toAppSetupLink(linkData.properties.action_link, loginUrl());
         } else if (linkErr) {
           console.warn("[AdminReset] recovery link generation failed:", linkErr.message);
         }

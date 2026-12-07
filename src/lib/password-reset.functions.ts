@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { toAppSetupLink } from "./invite-link";
 
 const resetRequestSchema = z.object({
   email: z.string().email(),
@@ -44,7 +45,7 @@ export const requestPasswordResetFn = createServerFn({ method: "POST" })
           console.warn("[PasswordReset] recovery link generation failed:", linkErr.message);
           sendError = linkErr.message;
         } else if (linkData?.properties?.action_link) {
-          resetUrl = linkData.properties.action_link;
+          resetUrl = toAppSetupLink(linkData.properties.action_link, redirectTo);
         }
       }
 

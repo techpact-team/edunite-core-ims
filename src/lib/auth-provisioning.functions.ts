@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { isCallerSuperAdmin, resolveCallerStaffContext } from "./server-guards";
+import { toAppSetupLink } from "./invite-link";
 
 /**
  * The app_role enum in the Cloud database mirrors the IMS UserRole union
@@ -155,7 +156,7 @@ export const provisionUser = createServerFn({ method: "POST" })
         options: { redirectTo: redirectUrl },
       });
       if (!linkErr && linkData?.properties?.action_link) {
-        setupLink = linkData.properties.action_link;
+        setupLink = toAppSetupLink(linkData.properties.action_link, redirectUrl);
       } else {
         const { data: recData, error: recErr } = await supabaseAdmin.auth.admin.generateLink({
           type: "recovery",
@@ -163,7 +164,7 @@ export const provisionUser = createServerFn({ method: "POST" })
           options: { redirectTo: redirectUrl },
         });
         if (!recErr && recData?.properties?.action_link) {
-          setupLink = recData.properties.action_link;
+          setupLink = toAppSetupLink(recData.properties.action_link, redirectUrl);
         } else if (linkErr) {
           console.warn("[Provision] invite link generation failed:", linkErr.message);
         } else if (recErr) {

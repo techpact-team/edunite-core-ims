@@ -69,6 +69,11 @@ function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // OTP token + type carried by OUR email link (?token=...&type=recovery|invite).
+  // Consumed only on the user's explicit "Set password" click via verifyOtp, so
+  // email-client link pre-fetching can't burn the single-use token.
+  const [otpToken, setOtpToken] = useState<string | null>(null);
+  const [otpType, setOtpType] = useState<string | null>(null);
 
   function clearError() {
     if (error) setError(null);
@@ -94,6 +99,7 @@ function AuthPage() {
     const hasCode = Boolean(get("code"));
     const hasAccessToken = hashParams.has("access_token") || hashParams.has("refresh_token");
     const errorCode = get("error_code") || get("error");
+    const otpToken = get("token");
 
     const cleanUrl = () => {
       if (typeof window !== "undefined") {
@@ -115,6 +121,26 @@ function AuthPage() {
       return;
     }
 
+    // PRIMARY PATH — our own invitation/recovery link carries the OTP token as
+    // ?token=...&type=recovery|invite. We do NOT consume it on page load: email
+    // clients pre-fetch link URLs, and consuming the single-use token on load
+    // would burn it before the user clicks. We store it and only call verifyOtp
+    // when the user submits the password form below. We leave the token in the
+    // URL so a refresh before submit re-detects it; it is consumed (and the URL
+    // cleaned) only on a successful submit below.
+    if (
+      otpToken &&
+      (tokenType === "recovery" || tokenType === "invite" || tokenType === "signup")
+    ) {
+      setOtpToken(otpToken);
+      setOtpType(tokenType);
+      setMode("reset");
+      return;
+    }
+
+    // FALLBACK — Supabase-redirected links (PKCE ?code=... or implicit
+    // #access_token=...). These already established a session via the provider,
+    // so we just confirm it and show the password form.
     const isSetupLink =
       hasAccessToken ||
       hasCode ||
@@ -163,6 +189,35 @@ function AuthPage() {
 
     setBusy(true);
     try {
+      // PRIMARY PATH: consume the OTP token from our own email link. This only
+      // runs on the user's explicit submit, so email-client pre-fetching can't
+      // burn the single-use token. verifyOtp establishes the verified session
+      // (PASSWORD_RECOVERY for recovery, SIGNED_IN for invite), then we set
+      // the password via updateUser.
+      if (otpToken && otpType) {
+        const { error: otpErr } = await supabase.auth.verifyOtp({
+          token_hash: otpToken,
+          type: otpType as "recovery" | "invite" | "signup",
+        });
+        if (otpErr) {
+          const msg = (otpErr.message || "").toLowerCase();
+          const friendly =
+            msg.includes("expired") ||
+            msg.includes("invalid") ||
+            msg.includes("already") ||
+            msg.includes("used")
+              ? "This link has expired or has already been used. Please request a new one below."
+              : otpErr.message;
+          setError(friendly);
+          setOtpToken(null);
+          setOtpType(null);
+          setMode("forgot");
+          return;
+        }
+        setOtpToken(null);
+        setOtpType(null);
+      }
+
       // Update the password for the identity established by the verified
       // recovery/invite session — not an email submitted by the browser.
       const { error: updateErr } = await supabase.auth.updateUser({ password });
