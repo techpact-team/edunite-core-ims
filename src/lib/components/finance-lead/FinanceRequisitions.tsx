@@ -22,16 +22,7 @@ import {
   StatusBadge,
   Field,
 } from "../ui-primitives";
-import {
-  Inbox,
-  Send,
-  AlertCircle,
-  RotateCcw,
-  Search,
-  X,
-  Eye,
-  ArrowRight,
-} from "lucide-react";
+import { Inbox, Send, AlertCircle, RotateCcw, Search, X, Eye, ArrowRight } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { dispatchWorkflowNotificationFn } from "@/lib/staff-submission-notifications.functions";
 import type { FinanceWorkspaceData, FinanceRequisition } from "./FinanceShared";
@@ -248,7 +239,11 @@ export function FinanceRequisitions({
           />
         </SectionCard>
       ) : (
-        <SectionCard title="CFO Requisition Inbox" icon={Inbox} description={`${filtered.length} requisition(s)`}>
+        <SectionCard
+          title="CFO Requisition Inbox"
+          icon={Inbox}
+          description={`${filtered.length} requisition(s)`}
+        >
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -264,7 +259,9 @@ export function FinanceRequisitions({
               <tbody>
                 {filtered.map((r) => (
                   <tr key={r.id} className="border-b border-border/60 hover:bg-muted/20">
-                    <td className="py-2.5 pr-3 font-mono text-xs font-bold text-primary">{r.reference}</td>
+                    <td className="py-2.5 pr-3 font-mono text-xs font-bold text-primary">
+                      {r.reference}
+                    </td>
                     <td className="py-2.5 pr-3">
                       <button
                         onClick={() => setOpenReq(r)}
@@ -273,11 +270,15 @@ export function FinanceRequisitions({
                         {r.title}
                       </button>
                       {r.responsible_officer && (
-                        <div className="text-xs text-muted-foreground">Officer: {r.responsible_officer}</div>
+                        <div className="text-xs text-muted-foreground">
+                          Officer: {r.responsible_officer}
+                        </div>
                       )}
                     </td>
                     <td className="py-2.5 pr-3 text-muted-foreground">
-                      <div className="font-medium text-foreground">{r.originating_department_name}</div>
+                      <div className="font-medium text-foreground">
+                        {r.originating_department_name}
+                      </div>
                       {r.created_by_name && <div className="text-xs">{r.created_by_name}</div>}
                     </td>
                     <td className="py-2.5 pr-3 text-muted-foreground">{fmtDate(r.created_at)}</td>
@@ -343,9 +344,7 @@ function RequisitionDetail({
 }) {
   const comments = Array.isArray(req.comments) ? req.comments : [];
   const canForward =
-    req.status === "Submitted" ||
-    req.status === "Resubmitted" ||
-    req.status === "Under CFO Review";
+    req.status === "Submitted" || req.status === "Resubmitted" || req.status === "Under CFO Review";
   const alreadyForwarded = req.status === "Forwarded to Executive Director";
 
   return (
@@ -376,19 +375,25 @@ function RequisitionDetail({
 
           {req.description && (
             <div className="space-y-1">
-              <p className="text-[11px] font-semibold uppercase text-muted-foreground">Purpose / Description</p>
+              <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+                Purpose / Description
+              </p>
               <p className="text-sm text-foreground whitespace-pre-wrap">{req.description}</p>
             </div>
           )}
 
           {(req.supporting_docs?.length ?? 0) > 0 && (
             <div className="space-y-1">
-              <p className="text-[11px] font-semibold uppercase text-muted-foreground">Supporting Attachments</p>
+              <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+                Supporting Attachments
+              </p>
               <ul className="text-sm space-y-1">
                 {(req.supporting_docs ?? []).map((d: any, i: number) => (
                   <li key={i} className="flex items-center gap-2 text-foreground">
                     <span className="text-primary">📎</span>
-                    <span className="truncate">{d.name ?? d.storagePath ?? `attachment ${i + 1}`}</span>
+                    <span className="truncate">
+                      {d.name ?? d.storagePath ?? `attachment ${i + 1}`}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -397,7 +402,9 @@ function RequisitionDetail({
 
           {comments.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-[11px] font-semibold uppercase text-muted-foreground">Activity / Comments</p>
+              <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+                Activity / Comments
+              </p>
               <ol className="space-y-1.5 text-sm">
                 {comments.map((c: any, i: number) => (
                   <li key={i} className="rounded-lg border border-border/60 p-2.5">
@@ -415,7 +422,10 @@ function RequisitionDetail({
             </div>
           )}
 
-          <Field label="CFO Review Comment" hint="Visible to the requesting Lead and (on forward) the Executive Director.">
+          <Field
+            label="CFO Review Comment"
+            hint="Visible to the requesting Lead and (on forward) the Executive Director."
+          >
             <textarea
               className={`${inputCls} min-h-[80px] resize-none`}
               value={comment}
@@ -448,9 +458,12 @@ function RequisitionDetail({
             )}
             {alreadyForwarded && (
               <div className="text-xs text-muted-foreground flex items-center gap-1.5 py-2">
-                <ArrowRight className="w-4 h-4 text-primary" /> Forwarded to the Executive Director — track the
-                decision under{" "}
-                <button onClick={() => onNavigate("exec-submissions")} className="text-primary hover:underline font-semibold">
+                <ArrowRight className="w-4 h-4 text-primary" /> Forwarded to the Executive Director
+                — track the decision under{" "}
+                <button
+                  onClick={() => onNavigate("exec-submissions")}
+                  className="text-primary hover:underline font-semibold"
+                >
                   Executive Submissions
                 </button>
                 .

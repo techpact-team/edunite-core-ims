@@ -198,7 +198,9 @@ export async function loadFinanceWorkspace(): Promise<FinanceWorkspaceData> {
     created_at: r.created_at,
     completed_at: r.completed_at ?? null,
     created_by_staff_id: r.created_by_staff_id ?? null,
-    created_by_name: r.created_by_staff_id ? staffById.get(r.created_by_staff_id)?.full_name ?? null : null,
+    created_by_name: r.created_by_staff_id
+      ? (staffById.get(r.created_by_staff_id)?.full_name ?? null)
+      : null,
     supporting_docs: r.supporting_docs ?? null,
     comments: r.comments ?? null,
     cfo_comments: r.cfo_comments ?? null,
@@ -223,7 +225,11 @@ export async function loadFinanceWorkspace(): Promise<FinanceWorkspaceData> {
   );
 
   const tasks: FinanceTask[] = ((tasksRes.data ?? []) as any[])
-    .filter((t) => (t.department_code ?? "").toUpperCase() === FINANCE_DEPT || (t.department_code ?? "").toUpperCase().includes("FINANCE"))
+    .filter(
+      (t) =>
+        (t.department_code ?? "").toUpperCase() === FINANCE_DEPT ||
+        (t.department_code ?? "").toUpperCase().includes("FINANCE"),
+    )
     .map((t) => ({
       task_id: t.task_id,
       title: t.title,
@@ -236,7 +242,7 @@ export async function loadFinanceWorkspace(): Promise<FinanceWorkspaceData> {
       staff_id: t.staff_id ?? null,
       assigned_to_staff_id: t.assigned_to_staff_id ?? null,
       assigned_to_name: t.assigned_to_staff_id
-        ? staffById.get(t.assigned_to_staff_id)?.full_name ?? null
+        ? (staffById.get(t.assigned_to_staff_id)?.full_name ?? null)
         : null,
       created_at: t.created_at,
       updated_at: t.updated_at ?? null,

@@ -71,13 +71,18 @@ export function FinanceManagerTasks({
   }, [data.tasks, search]);
 
   const byStage = useMemo(() => {
-    const m: Record<string, FinanceTask[]> = { todo: [], in_progress: [], pending_review: [], done: [] };
+    const m: Record<string, FinanceTask[]> = {
+      todo: [],
+      in_progress: [],
+      pending_review: [],
+      done: [],
+    };
     for (const t of filtered) m[t.progression]?.push(t);
     return m;
   }, [filtered]);
 
   const moveTask = useCallback(
-    async (task: FinanceTask, target: typeof STAGES[number], feedback?: string) => {
+    async (task: FinanceTask, target: (typeof STAGES)[number], feedback?: string) => {
       setErr(null);
       setMsg(null);
       setBusy(true);
@@ -189,25 +194,37 @@ export function FinanceManagerTasks({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-            {STAGES.map((stage) => (
-              <div key={stage} className="rounded-xl border border-border bg-muted/20 flex flex-col min-h-[200px] border-t-4 border-t-primary/40">
-                <div className="flex items-center justify-between px-3 py-2.5 border-b border-border">
-                  <span className="text-sm font-bold text-foreground">{STAGE_LABELS[stage]}</span>
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-                    {byStage[stage].length}
-                  </span>
+            {STAGES.map((stage) => {
+              const stageTasks = byStage[stage] ?? [];
+              return (
+                <div
+                  key={stage}
+                  className="rounded-xl border border-border bg-muted/20 flex flex-col min-h-[200px] border-t-4 border-t-primary/40"
+                >
+                  <div className="flex items-center justify-between px-3 py-2.5 border-b border-border">
+                    <span className="text-sm font-bold text-foreground">{STAGE_LABELS[stage]}</span>
+                    <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                      {stageTasks.length}
+                    </span>
+                  </div>
+                  <div className="p-2.5 space-y-2 flex-1">
+                    {stageTasks.length === 0 ? (
+                      <p className="text-xs text-muted-foreground text-center py-6">No tasks</p>
+                    ) : (
+                      stageTasks.map((t) => (
+                        <TaskMiniCard
+                          key={t.task_id}
+                          task={t}
+                          onOpen={() => setOpenTask(t)}
+                          onMove={(tgt, fb) => moveTask(t, tgt, fb)}
+                          busy={busy}
+                        />
+                      ))
+                    )}
+                  </div>
                 </div>
-                <div className="p-2.5 space-y-2 flex-1">
-                  {byStage[stage].length === 0 ? (
-                    <p className="text-xs text-muted-foreground text-center py-6">No tasks</p>
-                  ) : (
-                    byStage[stage].map((t) => (
-                      <TaskMiniCard key={t.task_id} task={t} onOpen={() => setOpenTask(t)} onMove={(tgt, fb) => moveTask(t, tgt, fb)} busy={busy} />
-                    ))
-                  )}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </>
       )}
@@ -224,7 +241,12 @@ export function FinanceManagerTasks({
       )}
 
       {openTask && (
-        <TaskDetail task={openTask} onClose={() => setOpenTask(null)} onMove={(tgt, fb) => moveTask(openTask, tgt, fb)} busy={busy} />
+        <TaskDetail
+          task={openTask}
+          onClose={() => setOpenTask(null)}
+          onMove={(tgt, fb) => moveTask(openTask, tgt, fb)}
+          busy={busy}
+        />
       )}
     </div>
   );
@@ -238,7 +260,7 @@ function TaskMiniCard({
 }: {
   task: FinanceTask;
   onOpen: () => void;
-  onMove: (target: typeof STAGES[number], feedback?: string) => void;
+  onMove: (target: (typeof STAGES)[number], feedback?: string) => void;
   busy: boolean;
 }) {
   const [showReturn, setShowReturn] = useState(false);
@@ -248,7 +270,9 @@ function TaskMiniCard({
       <button onClick={onOpen} className="block w-full text-left">
         <p className="text-sm font-semibold text-foreground line-clamp-2">{task.title}</p>
       </button>
-      <p className="text-[11px] text-muted-foreground mt-1 truncate">{task.assigned_to_name ?? "Unassigned"}</p>
+      <p className="text-[11px] text-muted-foreground mt-1 truncate">
+        {task.assigned_to_name ?? "Unassigned"}
+      </p>
       {task.due_date && (
         <p className="text-[10px] text-muted-foreground mt-0.5">Due {fmtDate(task.due_date)}</p>
       )}
@@ -292,7 +316,10 @@ function TaskMiniCard({
                 >
                   <Send className="w-3 h-3" /> Send
                 </button>
-                <button onClick={() => setShowReturn(false)} className="text-[11px] px-2 py-1 rounded border border-border text-muted-foreground">
+                <button
+                  onClick={() => setShowReturn(false)}
+                  className="text-[11px] px-2 py-1 rounded border border-border text-muted-foreground"
+                >
                   <X className="w-3 h-3" />
                 </button>
               </div>
@@ -330,7 +357,7 @@ function AssignTaskModal({
     }
     setBusy(true);
     try {
-      const { data: self } = await resolveSelf();
+      const self = await resolveSelf();
       const { error } = await (supabase as any).from("emis_staff_tasks").insert({
         title: title.trim(),
         description: description.trim(),
@@ -377,13 +404,27 @@ function AssignTaskModal({
         </div>
         <div className="p-5 space-y-3">
           <Field label="Task Title" required>
-            <input className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Prepare Q4 reconciliation" />
+            <input
+              className={inputCls}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="e.g. Prepare Q4 reconciliation"
+            />
           </Field>
           <Field label="Description">
-            <textarea className={`${inputCls} min-h-[70px] resize-none`} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="What the Finance Manager should do" />
+            <textarea
+              className={`${inputCls} min-h-[70px] resize-none`}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="What the Finance Manager should do"
+            />
           </Field>
           <Field label="Assigned Finance Manager" required>
-            <select className={inputCls} value={assignedTo} onChange={(e) => setAssignedTo(e.target.value)}>
+            <select
+              className={inputCls}
+              value={assignedTo}
+              onChange={(e) => setAssignedTo(e.target.value)}
+            >
               {managers.map((m) => (
                 <option key={m.staff_id} value={m.staff_id}>
                   {m.full_name} — {m.position}
@@ -393,7 +434,11 @@ function AssignTaskModal({
           </Field>
           <div className="grid grid-cols-3 gap-3">
             <Field label="Priority">
-              <select className={inputCls} value={priority} onChange={(e) => setPriority(e.target.value)}>
+              <select
+                className={inputCls}
+                value={priority}
+                onChange={(e) => setPriority(e.target.value)}
+              >
                 <option>Low</option>
                 <option>Normal</option>
                 <option>High</option>
@@ -401,10 +446,20 @@ function AssignTaskModal({
               </select>
             </Field>
             <Field label="Start Date">
-              <input type="date" className={inputCls} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+              <input
+                type="date"
+                className={inputCls}
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
             </Field>
             <Field label="Due Date">
-              <input type="date" className={inputCls} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+              <input
+                type="date"
+                className={inputCls}
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+              />
             </Field>
           </div>
           {err && (
@@ -413,7 +468,9 @@ function AssignTaskModal({
             </div>
           )}
           <div className="flex gap-2 justify-end pt-2 border-t border-border">
-            <SecondaryButton onClick={onClose} disabled={busy}>Cancel</SecondaryButton>
+            <SecondaryButton onClick={onClose} disabled={busy}>
+              Cancel
+            </SecondaryButton>
             <PrimaryButton onClick={assign} disabled={busy} icon={<Plus className="w-4 h-4" />}>
               {busy ? "Assigning…" : "Assign Task"}
             </PrimaryButton>
@@ -426,7 +483,8 @@ function AssignTaskModal({
 
 async function resolveSelf() {
   const { data: authData } = await supabase.auth.getUser();
-  const uid = authData.user?.id;
+  const uid = authData.user?.id ?? null;
+  if (!uid) return { staffId: null, auth_user_id: null };
   const { data: binding } = await supabase
     .from("emis_staff_auth_bindings")
     .select("staff_id")
@@ -434,8 +492,7 @@ async function resolveSelf() {
     .eq("is_active", true)
     .maybeSingle();
   const staffId = (binding?.staff_id as string) ?? null;
-  if (!staffId) return { staffId: null, auth_user_id: uid ?? null };
-  return { staffId, auth_user_id: uid ?? null };
+  return { staffId, auth_user_id: uid };
 }
 
 function TaskDetail({
@@ -446,7 +503,7 @@ function TaskDetail({
 }: {
   task: FinanceTask;
   onClose: () => void;
-  onMove: (target: typeof STAGES[number], feedback?: string) => void;
+  onMove: (target: (typeof STAGES)[number], feedback?: string) => void;
   busy: boolean;
 }) {
   const [feedback, setFeedback] = useState("");
@@ -465,13 +522,34 @@ function TaskDetail({
         </div>
         <div className="p-5 space-y-4">
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <div><p className="text-[11px] font-semibold uppercase text-muted-foreground">Assigned To</p><p className="text-foreground mt-0.5">{task.assigned_to_name ?? "—"}</p></div>
-            <div><p className="text-[11px] font-semibold uppercase text-muted-foreground">Priority</p><p className="text-foreground mt-0.5">{task.priority}</p></div>
-            <div><p className="text-[11px] font-semibold uppercase text-muted-foreground">Start</p><p className="text-foreground mt-0.5">{fmtDate(task.start_date)}</p></div>
-            <div><p className="text-[11px] font-semibold uppercase text-muted-foreground">Due</p><p className="text-foreground mt-0.5">{fmtDate(task.due_date)}</p></div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+                Assigned To
+              </p>
+              <p className="text-foreground mt-0.5">{task.assigned_to_name ?? "—"}</p>
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase text-muted-foreground">Priority</p>
+              <p className="text-foreground mt-0.5">{task.priority}</p>
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase text-muted-foreground">Start</p>
+              <p className="text-foreground mt-0.5">{fmtDate(task.start_date)}</p>
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase text-muted-foreground">Due</p>
+              <p className="text-foreground mt-0.5">{fmtDate(task.due_date)}</p>
+            </div>
           </div>
           {task.description && (
-            <div><p className="text-[11px] font-semibold uppercase text-muted-foreground">Description</p><p className="text-sm text-foreground mt-0.5 whitespace-pre-wrap">{task.description}</p></div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+                Description
+              </p>
+              <p className="text-sm text-foreground mt-0.5 whitespace-pre-wrap">
+                {task.description}
+              </p>
+            </div>
           )}
           {comments.length > 0 && (
             <div className="space-y-1.5">
@@ -491,20 +569,35 @@ function TaskDetail({
           )}
           {task.review_feedback && (
             <div className="rounded-lg bg-muted/40 p-3 text-sm">
-              <p className="text-[11px] font-semibold uppercase text-muted-foreground">Review Feedback</p>
+              <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+                Review Feedback
+              </p>
               <p className="text-foreground mt-0.5 whitespace-pre-wrap">{task.review_feedback}</p>
             </div>
           )}
           {task.progression === "pending_review" && (
             <div className="space-y-2 border-t border-border pt-3">
               <Field label="Return comment (required to return)">
-                <textarea className={`${inputCls} min-h-[60px] resize-none`} value={feedback} onChange={(e) => setFeedback(e.target.value)} placeholder="What needs correcting?" />
+                <textarea
+                  className={`${inputCls} min-h-[60px] resize-none`}
+                  value={feedback}
+                  onChange={(e) => setFeedback(e.target.value)}
+                  placeholder="What needs correcting?"
+                />
               </Field>
               <div className="flex gap-2 justify-end">
-                <SecondaryButton onClick={() => onMove("in_progress", feedback)} disabled={busy || !feedback.trim()} icon={<RotateCcw className="w-4 h-4" />}>
+                <SecondaryButton
+                  onClick={() => onMove("in_progress", feedback)}
+                  disabled={busy || !feedback.trim()}
+                  icon={<RotateCcw className="w-4 h-4" />}
+                >
                   Return for Correction
                 </SecondaryButton>
-                <PrimaryButton onClick={() => onMove("done")} disabled={busy} icon={<CheckCircle2 className="w-4 h-4" />}>
+                <PrimaryButton
+                  onClick={() => onMove("done")}
+                  disabled={busy}
+                  icon={<CheckCircle2 className="w-4 h-4" />}
+                >
                   Mark Done
                 </PrimaryButton>
               </div>

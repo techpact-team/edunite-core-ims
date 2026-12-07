@@ -7,13 +7,17 @@
  * decision and feedback return to the CFO here.
  */
 import { useState, useMemo } from "react";
+import { SectionCard, SecondaryButton, EmptyState, StatusBadge } from "../ui-primitives";
 import {
-  SectionCard,
-  SecondaryButton,
-  EmptyState,
-  StatusBadge,
-} from "../ui-primitives";
-import { Send, RefreshCw, X, ArrowRight, CheckCircle2, XCircle, RotateCcw, Receipt } from "lucide-react";
+  Send,
+  RefreshCw,
+  X,
+  ArrowRight,
+  CheckCircle2,
+  XCircle,
+  RotateCcw,
+  Receipt,
+} from "lucide-react";
 import type { FinanceWorkspaceData, FinanceRequisition } from "./FinanceShared";
 import type { FinanceViewId } from "../finance-apps";
 import { fmtDate, fmtDateTime } from "./FinanceShared";
@@ -44,9 +48,7 @@ export function FinanceExecutiveSubmissions({
     [data.requisitions],
   );
 
-  const awaitingDecision = forwarded.filter(
-    (r) => r.status === "Forwarded to Executive Director",
-  );
+  const awaitingDecision = forwarded.filter((r) => r.status === "Forwarded to Executive Director");
   const decided = forwarded.filter((r) => r.ed_decision);
 
   return (
@@ -67,15 +69,21 @@ export function FinanceExecutiveSubmissions({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="bg-card border border-border rounded-lg p-4">
-          <p className="text-[13px] font-medium text-muted-foreground uppercase">Awaiting ED Decision</p>
+          <p className="text-[13px] font-medium text-muted-foreground uppercase">
+            Awaiting ED Decision
+          </p>
           <p className="text-2xl font-bold text-amber-600 mt-1">{awaitingDecision.length}</p>
         </div>
         <div className="bg-card border border-border rounded-lg p-4">
-          <p className="text-[13px] font-medium text-muted-foreground uppercase">ED Decisions Received</p>
+          <p className="text-[13px] font-medium text-muted-foreground uppercase">
+            ED Decisions Received
+          </p>
           <p className="text-2xl font-bold text-emerald-600 mt-1">{decided.length}</p>
         </div>
         <div className="bg-card border border-border rounded-lg p-4">
-          <p className="text-[13px] font-medium text-muted-foreground uppercase">Invoice Requests</p>
+          <p className="text-[13px] font-medium text-muted-foreground uppercase">
+            Invoice Requests
+          </p>
           <p className="text-2xl font-bold text-primary mt-1">
             {forwarded.filter((r) => r.status === "Invoice Requested").length}
           </p>
@@ -90,7 +98,11 @@ export function FinanceExecutiveSubmissions({
           />
         </SectionCard>
       ) : (
-        <SectionCard title="Forwarded Requisitions" icon={Send} description={`${forwarded.length} requisition(s)`}>
+        <SectionCard
+          title="Forwarded Requisitions"
+          icon={Send}
+          description={`${forwarded.length} requisition(s)`}
+        >
           <div className="space-y-2.5">
             {forwarded.map((r) => (
               <button
@@ -108,12 +120,14 @@ export function FinanceExecutiveSubmissions({
                 <div className="flex items-center gap-3 mt-1.5 text-xs text-muted-foreground flex-wrap">
                   <span>From: {r.originating_department_name}</span>
                   <span>Forwarded: {fmtDate(r.forwarded_to_ed_at)}</span>
-                  {r.ed_decision && <span className="text-foreground font-semibold">ED: {r.ed_decision}</span>}
+                  {r.ed_decision && (
+                    <span className="text-foreground font-semibold">ED: {r.ed_decision}</span>
+                  )}
                 </div>
                 {r.status === "Invoice Requested" && (
                   <div className="mt-2 pt-2 border-t border-border/60 text-xs text-primary font-semibold flex items-center gap-1.5">
-                    <Receipt className="w-3.5 h-3.5" /> Invoice requested by the ED — submit it under{" "}
-                    <span className="underline">Invoices</span>.
+                    <Receipt className="w-3.5 h-3.5" /> Invoice requested by the ED — submit it
+                    under <span className="underline">Invoices</span>.
                   </div>
                 )}
               </button>
@@ -123,11 +137,7 @@ export function FinanceExecutiveSubmissions({
       )}
 
       {openReq && (
-        <ExecDetail
-          req={openReq}
-          onClose={() => setOpenReq(null)}
-          onNavigate={onNavigate}
-        />
+        <ExecDetail req={openReq} onClose={() => setOpenReq(null)} onNavigate={onNavigate} />
       )}
     </div>
   );
@@ -166,24 +176,56 @@ function ExecDetail({
         </div>
         <div className="p-5 space-y-4">
           <div className="grid grid-cols-2 gap-3 text-sm">
-            <div><p className="text-[11px] font-semibold uppercase text-muted-foreground">From Department</p><p className="text-foreground mt-0.5">{req.originating_department_name}</p></div>
-            <div><p className="text-[11px] font-semibold uppercase text-muted-foreground">Submitted By</p><p className="text-foreground mt-0.5">{req.created_by_name ?? "—"}</p></div>
-            <div><p className="text-[11px] font-semibold uppercase text-muted-foreground">Forwarded</p><p className="text-foreground mt-0.5">{fmtDateTime(req.forwarded_to_ed_at)}</p></div>
-            <div><p className="text-[11px] font-semibold uppercase text-muted-foreground">ED Decision</p><p className={`mt-0.5 font-semibold ${decisionTone}`}>{req.ed_decision ?? "Pending"}</p></div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+                From Department
+              </p>
+              <p className="text-foreground mt-0.5">{req.originating_department_name}</p>
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+                Submitted By
+              </p>
+              <p className="text-foreground mt-0.5">{req.created_by_name ?? "—"}</p>
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase text-muted-foreground">Forwarded</p>
+              <p className="text-foreground mt-0.5">{fmtDateTime(req.forwarded_to_ed_at)}</p>
+            </div>
+            <div>
+              <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+                ED Decision
+              </p>
+              <p className={`mt-0.5 font-semibold ${decisionTone}`}>
+                {req.ed_decision ?? "Pending"}
+              </p>
+            </div>
           </div>
 
           {req.cfo_comments && (
             <div className="rounded-lg bg-muted/40 p-3">
-              <p className="text-[11px] font-semibold uppercase text-muted-foreground">CFO Review Comments</p>
-              <p className="text-sm text-foreground mt-0.5 whitespace-pre-wrap">{req.cfo_comments}</p>
+              <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+                CFO Review Comments
+              </p>
+              <p className="text-sm text-foreground mt-0.5 whitespace-pre-wrap">
+                {req.cfo_comments}
+              </p>
             </div>
           )}
 
           {req.ed_feedback && (
             <div className="rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20 p-3">
-              <p className="text-[11px] font-semibold uppercase text-emerald-700 dark:text-emerald-400">Executive Director Feedback</p>
-              <p className="text-sm text-foreground mt-0.5 whitespace-pre-wrap">{req.ed_feedback}</p>
-              {req.ed_decision_at && <p className="text-[11px] text-muted-foreground mt-1">{fmtDateTime(req.ed_decision_at)}</p>}
+              <p className="text-[11px] font-semibold uppercase text-emerald-700 dark:text-emerald-400">
+                Executive Director Feedback
+              </p>
+              <p className="text-sm text-foreground mt-0.5 whitespace-pre-wrap">
+                {req.ed_feedback}
+              </p>
+              {req.ed_decision_at && (
+                <p className="text-[11px] text-muted-foreground mt-1">
+                  {fmtDateTime(req.ed_decision_at)}
+                </p>
+              )}
             </div>
           )}
 

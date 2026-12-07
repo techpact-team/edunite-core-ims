@@ -102,15 +102,32 @@ export function FinanceLeadDashboard({
     <div className="space-y-5">
       {view === "overview" && <FinanceOverview data={data} onNavigate={nav} />}
       {view === "requisitions" && (
-        <FinanceRequisitions data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
+        <FinanceRequisitions
+          data={data}
+          onNavigate={nav}
+          onRefresh={refresh}
+          refreshing={refreshing}
+        />
       )}
       {view === "manager-tasks" && (
-        <FinanceManagerTasks data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
+        <FinanceManagerTasks
+          data={data}
+          onNavigate={nav}
+          onRefresh={refresh}
+          refreshing={refreshing}
+        />
       )}
       {view === "exec-submissions" && (
-        <FinanceExecutiveSubmissions data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
+        <FinanceExecutiveSubmissions
+          data={data}
+          onNavigate={nav}
+          onRefresh={refresh}
+          refreshing={refreshing}
+        />
       )}
-      {view === "invoices" && <FinanceInvoices data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />}
+      {view === "invoices" && (
+        <FinanceInvoices data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
+      )}
     </div>
   );
 }

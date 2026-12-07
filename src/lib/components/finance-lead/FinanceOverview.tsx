@@ -23,14 +23,21 @@ export function FinanceOverview({
   const { requisitions, tasks } = data;
 
   const awaitingReview = requisitions.filter(
-    (r) => r.status === "Submitted" || r.status === "Resubmitted" || r.status === "Under CFO Review",
+    (r) =>
+      r.status === "Submitted" || r.status === "Resubmitted" || r.status === "Under CFO Review",
   );
   const forwardedToEd = requisitions.filter(
-    (r) => r.status === "Forwarded to Executive Director" || r.status === "Approved by Executive Director",
+    (r) =>
+      r.status === "Forwarded to Executive Director" ||
+      r.status === "Approved by Executive Director",
   );
-  const edDecided = requisitions.filter((r) => r.ed_decision && r.ed_decision !== "Invoice Requested");
+  const edDecided = requisitions.filter(
+    (r) => r.ed_decision && r.ed_decision !== "Invoice Requested",
+  );
   const invoicesPending = requisitions.filter(
-    (r) => r.status === "Invoice Requested" || (r.status === "Approved by Executive Director" && !r.invoice_submitted_at),
+    (r) =>
+      r.status === "Invoice Requested" ||
+      (r.status === "Approved by Executive Director" && !r.invoice_submitted_at),
   );
   const tasksPendingReview = tasks.filter((t) => t.progression === "pending_review");
 
@@ -49,23 +56,50 @@ export function FinanceOverview({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <button onClick={() => onNavigate("requisitions")} className="text-left">
-          <StatCard label="Requisitions Awaiting Review" value={awaitingReview.length} hint="From Departmental Leads" icon={Inbox} tone="review" />
+          <StatCard
+            label="Requisitions Awaiting Review"
+            value={awaitingReview.length}
+            hint="From Departmental Leads"
+            icon={Inbox}
+            tone="review"
+          />
         </button>
         <button onClick={() => onNavigate("manager-tasks")} className="text-left">
-          <StatCard label="Tasks Pending Review" value={tasksPendingReview.length} hint="Finance Manager submissions" icon={ListTodo} tone="pending" />
+          <StatCard
+            label="Tasks Pending Review"
+            value={tasksPendingReview.length}
+            hint="Finance Manager submissions"
+            icon={ListTodo}
+            tone="pending"
+          />
         </button>
         <button onClick={() => onNavigate("exec-submissions")} className="text-left">
-          <StatCard label="Forwarded to Executive" value={forwardedToEd.length} hint={`${edDecided.length} decided`} icon={Send} tone="info" />
+          <StatCard
+            label="Forwarded to Executive"
+            value={forwardedToEd.length}
+            hint={`${edDecided.length} decided`}
+            icon={Send}
+            tone="info"
+          />
         </button>
         <button onClick={() => onNavigate("invoices")} className="text-left">
-          <StatCard label="Invoices Awaiting Submission" value={invoicesPending.length} hint="ED invoice requests" icon={Receipt} tone="warning" />
+          <StatCard
+            label="Invoices Awaiting Submission"
+            value={invoicesPending.length}
+            hint="ED invoice requests"
+            icon={Receipt}
+            tone="warning"
+          />
         </button>
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4">
         <SectionCard title="Recent Requisitions" icon={Inbox}>
           {requisitions.length === 0 ? (
-            <EmptyState message="No requisitions yet" hint="Requisitions from Departmental Leads appear here." />
+            <EmptyState
+              message="No requisitions yet"
+              hint="Requisitions from Departmental Leads appear here."
+            />
           ) : (
             <div className="space-y-2.5">
               {requisitions.slice(0, 5).map((r) => (
@@ -77,7 +111,10 @@ export function FinanceOverview({
 
         <SectionCard title="Finance Manager Tasks — Pending Review" icon={ListTodo}>
           {tasksPendingReview.length === 0 ? (
-            <EmptyState message="No tasks pending review" hint="Finance Manager submissions awaiting your review appear here." />
+            <EmptyState
+              message="No tasks pending review"
+              hint="Finance Manager submissions awaiting your review appear here."
+            />
           ) : (
             <div className="space-y-2.5">
               {tasksPendingReview.slice(0, 5).map((t) => (

@@ -157,7 +157,6 @@ export const SUPER_ADMIN_APPS: LauncherModule[] = [
   },
 ];
 
-
 export function isSuperAdminRole(role: UserRole): boolean {
   const r = role as string;
   return (
@@ -373,7 +372,10 @@ export function visibleModules(
     addModuleById("emis-workflows");
   }
   // Finance Lead (CFO) — the four Finance applications.
-  if (isFinanceUser(role, financeDesignation) && (r === "finance_admin" || r === "management_finance" || r === "finance_lead")) {
+  if (
+    isFinanceUser(role, financeDesignation) &&
+    (r === "finance_admin" || r === "management_finance" || r === "finance_lead")
+  ) {
     return [...FINANCE_APPS];
   }
   // VLC Lead — the seven VLC applications.

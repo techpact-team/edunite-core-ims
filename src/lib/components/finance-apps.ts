@@ -1,11 +1,4 @@
-import {
-  LayoutDashboard,
-  Inbox,
-  ListTodo,
-  Send,
-  Receipt,
-  Landmark,
-} from "lucide-react";
+import { LayoutDashboard, Inbox, ListTodo, Send, Receipt, Landmark } from "lucide-react";
 import type { LauncherModule } from "./Navigation";
 
 /**
@@ -19,11 +12,7 @@ import type { LauncherModule } from "./Navigation";
  * The Overview is the landing view shown above the launcher, not a tile.
  */
 export type FinanceViewId =
-  | "overview"
-  | "requisitions"
-  | "manager-tasks"
-  | "exec-submissions"
-  | "invoices";
+  "overview" | "requisitions" | "manager-tasks" | "exec-submissions" | "invoices";
 
 export const FINANCE_APPS: LauncherModule[] = [
   {
