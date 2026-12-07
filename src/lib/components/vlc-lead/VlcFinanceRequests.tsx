@@ -45,6 +45,7 @@ interface FinanceRow {
   ed_feedback: string | null;
   invoice_reference: string | null;
   invoice_submitted_at: string | null;
+  comments: any[] | null;
   created_at: string;
 }
 
@@ -122,7 +123,7 @@ export function VlcFinanceRequests() {
       const { data, error } = await (supabase as any)
         .from("emis_cross_dept_requests")
         .select(
-          "id, reference, title, amount, currency, description, status, cfo_comments, ed_decision, ed_feedback, invoice_reference, invoice_submitted_at, created_at",
+          "id, reference, title, amount, currency, description, status, cfo_comments, ed_decision, ed_feedback, invoice_reference, invoice_submitted_at, comments, created_at",
         )
         .eq("created_by_staff_id", staffId)
         .eq("receiving_department_code", FINANCE_DEPT)

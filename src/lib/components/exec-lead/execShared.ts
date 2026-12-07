@@ -11,6 +11,7 @@ export type Section =
   | "reviewed-reports"
   | "tasks"
   | "overdue-tasks"
+  | "finance-requisitions"
   | "report-detail";
 
 export interface DeptRow {

@@ -114,10 +114,10 @@ export function FinanceInvoices({
         .eq("id", openReq.id);
       if (error) throw error;
 
-      // Notify the ED
+      // Notify the ED (Executive Department code is 'ED', not 'EXEC')
       void dispatch({
         data: {
-          departmentCode: "EXEC",
+          departmentCode: "ED",
           type: "cross_dept_update",
           message: `Invoice ${invoiceNumber.trim()} submitted by the CFO for requisition ${openReq.reference} ("${openReq.title.slice(0, 100)}").`,
         },

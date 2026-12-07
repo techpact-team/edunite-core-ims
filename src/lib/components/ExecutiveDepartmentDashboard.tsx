@@ -27,6 +27,7 @@ import { LeadReportsList, PendingReviews, ReviewedReports } from "./exec-lead/Le
 import { ReportDetail } from "./exec-lead/ReportDetail";
 import { TaskAssignment } from "./exec-lead/TaskAssignment";
 import { OverdueTasks } from "./exec-lead/OverdueTasks";
+import { ExecutiveFinanceRequisitions } from "./exec-lead/ExecutiveFinanceRequisitions";
 
 export interface ExecutiveDepartmentDashboardProps {
   activeSection?: Section;
@@ -60,11 +61,12 @@ export function ExecutiveDepartmentDashboard({
   const [departments, setDepartments] = useState<DeptRow[]>([]);
   const [staff, setStaff] = useState<StaffRow[]>([]);
   const [tasks, setTasks] = useState<TaskRow[]>([]);
+  const [financePendingCount, setFinancePendingCount] = useState(0);
 
   const loadData = useCallback(async () => {
     try {
       setError(null);
-      const [repRes, deptRes, stfRes, taskRes] = await Promise.all([
+      const [repRes, deptRes, stfRes, taskRes, finRes] = await Promise.all([
         (supabase as any)
           .from("emis_executive_reports")
           .select(
@@ -85,11 +87,19 @@ export function ExecutiveDepartmentDashboard({
           .from("emis_staff_tasks")
           .select("*")
           .order("due_date", { ascending: true }),
+        // Financial requisitions forwarded to the ED for a decision (RLS scopes
+        // this to rows where forwarded_to_ed_at IS NOT NULL for ED-dept staff).
+        (supabase as any)
+          .from("emis_cross_dept_requests")
+          .select("id, status", { count: "exact", head: true })
+          .not("forwarded_to_ed_at", "is", null)
+          .eq("status", "Forwarded to Executive Director"),
       ]);
       if (repRes.error) throw repRes.error;
       if (deptRes.error) throw deptRes.error;
       if (stfRes.error) throw stfRes.error;
       if (taskRes.error) throw taskRes.error;
+      setFinancePendingCount(finRes.count ?? 0);
 
       const mapped: ExecReport[] = (repRes.data ?? []).map((r: any) => ({
         id: r.id,
@@ -212,6 +222,7 @@ export function ExecutiveDepartmentDashboard({
           reviewedCount={reviewedReports.length}
           openTaskCount={openTasks.length}
           overdueCount={overdueTasks.length}
+          financePendingCount={financePendingCount}
           onNavigate={setSection}
         />
       )}
@@ -237,6 +248,7 @@ export function ExecutiveDepartmentDashboard({
         <TaskAssignment tasks={tasks} leadStaff={leadStaff} onAssigned={refresh} />
       )}
       {section === "overdue-tasks" && <OverdueTasks tasks={overdueTasks} staff={staff} />}
+      {section === "finance-requisitions" && <ExecutiveFinanceRequisitions />}
       {section === "report-detail" && (
         <ReportDetail
           reportId={reportId}

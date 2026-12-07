@@ -1,7 +1,14 @@
 /**
  * Executive Overview — five clickable statistics.
  */
-import { Building2, ClipboardCheck, CheckCircle2, ListTodo, AlertTriangle } from "lucide-react";
+import {
+  Building2,
+  ClipboardCheck,
+  CheckCircle2,
+  ListTodo,
+  AlertTriangle,
+  Wallet,
+} from "lucide-react";
 import type { Section } from "./execShared";
 
 export function Overview({
@@ -10,6 +17,7 @@ export function Overview({
   reviewedCount,
   openTaskCount,
   overdueCount,
+  financePendingCount = 0,
   onNavigate,
 }: {
   deptCount: number;
@@ -17,6 +25,7 @@ export function Overview({
   reviewedCount: number;
   openTaskCount: number;
   overdueCount: number;
+  financePendingCount?: number;
   onNavigate: (s: Section) => void;
 }) {
   const cards = [
@@ -65,9 +74,18 @@ export function Overview({
       target: "overdue-tasks" as Section,
       hint: "Overdue tasks with no report",
     },
+    {
+      label: "Finance Reviews",
+      value: financePendingCount,
+      icon: Wallet,
+      tone: "text-[#7C3AED]",
+      ring: "hover:border-[#7C3AED]",
+      target: "finance-requisitions" as Section,
+      hint: "Requisitions forwarded for your decision",
+    },
   ];
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
       {cards.map((c) => (
         <button
           key={c.label}
