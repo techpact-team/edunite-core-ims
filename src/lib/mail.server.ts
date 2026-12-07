@@ -323,35 +323,27 @@ export async function sendMail(opts: {
     process.env["SMTP_PASSWORD"],
   );
 
-  // Resend is a purpose-built transactional API with strong, prompt
-  // deliverability — prefer it for time-sensitive invitations and
-  // notifications so recipients see them quickly. Hostinger Mail API and
-  // Hostinger SMTP remain as automatic fallbacks so mail still goes out if
-  // Resend is unavailable or its sending domain is not yet verified.
-  if (hasResend) {
-    const resendResult = await sendViaResend(opts);
-    if (resendResult.success) return resendResult;
-    console.warn(
-      `[sendMail] Resend delivery failed (${resendResult.error}); falling back to Hostinger.`,
-    );
-    if (hasHostingerApi) {
-      const hostinger = await sendViaHostingerApi(opts);
-      if (hostinger.success) return hostinger;
-    }
-    if (hasSmtp) return sendViaSmtp(opts);
-    return resendResult;
-  }
-
+  // 1. Hostinger Mail API (HTTP) — primary production transport.
+  // Configured with HOSTINGER_MAIL_API_TOKEN + HOSTINGER_MAILBOX_ID for
+  // edunite2serve.org. Returns HTTP 204 promptly without TCP connections.
   if (hasHostingerApi) {
     const primary = await sendViaHostingerApi(opts);
     if (primary.success) return primary;
     console.warn(
       `[sendMail] Hostinger Mail API attempt failed (${primary.error}); trying fallback transport.`,
     );
-    if (hasSmtp) return sendViaSmtp(opts);
-    return primary;
   }
 
+  // 2. Resend HTTP API — secondary/fallback transport.
+  if (hasResend) {
+    const resendResult = await sendViaResend(opts);
+    if (resendResult.success) return resendResult;
+    console.warn(
+      `[sendMail] Resend delivery failed (${resendResult.error}); falling back to SMTP.`,
+    );
+  }
+
+  // 3. Hostinger SMTP — final fallback.
   if (hasSmtp) return sendViaSmtp(opts);
 
   return {

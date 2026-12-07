@@ -100,6 +100,10 @@ function AuthPage() {
     const hasAccessToken = hashParams.has("access_token") || hashParams.has("refresh_token");
     const errorCode = get("error_code") || get("error");
     const otpToken = get("token");
+    const emailHint = get("email");
+    if (emailHint && !email) {
+      setEmail(emailHint);
+    }
 
     const cleanUrl = () => {
       if (typeof window !== "undefined") {
