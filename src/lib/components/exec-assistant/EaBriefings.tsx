@@ -31,18 +31,16 @@ import type { TaskAttachment } from "../staff/use-task-attachments";
 
 function attachmentMeta(atts: TaskAttachment[]) {
   return (atts ?? []).map((a) => ({
-    id: a.id, name: a.name, mimeType: a.mimeType, size: a.size,
-    storagePath: a.storagePath, uploadedAt: a.uploadedAt,
+    id: a.id,
+    name: a.name,
+    mimeType: a.mimeType,
+    size: a.size,
+    storagePath: a.storagePath,
+    uploadedAt: a.uploadedAt,
   }));
 }
 
-export function EaBriefings({
-  data,
-  onRefresh,
-}: {
-  data: EaWorkspaceData;
-  onRefresh: () => void;
-}) {
+export function EaBriefings({ data, onRefresh }: { data: EaWorkspaceData; onRefresh: () => void }) {
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState("");
   const [period, setPeriod] = useState("");
@@ -56,12 +54,27 @@ export function EaBriefings({
 
   const canSubmit = Boolean(data.edRecipient);
   const sources = [
-    ...data.incomingReports.map((r) => ({ id: r.id, label: `${r.title} (${r.reference})`, group: "Incoming Reports" })),
-    ...data.meetingMinutes.map((m) => ({ id: m.id, label: `${m.title} (${m.reference})`, group: "Meeting Minutes" })),
+    ...data.incomingReports.map((r) => ({
+      id: r.id,
+      label: `${r.title} (${r.reference})`,
+      group: "Incoming Reports",
+    })),
+    ...data.meetingMinutes.map((m) => ({
+      id: m.id,
+      label: `${m.title} (${m.reference})`,
+      group: "Meeting Minutes",
+    })),
   ];
 
   const reset = () => {
-    setTitle(""); setPeriod(""); setSummary(""); setNotes(""); setSourceIds([]); setAttachments([]); setErr(""); setShowForm(false);
+    setTitle("");
+    setPeriod("");
+    setSummary("");
+    setNotes("");
+    setSourceIds([]);
+    setAttachments([]);
+    setErr("");
+    setShowForm(false);
   };
 
   const submit = async () => {
@@ -101,7 +114,11 @@ export function EaBriefings({
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <PageHeader title="Executive Briefings" description="Prepare and submit consolidated information to the Executive Director." icon={Send} />
+        <PageHeader
+          title="Executive Briefings"
+          description="Prepare and submit consolidated information to the Executive Director."
+          icon={Send}
+        />
         {!showForm && (
           <PrimaryButton onClick={() => setShowForm(true)} disabled={!canSubmit}>
             <Plus className="w-4 h-4" /> Prepare Briefing
@@ -116,8 +133,16 @@ export function EaBriefings({
         </div>
       )}
 
-      {msg && <div className="rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-200 px-4 py-2.5 text-sm">{msg}</div>}
-      {err && <div className="rounded-lg border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200 px-4 py-2.5 text-sm">{err}</div>}
+      {msg && (
+        <div className="rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 text-emerald-800 dark:text-emerald-200 px-4 py-2.5 text-sm">
+          {msg}
+        </div>
+      )}
+      {err && (
+        <div className="rounded-lg border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/30 text-rose-800 dark:text-rose-200 px-4 py-2.5 text-sm">
+          {err}
+        </div>
+      )}
 
       {showForm && (
         <SectionCard title="Prepare Briefing" icon={Send}>
@@ -125,24 +150,54 @@ export function EaBriefings({
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <label className={labelCls}>Reporting Period *</label>
-                <input className={inputCls} value={period} onChange={(e) => setPeriod(e.target.value)} placeholder="e.g. December 2026" />
+                <input
+                  className={inputCls}
+                  value={period}
+                  onChange={(e) => setPeriod(e.target.value)}
+                  placeholder="e.g. December 2026"
+                />
               </div>
               <div className="space-y-1">
                 <label className={labelCls}>Recipient</label>
-                <input className={inputCls} value={data.edRecipient ? `${data.edRecipient.full_name} — ${data.edRecipient.position}` : "Not configured"} disabled />
+                <input
+                  className={inputCls}
+                  value={
+                    data.edRecipient
+                      ? `${data.edRecipient.full_name} — ${data.edRecipient.position}`
+                      : "Not configured"
+                  }
+                  disabled
+                />
               </div>
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Briefing Title *</label>
-              <input className={inputCls} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Consolidated Departmental Briefing — December 2026" />
+              <input
+                className={inputCls}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Consolidated Departmental Briefing — December 2026"
+              />
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Summary *</label>
-              <textarea rows={4} className={`${inputCls} resize-none`} value={summary} onChange={(e) => setSummary(e.target.value)} placeholder="Consolidated summary of collected departmental information…" />
+              <textarea
+                rows={4}
+                className={`${inputCls} resize-none`}
+                value={summary}
+                onChange={(e) => setSummary(e.target.value)}
+                placeholder="Consolidated summary of collected departmental information…"
+              />
             </div>
             <div className="space-y-1">
               <label className={labelCls}>Supporting Notes</label>
-              <textarea rows={3} className={`${inputCls} resize-none`} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Key findings, priorities, or follow-ups…" />
+              <textarea
+                rows={3}
+                className={`${inputCls} resize-none`}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Key findings, priorities, or follow-ups…"
+              />
             </div>
 
             {sources.length > 0 && (
@@ -151,7 +206,12 @@ export function EaBriefings({
                 <div className="max-h-44 overflow-y-auto space-y-1.5 rounded-lg border border-border p-2.5">
                   {sources.map((s) => (
                     <label key={s.id} className="flex items-center gap-2 text-sm text-foreground">
-                      <input type="checkbox" checked={sourceIds.includes(s.id)} onChange={() => toggleSource(s.id)} className="accent-primary" />
+                      <input
+                        type="checkbox"
+                        checked={sourceIds.includes(s.id)}
+                        onChange={() => toggleSource(s.id)}
+                        className="accent-primary"
+                      />
                       <span className="truncate">{s.label}</span>
                     </label>
                   ))}
@@ -160,34 +220,56 @@ export function EaBriefings({
             )}
 
             <div className="rounded-lg border border-input bg-background p-3 space-y-1.5">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><Paperclip className="w-3.5 h-3.5" /> Supporting Documents</div>
-              <TaskDocumentUploader attachments={attachments} onAttachmentsChange={setAttachments} folder="ea-briefing" compact />
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                <Paperclip className="w-3.5 h-3.5" /> Supporting Documents
+              </div>
+              <TaskDocumentUploader
+                attachments={attachments}
+                onAttachmentsChange={setAttachments}
+                folder="ea-briefing"
+                compact
+              />
             </div>
 
             <div className="flex gap-2 justify-end flex-wrap pt-2 border-t border-border">
-              <SecondaryButton onClick={reset} disabled={busy}>Cancel</SecondaryButton>
-              <PrimaryButton onClick={submit} disabled={busy || !canSubmit}><Send className="w-4 h-4" /> Submit to Executive Director</PrimaryButton>
+              <SecondaryButton onClick={reset} disabled={busy}>
+                Cancel
+              </SecondaryButton>
+              <PrimaryButton onClick={submit} disabled={busy || !canSubmit}>
+                <Send className="w-4 h-4" /> Submit to Executive Director
+              </PrimaryButton>
             </div>
           </div>
         </SectionCard>
       )}
 
-      <SectionCard title="Submitted Briefings" description={`${data.briefings.length} briefing(s) submitted to the Executive Director`}>
+      <SectionCard
+        title="Submitted Briefings"
+        description={`${data.briefings.length} briefing(s) submitted to the Executive Director`}
+      >
         {data.briefings.length === 0 ? (
           <EmptyState message="No briefings submitted yet" hint="Prepare a briefing above." />
         ) : (
           <div className="space-y-2.5">
             {data.briefings.map((r: ExecutiveReport) => (
-              <div key={r.id} className="border border-border rounded-xl bg-card px-4 py-3 space-y-1.5">
+              <div
+                key={r.id}
+                className="border border-border rounded-xl bg-card px-4 py-3 space-y-1.5"
+              >
                 <div className="flex items-center gap-2 flex-wrap">
                   <FileText className="w-4 h-4 text-muted-foreground shrink-0" />
                   <span className="text-sm font-semibold truncate">{r.title}</span>
                   <StatusPill status={r.status} />
                 </div>
-                <p className="text-xs text-muted-foreground">{r.reference} · {r.recipient_name ?? "Executive Director"} · {fmtDate(r.created_at)}</p>
+                <p className="text-xs text-muted-foreground">
+                  {r.reference} · {r.recipient_name ?? "Executive Director"} ·{" "}
+                  {fmtDate(r.created_at)}
+                </p>
                 {r.feedback && (
                   <div className="rounded-lg border border-border bg-muted/40 p-2.5 mt-1">
-                    <p className="text-[11px] font-semibold uppercase text-muted-foreground mb-0.5">Executive feedback</p>
+                    <p className="text-[11px] font-semibold uppercase text-muted-foreground mb-0.5">
+                      Executive feedback
+                    </p>
                     <p className="text-sm whitespace-pre-wrap text-foreground">{r.feedback}</p>
                   </div>
                 )}

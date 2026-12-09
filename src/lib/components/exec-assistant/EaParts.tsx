@@ -2,10 +2,7 @@
  * Executive Assistant Dashboard — small shared presentational parts.
  */
 import { Paperclip, Download, FileText } from "lucide-react";
-import {
-  STATUS_COLORS,
-  statusLabel,
-} from "../../types/reporting-framework";
+import { STATUS_COLORS, statusLabel } from "../../types/reporting-framework";
 import { type EaAttachment, openAttachment, parseAttachments } from "./EaShared";
 
 export function StatusPill({ status }: { status: string }) {
@@ -20,13 +17,7 @@ export function StatusPill({ status }: { status: string }) {
   );
 }
 
-export function DetailRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: React.ReactNode;
-}) {
+export function DetailRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-[140px_1fr] gap-1 sm:gap-3 py-1.5 border-b border-border/60 last:border-0">
       <span className="text-[12px] font-semibold uppercase tracking-wide text-muted-foreground">

@@ -10,7 +10,15 @@
  *   exr.create         → forward/consolidate to the ED (new briefing, source linked)
  */
 import { useState } from "react";
-import { Inbox, ArrowLeft, Send, RotateCcw, CheckCircle2, MessageSquare, FileText } from "lucide-react";
+import {
+  Inbox,
+  ArrowLeft,
+  Send,
+  RotateCcw,
+  CheckCircle2,
+  MessageSquare,
+  FileText,
+} from "lucide-react";
 import {
   PageHeader,
   SectionCard,
@@ -81,8 +89,14 @@ export function EaIncomingReports({
         <SectionCard title={report.title} icon={FileText}>
           <div className="space-y-1">
             <DetailRow label="Reference" value={report.reference} />
-            <DetailRow label="Submitted by" value={`${report.author_name ?? "—"}${report.author_position ? ` · ${report.author_position}` : ""}`} />
-            <DetailRow label="Department" value={report.author_dept_name ?? report.department_code} />
+            <DetailRow
+              label="Submitted by"
+              value={`${report.author_name ?? "—"}${report.author_position ? ` · ${report.author_position}` : ""}`}
+            />
+            <DetailRow
+              label="Department"
+              value={report.author_dept_name ?? report.department_code}
+            />
             <DetailRow label="Reporting period" value={report.period_label} />
             <DetailRow label="Submitted" value={fmtDate(report.created_at)} />
             <DetailRow label="Status" value={<StatusPill status={report.status} />} />
@@ -144,12 +158,16 @@ export function EaIncomingReports({
               placeholder={actionPlaceholder(action)}
             />
             <div className="flex gap-2 justify-end pt-3">
-              <SecondaryButton onClick={reset} disabled={busy}>Cancel</SecondaryButton>
+              <SecondaryButton onClick={reset} disabled={busy}>
+                Cancel
+              </SecondaryButton>
               <PrimaryButton
-                onClick={() =>
-                  run(() => doAction(action, report, text, data, setMsg))
+                onClick={() => run(() => doAction(action, report, text, data, setMsg))}
+                disabled={
+                  busy ||
+                  (action !== "reviewed" && !text.trim()) ||
+                  (action === "forward" && !data.edRecipient)
                 }
-                disabled={busy || (action !== "reviewed" && !text.trim()) || (action === "forward" && !data.edRecipient)}
               >
                 <Send className="w-4 h-4" /> {actionVerb(action)}
               </PrimaryButton>
@@ -164,16 +182,38 @@ export function EaIncomingReports({
 
         {!action && (
           <div className="flex flex-wrap gap-2">
-            <SecondaryButton onClick={() => { setAction("clarify"); setText(""); }}>
+            <SecondaryButton
+              onClick={() => {
+                setAction("clarify");
+                setText("");
+              }}
+            >
               <RotateCcw className="w-4 h-4" /> Request Clarification
             </SecondaryButton>
-            <SecondaryButton onClick={() => { setAction("reviewed"); setText(""); }}>
+            <SecondaryButton
+              onClick={() => {
+                setAction("reviewed");
+                setText("");
+              }}
+            >
               <CheckCircle2 className="w-4 h-4" /> Mark Reviewed
             </SecondaryButton>
-            <SecondaryButton onClick={() => { setAction("message"); setText(""); }}>
+            <SecondaryButton
+              onClick={() => {
+                setAction("message");
+                setText("");
+              }}
+            >
               <MessageSquare className="w-4 h-4" /> Message Author
             </SecondaryButton>
-            <PrimaryButton onClick={() => { setAction("forward"); setText(`Forwarding report ${report.reference} for the Executive Director's review.`); }}>
+            <PrimaryButton
+              onClick={() => {
+                setAction("forward");
+                setText(
+                  `Forwarding report ${report.reference} for the Executive Director's review.`,
+                );
+              }}
+            >
               <Send className="w-4 h-4" /> Forward to ED
             </PrimaryButton>
           </div>
@@ -184,17 +224,28 @@ export function EaIncomingReports({
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Incoming Reports" description="Departmental reports addressed to you." icon={Inbox} />
+      <PageHeader
+        title="Incoming Reports"
+        description="Departmental reports addressed to you."
+        icon={Inbox}
+      />
       {data.incomingReports.length === 0 ? (
         <SectionCard>
-          <EmptyState message="No incoming reports" hint="Reports from configured Leads appear here." />
+          <EmptyState
+            message="No incoming reports"
+            hint="Reports from configured Leads appear here."
+          />
         </SectionCard>
       ) : (
         <div className="space-y-2.5">
           {data.incomingReports.map((r: ExecutiveReport) => (
             <button
               key={r.id}
-              onClick={() => { setSelectedId(r.id); reset(); setMsg(""); }}
+              onClick={() => {
+                setSelectedId(r.id);
+                reset();
+                setMsg("");
+              }}
               className="w-full text-left border border-border rounded-xl bg-card px-4 py-3 hover:bg-muted/50 transition-colors"
             >
               <div className="flex items-center gap-3 flex-wrap">
@@ -205,7 +256,8 @@ export function EaIncomingReports({
                     <StatusPill status={r.status} />
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {r.reference} · {r.author_name ?? "—"} · {r.author_dept_name ?? r.department_code} · {fmtDate(r.created_at)}
+                    {r.reference} · {r.author_name ?? "—"} ·{" "}
+                    {r.author_dept_name ?? r.department_code} · {fmtDate(r.created_at)}
                   </p>
                 </div>
               </div>
@@ -218,7 +270,13 @@ export function EaIncomingReports({
 }
 
 function actionLabel(a: Action): string {
-  return a === "clarify" ? "Request Clarification" : a === "reviewed" ? "Mark Reviewed" : a === "message" ? "Message Author" : "Forward to Executive Director";
+  return a === "clarify"
+    ? "Request Clarification"
+    : a === "reviewed"
+      ? "Mark Reviewed"
+      : a === "message"
+        ? "Message Author"
+        : "Forward to Executive Director";
 }
 function actionPlaceholder(a: Action): string {
   return a === "clarify"
@@ -230,7 +288,13 @@ function actionPlaceholder(a: Action): string {
         : "Optional review note…";
 }
 function actionVerb(a: Action): string {
-  return a === "clarify" ? "Send" : a === "reviewed" ? "Mark Reviewed" : a === "message" ? "Send" : "Forward";
+  return a === "clarify"
+    ? "Send"
+    : a === "reviewed"
+      ? "Mark Reviewed"
+      : a === "message"
+        ? "Send"
+        : "Forward";
 }
 
 async function doAction(

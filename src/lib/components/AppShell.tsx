@@ -13,6 +13,8 @@ import type { UserRole } from "../ims-types";
 import { MEALModule } from "./MEALModule";
 import { MEALLeadDashboard } from "./MEALLeadDashboard";
 import { mealViewFromTab, mealTabFromView } from "./meal-lead-apps";
+import { EaWorkspace } from "./exec-assistant/EaWorkspace";
+import { eaViewFromTab, eaTabFromView } from "./exec-assistant-apps";
 import { OperationsModule } from "./OperationsModule";
 import { GovernanceAndReports } from "./GovernanceAndReports";
 import { SuperAdminDashboard } from "./superadmin/SuperAdminDashboard";
@@ -277,6 +279,7 @@ function ShellWithAuth() {
   const isMealLeadTab =
     effectiveTab === "meal-lead" ||
     (effectiveTab.startsWith("meal-") && effectiveTab !== "meal-module");
+  const isEaTab = effectiveTab === "pa-dashboard" || effectiveTab.startsWith("pa-");
 
   return (
     <>
@@ -384,6 +387,12 @@ function ShellWithAuth() {
             {isStaffTab && (
               <StaffDashboard activeSection={staffSection} onSectionChange={setStaffSection} />
             )}
+            {isEaTab && (
+              <EaWorkspace
+                activeSection={eaViewFromTab(effectiveTab)}
+                onSectionChange={(v) => setActiveTab(eaTabFromView(v))}
+              />
+            )}
             {effectiveTab === "policies" && <GovernanceAndReports view="policies" />}
             {isHrTab && (
               <HRLeadDashboard
@@ -433,6 +442,7 @@ function ShellWithAuth() {
               effectiveTab !== "superadmin-setup" &&
               !isSuperAdminTab &&
               !isExecTab &&
+              !isEaTab &&
               !isHrTab &&
               !isStaffTab &&
               effectiveTab !== "operations" &&

@@ -69,7 +69,7 @@ export function defaultTabForRole(
     case "coo":
       return "operations";
     case "personal_assistant":
-      return "pa-dashboard";
+      return "pa-overview";
     case "lead_admin":
       return "operations";
     case "my-tasks":

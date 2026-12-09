@@ -18,6 +18,7 @@ import {
   Home,
 } from "lucide-react";
 import type { LauncherModule } from "./Navigation";
+import { EA_APPS } from "./exec-assistant-apps";
 import { EXEC_APPS } from "./exec-apps";
 import { HR_APPS } from "./hr-apps";
 import { VLC_APPS } from "./vlc-apps";
@@ -47,7 +48,7 @@ export const ALL_MODULES: LauncherModule[] = [
   { id: "my-tasks", label: "My Tasks", icon: ListTodo, tile: "bg-[#0284c7] text-white" },
   { id: "self-service", label: "My Profile", icon: UserRound, tile: "bg-[#10b981] text-white" },
   { id: "policies", label: "Policies", icon: FileText, tile: "bg-[#d97706] text-white" },
-  { id: "pa-dashboard", label: "PA Desk", icon: Briefcase, tile: "bg-[#d97706] text-white" },
+  ...EA_APPS,
   {
     id: "procurement",
     label: "Procurement",
@@ -238,7 +239,7 @@ export function canAccessTab(
   if (tab.startsWith("exec-") || tab === "executive-dashboard") {
     return isExec || isSuperAdmin;
   }
-  if (tab === "pa-dashboard") {
+  if (tab === "pa-dashboard" || tab.startsWith("pa-")) {
     return r === "personal_assistant" || isSuperAdmin;
   }
   if (tab === "vlc-lead" || tab.startsWith("vlc-")) {
@@ -388,7 +389,7 @@ export function visibleModules(
     return [...MEAL_ALL_APPS, ...(mm ? [mm] : [])];
   }
   if (r === "personal_assistant") {
-    addModuleById("pa-dashboard");
+    return [...EA_APPS];
   }
   // HR dashboard intentionally emptied — no launcher module for HR roles.
   if (

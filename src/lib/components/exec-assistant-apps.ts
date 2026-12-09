@@ -1,11 +1,4 @@
-import {
-  LayoutDashboard,
-  Inbox,
-  CalendarDays,
-  Send,
-  ListTodo,
-  MessageSquare,
-} from "lucide-react";
+import { LayoutDashboard, Inbox, CalendarDays, Send, ListTodo, MessageSquare } from "lucide-react";
 import type { LauncherModule } from "./Navigation";
 
 /**

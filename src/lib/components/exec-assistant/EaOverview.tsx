@@ -29,11 +29,35 @@ export function EaOverview({
     tone: "neutral" | "info" | "review" | "pending" | "positive";
     view: EaViewId;
   }> = [
-    { label: "Incoming Reports", value: incoming.length, icon: Inbox, tone: "info", view: "reports" },
-    { label: "Awaiting Action", value: awaiting, icon: ClipboardCheck, tone: "pending", view: "reports" },
+    {
+      label: "Incoming Reports",
+      value: incoming.length,
+      icon: Inbox,
+      tone: "info",
+      view: "reports",
+    },
+    {
+      label: "Awaiting Action",
+      value: awaiting,
+      icon: ClipboardCheck,
+      tone: "pending",
+      view: "reports",
+    },
     { label: "Forwarded Reports", value: forwarded, icon: Send, tone: "review", view: "briefings" },
-    { label: "Pending Follow-ups", value: pendingFollowups, icon: ListTodo, tone: "neutral", view: "tasks" },
-    { label: "Unread Messages", value: unread, icon: MessageSquare, tone: "info", view: "messages" },
+    {
+      label: "Pending Follow-ups",
+      value: pendingFollowups,
+      icon: ListTodo,
+      tone: "neutral",
+      view: "tasks",
+    },
+    {
+      label: "Unread Messages",
+      value: unread,
+      icon: MessageSquare,
+      tone: "info",
+      view: "messages",
+    },
   ];
 
   return (
@@ -67,9 +91,9 @@ export function EaOverview({
 
       {!data.edRecipient && (
         <div className="rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 p-4 text-sm text-amber-800 dark:text-amber-200">
-          No Executive Director reporting route is configured for your account. Briefings and
-          report forwarding to the Executive Director are unavailable until Super Admin configures
-          an executive reporting relationship for you.
+          No Executive Director reporting route is configured for your account. Briefings and report
+          forwarding to the Executive Director are unavailable until Super Admin configures an
+          executive reporting relationship for you.
         </div>
       )}
     </div>

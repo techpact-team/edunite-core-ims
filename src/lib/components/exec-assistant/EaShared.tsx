@@ -236,7 +236,10 @@ export async function openAttachment(att: EaAttachment): Promise<void> {
 export function parseAttachments(raw: unknown): EaAttachment[] {
   if (!Array.isArray(raw)) return [];
   return raw
-    .filter((a): a is EaAttachment => !!a && typeof a === "object" && typeof (a as any).storagePath === "string")
+    .filter(
+      (a): a is EaAttachment =>
+        !!a && typeof a === "object" && typeof (a as any).storagePath === "string",
+    )
     .map((a) => a as EaAttachment);
 }
 
