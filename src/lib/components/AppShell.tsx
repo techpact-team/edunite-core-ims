@@ -24,7 +24,6 @@ import { AuthSync, defaultTabForRole } from "./AuthSync";
 import type { LegalEntityId } from "../types/master-workflow";
 import { ReportingHub } from "./ReportingHub";
 import { ExecutiveDepartmentDashboard } from "./ExecutiveDepartmentDashboard";
-import { PersonalAssistantDashboard } from "./PersonalAssistantDashboard";
 import { StaffDashboard, type StaffTab } from "./staff/StaffDashboard";
 import { DepartmentalPerformance } from "./DepartmentalPerformance";
 import { CrossDepartmentCoordination } from "./CrossDepartmentCoordination";
@@ -370,7 +369,6 @@ function ShellWithAuth() {
               />
             )}
             {effectiveTab === "self-service" && !isExecLead && <EmployeeSelfService />}
-            {effectiveTab === "pa-dashboard" && <PersonalAssistantDashboard />}
             {isVlcTab && (
               <VlcLeadDashboard
                 activeSection={vlcViewFromTab(effectiveTab)}
@@ -442,7 +440,6 @@ function ShellWithAuth() {
               effectiveTab !== "emis-workflows" &&
               effectiveTab !== "my-tasks" &&
               effectiveTab !== "self-service" &&
-              effectiveTab !== "pa-dashboard" &&
               !isVlcTab &&
               !isFinanceTab &&
               !isMealLeadTab &&
