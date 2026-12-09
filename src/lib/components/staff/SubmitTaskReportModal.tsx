@@ -165,12 +165,15 @@ export function SubmitTaskReportModal({
           .eq("task_id", task.task_id);
       }
 
-      // 3. Notify the Lead in-app + email.
+      // 3. Notify the Lead in-app + email (staffId resolved from the session
+      //    binding inside the server function — never the task id).
       void notifyStaffSubmissionFn({
         data: {
-          staffId: task.task_id,
-          kind: "task_report",
+          kind: "operational_report",
           summary: `Completed task report for "${task.title}" submitted to ${selectedRoute?.recipient_name ?? "Team Lead"} for review.`,
+          category: "operational",
+          recordId: reportId ?? task.task_id,
+          recordType: "operational_report",
         },
       });
 

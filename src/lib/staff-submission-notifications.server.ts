@@ -50,8 +50,13 @@ export async function notifyStaffSubmission(opts: {
   kind: StaffSubmissionKind;
   summary: string;
   category?: StaffCategory;
+  /** Record id for deep-linking the in-app notification to the actual record. */
+  recordId?: string;
+  /** Record type label, e.g. "operational_report". Defaults to the kind. */
+  recordType?: string;
 }): Promise<void> {
   const effectiveCategory = opts.category ?? CATEGORY_FOR_KIND[opts.kind];
+  const recordType = opts.recordType ?? opts.kind;
 
   // 1. Load the submitting staff member's profile
   const { data: staffRows } = await opts.adminClient
@@ -98,8 +103,10 @@ export async function notifyStaffSubmission(opts: {
         0,
         500,
       ),
-    record_type: opts.kind,
+    record_type: recordType,
+    actor_staff_id: opts.staffId,
   };
+  if (opts.recordId) staffInApp["record_id"] = opts.recordId;
   await opts.adminClient.from("emis_notifications").insert(staffInApp);
 
   // 5. In-app notification to each recipient
@@ -112,9 +119,10 @@ export async function notifyStaffSubmission(opts: {
           0,
           500,
         ),
-      record_type: opts.kind,
+      record_type: recordType,
       actor_staff_id: opts.staffId,
     };
+    if (opts.recordId) inApp["record_id"] = opts.recordId;
     await opts.adminClient.from("emis_notifications").insert(inApp);
   }
 

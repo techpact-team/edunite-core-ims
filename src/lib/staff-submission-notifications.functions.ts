@@ -11,10 +11,16 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requireActiveStaffMiddleware } from "./server-guards";
 
 const notifySchema = z.object({
-  staffId: z.string().min(1),
+  // staffId is optional: when omitted (or empty/mismatched) the authenticated
+  // staff identity is resolved from the session binding, so callers that don't
+  // have the staff id handy (e.g. SubmitTaskReportModal) can't accidentally
+  // notify the wrong person. When supplied, it must match the session binding.
+  staffId: z.string().max(64).optional(),
   kind: z.enum(["attendance", "leave", "hr_request", "operational_report"]),
   summary: z.string().min(2).max(500),
   category: z.enum(["hr", "operational", "executive"]).optional(),
+  recordId: z.string().max(120).optional(),
+  recordType: z.string().max(60).optional(),
 });
 
 export const notifyStaffSubmissionFn = createServerFn({ method: "POST" })
@@ -29,18 +35,21 @@ export const notifyStaffSubmissionFn = createServerFn({ method: "POST" })
       .eq("is_active", true)
       .maybeSingle();
 
-    if (!binding || binding.staff_id !== data.staffId) {
-      return { ok: false };
-    }
+    if (!binding?.staff_id) return { ok: false };
+    // Resolve the submitting staff from the verified session, not the client.
+    const staffId = binding.staff_id;
+    if (data.staffId && data.staffId !== staffId) return { ok: false };
 
     const { notifyStaffSubmission } = await import("./staff-submission-notifications.server");
     const opts: Parameters<typeof notifyStaffSubmission>[0] = {
       adminClient: supabaseAdmin,
-      staffId: data.staffId,
+      staffId,
       kind: data.kind,
       summary: data.summary,
     };
     if (data.category) opts.category = data.category;
+    if (data.recordId) opts.recordId = data.recordId;
+    if (data.recordType) opts.recordType = data.recordType;
     try {
       await notifyStaffSubmission(opts);
     } catch (err) {
