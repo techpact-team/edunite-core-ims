@@ -5213,6 +5213,1157 @@ export type Database = {
           },
         ]
       }
+      ops_asset_events: {
+        Row: {
+          asset_id: string
+          condition: string | null
+          cost: number
+          created_at: string
+          created_by: string | null
+          details: string | null
+          document: NonNullable<Json>
+          event_date: string
+          event_type: string
+          from_holder: string | null
+          id: string
+          recorded_by_name: string | null
+          to_holder_name: string | null
+          to_location: string | null
+          to_staff_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          asset_id: string
+          condition?: string | null
+          cost?: number
+          created_at?: string
+          created_by?: string | null
+          details?: string | null
+          document?: NonNullable<Json>
+          event_date?: string
+          event_type: string
+          from_holder?: string | null
+          id?: string
+          recorded_by_name?: string | null
+          to_holder_name?: string | null
+          to_location?: string | null
+          to_staff_id?: string | null
+        }
+        Update: {
+          asset_id?: string
+          condition?: string | null
+          cost?: number
+          created_at?: string
+          created_by?: string | null
+          details?: string | null
+          document?: NonNullable<Json>
+          event_date?: string
+          event_type?: string
+          from_holder?: string | null
+          id?: string
+          recorded_by_name?: string | null
+          to_holder_name?: string | null
+          to_location?: string | null
+          to_staff_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ops_asset_events_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "ops_assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ops_assets: {
+        Row: {
+          asset_tag: string
+          assigned_name: string | null
+          assigned_staff_id: string | null
+          category: string
+          condition: string
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          currency: string
+          department_code: string | null
+          description: string | null
+          disposal_date: string | null
+          disposal_method: string | null
+          disposal_value: number | null
+          finance_reference: string | null
+          id: string
+          location: string | null
+          name: string
+          purchase_cost: number
+          purchase_date: string | null
+          status: string
+          updated_at: string
+          warranty_expiry: string | null
+          warranty_provider: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          asset_tag?: string
+          assigned_name?: string | null
+          assigned_staff_id?: string | null
+          category: string
+          condition?: string
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          currency?: string
+          department_code?: string | null
+          description?: string | null
+          disposal_date?: string | null
+          disposal_method?: string | null
+          disposal_value?: number | null
+          finance_reference?: string | null
+          id?: string
+          location?: string | null
+          name: string
+          purchase_cost?: number
+          purchase_date?: string | null
+          status?: string
+          updated_at?: string
+          warranty_expiry?: string | null
+          warranty_provider?: string | null
+        }
+        Update: {
+          asset_tag?: string
+          assigned_name?: string | null
+          assigned_staff_id?: string | null
+          category?: string
+          condition?: string
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          currency?: string
+          department_code?: string | null
+          description?: string | null
+          disposal_date?: string | null
+          disposal_method?: string | null
+          disposal_value?: number | null
+          finance_reference?: string | null
+          id?: string
+          location?: string | null
+          name?: string
+          purchase_cost?: number
+          purchase_date?: string | null
+          status?: string
+          updated_at?: string
+          warranty_expiry?: string | null
+          warranty_provider?: string | null
+        }
+        Relationships: []
+      }
+      ops_contracts: {
+        Row: {
+          auto_renewal: boolean
+          contract_type: string
+          counterparty_contact: string | null
+          counterparty_name: string
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          currency: string
+          documents: NonNullable<Json>
+          end_date: string | null
+          finance_reference: string | null
+          id: string
+          notes: string | null
+          owner_name: string | null
+          owner_staff_id: string | null
+          parties: NonNullable<Json>
+          reference: string
+          renewal_notice_days: number
+          responsible_department: string
+          start_date: string
+          status: string
+          supplier_id: string | null
+          title: string
+          updated_at: string
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          auto_renewal?: boolean
+          contract_type?: string
+          counterparty_contact?: string | null
+          counterparty_name: string
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          currency?: string
+          documents?: NonNullable<Json>
+          end_date?: string | null
+          finance_reference?: string | null
+          id?: string
+          notes?: string | null
+          owner_name?: string | null
+          owner_staff_id?: string | null
+          parties?: NonNullable<Json>
+          reference?: string
+          renewal_notice_days?: number
+          responsible_department: string
+          start_date: string
+          status?: string
+          supplier_id?: string | null
+          title: string
+          updated_at?: string
+          value?: number
+        }
+        Update: {
+          auto_renewal?: boolean
+          contract_type?: string
+          counterparty_contact?: string | null
+          counterparty_name?: string
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          currency?: string
+          documents?: NonNullable<Json>
+          end_date?: string | null
+          finance_reference?: string | null
+          id?: string
+          notes?: string | null
+          owner_name?: string | null
+          owner_staff_id?: string | null
+          parties?: NonNullable<Json>
+          reference?: string
+          renewal_notice_days?: number
+          responsible_department?: string
+          start_date?: string
+          status?: string
+          supplier_id?: string | null
+          title?: string
+          updated_at?: string
+          value?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ops_contracts_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "ops_suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ops_drivers: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          full_name: string
+          id: string
+          license_class: string | null
+          license_expiry: string | null
+          license_number: string
+          notes: string | null
+          phone: string | null
+          reference: string
+          staff_id: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          full_name: string
+          id?: string
+          license_class?: string | null
+          license_expiry?: string | null
+          license_number: string
+          notes?: string | null
+          phone?: string | null
+          reference?: string
+          staff_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          full_name?: string
+          id?: string
+          license_class?: string | null
+          license_expiry?: string | null
+          license_number?: string
+          notes?: string | null
+          phone?: string | null
+          reference?: string
+          staff_id?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ops_fuel_records: {
+        Row: {
+          cost: number
+          created_at: string
+          created_by: string | null
+          fuel_date: string
+          id: string
+          litres: number
+          odometer_km: number | null
+          recorded_by_name: string | null
+          station: string | null
+          trip_id: string | null
+          vehicle_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cost?: number
+          created_at?: string
+          created_by?: string | null
+          fuel_date?: string
+          id?: string
+          litres: number
+          odometer_km?: number | null
+          recorded_by_name?: string | null
+          station?: string | null
+          trip_id?: string | null
+          vehicle_id: string
+        }
+        Update: {
+          cost?: number
+          created_at?: string
+          created_by?: string | null
+          fuel_date?: string
+          id?: string
+          litres?: number
+          odometer_km?: number | null
+          recorded_by_name?: string | null
+          station?: string | null
+          trip_id?: string | null
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ops_fuel_records_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "ops_trips"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ops_fuel_records_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "ops_vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ops_inventory_items: {
+        Row: {
+          category: string
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          id: string
+          item_code: string
+          location: string | null
+          minimum_stock: number
+          name: string
+          quantity_on_hand: number
+          reorder_alert: boolean
+          reorder_alerted_at: string | null
+          unit: string
+          unit_cost: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          id?: string
+          item_code?: string
+          location?: string | null
+          minimum_stock?: number
+          name: string
+          quantity_on_hand?: number
+          reorder_alert?: boolean
+          reorder_alerted_at?: string | null
+          unit?: string
+          unit_cost?: number
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          id?: string
+          item_code?: string
+          location?: string | null
+          minimum_stock?: number
+          name?: string
+          quantity_on_hand?: number
+          reorder_alert?: boolean
+          reorder_alerted_at?: string | null
+          unit?: string
+          unit_cost?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ops_inventory_movements: {
+        Row: {
+          balance_after: number | null
+          counterparty: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          item_id: string
+          movement_date: string
+          movement_type: string
+          quantity: number
+          reason: string | null
+          recipient_staff_id: string | null
+          recorded_by_name: string | null
+          reference: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          balance_after?: number | null
+          counterparty?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          item_id: string
+          movement_date?: string
+          movement_type: string
+          quantity: number
+          reason?: string | null
+          recipient_staff_id?: string | null
+          recorded_by_name?: string | null
+          reference?: string | null
+        }
+        Update: {
+          balance_after?: number | null
+          counterparty?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          item_id?: string
+          movement_date?: string
+          movement_type?: string
+          quantity?: number
+          reason?: string | null
+          recipient_staff_id?: string | null
+          recorded_by_name?: string | null
+          reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ops_inventory_movements_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: false
+            referencedRelation: "ops_inventory_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ops_meeting_actions: {
+        Row: {
+          completed_at: string | null
+          completion_note: string | null
+          created_at: string
+          created_by: string | null
+          description: string
+          due_date: string
+          id: string
+          meeting_id: string | null
+          owner_name: string
+          owner_staff_id: string | null
+          reference: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          completion_note?: string | null
+          created_at?: string
+          created_by?: string | null
+          description: string
+          due_date: string
+          id?: string
+          meeting_id?: string | null
+          owner_name: string
+          owner_staff_id?: string | null
+          reference?: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          completed_at?: string | null
+          completion_note?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          due_date?: string
+          id?: string
+          meeting_id?: string | null
+          owner_name?: string
+          owner_staff_id?: string | null
+          reference?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ops_meeting_actions_meeting_id_fkey"
+            columns: ["meeting_id"]
+            isOneToOne: false
+            referencedRelation: "ops_meetings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ops_meetings: {
+        Row: {
+          agenda: string | null
+          chair_name: string | null
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          decisions: string | null
+          department_code: string | null
+          end_time: string | null
+          id: string
+          invitations_sent_at: string | null
+          location: string | null
+          meeting_date: string
+          meeting_type: string
+          minuted_at: string | null
+          minutes: string | null
+          participants: NonNullable<Json>
+          reference: string
+          secretary_name: string | null
+          start_time: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          agenda?: string | null
+          chair_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          decisions?: string | null
+          department_code?: string | null
+          end_time?: string | null
+          id?: string
+          invitations_sent_at?: string | null
+          location?: string | null
+          meeting_date: string
+          meeting_type?: string
+          minuted_at?: string | null
+          minutes?: string | null
+          participants?: NonNullable<Json>
+          reference?: string
+          secretary_name?: string | null
+          start_time?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          agenda?: string | null
+          chair_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          decisions?: string | null
+          department_code?: string | null
+          end_time?: string | null
+          id?: string
+          invitations_sent_at?: string | null
+          location?: string | null
+          meeting_date?: string
+          meeting_type?: string
+          minuted_at?: string | null
+          minutes?: string | null
+          participants?: NonNullable<Json>
+          reference?: string
+          secretary_name?: string | null
+          start_time?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ops_policies: {
+        Row: {
+          approval_status: string
+          approved_at: string | null
+          approved_by_name: string | null
+          category: string
+          change_note: string | null
+          content: string | null
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          effective_date: string | null
+          id: string
+          owner_name: string | null
+          reference: string
+          requires_acknowledgement: boolean
+          responsible_department: string
+          review_date: string | null
+          summary: string | null
+          title: string
+          updated_at: string
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          approval_status?: string
+          approved_at?: string | null
+          approved_by_name?: string | null
+          category?: string
+          change_note?: string | null
+          content?: string | null
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          effective_date?: string | null
+          id?: string
+          owner_name?: string | null
+          reference?: string
+          requires_acknowledgement?: boolean
+          responsible_department: string
+          review_date?: string | null
+          summary?: string | null
+          title: string
+          updated_at?: string
+          version?: string
+        }
+        Update: {
+          approval_status?: string
+          approved_at?: string | null
+          approved_by_name?: string | null
+          category?: string
+          change_note?: string | null
+          content?: string | null
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          effective_date?: string | null
+          id?: string
+          owner_name?: string | null
+          reference?: string
+          requires_acknowledgement?: boolean
+          responsible_department?: string
+          review_date?: string | null
+          summary?: string | null
+          title?: string
+          updated_at?: string
+          version?: string
+        }
+        Relationships: []
+      }
+      ops_policy_acknowledgements: {
+        Row: {
+          acknowledged_at: string
+          id: string
+          policy_id: string
+          policy_version: string
+          staff_id: string | null
+          staff_name: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          acknowledged_at?: string
+          id?: string
+          policy_id: string
+          policy_version: string
+          staff_id?: string | null
+          staff_name?: string | null
+          user_id?: string
+        }
+        Update: {
+          acknowledged_at?: string
+          id?: string
+          policy_id?: string
+          policy_version?: string
+          staff_id?: string | null
+          staff_name?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ops_policy_acknowledgements_policy_id_fkey"
+            columns: ["policy_id"]
+            isOneToOne: false
+            referencedRelation: "ops_policies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ops_policy_versions: {
+        Row: {
+          approval_status: string
+          change_note: string | null
+          content: string | null
+          created_at: string
+          id: string
+          policy_id: string
+          recorded_by_name: string | null
+          version: string
+        }
+        ComputedFields: never
+        Insert: {
+          approval_status: string
+          change_note?: string | null
+          content?: string | null
+          created_at?: string
+          id?: string
+          policy_id: string
+          recorded_by_name?: string | null
+          version: string
+        }
+        Update: {
+          approval_status?: string
+          change_note?: string | null
+          content?: string | null
+          created_at?: string
+          id?: string
+          policy_id?: string
+          recorded_by_name?: string | null
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ops_policy_versions_policy_id_fkey"
+            columns: ["policy_id"]
+            isOneToOne: false
+            referencedRelation: "ops_policies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ops_procurement_requests: {
+        Row: {
+          approval_reference: string | null
+          budget_confirmed_amount: number | null
+          budget_reference: string | null
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          currency: string
+          department_code: string | null
+          description: string | null
+          documents: NonNullable<Json>
+          estimated_cost: number
+          goods_received_at: string | null
+          goods_received_note: string | null
+          history: NonNullable<Json>
+          id: string
+          invoice_amount: number | null
+          invoice_date: string | null
+          invoice_number: string | null
+          operations_comment: string | null
+          payment_date: string | null
+          payment_reference: string | null
+          purchase_order_no: string | null
+          purchase_order_value: number | null
+          reference: string
+          rejection_reason: string | null
+          requested_by_name: string | null
+          requested_by_staff_id: string | null
+          stage: string
+          supplier_id: string | null
+          supplier_name: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approval_reference?: string | null
+          budget_confirmed_amount?: number | null
+          budget_reference?: string | null
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          currency?: string
+          department_code?: string | null
+          description?: string | null
+          documents?: NonNullable<Json>
+          estimated_cost: number
+          goods_received_at?: string | null
+          goods_received_note?: string | null
+          history?: NonNullable<Json>
+          id?: string
+          invoice_amount?: number | null
+          invoice_date?: string | null
+          invoice_number?: string | null
+          operations_comment?: string | null
+          payment_date?: string | null
+          payment_reference?: string | null
+          purchase_order_no?: string | null
+          purchase_order_value?: number | null
+          reference?: string
+          rejection_reason?: string | null
+          requested_by_name?: string | null
+          requested_by_staff_id?: string | null
+          stage?: string
+          supplier_id?: string | null
+          supplier_name?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          approval_reference?: string | null
+          budget_confirmed_amount?: number | null
+          budget_reference?: string | null
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          currency?: string
+          department_code?: string | null
+          description?: string | null
+          documents?: NonNullable<Json>
+          estimated_cost?: number
+          goods_received_at?: string | null
+          goods_received_note?: string | null
+          history?: NonNullable<Json>
+          id?: string
+          invoice_amount?: number | null
+          invoice_date?: string | null
+          invoice_number?: string | null
+          operations_comment?: string | null
+          payment_date?: string | null
+          payment_reference?: string | null
+          purchase_order_no?: string | null
+          purchase_order_value?: number | null
+          reference?: string
+          rejection_reason?: string | null
+          requested_by_name?: string | null
+          requested_by_staff_id?: string | null
+          stage?: string
+          supplier_id?: string | null
+          supplier_name?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ops_procurement_requests_supplier_id_fkey"
+            columns: ["supplier_id"]
+            isOneToOne: false
+            referencedRelation: "ops_suppliers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ops_suppliers: {
+        Row: {
+          address: string | null
+          contact_person: string | null
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          documents: NonNullable<Json>
+          email: string | null
+          id: string
+          name: string
+          performance_notes: string | null
+          performance_rating: number | null
+          phone: string | null
+          reference: string
+          registration_body: string | null
+          registration_number: string | null
+          services: string
+          status: string
+          tax_number: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          contact_person?: string | null
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          documents?: NonNullable<Json>
+          email?: string | null
+          id?: string
+          name: string
+          performance_notes?: string | null
+          performance_rating?: number | null
+          phone?: string | null
+          reference?: string
+          registration_body?: string | null
+          registration_number?: string | null
+          services?: string
+          status?: string
+          tax_number?: string | null
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          contact_person?: string | null
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          documents?: NonNullable<Json>
+          email?: string | null
+          id?: string
+          name?: string
+          performance_notes?: string | null
+          performance_rating?: number | null
+          phone?: string | null
+          reference?: string
+          registration_body?: string | null
+          registration_number?: string | null
+          services?: string
+          status?: string
+          tax_number?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      ops_trips: {
+        Row: {
+          approved_by_name: string | null
+          created_at: string
+          created_by: string | null
+          decision_note: string | null
+          department_code: string | null
+          departure_at: string
+          destination: string
+          distance_km: number | null
+          driver_id: string | null
+          end_km: number | null
+          id: string
+          passengers: number
+          purpose: string
+          reference: string
+          requested_by_name: string | null
+          requested_by_staff_id: string | null
+          return_at: string | null
+          start_km: number | null
+          status: string
+          updated_at: string
+          vehicle_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          approved_by_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          decision_note?: string | null
+          department_code?: string | null
+          departure_at: string
+          destination: string
+          distance_km?: number | null
+          driver_id?: string | null
+          end_km?: number | null
+          id?: string
+          passengers?: number
+          purpose: string
+          reference?: string
+          requested_by_name?: string | null
+          requested_by_staff_id?: string | null
+          return_at?: string | null
+          start_km?: number | null
+          status?: string
+          updated_at?: string
+          vehicle_id?: string | null
+        }
+        Update: {
+          approved_by_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          decision_note?: string | null
+          department_code?: string | null
+          departure_at?: string
+          destination?: string
+          distance_km?: number | null
+          driver_id?: string | null
+          end_km?: number | null
+          id?: string
+          passengers?: number
+          purpose?: string
+          reference?: string
+          requested_by_name?: string | null
+          requested_by_staff_id?: string | null
+          return_at?: string | null
+          start_km?: number | null
+          status?: string
+          updated_at?: string
+          vehicle_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ops_trips_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "ops_drivers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ops_trips_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "ops_vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ops_vehicle_maintenance: {
+        Row: {
+          cost: number
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          description: string | null
+          id: string
+          maintenance_type: string
+          next_service_date: string | null
+          next_service_km: number | null
+          odometer_km: number | null
+          provider: string | null
+          reference: string
+          service_date: string
+          status: string
+          updated_at: string
+          vehicle_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cost?: number
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          description?: string | null
+          id?: string
+          maintenance_type?: string
+          next_service_date?: string | null
+          next_service_km?: number | null
+          odometer_km?: number | null
+          provider?: string | null
+          reference?: string
+          service_date?: string
+          status?: string
+          updated_at?: string
+          vehicle_id: string
+        }
+        Update: {
+          cost?: number
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          description?: string | null
+          id?: string
+          maintenance_type?: string
+          next_service_date?: string | null
+          next_service_km?: number | null
+          odometer_km?: number | null
+          provider?: string | null
+          reference?: string
+          service_date?: string
+          status?: string
+          updated_at?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ops_vehicle_maintenance_vehicle_id_fkey"
+            columns: ["vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "ops_vehicles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ops_vehicles: {
+        Row: {
+          allocated_department: string | null
+          allocated_to_name: string | null
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          driver_id: string | null
+          fuel_type: string
+          id: string
+          insurance_expiry: string | null
+          make_model: string
+          next_service_date: string | null
+          next_service_km: number | null
+          odometer_km: number
+          reference: string
+          registration_number: string
+          status: string
+          updated_at: string
+          vehicle_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          allocated_department?: string | null
+          allocated_to_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          driver_id?: string | null
+          fuel_type?: string
+          id?: string
+          insurance_expiry?: string | null
+          make_model: string
+          next_service_date?: string | null
+          next_service_km?: number | null
+          odometer_km?: number
+          reference?: string
+          registration_number: string
+          status?: string
+          updated_at?: string
+          vehicle_type?: string
+        }
+        Update: {
+          allocated_department?: string | null
+          allocated_to_name?: string | null
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          driver_id?: string | null
+          fuel_type?: string
+          id?: string
+          insurance_expiry?: string | null
+          make_model?: string
+          next_service_date?: string | null
+          next_service_km?: number | null
+          odometer_km?: number
+          reference?: string
+          registration_number?: string
+          status?: string
+          updated_at?: string
+          vehicle_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ops_vehicles_driver_id_fkey"
+            columns: ["driver_id"]
+            isOneToOne: false
+            referencedRelation: "ops_drivers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       vlc_activities: {
         Row: {
           challenges: string | null
@@ -5889,6 +7040,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      ops_is_manager: { Args: Record<PropertyKey, never>; Returns: boolean }
+      ops_is_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      ops_my_name: { Args: Record<PropertyKey, never>; Returns: string }
+      ops_my_staff_id: { Args: Record<PropertyKey, never>; Returns: string }
       vlc_current_staff_id: {
         Args: Record<PropertyKey, never>
         Returns: string

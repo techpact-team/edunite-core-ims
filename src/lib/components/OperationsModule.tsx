@@ -28,7 +28,10 @@ import { ReconciliationsAndCloseoutTab } from "./workflow/grants/Reconciliations
 
 import { AssetsFlowView } from "./workflow/assets/AssetsFlowView";
 
-type Section = "procurement" | "grants-assets";
+import { Truck } from "lucide-react";
+import { OperationsWorkspace } from "./operations/OperationsWorkspace";
+
+type Section = "operations" | "procurement" | "grants-assets";
 type ProcSubTab = "f08" | "f09" | "sourcing" | "f11-invoice" | "legacy";
 type GrantsSubTab =
   | "assets-flow"
@@ -80,9 +83,24 @@ export function OperationsModule({
   const assets = state.assets.length;
 
   const tabs: { id: Section; label: string }[] = [
+    { id: "operations", label: "Operations Workspace" },
     { id: "procurement", label: "Procurement & Tenders" },
     { id: "grants-assets", label: "Grants & Asset Register" },
   ];
+
+  if (section === "operations") {
+    return (
+      <div className="space-y-5">
+        <PageHeader
+          title="Operations Management"
+          description="Assets, inventory, procurement, suppliers, transport, meetings, policies and contracts."
+          icon={Truck}
+        />
+        <SubTabs tabs={tabs} active={section} onChange={(t) => setSection(t as Section)} />
+        <OperationsWorkspace />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

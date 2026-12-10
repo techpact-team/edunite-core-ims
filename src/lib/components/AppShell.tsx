@@ -373,7 +373,7 @@ function ShellWithAuth() {
             )}
 
             {(effectiveTab === "operations" || effectiveTab === "dashboard") && (
-              <OperationsModule defaultSection="procurement" selectedEntity={selectedEntity} />
+              <OperationsModule defaultSection="operations" selectedEntity={selectedEntity} />
             )}
             {effectiveTab === "emis-workflows" && (
               <EMISWorkflowsDashboard onNavigate={(t: string) => setActiveTab(t)} />
