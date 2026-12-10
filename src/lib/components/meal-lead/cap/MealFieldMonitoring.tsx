@@ -4,13 +4,7 @@ import { SectionCard, Field, PrimaryButton, RefChip, StatusBadge } from "../../u
 import { insertRow, fmtDate, todayISO, type MealProgrammeData } from "../MealProgrammeData";
 import { inputCls, nextRef, DataTable, type AfterFn } from "../MealProgrammeShared";
 
-export function MealFieldMonitoring({
-  data,
-  after,
-}: {
-  data: MealProgrammeData;
-  after: AfterFn;
-}) {
+export function MealFieldMonitoring({ data, after }: { data: MealProgrammeData; after: AfterFn }) {
   return (
     <div className="space-y-5">
       <SectionCard title="Record monitoring visit" icon={Plus} bodyClassName="space-y-4">
@@ -80,7 +74,11 @@ export function MealFieldMonitoring({
         </form>
       </SectionCard>
 
-      <SectionCard title="Field monitoring visits" description={`${data.fieldVisits.length} visits`} icon={MapPin}>
+      <SectionCard
+        title="Field monitoring visits"
+        description={`${data.fieldVisits.length} visits`}
+        icon={MapPin}
+      >
         <DataTable
           empty="No monitoring visits recorded yet."
           headers={["Reference", "Activity", "Date", "Observer", "Status"]}

@@ -184,16 +184,76 @@ function Overview({
     return Math.round(withPct.reduce((a, b) => a + b, 0) / withPct.length);
   }, [data.indicators]);
 
-  const tiles: { tab: MealProgTab; label: string; value: number; icon: typeof Target; tone: string }[] = [
-    { tab: "framework", label: "Results items", value: data.resultsItems.length, icon: Target, tone: "neutral" },
-    { tab: "indicators", label: "Indicators", value: data.indicators.length, icon: BarChart3, tone: "info" },
-    { tab: "collection", label: "Data forms", value: data.dataForms.length, icon: ClipboardList, tone: "review" },
-    { tab: "beneficiaries", label: "Beneficiaries", value: data.beneficiaries.length, icon: Users, tone: "positive" },
-    { tab: "monitoring", label: "Field visits", value: data.fieldVisits.length, icon: MapPin, tone: "neutral" },
-    { tab: "evaluation", label: "Evaluations", value: data.evaluations.length, icon: PieChart, tone: "review" },
-    { tab: "accountability", label: "Feedback", value: data.feedback.length, icon: MessageSquareWarning, tone: "pending" },
-    { tab: "lessons", label: "Lessons", value: data.lessons.length, icon: Lightbulb, tone: "neutral" },
-    { tab: "reporting", label: "Reports", value: data.reports.length, icon: FileText, tone: "info" },
+  const tiles: {
+    tab: MealProgTab;
+    label: string;
+    value: number;
+    icon: typeof Target;
+    tone: string;
+  }[] = [
+    {
+      tab: "framework",
+      label: "Results items",
+      value: data.resultsItems.length,
+      icon: Target,
+      tone: "neutral",
+    },
+    {
+      tab: "indicators",
+      label: "Indicators",
+      value: data.indicators.length,
+      icon: BarChart3,
+      tone: "info",
+    },
+    {
+      tab: "collection",
+      label: "Data forms",
+      value: data.dataForms.length,
+      icon: ClipboardList,
+      tone: "review",
+    },
+    {
+      tab: "beneficiaries",
+      label: "Beneficiaries",
+      value: data.beneficiaries.length,
+      icon: Users,
+      tone: "positive",
+    },
+    {
+      tab: "monitoring",
+      label: "Field visits",
+      value: data.fieldVisits.length,
+      icon: MapPin,
+      tone: "neutral",
+    },
+    {
+      tab: "evaluation",
+      label: "Evaluations",
+      value: data.evaluations.length,
+      icon: PieChart,
+      tone: "review",
+    },
+    {
+      tab: "accountability",
+      label: "Feedback",
+      value: data.feedback.length,
+      icon: MessageSquareWarning,
+      tone: "pending",
+    },
+    {
+      tab: "lessons",
+      label: "Lessons",
+      value: data.lessons.length,
+      icon: Lightbulb,
+      tone: "neutral",
+    },
+    {
+      tab: "reporting",
+      label: "Reports",
+      value: data.reports.length,
+      icon: FileText,
+      tone: "info",
+    },
   ];
 
   return (
@@ -201,7 +261,13 @@ function Overview({
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {tiles.map((t) => (
           <button key={t.tab} onClick={() => onNavigate(t.tab)} className="text-left">
-            <StatCard label={t.label} value={t.value} icon={t.icon} tone={t.tone as never} hint="Open section" />
+            <StatCard
+              label={t.label}
+              value={t.value}
+              icon={t.icon}
+              tone={t.tone as never}
+              hint="Open section"
+            />
           </button>
         ))}
       </div>
@@ -230,8 +296,8 @@ function Overview({
       </SectionCard>
 
       <InfoCallout tone="info" icon={Target}>
-        MEAL records connect to programme activities and feed Executive Management reporting. Use the
-        Executive Reports application to submit consolidated summaries to the Executive Lead.
+        MEAL records connect to programme activities and feed Executive Management reporting. Use
+        the Executive Reports application to submit consolidated summaries to the Executive Lead.
       </InfoCallout>
     </div>
   );

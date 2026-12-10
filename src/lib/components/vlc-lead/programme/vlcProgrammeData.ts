@@ -17,12 +17,7 @@ export const VLC_BUCKET = "emis-attachments";
 
 export type ProgrammeStatus = "planned" | "active" | "on_hold" | "completed" | "cancelled";
 export type ActivityStatus =
-  | "planned"
-  | "in_progress"
-  | "submitted"
-  | "completed"
-  | "delayed"
-  | "cancelled";
+  "planned" | "in_progress" | "submitted" | "completed" | "delayed" | "cancelled";
 export type DeliverableStatus = "pending" | "submitted" | "verified" | "rejected";
 export type ReportStatus = "submitted" | "reviewed" | "returned";
 export type ReportType =
@@ -57,7 +52,11 @@ export const ACTIVITY_STATUSES: Option<ActivityStatus>[] = [
 
 /** Statuses an employee may set on their own activity. Completion is lead-verified. */
 export const MEMBER_ACTIVITY_STATUSES: Option<ActivityStatus>[] = ACTIVITY_STATUSES.filter(
-  (o) => o.value === "planned" || o.value === "in_progress" || o.value === "submitted" || o.value === "delayed",
+  (o) =>
+    o.value === "planned" ||
+    o.value === "in_progress" ||
+    o.value === "submitted" ||
+    o.value === "delayed",
 );
 
 export const DELIVERABLE_STATUSES: Option<DeliverableStatus>[] = [
@@ -341,7 +340,8 @@ export async function loadVlcProgrammeWorkspace(): Promise<VlcProgrammeWorkspace
     .select("reference, title, amount, currency, status")
     .order("created_at", { ascending: false })
     .limit(500);
-  if (finRes.error) warnings.push(`Finance requisitions could not be loaded: ${errText(finRes.error)}`);
+  if (finRes.error)
+    warnings.push(`Finance requisitions could not be loaded: ${errText(finRes.error)}`);
   else finance = (finRes.data ?? []) as VlcFinanceLink[];
 
   let meal: VlcMealLink[] | null = null;
@@ -350,7 +350,8 @@ export async function loadVlcProgrammeWorkspace(): Promise<VlcProgrammeWorkspace
     .select("code, name, unit, target, actual, project_code")
     .order("code")
     .limit(500);
-  if (mealRes.error) warnings.push(`MEAL indicators could not be loaded: ${errText(mealRes.error)}`);
+  if (mealRes.error)
+    warnings.push(`MEAL indicators could not be loaded: ${errText(mealRes.error)}`);
   else meal = (mealRes.data ?? []) as VlcMealLink[];
 
   return {

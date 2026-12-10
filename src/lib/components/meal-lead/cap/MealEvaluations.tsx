@@ -8,16 +8,17 @@ import {
   RefChip,
   StatusBadge,
 } from "../../ui-primitives";
-import { insertRow, updateRow, fmtDate, todayISO, type MealProgrammeData, type MealEvaluationType } from "../MealProgrammeData";
+import {
+  insertRow,
+  updateRow,
+  fmtDate,
+  todayISO,
+  type MealProgrammeData,
+  type MealEvaluationType,
+} from "../MealProgrammeData";
 import { inputCls, EVAL_TYPES, nextRef, DataTable, type AfterFn } from "../MealProgrammeShared";
 
-export function MealEvaluations({
-  data,
-  after,
-}: {
-  data: MealProgrammeData;
-  after: AfterFn;
-}) {
+export function MealEvaluations({ data, after }: { data: MealProgrammeData; after: AfterFn }) {
   return (
     <div className="space-y-5">
       <SectionCard title="Create evaluation" icon={Plus} bodyClassName="space-y-4">
@@ -60,7 +61,12 @@ export function MealEvaluations({
             </select>
           </Field>
           <Field label="Evaluation date" required>
-            <input name="evaluation_date" type="date" className={inputCls} defaultValue={todayISO()} />
+            <input
+              name="evaluation_date"
+              type="date"
+              className={inputCls}
+              defaultValue={todayISO()}
+            />
           </Field>
           <Field label="Project / grant code">
             <input name="project_code" className={inputCls} />
@@ -88,7 +94,11 @@ export function MealEvaluations({
         </form>
       </SectionCard>
 
-      <SectionCard title="Evaluations" description={`${data.evaluations.length} records`} icon={PieChart}>
+      <SectionCard
+        title="Evaluations"
+        description={`${data.evaluations.length} records`}
+        icon={PieChart}
+      >
         <DataTable
           empty="No evaluations yet."
           headers={["Reference", "Type", "Date", "Project", "Status", ""]}
@@ -102,7 +112,10 @@ export function MealEvaluations({
               <SecondaryButton
                 size="sm"
                 onClick={async () =>
-                  after(await updateRow("meal_evaluations", ev.id, { status: "approved" }), "Evaluation approved.")
+                  after(
+                    await updateRow("meal_evaluations", ev.id, { status: "approved" }),
+                    "Evaluation approved.",
+                  )
                 }
               >
                 Approve

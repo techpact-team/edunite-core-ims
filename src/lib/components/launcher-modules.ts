@@ -491,7 +491,8 @@ export function resolveLauncherModules(
   }
 
   const isMealLeadContext =
-    activeTab === "meal-lead" || /^meal-(overview|data|messages|exec|assistant|programme)$/.test(activeTab);
+    activeTab === "meal-lead" ||
+    /^meal-(overview|data|messages|exec|assistant|programme)$/.test(activeTab);
   if (isMealLeadContext && (mealDesignation === "lead" || (role as string) === "meal_lead")) {
     const mm = ALL_MODULES.find((m) => m.id === "meal-module");
     return [...MEAL_ALL_APPS, ...(mm ? [mm] : [])];

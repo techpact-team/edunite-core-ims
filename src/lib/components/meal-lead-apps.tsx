@@ -10,13 +10,7 @@ import type { LauncherModule } from "./Navigation";
  *   4. FARM STEW Executive Assistant — submit reports to the authorized assistant
  *   5. Programme Mgmt      — results framework, indicators, beneficiaries, etc.
  */
-export type MealViewId =
-  | "overview"
-  | "data"
-  | "messages"
-  | "exec"
-  | "assistant"
-  | "programme";
+export type MealViewId = "overview" | "data" | "messages" | "exec" | "assistant" | "programme";
 
 export const MEAL_APPS: LauncherModule[] = [
   {

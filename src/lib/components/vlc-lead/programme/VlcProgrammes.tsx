@@ -14,7 +14,15 @@ import {
   type VlcProgramme,
   type VlcProgrammeWorkspace,
 } from "./vlcProgrammeData";
-import { DataTable, Detail, Field, Notice, ProgressBar, inputCls, useAction } from "./vlcProgrammeUi";
+import {
+  DataTable,
+  Detail,
+  Field,
+  Notice,
+  ProgressBar,
+  inputCls,
+  useAction,
+} from "./vlcProgrammeUi";
 
 const EMPTY_FORM = {
   kind: "programme",
@@ -98,7 +106,11 @@ export function VlcProgrammes({
     }, "Programme status updated.");
 
   const remove = (p: VlcProgramme) => {
-    if (!window.confirm(`Delete ${p.reference}? Linked activities stay in the register without a programme.`)) {
+    if (
+      !window.confirm(
+        `Delete ${p.reference}? Linked activities stay in the register without a programme.`,
+      )
+    ) {
       return;
     }
     void run(async () => {
@@ -153,7 +165,11 @@ export function VlcProgrammes({
               />
             </Field>
             <Field label="Type">
-              <select className={inputCls} value={form.kind} onChange={(e) => set("kind", e.target.value)}>
+              <select
+                className={inputCls}
+                value={form.kind}
+                onChange={(e) => set("kind", e.target.value)}
+              >
                 <option value="programme">Programme</option>
                 <option value="project">Project</option>
               </select>
@@ -256,7 +272,16 @@ export function VlcProgrammes({
 
       <SectionCard title={`Register (${ws.programmes.length})`}>
         <DataTable
-          headers={["Reference", "Programme / project", "Responsible", "Timeline", "Status", "Activities", "Progress", ""]}
+          headers={[
+            "Reference",
+            "Programme / project",
+            "Responsible",
+            "Timeline",
+            "Status",
+            "Activities",
+            "Progress",
+            "",
+          ]}
           empty="No programmes or projects yet."
           rows={ws.programmes.map((p) => {
             const s = statsByProgramme.get(p.id) ?? { total: 0, done: 0, avg: 0 };
@@ -317,7 +342,9 @@ export function VlcProgrammes({
             <Detail label="Finance reference" value={selected.finance_reference} />
             <Detail label="MEAL indicator" value={selected.meal_reference} />
           </div>
-          <h3 className="mt-6 mb-2 text-sm font-semibold text-foreground">Implementation activities</h3>
+          <h3 className="mt-6 mb-2 text-sm font-semibold text-foreground">
+            Implementation activities
+          </h3>
           <DataTable
             headers={["Reference", "Activity", "Responsible", "Due", "Status", "Progress"]}
             empty="No activities linked to this programme yet. Link activities from Work Plans & Activities."

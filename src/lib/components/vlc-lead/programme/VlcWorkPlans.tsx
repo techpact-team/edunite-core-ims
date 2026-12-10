@@ -18,7 +18,15 @@ import {
   type VlcActivity,
   type VlcProgrammeWorkspace,
 } from "./vlcProgrammeData";
-import { DataTable, Detail, Field, Notice, ProgressBar, inputCls, useAction } from "./vlcProgrammeUi";
+import {
+  DataTable,
+  Detail,
+  Field,
+  Notice,
+  ProgressBar,
+  inputCls,
+  useAction,
+} from "./vlcProgrammeUi";
 
 const EMPTY_FORM = {
   title: "",
@@ -179,7 +187,8 @@ export function VlcWorkPlans({
 
   const returnForCorrection = (a: VlcActivity) =>
     run(async () => {
-      if (!reviewComment.trim()) throw new Error("Add a review comment explaining what needs correcting.");
+      if (!reviewComment.trim())
+        throw new Error("Add a review comment explaining what needs correcting.");
       const { error } = await db
         .from("vlc_activities")
         .update({
@@ -237,7 +246,8 @@ export function VlcWorkPlans({
 
       {!me.isLead && (
         <Notice tone="info">
-          You can update progress on activities assigned to you. VLC leads assign work and verify completion.
+          You can update progress on activities assigned to you. VLC leads assign work and verify
+          completion.
         </Notice>
       )}
       {flash && <Notice tone={flash.tone}>{flash.text}</Notice>}
@@ -255,68 +265,138 @@ export function VlcWorkPlans({
             }}
           >
             <Field label="Activity title *" className="md:col-span-2">
-              <input className={inputCls} maxLength={200} value={form.title} onChange={(e) => setF("title", e.target.value)} />
+              <input
+                className={inputCls}
+                maxLength={200}
+                value={form.title}
+                onChange={(e) => setF("title", e.target.value)}
+              />
             </Field>
             <Field label="Programme / project">
-              <select className={inputCls} value={form.programme_id} onChange={(e) => setF("programme_id", e.target.value)}>
+              <select
+                className={inputCls}
+                value={form.programme_id}
+                onChange={(e) => setF("programme_id", e.target.value)}
+              >
                 <option value="">Not linked</option>
                 {ws.programmes.map((p) => (
-                  <option key={p.id} value={p.id}>{p.reference} · {p.title}</option>
+                  <option key={p.id} value={p.id}>
+                    {p.reference} · {p.title}
+                  </option>
                 ))}
               </select>
             </Field>
             <Field label="Responsible employee">
-              <select className={inputCls} value={form.responsible_staff_id} onChange={(e) => setF("responsible_staff_id", e.target.value)}>
+              <select
+                className={inputCls}
+                value={form.responsible_staff_id}
+                onChange={(e) => setF("responsible_staff_id", e.target.value)}
+              >
                 <option value="">Unassigned</option>
                 {ws.staff.map((s) => (
-                  <option key={s.staff_id} value={s.staff_id}>{s.full_name}</option>
+                  <option key={s.staff_id} value={s.staff_id}>
+                    {s.full_name}
+                  </option>
                 ))}
               </select>
             </Field>
             <Field label="Activity description" className="md:col-span-2">
-              <textarea rows={2} className={inputCls} value={form.description} onChange={(e) => setF("description", e.target.value)} />
+              <textarea
+                rows={2}
+                className={inputCls}
+                value={form.description}
+                onChange={(e) => setF("description", e.target.value)}
+              />
             </Field>
             <Field label="Expected outcome" className="md:col-span-2">
-              <textarea rows={2} className={inputCls} value={form.expected_outcome} onChange={(e) => setF("expected_outcome", e.target.value)} />
+              <textarea
+                rows={2}
+                className={inputCls}
+                value={form.expected_outcome}
+                onChange={(e) => setF("expected_outcome", e.target.value)}
+              />
             </Field>
             <Field label="Supporting team">
-              <input className={inputCls} value={form.supporting_team} onChange={(e) => setF("supporting_team", e.target.value)} />
+              <input
+                className={inputCls}
+                value={form.supporting_team}
+                onChange={(e) => setF("supporting_team", e.target.value)}
+              />
             </Field>
             <Field label="Required resources">
-              <input className={inputCls} value={form.required_resources} onChange={(e) => setF("required_resources", e.target.value)} />
+              <input
+                className={inputCls}
+                value={form.required_resources}
+                onChange={(e) => setF("required_resources", e.target.value)}
+              />
             </Field>
             <Field label="Start date">
-              <input type="date" className={inputCls} value={form.start_date} onChange={(e) => setF("start_date", e.target.value)} />
+              <input
+                type="date"
+                className={inputCls}
+                value={form.start_date}
+                onChange={(e) => setF("start_date", e.target.value)}
+              />
             </Field>
             <Field label="Deadline">
-              <input type="date" className={inputCls} value={form.due_date} onChange={(e) => setF("due_date", e.target.value)} />
+              <input
+                type="date"
+                className={inputCls}
+                value={form.due_date}
+                onChange={(e) => setF("due_date", e.target.value)}
+              />
             </Field>
             <Field label="Expected deliverables" className="md:col-span-2">
-              <textarea rows={2} className={inputCls} value={form.expected_deliverables} onChange={(e) => setF("expected_deliverables", e.target.value)} />
+              <textarea
+                rows={2}
+                className={inputCls}
+                value={form.expected_deliverables}
+                onChange={(e) => setF("expected_deliverables", e.target.value)}
+              />
             </Field>
             <Field label="Finance requisition (optional)">
-              <select className={inputCls} value={form.finance_reference} onChange={(e) => setF("finance_reference", e.target.value)}>
+              <select
+                className={inputCls}
+                value={form.finance_reference}
+                onChange={(e) => setF("finance_reference", e.target.value)}
+              >
                 <option value="">None</option>
                 {(ws.finance ?? []).map((f) => (
-                  <option key={f.reference} value={f.reference}>{f.reference} · {f.title ?? "Untitled"}</option>
+                  <option key={f.reference} value={f.reference}>
+                    {f.reference} · {f.title ?? "Untitled"}
+                  </option>
                 ))}
               </select>
             </Field>
             <Field label="MEAL indicator (optional)">
-              <select className={inputCls} value={form.meal_reference} onChange={(e) => setF("meal_reference", e.target.value)}>
+              <select
+                className={inputCls}
+                value={form.meal_reference}
+                onChange={(e) => setF("meal_reference", e.target.value)}
+              >
                 <option value="">None</option>
                 {(ws.meal ?? []).map((m) => (
-                  <option key={m.code} value={m.code}>{m.code} · {m.name}</option>
+                  <option key={m.code} value={m.code}>
+                    {m.code} · {m.name}
+                  </option>
                 ))}
               </select>
             </Field>
             <label className="md:col-span-2 flex items-center gap-2 text-sm text-foreground">
-              <input type="checkbox" checked={form.add_to_tasks} onChange={(e) => setF("add_to_tasks", e.target.checked)} />
+              <input
+                type="checkbox"
+                checked={form.add_to_tasks}
+                onChange={(e) => setF("add_to_tasks", e.target.checked)}
+              />
               Add to Team Tasks for the responsible employee
             </label>
             <div className="md:col-span-2 flex justify-end gap-2">
-              <SecondaryButton type="button" onClick={() => setShowForm(false)}>Cancel</SecondaryButton>
-              <PrimaryButton type="submit" disabled={busy}>{busy ? "Saving…" : "Save activity"}</PrimaryButton>
+              <SecondaryButton type="button" onClick={() => setShowForm(false)}>
+                Cancel
+              </SecondaryButton>
+              <PrimaryButton type="submit" disabled={busy}>
+                {busy ? "Saving…" : "Save activity"}
+              </PrimaryButton>
             </div>
           </form>
         </SectionCard>
@@ -324,14 +404,32 @@ export function VlcWorkPlans({
 
       <SectionCard title={`Activities (${visible.length} of ${ws.activities.length})`}>
         <div className="mb-4 grid gap-3 md:grid-cols-3">
-          <input className={inputCls} placeholder="Search title or reference" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <input
+            className={inputCls}
+            placeholder="Search title or reference"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
           <label className="flex items-center gap-2 text-sm text-foreground">
-            <input type="checkbox" checked={mineOnly} onChange={(e) => setMineOnly(e.target.checked)} />
+            <input
+              type="checkbox"
+              checked={mineOnly}
+              onChange={(e) => setMineOnly(e.target.checked)}
+            />
             Only my activities
           </label>
         </div>
         <DataTable
-          headers={["Reference", "Activity", "Responsible", "Timeline", "Status", "Progress", "Flags", ""]}
+          headers={[
+            "Reference",
+            "Activity",
+            "Responsible",
+            "Timeline",
+            "Status",
+            "Progress",
+            "Flags",
+            "",
+          ]}
           empty="No activities match these filters."
           rows={visible.map((a) => [
             <span className="font-mono text-xs whitespace-nowrap">{a.reference}</span>,
@@ -340,15 +438,26 @@ export function VlcWorkPlans({
               <div className="text-xs text-muted-foreground">{programmeName(a.programme_id)}</div>
             </div>,
             a.responsible_name ?? "Unassigned",
-            <span className="text-xs whitespace-nowrap">{fmtDate(a.start_date)} → {fmtDate(a.due_date)}</span>,
+            <span className="text-xs whitespace-nowrap">
+              {fmtDate(a.start_date)} → {fmtDate(a.due_date)}
+            </span>,
             <StatusBadge status={labelOf(ACTIVITY_STATUSES, a.status)} />,
-            <div className="min-w-[120px]"><ProgressBar value={a.progress} /></div>,
+            <div className="min-w-[120px]">
+              <ProgressBar value={a.progress} />
+            </div>,
             <div className="flex flex-wrap gap-1">
               {flagsFor(a).map((f) => (
-                <span key={f} className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-semibold text-foreground">{f}</span>
+                <span
+                  key={f}
+                  className="rounded bg-muted px-1.5 py-0.5 text-[11px] font-semibold text-foreground"
+                >
+                  {f}
+                </span>
               ))}
             </div>,
-            <SecondaryButton size="sm" onClick={() => open(a)}>{selectedId === a.id ? "Viewing" : "Open"}</SecondaryButton>,
+            <SecondaryButton size="sm" onClick={() => open(a)}>
+              {selectedId === a.id ? "Viewing" : "Open"}
+            </SecondaryButton>,
           ])}
         />
       </SectionCard>
@@ -357,7 +466,11 @@ export function VlcWorkPlans({
         <SectionCard
           title={`${selected.reference} · ${selected.title}`}
           description={`${programmeName(selected.programme_id)} · Responsible: ${selected.responsible_name ?? "Unassigned"}`}
-          actions={<SecondaryButton size="sm" onClick={() => setSelectedId(null)}>Close</SecondaryButton>}
+          actions={
+            <SecondaryButton size="sm" onClick={() => setSelectedId(null)}>
+              Close
+            </SecondaryButton>
+          }
         >
           <div className="grid gap-4 md:grid-cols-2">
             <Detail label="Expected outcome" value={selected.expected_outcome} />
@@ -379,19 +492,39 @@ export function VlcWorkPlans({
               >
                 <h3 className="text-sm font-semibold text-foreground">Progress update</h3>
                 <Field label="Status">
-                  <select className={inputCls} value={status} onChange={(e) => setStatus(e.target.value as ActivityStatus)}>
+                  <select
+                    className={inputCls}
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value as ActivityStatus)}
+                  >
                     {(me.isLead ? ACTIVITY_STATUSES : MEMBER_ACTIVITY_STATUSES).map((o) => (
-                      <option key={o.value} value={o.value}>{o.label}</option>
+                      <option key={o.value} value={o.value}>
+                        {o.label}
+                      </option>
                     ))}
                   </select>
                 </Field>
                 <Field label="Progress (%)">
-                  <input type="number" min={0} max={100} className={inputCls} value={progress} onChange={(e) => setProgress(Number(e.target.value))} />
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    className={inputCls}
+                    value={progress}
+                    onChange={(e) => setProgress(Number(e.target.value))}
+                  />
                 </Field>
                 <Field label="Implementation challenges">
-                  <textarea rows={3} className={inputCls} value={challenges} onChange={(e) => setChallenges(e.target.value)} />
+                  <textarea
+                    rows={3}
+                    className={inputCls}
+                    value={challenges}
+                    onChange={(e) => setChallenges(e.target.value)}
+                  />
                 </Field>
-                <PrimaryButton type="submit" disabled={busy}>Save progress</PrimaryButton>
+                <PrimaryButton type="submit" disabled={busy}>
+                  Save progress
+                </PrimaryButton>
               </form>
             )}
 
@@ -399,24 +532,64 @@ export function VlcWorkPlans({
               <div className="space-y-3">
                 <h3 className="text-sm font-semibold text-foreground">Lead review</h3>
                 <Field label="Assigned employee">
-                  <select className={inputCls} value={assignee} onChange={(e) => setAssignee(e.target.value)}>
+                  <select
+                    className={inputCls}
+                    value={assignee}
+                    onChange={(e) => setAssignee(e.target.value)}
+                  >
                     <option value="">Unassigned</option>
                     {ws.staff.map((s) => (
-                      <option key={s.staff_id} value={s.staff_id}>{s.full_name}</option>
+                      <option key={s.staff_id} value={s.staff_id}>
+                        {s.full_name}
+                      </option>
                     ))}
                   </select>
                 </Field>
                 <Field label="Deadline">
-                  <input type="date" className={inputCls} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+                  <input
+                    type="date"
+                    className={inputCls}
+                    value={dueDate}
+                    onChange={(e) => setDueDate(e.target.value)}
+                  />
                 </Field>
                 <Field label="Review comment">
-                  <textarea rows={3} className={inputCls} value={reviewComment} onChange={(e) => setReviewComment(e.target.value)} />
+                  <textarea
+                    rows={3}
+                    className={inputCls}
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
+                  />
                 </Field>
                 <div className="flex flex-wrap gap-2">
-                  <SecondaryButton size="sm" disabled={busy} onClick={() => void saveAssignment(selected)}>Save assignment</SecondaryButton>
-                  <SecondaryButton size="sm" disabled={busy} onClick={() => void requestUpdate(selected)}>Request progress update</SecondaryButton>
-                  <SecondaryButton size="sm" disabled={busy} onClick={() => void returnForCorrection(selected)}>Return for correction</SecondaryButton>
-                  <PrimaryButton size="sm" disabled={busy || selected.status === "completed"} onClick={() => void verifyCompletion(selected)}>Verify completion</PrimaryButton>
+                  <SecondaryButton
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => void saveAssignment(selected)}
+                  >
+                    Save assignment
+                  </SecondaryButton>
+                  <SecondaryButton
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => void requestUpdate(selected)}
+                  >
+                    Request progress update
+                  </SecondaryButton>
+                  <SecondaryButton
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => void returnForCorrection(selected)}
+                  >
+                    Return for correction
+                  </SecondaryButton>
+                  <PrimaryButton
+                    size="sm"
+                    disabled={busy || selected.status === "completed"}
+                    onClick={() => void verifyCompletion(selected)}
+                  >
+                    Verify completion
+                  </PrimaryButton>
                 </div>
               </div>
             )}

@@ -2,15 +2,15 @@ import { Send, Plus, Lightbulb } from "lucide-react";
 import { toast } from "sonner";
 import { SectionCard, Field, PrimaryButton, RefChip, StatusBadge } from "../../ui-primitives";
 import { insertRow, updateRow, type MealProgrammeData } from "../MealProgrammeData";
-import { inputCls, LESSON_STATUSES, nextRef, DataTable, type AfterFn } from "../MealProgrammeShared";
+import {
+  inputCls,
+  LESSON_STATUSES,
+  nextRef,
+  DataTable,
+  type AfterFn,
+} from "../MealProgrammeShared";
 
-export function MealLessons({
-  data,
-  after,
-}: {
-  data: MealProgrammeData;
-  after: AfterFn;
-}) {
+export function MealLessons({ data, after }: { data: MealProgrammeData; after: AfterFn }) {
   return (
     <div className="space-y-5">
       <SectionCard title="Document lesson learned" icon={Plus} bodyClassName="space-y-4">
@@ -72,7 +72,11 @@ export function MealLessons({
         </form>
       </SectionCard>
 
-      <SectionCard title="Lessons learned" description={`${data.lessons.length} records`} icon={Lightbulb}>
+      <SectionCard
+        title="Lessons learned"
+        description={`${data.lessons.length} records`}
+        icon={Lightbulb}
+      >
         <DataTable
           empty="No lessons documented yet."
           headers={["Reference", "Title", "Project", "Status", ""]}
@@ -84,7 +88,10 @@ export function MealLessons({
             <select
               value={l.status}
               onChange={async (e) =>
-                after(await updateRow("meal_lessons", l.id, { status: e.target.value }), "Lesson updated.")
+                after(
+                  await updateRow("meal_lessons", l.id, { status: e.target.value }),
+                  "Lesson updated.",
+                )
               }
               className="text-xs p-1 rounded border border-input bg-background"
             >

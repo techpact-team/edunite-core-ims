@@ -1,21 +1,15 @@
 import { Send, Plus, Target } from "lucide-react";
 import { toast } from "sonner";
+import { SectionCard, Field, PrimaryButton, RefChip } from "../../ui-primitives";
 import {
-  SectionCard,
-  Field,
-  PrimaryButton,
-  RefChip,
-} from "../../ui-primitives";
-import { insertRow, fmtDate, type MealProgrammeData, type MealResultsItem } from "../MealProgrammeData";
+  insertRow,
+  fmtDate,
+  type MealProgrammeData,
+  type MealResultsItem,
+} from "../MealProgrammeData";
 import { inputCls, LEVEL_LABELS, DataTable, type AfterFn } from "../MealProgrammeShared";
 
-export function MealResultsFramework({
-  data,
-  after,
-}: {
-  data: MealProgrammeData;
-  after: AfterFn;
-}) {
+export function MealResultsFramework({ data, after }: { data: MealProgrammeData; after: AfterFn }) {
   const levels: MealResultsItem["level"][] = ["goal", "objective", "outcome", "output", "activity"];
   return (
     <div className="space-y-5">
@@ -91,7 +85,11 @@ export function MealResultsFramework({
         </form>
       </SectionCard>
 
-      <SectionCard title="Results framework" description={`${data.resultsItems.length} items`} icon={Target}>
+      <SectionCard
+        title="Results framework"
+        description={`${data.resultsItems.length} items`}
+        icon={Target}
+      >
         <DataTable
           empty="No results framework items yet."
           headers={["Level", "Code", "Title", "Project", "Created"]}

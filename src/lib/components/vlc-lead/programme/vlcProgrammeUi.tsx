@@ -5,12 +5,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { ExternalLink, Loader2, Paperclip } from "lucide-react";
 import { EmptyState } from "../../ui-primitives";
 import { inputCls, labelCls } from "../vlcShared";
-import {
-  errText,
-  openVlcEvidence,
-  uploadVlcEvidence,
-  type EvidenceFile,
-} from "./vlcProgrammeData";
+import { errText, openVlcEvidence, uploadVlcEvidence, type EvidenceFile } from "./vlcProgrammeData";
 
 export { inputCls, labelCls };
 
@@ -41,7 +36,13 @@ export function useAction(reload: () => Promise<void>) {
   return { busy, flash, setFlash, run };
 }
 
-export function Notice({ tone, children }: { tone: "error" | "success" | "info"; children: ReactNode }) {
+export function Notice({
+  tone,
+  children,
+}: {
+  tone: "error" | "success" | "info";
+  children: ReactNode;
+}) {
   const cls =
     tone === "error"
       ? "border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200"
@@ -49,7 +50,10 @@ export function Notice({ tone, children }: { tone: "error" | "success" | "info";
         ? "border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200"
         : "border-border bg-muted/40 text-muted-foreground";
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={`rounded-lg border px-3 py-2 text-sm ${cls}`}>
+    <div
+      role={tone === "error" ? "alert" : "status"}
+      className={`rounded-lg border px-3 py-2 text-sm ${cls}`}
+    >
       {children}
     </div>
   );

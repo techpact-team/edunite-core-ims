@@ -12,13 +12,7 @@ import {
 import { insertRow, updateRow, fmtDate, type MealProgrammeData } from "../MealProgrammeData";
 import { inputCls, nextRef, DataTable, type AfterFn } from "../MealProgrammeShared";
 
-export function MealReporting({
-  data,
-  after,
-}: {
-  data: MealProgrammeData;
-  after: AfterFn;
-}) {
+export function MealReporting({ data, after }: { data: MealProgrammeData; after: AfterFn }) {
   return (
     <div className="space-y-5">
       <SectionCard title="Generate MEAL report" icon={Plus} bodyClassName="space-y-4">
@@ -80,7 +74,11 @@ export function MealReporting({
         </form>
       </SectionCard>
 
-      <SectionCard title="MEAL reports" description={`${data.reports.length} reports`} icon={FileText}>
+      <SectionCard
+        title="MEAL reports"
+        description={`${data.reports.length} reports`}
+        icon={FileText}
+      >
         <DataTable
           empty="No reports generated yet."
           headers={["Reference", "Title", "Type", "Period", "Status", ""]}
@@ -97,7 +95,10 @@ export function MealReporting({
                 <SecondaryButton
                   size="sm"
                   onClick={async () =>
-                    after(await updateRow("meal_programme_reports", r.id, { status: "submitted" }), "Report submitted.")
+                    after(
+                      await updateRow("meal_programme_reports", r.id, { status: "submitted" }),
+                      "Report submitted.",
+                    )
                   }
                 >
                   Submit
@@ -107,7 +108,10 @@ export function MealReporting({
                 <SecondaryButton
                   size="sm"
                   onClick={async () =>
-                    after(await updateRow("meal_programme_reports", r.id, { status: "approved" }), "Report approved.")
+                    after(
+                      await updateRow("meal_programme_reports", r.id, { status: "approved" }),
+                      "Report approved.",
+                    )
                   }
                 >
                   Approve
@@ -117,7 +121,10 @@ export function MealReporting({
                 <SecondaryButton
                   size="sm"
                   onClick={async () =>
-                    after(await updateRow("meal_programme_reports", r.id, { status: "published" }), "Report published.")
+                    after(
+                      await updateRow("meal_programme_reports", r.id, { status: "published" }),
+                      "Report published.",
+                    )
                   }
                 >
                   Publish
@@ -129,8 +136,8 @@ export function MealReporting({
       </SectionCard>
 
       <InfoCallout tone="info" icon={CheckCircle2}>
-        Consolidated MEAL reports can be submitted to the Executive Lead through the Executive Reports
-        application, feeding Executive Management reporting.
+        Consolidated MEAL reports can be submitted to the Executive Lead through the Executive
+        Reports application, feeding Executive Management reporting.
       </InfoCallout>
     </div>
   );

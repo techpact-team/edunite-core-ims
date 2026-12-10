@@ -4,13 +4,7 @@ import { SectionCard, Field, PrimaryButton, RefChip, StatusBadge } from "../../u
 import { insertRow, fmtDate, todayISO, type MealProgrammeData } from "../MealProgrammeData";
 import { inputCls, nextRef, DataTable, type AfterFn } from "../MealProgrammeShared";
 
-export function MealBeneficiaries({
-  data,
-  after,
-}: {
-  data: MealProgrammeData;
-  after: AfterFn;
-}) {
+export function MealBeneficiaries({ data, after }: { data: MealProgrammeData; after: AfterFn }) {
   return (
     <div className="space-y-5">
       <SectionCard title="Register beneficiary" icon={Plus} bodyClassName="space-y-4">
@@ -51,7 +45,12 @@ export function MealBeneficiaries({
             <input name="location" className={inputCls} />
           </Field>
           <Field label="Registration date">
-            <input name="registration_date" type="date" className={inputCls} defaultValue={todayISO()} />
+            <input
+              name="registration_date"
+              type="date"
+              className={inputCls}
+              defaultValue={todayISO()}
+            />
           </Field>
           <Field label="Participation status">
             <select name="participation_status" className={inputCls} defaultValue="Active">
@@ -80,7 +79,11 @@ export function MealBeneficiaries({
         </form>
       </SectionCard>
 
-      <SectionCard title="Beneficiaries" description={`${data.beneficiaries.length} records`} icon={Users}>
+      <SectionCard
+        title="Beneficiaries"
+        description={`${data.beneficiaries.length} records`}
+        icon={Users}
+      >
         <DataTable
           empty="No beneficiaries registered yet."
           headers={["Reference", "Name", "Project", "Location", "Registered", "Status"]}

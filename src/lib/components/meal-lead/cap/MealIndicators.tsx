@@ -18,13 +18,7 @@ import {
 } from "../MealProgrammeData";
 import { inputCls, DataTable, type AfterFn } from "../MealProgrammeShared";
 
-export function MealIndicators({
-  data,
-  after,
-}: {
-  data: MealProgrammeData;
-  after: AfterFn;
-}) {
+export function MealIndicators({ data, after }: { data: MealProgrammeData; after: AfterFn }) {
   return (
     <div className="space-y-5">
       <SectionCard title="Create indicator" icon={Plus} bodyClassName="space-y-4">
@@ -127,10 +121,23 @@ export function MealIndicators({
         </form>
       </SectionCard>
 
-      <SectionCard title="Indicators" description={`${data.indicators.length} tracked`} icon={BarChart3}>
+      <SectionCard
+        title="Indicators"
+        description={`${data.indicators.length} tracked`}
+        icon={BarChart3}
+      >
         <DataTable
           empty="No indicators yet."
-          headers={["Code", "Indicator", "Baseline", "Target", "Actual", "Achievement", "Verification", ""]}
+          headers={[
+            "Code",
+            "Indicator",
+            "Baseline",
+            "Target",
+            "Actual",
+            "Achievement",
+            "Verification",
+            "",
+          ]}
           rows={data.indicators.map((ind) => {
             const pct = indicatorAchievement(ind);
             return [
@@ -158,14 +165,21 @@ export function MealIndicators({
                   <SecondaryButton
                     size="sm"
                     onClick={async () =>
-                      after(await updateRow("meal_indicators", ind.id, { verification_status: "verified" }), "Indicator verified.")
+                      after(
+                        await updateRow("meal_indicators", ind.id, {
+                          verification_status: "verified",
+                        }),
+                        "Indicator verified.",
+                      )
                     }
                   >
                     Verify
                   </SecondaryButton>
                 )}
                 <button
-                  onClick={async () => after(await deleteRow("meal_indicators", ind.id), "Indicator deleted.")}
+                  onClick={async () =>
+                    after(await deleteRow("meal_indicators", ind.id), "Indicator deleted.")
+                  }
                   className="p-1.5 text-destructive hover:bg-destructive/10 rounded"
                   title="Delete"
                 >

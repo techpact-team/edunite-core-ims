@@ -19,20 +19,20 @@ import {
 } from "../MealProgrammeData";
 import { inputCls, nextRef, DataTable, type AfterFn } from "../MealProgrammeShared";
 
-export function MealDataCollection({
-  data,
-  after,
-}: {
-  data: MealProgrammeData;
-  after: AfterFn;
-}) {
+export function MealDataCollection({ data, after }: { data: MealProgrammeData; after: AfterFn }) {
   const [questions, setQuestions] = useState<MealFormQuestion[]>([]);
   const [showForm, setShowForm] = useState(false);
 
   const addQ = (type: MealFormQuestion["type"]) =>
     setQuestions((p) => [
       ...p,
-      { id: `q-${Date.now()}`, type, title: "", required: false, ...(type === "select" ? { options: ["Option 1"] } : {}) },
+      {
+        id: `q-${Date.now()}`,
+        type,
+        title: "",
+        required: false,
+        ...(type === "select" ? { options: ["Option 1"] } : {}),
+      },
     ]);
 
   return (
@@ -104,7 +104,16 @@ export function MealDataCollection({
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <span className="text-sm font-semibold text-foreground">Questions</span>
                 <div className="flex gap-1 flex-wrap">
-                  {(["short_answer", "paragraph", "number", "date", "select", "file_upload"] as const).map((t) => (
+                  {(
+                    [
+                      "short_answer",
+                      "paragraph",
+                      "number",
+                      "date",
+                      "select",
+                      "file_upload",
+                    ] as const
+                  ).map((t) => (
                     <SecondaryButton key={t} size="sm" onClick={() => addQ(t)} title={t}>
                       <Plus className="w-3 h-3" /> {t.replace("_", " ")}
                     </SecondaryButton>
@@ -115,7 +124,10 @@ export function MealDataCollection({
                 <p className="text-xs text-muted-foreground">Add at least one question.</p>
               )}
               {questions.map((q, i) => (
-                <div key={q.id} className="border border-border rounded-lg p-3 space-y-2 bg-background">
+                <div
+                  key={q.id}
+                  className="border border-border rounded-lg p-3 space-y-2 bg-background"
+                >
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] uppercase text-muted-foreground">
                       {i + 1}. {q.type.replace("_", " ")}
@@ -131,7 +143,9 @@ export function MealDataCollection({
                   <input
                     value={q.title}
                     onChange={(e) =>
-                      setQuestions((p) => p.map((x) => (x.id === q.id ? { ...x, title: e.target.value } : x)))
+                      setQuestions((p) =>
+                        p.map((x) => (x.id === q.id ? { ...x, title: e.target.value } : x)),
+                      )
                     }
                     className={inputCls}
                     placeholder="Question text"
@@ -141,7 +155,9 @@ export function MealDataCollection({
                       type="checkbox"
                       checked={!!q.required}
                       onChange={() =>
-                        setQuestions((p) => p.map((x) => (x.id === q.id ? { ...x, required: !x.required } : x)))
+                        setQuestions((p) =>
+                          p.map((x) => (x.id === q.id ? { ...x, required: !x.required } : x)),
+                        )
                       }
                     />
                     Required
@@ -173,7 +189,10 @@ export function MealDataCollection({
                 <SecondaryButton
                   size="sm"
                   onClick={async () =>
-                    after(await updateRow("meal_data_responses", r.id, { review_status: "approved" }), "Response approved.")
+                    after(
+                      await updateRow("meal_data_responses", r.id, { review_status: "approved" }),
+                      "Response approved.",
+                    )
                   }
                 >
                   Approve

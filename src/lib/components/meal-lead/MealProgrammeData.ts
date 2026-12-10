@@ -236,16 +236,34 @@ export async function loadMealProgramme(): Promise<MealProgrammeData> {
     lessons,
     reports,
   ] = await Promise.all([
-    safeSelect<MealResultsItem>("meal_results_items", "*", { column: "created_at", ascending: false }),
+    safeSelect<MealResultsItem>("meal_results_items", "*", {
+      column: "created_at",
+      ascending: false,
+    }),
     safeSelect<MealIndicator>("meal_indicators", "*", { column: "created_at", ascending: false }),
     safeSelect<MealDataForm>("meal_data_forms", "*", { column: "created_at", ascending: false }),
-    safeSelect<MealDataResponse>("meal_data_responses", "*", { column: "created_at", ascending: false }),
-    safeSelect<MealBeneficiary>("meal_beneficiaries", "*", { column: "created_at", ascending: false }),
-    safeSelect<MealFieldVisit>("meal_field_visits", "*", { column: "visit_date", ascending: false }),
-    safeSelect<MealEvaluation>("meal_evaluations", "*", { column: "evaluation_date", ascending: false }),
+    safeSelect<MealDataResponse>("meal_data_responses", "*", {
+      column: "created_at",
+      ascending: false,
+    }),
+    safeSelect<MealBeneficiary>("meal_beneficiaries", "*", {
+      column: "created_at",
+      ascending: false,
+    }),
+    safeSelect<MealFieldVisit>("meal_field_visits", "*", {
+      column: "visit_date",
+      ascending: false,
+    }),
+    safeSelect<MealEvaluation>("meal_evaluations", "*", {
+      column: "evaluation_date",
+      ascending: false,
+    }),
     safeSelect<MealFeedback>("meal_feedback", "*", { column: "date_received", ascending: false }),
     safeSelect<MealLesson>("meal_lessons", "*", { column: "created_at", ascending: false }),
-    safeSelect<MealProgrammeReport>("meal_programme_reports", "*", { column: "created_at", ascending: false }),
+    safeSelect<MealProgrammeReport>("meal_programme_reports", "*", {
+      column: "created_at",
+      ascending: false,
+    }),
   ]);
 
   const errors = [

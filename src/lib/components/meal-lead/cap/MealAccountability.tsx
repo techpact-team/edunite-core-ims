@@ -1,16 +1,22 @@
 import { Send, Plus, MessageSquareWarning } from "lucide-react";
 import { toast } from "sonner";
 import { SectionCard, Field, PrimaryButton, RefChip, StatusBadge } from "../../ui-primitives";
-import { insertRow, updateRow, fmtDate, todayISO, type MealProgrammeData } from "../MealProgrammeData";
-import { inputCls, FEEDBACK_STATUSES, nextRef, DataTable, type AfterFn } from "../MealProgrammeShared";
+import {
+  insertRow,
+  updateRow,
+  fmtDate,
+  todayISO,
+  type MealProgrammeData,
+} from "../MealProgrammeData";
+import {
+  inputCls,
+  FEEDBACK_STATUSES,
+  nextRef,
+  DataTable,
+  type AfterFn,
+} from "../MealProgrammeShared";
 
-export function MealAccountability({
-  data,
-  after,
-}: {
-  data: MealProgrammeData;
-  after: AfterFn;
-}) {
+export function MealAccountability({ data, after }: { data: MealProgrammeData; after: AfterFn }) {
   return (
     <div className="space-y-5">
       <SectionCard title="Log feedback / complaint" icon={Plus} bodyClassName="space-y-4">
@@ -51,7 +57,12 @@ export function MealAccountability({
             </select>
           </Field>
           <Field label="Date received" required>
-            <input name="date_received" type="date" className={inputCls} defaultValue={todayISO()} />
+            <input
+              name="date_received"
+              type="date"
+              className={inputCls}
+              defaultValue={todayISO()}
+            />
           </Field>
           <Field label="Programme / project">
             <input name="programme" className={inputCls} />
@@ -75,7 +86,11 @@ export function MealAccountability({
         </form>
       </SectionCard>
 
-      <SectionCard title="Feedback & complaints" description={`${data.feedback.length} records`} icon={MessageSquareWarning}>
+      <SectionCard
+        title="Feedback & complaints"
+        description={`${data.feedback.length} records`}
+        icon={MessageSquareWarning}
+      >
         <DataTable
           empty="No feedback logged yet."
           headers={["Reference", "Category", "Received", "Programme", "Officer", "Status", ""]}
