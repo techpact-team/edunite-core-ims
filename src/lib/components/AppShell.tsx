@@ -15,6 +15,8 @@ import { MEALLeadDashboard } from "./MEALLeadDashboard";
 import { mealViewFromTab, mealTabFromView } from "./meal-lead-apps";
 import { EaWorkspace } from "./exec-assistant/EaWorkspace";
 import { eaViewFromTab, eaTabFromView } from "./exec-assistant-apps";
+import { RegionalFieldTrainerDashboard } from "./field-trainer/RegionalFieldTrainerDashboard";
+import { rftViewFromTab, rftTabFromView } from "./field-trainer-apps";
 import { OperationsModule } from "./OperationsModule";
 import { GovernanceAndReports } from "./GovernanceAndReports";
 import { SuperAdminDashboard } from "./superadmin/SuperAdminDashboard";
@@ -280,6 +282,7 @@ function ShellWithAuth() {
     effectiveTab === "meal-lead" ||
     (effectiveTab.startsWith("meal-") && effectiveTab !== "meal-module");
   const isEaTab = effectiveTab === "pa-dashboard" || effectiveTab.startsWith("pa-");
+  const isRftTab = effectiveTab === "rft-overview" || effectiveTab.startsWith("rft-");
 
   return (
     <>
@@ -393,6 +396,12 @@ function ShellWithAuth() {
                 onSectionChange={(v) => setActiveTab(eaTabFromView(v))}
               />
             )}
+            {isRftTab && (
+              <RegionalFieldTrainerDashboard
+                activeSection={rftViewFromTab(effectiveTab)}
+                onSectionChange={(v) => setActiveTab(rftTabFromView(v))}
+              />
+            )}
             {effectiveTab === "policies" && <GovernanceAndReports view="policies" />}
             {isHrTab && (
               <HRLeadDashboard
@@ -443,6 +452,7 @@ function ShellWithAuth() {
               !isSuperAdminTab &&
               !isExecTab &&
               !isEaTab &&
+              !isRftTab &&
               !isHrTab &&
               !isStaffTab &&
               effectiveTab !== "operations" &&

@@ -87,6 +87,18 @@ export const APPROVED_ROLES: {
     description:
       "External partner with access to their own grant award and report submission only.",
   },
+  {
+    value: "regional_field_trainer",
+    label: "Regional Field Trainer",
+    description:
+      "Records training sessions, success stories and corrected issues in the field, and reports to the National Coordinator.",
+  },
+  {
+    value: "national_coordinator",
+    label: "National Coordinator",
+    description:
+      "Receives and reviews Regional Field Trainer reports and messages. (Receiving dashboard configured separately.)",
+  },
 ];
 
 /** Role options for the user-management dropdowns (approved roles only). */

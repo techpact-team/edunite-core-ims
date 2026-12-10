@@ -42,4 +42,23 @@ export const ROLE_PRESETS: RolePreset[] = [
     allowedActions: ["view", "create", "edit", "approve", "export"],
     dashboardKey: "executive-dashboard",
   },
+  {
+    id: "regional-field-trainer",
+    label: "Regional Field Trainer",
+    description:
+      "Field reporting: training sessions, success stories, corrected issues and reports to the National Coordinator.",
+    roleName: "Regional Field Trainer",
+    roleDescription:
+      "Regional Field Trainer — documents field activities and reports to the configured National Coordinator.",
+    permittedApps: [
+      "rft-overview",
+      "rft-training",
+      "rft-stories",
+      "rft-issues",
+      "rft-reports",
+      "rft-messages",
+    ],
+    allowedActions: ["view", "create", "edit", "submit"],
+    dashboardKey: "regional_field_trainer",
+  },
 ];

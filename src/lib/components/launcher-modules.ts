@@ -24,6 +24,7 @@ import { HR_APPS } from "./hr-apps";
 import { VLC_APPS } from "./vlc-apps";
 import { FINANCE_APPS } from "./finance-apps";
 import { MEAL_ALL_APPS } from "./meal-lead-apps";
+import { RFT_APPS } from "./field-trainer-apps";
 import { isHRAdmin, isComplianceAdmin, isFinanceRole, isSupervisorRole } from "../data/roles";
 import type { UserAccount, UserRole } from "../ims-types";
 
@@ -254,6 +255,9 @@ export function canAccessTab(
   if (tab === "meal-lead" || /^meal-(overview|data|messages|exec|assistant)$/.test(tab)) {
     return isMealLead || isSuperAdmin;
   }
+  if (tab === "rft-overview" || tab.startsWith("rft-")) {
+    return r === "regional_field_trainer" || isSuperAdmin;
+  }
   if (tab === "hr-module" || tab === "hr-workspace" || tab.startsWith("hr-")) {
     return isHR;
   }
@@ -388,6 +392,9 @@ export function visibleModules(
     const mm = ALL_MODULES.find((m) => m.id === "meal-module");
     return [...MEAL_ALL_APPS, ...(mm ? [mm] : [])];
   }
+  if (r === "regional_field_trainer") {
+    return [...RFT_APPS];
+  }
   if (r === "personal_assistant") {
     return [...EA_APPS];
   }
@@ -472,6 +479,11 @@ export function resolveLauncherModules(
   if (isMealLeadContext && (mealDesignation === "lead" || (role as string) === "meal_lead")) {
     const mm = ALL_MODULES.find((m) => m.id === "meal-module");
     return [...MEAL_ALL_APPS, ...(mm ? [mm] : [])];
+  }
+
+  const isRftContext = activeTab === "rft-overview" || activeTab.startsWith("rft-");
+  if (isRftContext && ((role as string) === "regional_field_trainer" || isSuperAdmin)) {
+    return RFT_APPS;
   }
 
   if (isExecRole) {

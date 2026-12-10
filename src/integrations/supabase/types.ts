@@ -1194,6 +1194,354 @@ export type Database = {
           },
         ]
       }
+      emis_field_coordinator_reports: {
+        Row: {
+          attachments: NonNullable<Json>
+          created_at: string
+          created_by: string
+          intended_recipient_staff_id: string | null
+          record_id: string
+          reference: string
+          region_scope: string | null
+          related_issues: NonNullable<Json>
+          related_stories: NonNullable<Json>
+          related_training: NonNullable<Json>
+          report_type: string
+          reporting_period: string | null
+          review_feedback: string | null
+          reviewed_at: string | null
+          reviewer_staff_id: string | null
+          staff_id: string | null
+          status: string
+          submitted_at: string | null
+          summary: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attachments?: NonNullable<Json>
+          created_at?: string
+          created_by: string
+          intended_recipient_staff_id?: string | null
+          record_id?: string
+          reference: string
+          region_scope?: string | null
+          related_issues?: NonNullable<Json>
+          related_stories?: NonNullable<Json>
+          related_training?: NonNullable<Json>
+          report_type?: string
+          reporting_period?: string | null
+          review_feedback?: string | null
+          reviewed_at?: string | null
+          reviewer_staff_id?: string | null
+          staff_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          summary?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          attachments?: NonNullable<Json>
+          created_at?: string
+          created_by?: string
+          intended_recipient_staff_id?: string | null
+          record_id?: string
+          reference?: string
+          region_scope?: string | null
+          related_issues?: NonNullable<Json>
+          related_stories?: NonNullable<Json>
+          related_training?: NonNullable<Json>
+          report_type?: string
+          reporting_period?: string | null
+          review_feedback?: string | null
+          reviewed_at?: string | null
+          reviewer_staff_id?: string | null
+          staff_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          summary?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_field_coordinator_reports_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_field_corrected_issues: {
+        Row: {
+          attachments: NonNullable<Json>
+          community: string | null
+          corrected_by: string | null
+          corrective_action: string | null
+          created_at: string
+          created_by: string
+          date_corrected: string | null
+          date_identified: string | null
+          issue_description: string | null
+          outcome: string | null
+          record_id: string
+          reference: string
+          region: string | null
+          staff_id: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attachments?: NonNullable<Json>
+          community?: string | null
+          corrected_by?: string | null
+          corrective_action?: string | null
+          created_at?: string
+          created_by: string
+          date_corrected?: string | null
+          date_identified?: string | null
+          issue_description?: string | null
+          outcome?: string | null
+          record_id?: string
+          reference: string
+          region?: string | null
+          staff_id?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          attachments?: NonNullable<Json>
+          community?: string | null
+          corrected_by?: string | null
+          corrective_action?: string | null
+          created_at?: string
+          created_by?: string
+          date_corrected?: string | null
+          date_identified?: string | null
+          issue_description?: string | null
+          outcome?: string | null
+          record_id?: string
+          reference?: string
+          region?: string | null
+          staff_id?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_field_corrected_issues_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_field_messages: {
+        Row: {
+          attachments: NonNullable<Json>
+          body: string
+          created_at: string
+          created_by: string
+          message_id: string
+          parent_message_id: string | null
+          read_at: string | null
+          recipient_staff_id: string | null
+          sender_staff_id: string | null
+          sent_at: string | null
+          status: string
+          subject: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attachments?: NonNullable<Json>
+          body?: string
+          created_at?: string
+          created_by: string
+          message_id?: string
+          parent_message_id?: string | null
+          read_at?: string | null
+          recipient_staff_id?: string | null
+          sender_staff_id?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string | null
+        }
+        Update: {
+          attachments?: NonNullable<Json>
+          body?: string
+          created_at?: string
+          created_by?: string
+          message_id?: string
+          parent_message_id?: string | null
+          read_at?: string | null
+          recipient_staff_id?: string | null
+          sender_staff_id?: string | null
+          sent_at?: string | null
+          status?: string
+          subject?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_field_messages_parent_message_id_fkey"
+            columns: ["parent_message_id"]
+            isOneToOne: false
+            referencedRelation: "emis_field_messages"
+            referencedColumns: ["message_id"]
+          },
+        ]
+      }
+      emis_field_success_stories: {
+        Row: {
+          attachments: NonNullable<Json>
+          collection_date: string | null
+          community: string | null
+          consent_notes: string | null
+          consent_status: string
+          created_at: string
+          created_by: string
+          description: string | null
+          outcomes: string | null
+          record_id: string
+          recorded_by: string | null
+          reference: string
+          region: string | null
+          staff_id: string | null
+          status: string
+          submitted_at: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attachments?: NonNullable<Json>
+          collection_date?: string | null
+          community?: string | null
+          consent_notes?: string | null
+          consent_status?: string
+          created_at?: string
+          created_by: string
+          description?: string | null
+          outcomes?: string | null
+          record_id?: string
+          recorded_by?: string | null
+          reference: string
+          region?: string | null
+          staff_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          attachments?: NonNullable<Json>
+          collection_date?: string | null
+          community?: string | null
+          consent_notes?: string | null
+          consent_status?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          outcomes?: string | null
+          record_id?: string
+          recorded_by?: string | null
+          reference?: string
+          region?: string | null
+          staff_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_field_success_stories_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_field_training_sessions: {
+        Row: {
+          attachments: NonNullable<Json>
+          community: string | null
+          created_at: string
+          created_by: string
+          description: string | null
+          outcomes: string | null
+          participants: number | null
+          record_id: string
+          reference: string
+          region: string | null
+          staff_id: string | null
+          status: string
+          submitted_at: string | null
+          title: string
+          topic: string | null
+          trainer_name: string | null
+          training_date: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attachments?: NonNullable<Json>
+          community?: string | null
+          created_at?: string
+          created_by: string
+          description?: string | null
+          outcomes?: string | null
+          participants?: number | null
+          record_id?: string
+          reference: string
+          region?: string | null
+          staff_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          title: string
+          topic?: string | null
+          trainer_name?: string | null
+          training_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          attachments?: NonNullable<Json>
+          community?: string | null
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          outcomes?: string | null
+          participants?: number | null
+          record_id?: string
+          reference?: string
+          region?: string | null
+          staff_id?: string | null
+          status?: string
+          submitted_at?: string | null
+          title?: string
+          topic?: string | null
+          trainer_name?: string | null
+          training_date?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_field_training_sessions_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_financial_requests: {
         Row: {
           amount: number
@@ -3363,6 +3711,11 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      emis_field_is_national_coordinator: {
+        Args: { _uid: string }
+        Returns: boolean
+      }
+      emis_field_staff_id_for_auth: { Args: { _uid: string }; Returns: string }
       emis_has_permission: {
         Args: {
           p_category?: string

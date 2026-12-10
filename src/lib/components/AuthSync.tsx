@@ -87,6 +87,8 @@ export function defaultTabForRole(
       return "grants-assets";
     case "meal_lead":
       return "meal-overview";
+    case "regional_field_trainer":
+      return "rft-overview";
     case "enterprise_overview":
     case "vlc_overview":
       return "vlc-lead";
@@ -314,6 +316,8 @@ export function AuthSync({ onResolved }: { onResolved?: (tab: string, role: User
           routeHint = "operations_overview";
         } else if (p.includes("personal assistant") || p.includes("executive assistant")) {
           routeHint = "personal_assistant";
+        } else if (p.includes("regional field trainer") || p.includes("field trainer")) {
+          routeHint = "regional_field_trainer";
         }
       }
 

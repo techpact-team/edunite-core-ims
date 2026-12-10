@@ -15,6 +15,8 @@ export type UserRole =
   | "procurement_officer" // Procurement Officer
   | "auditor" // External Auditor (read-only, time-limited access)
   | "partner" // Partner (external, can only submit grant reports)
+  | "regional_field_trainer" // Regional Field Trainer — field reporting & coordinator reporting
+  | "national_coordinator" // National Coordinator — receives Regional Field Trainer reports (future dashboard)
   // ---- Legacy / consolidated roles retained for historical records ----
   // These remain valid values so existing audit trails, approval history and
   // stored records keep type-checking, but they are no longer offered as new
