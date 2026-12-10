@@ -271,17 +271,18 @@ function LocationForm({
     }
     setBusy(true);
     try {
-      await save({
-        locationId: initialLocation?.location_id,
+      const saveData: LocationSaveInput = {
         locationCode: form.locationCode.trim(),
         locationName: form.locationName.trim(),
-        departmentCode: form.departmentCode.trim() || undefined,
         locationType: form.locationType,
-        latitude: form.latitude ? Number(form.latitude) : undefined,
-        longitude: form.longitude ? Number(form.longitude) : undefined,
         geofenceRadiusM: Number(form.geofenceRadiusM) || 100,
         isActive: form.isActive,
-      });
+      };
+      if (initialLocation?.location_id) saveData.locationId = initialLocation.location_id;
+      if (form.departmentCode.trim()) saveData.departmentCode = form.departmentCode.trim();
+      if (form.latitude) saveData.latitude = Number(form.latitude);
+      if (form.longitude) saveData.longitude = Number(form.longitude);
+      await save(saveData);
       toast.success("Location saved.");
       onSaved();
     } catch (e: unknown) {

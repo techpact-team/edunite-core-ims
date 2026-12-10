@@ -2,7 +2,9 @@
  * StaffAttendanceTab — Digital attendance form with handwritten signature.
  *
  * Replaces the paper attendance register. Staff enter Time In / Time Out,
- * draw their signature, then submit to HR. HR reviews in their dashboard.
+ * ping their GPS location, draw their signature, then submit to HR.
+ * Submissions are only accepted when the GPS ping falls inside an approved
+ * HR/SuperAdmin attendance location (server-verified geofence).
  *
  * Features:
  *  - Offline cache: failed/offline submissions are queued in localStorage and
@@ -35,6 +37,7 @@ import { PageHeader, PrimaryButton, SecondaryButton } from "../ui-primitives";
 import { AttendanceSessionPanel } from "./AttendanceSessionPanel";
 import { notifyStaffSubmissionFn } from "@/lib/staff-submission-notifications.functions";
 import { AttendanceCalendar } from "./AttendanceCalendar";
+import { GpsPingPanel, useGpsAttendance } from "./gps-attendance";
 import {
   exportAttendanceCSV,
   exportAttendancePDF,
@@ -114,6 +117,10 @@ export function StaffAttendanceTab() {
   const [existing, setExisting] = useState<AttendanceRecord | null>(null);
   const [history, setHistory] = useState<AttendanceRecord[]>([]);
   const [showQrScanner, setShowQrScanner] = useState(false);
+
+  // GPS location verification — submission requires a ping that falls inside
+  // an approved HR/SuperAdmin attendance geofence (verified on the server).
+  const { gpsCoords, gpsStatus, gpsMessage, pingGps, submitGpsAttendance } = useGpsAttendance();
 
   // Offline cache + online status
   const [offlineQueue, setOfflineQueue] = useState<OfflineAttendanceItem[]>([]);
@@ -303,43 +310,58 @@ export function StaffAttendanceTab() {
       setError("Time Out cannot be earlier than Time In.");
       return;
     }
+    if (!gpsCoords) {
+      setError(
+        "Please ping your GPS location first. Attendance cannot be recorded without location verification.",
+      );
+      return;
+    }
+    if (!isOnline()) {
+      setError("GPS verification requires an internet connection. Please reconnect and try again.");
+      return;
+    }
     setBusy(true);
     try {
-      const payload = {
-        staff_id: effectiveStaffId,
-        attendance_date: date,
-        record_type: "daily_signin",
-        source_note:
+      const submitInput: {
+        attendanceDate: string;
+        timeIn: string;
+        remarks: string;
+        signature: string;
+        staffId?: string;
+        timeOut?: string;
+        existingId?: string;
+      } = {
+        attendanceDate: date,
+        timeIn,
+        remarks:
           remarks ||
           `Name: ${fullName.trim()} | Dept: ${departmentInput.trim() || "—"} | Time In: ${timeIn}, Time Out: ${timeOut || "—"}`,
-        time_in: timeIn,
-        time_out: timeOut || null,
-        status: "submitted",
-        signature_data: signature,
-        recorded_by_staff_id: effectiveStaffId,
+        signature,
       };
-      await persistRecord(payload, "submitted");
-      if (isOnline()) {
-        setSuccess("Attendance submitted successfully. It has been sent to HR for review.");
-        await loadExisting();
-        // Fire-and-forget email + in-app notifications to staff and HR Lead
-        void notifyStaffSubmissionFn({
-          data: {
-            staffId: effectiveStaffId ?? "",
-            kind: "attendance",
-            summary: `${fullName.trim()} submitted attendance for ${date} (Time In: ${timeIn}, Time Out: ${timeOut || "—"}).`,
-          },
-        });
-      }
+      if (effectiveStaffId) submitInput.staffId = effectiveStaffId;
+      if (timeOut) submitInput.timeOut = timeOut;
+      if (existing?.attendance_id) submitInput.existingId = existing.attendance_id;
+
+      const res = await submitGpsAttendance(submitInput);
+      setSuccess(
+        `Attendance submitted & GPS-verified at ${res.matched_location_name} (${Math.round(res.distance_m)}m). Sent to HR for review.`,
+      );
+      await loadExisting();
+      void notifyStaffSubmissionFn({
+        data: {
+          staffId: effectiveStaffId ?? "",
+          kind: "attendance",
+          summary: `${fullName.trim()} submitted GPS-verified attendance for ${date} (Time In: ${timeIn}, Time Out: ${timeOut || "—"}).`,
+        },
+      });
     } catch (e: unknown) {
       const rawMsg =
         e && typeof e === "object" && "message" in e ? (e as { message: string }).message : "";
-      const friendlyMsg = rawMsg.includes("record_type_check")
-        ? "Invalid attendance record type. Please try again."
-        : rawMsg
+      setError(
+        rawMsg
           ? `We couldn't save your attendance: ${rawMsg}`
-          : "We couldn't save your attendance. Please try again.";
-      setError(friendlyMsg);
+          : "We couldn't save your attendance. Please try again.",
+      );
     } finally {
       setBusy(false);
     }
@@ -598,6 +620,8 @@ export function StaffAttendanceTab() {
             className="w-full rounded-lg bg-background border border-input px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring resize-none"
           />
         </div>
+
+        <GpsPingPanel gpsStatus={gpsStatus} gpsMessage={gpsMessage} onPing={pingGps} />
 
         <SignaturePad value={signature} onChange={setSignature} />
 
