@@ -69,16 +69,10 @@ export function DashboardWelcomeBanner({
           Welcome, {userName}!
         </h1>
         {subtitle && (
-          <p className="text-sm sm:text-base text-muted-foreground mt-0.5 max-w-3xl">
-            {subtitle}
-          </p>
+          <p className="text-sm sm:text-base text-muted-foreground mt-0.5 max-w-3xl">{subtitle}</p>
         )}
       </div>
-      {actions && (
-        <div className="flex items-center gap-2 flex-wrap shrink-0">
-          {actions}
-        </div>
-      )}
+      {actions && <div className="flex items-center gap-2 flex-wrap shrink-0">{actions}</div>}
     </div>
   );
 }

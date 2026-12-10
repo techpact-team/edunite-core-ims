@@ -124,9 +124,13 @@ export function HROverview({ data, onNavigate }: HROverviewProps) {
               className="bg-card border border-border rounded-xl p-4 sm:p-5 text-left hover:border-primary/40 hover:shadow-sm transition-all flex flex-col gap-2"
             >
               <div className="flex items-center justify-between">
-                <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${toneText[c.tone] ?? "text-foreground"}`} />
+                <Icon
+                  className={`w-5 h-5 sm:w-6 sm:h-6 ${toneText[c.tone] ?? "text-foreground"}`}
+                />
               </div>
-              <div className={`text-2xl sm:text-3xl font-extrabold ${toneText[c.tone] ?? "text-foreground"}`}>
+              <div
+                className={`text-2xl sm:text-3xl font-extrabold ${toneText[c.tone] ?? "text-foreground"}`}
+              >
                 {c.count}
               </div>
               <div className="text-sm sm:text-sm font-semibold text-muted-foreground leading-snug">

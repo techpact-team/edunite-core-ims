@@ -118,9 +118,7 @@ function StaffDirectory({
                 >
                   <td className="px-4 py-3 font-medium text-foreground">
                     {s.full_name}
-                    <div className="text-sm text-muted-foreground font-normal">
-                      {s.staff_id}
-                    </div>
+                    <div className="text-sm text-muted-foreground font-normal">{s.staff_id}</div>
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{s.position}</td>
                   <td className="px-4 py-3 text-muted-foreground">{s.department_name ?? "—"}</td>

@@ -330,9 +330,7 @@ function Field({ label, value, multiline }: { label: string; value: string; mult
   if (!value || value === "—") return null;
   return (
     <div className="space-y-0.5">
-      <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
-        {label}
-      </p>
+      <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className={`text-sm text-foreground ${multiline ? "whitespace-pre-wrap" : ""}`}>{value}</p>
     </div>
   );
