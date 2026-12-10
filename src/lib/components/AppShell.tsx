@@ -37,6 +37,7 @@ import { DepartmentalPerformance } from "./DepartmentalPerformance";
 import { CrossDepartmentCoordination } from "./CrossDepartmentCoordination";
 import { UnifiedWorkflowPanel } from "./unified-workflow/UnifiedWorkflowPanel";
 import { canAccessTab, isExecutiveRole, isSuperAdminRole } from "./launcher-modules";
+import { BackButton } from "./BackButton";
 
 const STAFF_TABS: readonly StaffTab[] = [
   "overview",
@@ -47,6 +48,9 @@ const STAFF_TABS: readonly StaffTab[] = [
   "leave",
   "messages",
 ];
+
+type NavEntry = { app: string; section: StaffTab | null };
+const MAX_NAV_DEPTH = 30;
 
 function readUrlRoute(): { app: string | null; section: StaffTab | null } {
   if (typeof window === "undefined") return { app: null, section: null };
@@ -103,6 +107,8 @@ function ShellWithAuth() {
   const [authEmail, setAuthEmail] = useState<string>("");
   const [execReportId, setExecReportId] = useState<string | null>(null);
   const [lastExecTabBeforeDetail, setLastExecTabBeforeDetail] = useState<string | null>(null);
+  const [navStack, setNavStack] = useState<NavEntry[]>([]);
+  const homeTabRef = useRef<string>("");
 
   const pushUrl = useCallback((app: string, section?: StaffTab, replace = false) => {
     if (typeof window === "undefined") return;
@@ -130,6 +136,14 @@ function ShellWithAuth() {
           setLastExecTabBeforeDetail(activeTab);
         }
       }
+      if (activeTab && nextTab !== activeTab) {
+        setNavStack((prev) =>
+          [
+            ...prev,
+            { app: activeTab, section: activeTab === "staff-dashboard" ? staffSection : null },
+          ].slice(-MAX_NAV_DEPTH),
+        );
+      }
       setActiveTabState(nextTab);
       pushUrl(nextTab, nextTab === "staff-dashboard" ? staffSection : undefined);
     },
@@ -138,17 +152,46 @@ function ShellWithAuth() {
 
   const setStaffSection = useCallback(
     (nextSection: StaffTab) => {
+      if (nextSection !== staffSection) {
+        setNavStack((prev) =>
+          [...prev, { app: "staff-dashboard", section: staffSection }].slice(-MAX_NAV_DEPTH),
+        );
+      }
       setStaffSectionState(nextSection);
       pushUrl("staff-dashboard", nextSection);
     },
-    [pushUrl],
+    [pushUrl, staffSection],
   );
+
+  // Return to the previous in-app view, or the role's home dashboard when none is stacked.
+  const goBack = useCallback(() => {
+    const prev = navStack[navStack.length - 1];
+    const target: NavEntry = prev ?? {
+      app: homeTabRef.current || defaultTabForRole(currentUser.role || role),
+      section: null,
+    };
+    setNavStack(navStack.slice(0, -1));
+    setActiveTabState(target.app);
+    if (target.app === "staff-dashboard") setStaffSectionState(target.section ?? "overview");
+    pushUrl(
+      target.app,
+      target.app === "staff-dashboard" ? (target.section ?? undefined) : undefined,
+    );
+  }, [navStack, pushUrl, currentUser.role, role]);
 
   // Sync Browser Back / Forward navigation with active view and staff section.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const handlePopState = () => {
       const { app, section } = readUrlRoute();
+      // Keep the in-app back stack aligned when the browser's own Back button is used.
+      setNavStack((prev) => {
+        const top = prev[prev.length - 1];
+        if (!top || !app) return prev;
+        const sameSection = (top.section ?? "overview") === (section ?? "overview");
+        const matches = top.app === app && (app !== "staff-dashboard" || sameSection);
+        return matches ? prev.slice(0, -1) : prev;
+      });
       if (app) setActiveTabState(app);
       if (section) setStaffSectionState(section);
       else if (app === "staff-dashboard") setStaffSectionState("overview");
@@ -159,6 +202,7 @@ function ShellWithAuth() {
 
   const resolveTab = useCallback(
     (defaultTab: string, resolvedRole: UserRole) => {
+      homeTabRef.current = defaultTab;
       setRole(resolvedRole);
       setRoleResolved(true);
       const requestedApp = initialRoute.current.app;
@@ -269,6 +313,11 @@ function ShellWithAuth() {
     !roleResolved ||
     canAccessTab(activeTab, role, currentUser.mealDesignation, currentUser.financeDesignation);
   const effectiveTab = allowed ? activeTab : defaultTabForRole(currentUser.role || role);
+  const homeTab = homeTabRef.current || defaultTabForRole(currentUser.role || role);
+  const showBack =
+    effectiveTab !== "unassigned" &&
+    effectiveTab !== "superadmin-setup" &&
+    (navStack.length > 0 || effectiveTab !== homeTab);
 
   const isSuperAdminTab =
     isSuperAdmin && (effectiveTab === "super-admin" || effectiveTab.startsWith("admin-"));
@@ -307,6 +356,12 @@ function ShellWithAuth() {
 
         <main className="flex-1 w-full min-w-0">
           <div className="max-w-[1280px] mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5">
+            {showBack && (
+              <BackButton
+                label={navStack.length > 0 ? "Back" : "Back to dashboard"}
+                onClick={goBack}
+              />
+            )}
             {isSuperAdminTab && (
               <SuperAdminDashboard
                 activeModuleTab={

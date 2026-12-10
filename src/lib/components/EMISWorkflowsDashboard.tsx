@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useIMS } from "../ims-context";
 import { PageHeader, StatCard, StatusBadge, EmptyState, SecondaryButton } from "./ui-primitives";
+import { BackButton } from "./BackButton";
 import {
   Network,
   Users,
@@ -192,6 +193,10 @@ export function EMISWorkflowsDashboard({ onNavigate }: EMISWorkflowsDashboardPro
           </div>
         }
       />
+
+      {activeTab !== "all" && (
+        <BackButton label="All workflows" onClick={() => setActiveTab("all")} />
+      )}
 
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         <button type="button" onClick={() => setActiveTab("W01")} className="text-left">
