@@ -65,6 +65,15 @@ export function resolveDashboardForStaff(input: {
   if (pos.includes("meal") && (pos.includes("lead") || pos.includes("coordinator"))) {
     return { dashboardKey: "meal_lead", dashboardName: "MEAL Lead Dashboard" };
   }
+  if ((pos.includes("ict") || pos.includes("marketing")) && pos.includes("lead")) {
+    return { dashboardKey: "ict_marketing_lead", dashboardName: "ICT & Marketing Lead Dashboard" };
+  }
+  if ((pos.includes("enrollment") || pos.includes("recruitment")) && pos.includes("lead")) {
+    return {
+      dashboardKey: "enrollment_recruitment_lead",
+      dashboardName: "Enrollment & Recruitment Lead Dashboard",
+    };
+  }
   if (pos.includes("vlc") && pos.includes("lead")) {
     return { dashboardKey: "vlc_lead", dashboardName: "VLC Lead Dashboard" };
   }

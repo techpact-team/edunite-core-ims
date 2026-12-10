@@ -81,6 +81,10 @@ export function defaultTabForRole(
     case "employee":
     case "executive_support":
       return "staff-dashboard";
+    case "ict_marketing_lead":
+      return "ict-overview";
+    case "enrollment_recruitment_lead":
+      return "enr-overview";
     case "vlc_lead":
       return "vlc-lead";
     case "enterprise_lead":

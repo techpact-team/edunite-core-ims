@@ -17,6 +17,10 @@ import { EaWorkspace } from "./exec-assistant/EaWorkspace";
 import { eaViewFromTab, eaTabFromView } from "./exec-assistant-apps";
 import { RegionalFieldTrainerDashboard } from "./field-trainer/RegionalFieldTrainerDashboard";
 import { rftViewFromTab, rftTabFromView } from "./field-trainer-apps";
+import { IctMarketingLeadDashboard } from "./IctMarketingLeadDashboard";
+import { ictViewFromTab } from "./ict-marketing-apps";
+import { EnrollmentRecruitmentDashboard } from "./EnrollmentRecruitmentDashboard";
+import { enrollmentViewFromTab } from "./enrollment-apps";
 import { OperationsModule } from "./OperationsModule";
 import { GovernanceAndReports } from "./GovernanceAndReports";
 import { SuperAdminDashboard } from "./superadmin/SuperAdminDashboard";
@@ -285,6 +289,8 @@ function ShellWithAuth() {
     (effectiveTab.startsWith("meal-") && effectiveTab !== "meal-module");
   const isEaTab = effectiveTab === "pa-dashboard" || effectiveTab.startsWith("pa-");
   const isRftTab = effectiveTab === "rft-overview" || effectiveTab.startsWith("rft-");
+  const isIctTab = effectiveTab.startsWith("ict-");
+  const isEnrTab = effectiveTab.startsWith("enr-");
 
   return (
     <>
@@ -414,6 +420,10 @@ function ShellWithAuth() {
               />
             )}
             {effectiveTab === "meal-module" && <MEALModule />}
+            {isIctTab && <IctMarketingLeadDashboard activeSection={ictViewFromTab(effectiveTab)} />}
+            {isEnrTab && (
+              <EnrollmentRecruitmentDashboard activeSection={enrollmentViewFromTab(effectiveTab)} />
+            )}
             {isMealLeadTab && (
               <MEALLeadDashboard
                 activeSection={mealViewFromTab(effectiveTab)}
@@ -457,6 +467,8 @@ function ShellWithAuth() {
               !isExecTab &&
               !isEaTab &&
               !isRftTab &&
+              !isIctTab &&
+              !isEnrTab &&
               !isHrTab &&
               !isStaffTab &&
               effectiveTab !== "operations" &&
