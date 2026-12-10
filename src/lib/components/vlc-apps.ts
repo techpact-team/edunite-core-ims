@@ -6,16 +6,24 @@ import {
   CalendarClock,
   FileText,
   BookOpen,
+  ClipboardList,
 } from "lucide-react";
 import type { LauncherModule } from "./Navigation";
 
 /**
- * VLC Lead Dashboard Applications catalogue — exactly seven applications.
- * 1. Overview  2. Team Tasks  3. My Attendance  4. Finance Requests
- * 5. Leave Requests  6. Task Reports  7. Policies
+ * VLC Lead Dashboard Applications catalogue.
+ * 1. Overview  2. Team Tasks  3. Programmes & Plans  4. My Attendance
+ * 5. Finance Requests  6. Leave Requests  7. Task Reports  8. Policies
  */
 export type VlcViewId =
-  "overview" | "tasks" | "attendance" | "finance" | "leave" | "reports" | "policies";
+  | "overview"
+  | "tasks"
+  | "programmes"
+  | "attendance"
+  | "finance"
+  | "leave"
+  | "reports"
+  | "policies";
 
 export const VLC_APPS: LauncherModule[] = [
   {
@@ -29,6 +37,12 @@ export const VLC_APPS: LauncherModule[] = [
     label: "Team Tasks",
     icon: ListTodo,
     tile: "bg-[#2696C2] text-white hover:bg-[#1f7aa0]",
+  },
+  {
+    id: "vlc-programmes",
+    label: "Programmes & Plans",
+    icon: ClipboardList,
+    tile: "bg-[#0E7C86] text-white hover:bg-[#0b666e]",
   },
   {
     id: "vlc-attendance",
@@ -62,21 +76,24 @@ export const VLC_APPS: LauncherModule[] = [
   },
 ];
 
+const TAB_TO_VIEW: Record<string, VlcViewId> = {
+  "vlc-overview": "overview",
+  "vlc-tasks": "tasks",
+  "vlc-programmes": "programmes",
+  "vlc-attendance": "attendance",
+  "vlc-finance": "finance",
+  "vlc-leave": "leave",
+  "vlc-reports": "reports",
+  "vlc-policies": "policies",
+};
+
 /** Map a vlc-* tab id to the dashboard's internal view id. */
 export function vlcViewFromTab(tab: string): VlcViewId {
-  const map: Record<string, VlcViewId> = {
-    "vlc-overview": "overview",
-    "vlc-tasks": "tasks",
-    "vlc-attendance": "attendance",
-    "vlc-finance": "finance",
-    "vlc-leave": "leave",
-    "vlc-reports": "reports",
-    "vlc-policies": "policies",
-  };
-  return map[tab] ?? "overview";
+  return TAB_TO_VIEW[tab] ?? "overview";
 }
 
-/** Map an internal view id back to the launcher tab id. */
+/** Map the dashboard's internal view id back to its vlc-* tab id. */
 export function vlcTabFromView(view: VlcViewId): string {
-  return `vlc-${view}`;
+  const entry = Object.entries(TAB_TO_VIEW).find(([, v]) => v === view);
+  return entry ? entry[0] : "vlc-overview";
 }

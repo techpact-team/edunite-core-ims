@@ -23,6 +23,7 @@ import { VlcFinanceRequests } from "./vlc-lead/VlcFinanceRequests";
 import { VlcLeaveRequests } from "./vlc-lead/VlcLeaveRequests";
 import { VlcTaskReports } from "./vlc-lead/VlcTaskReports";
 import { VlcPolicies } from "./vlc-lead/VlcPolicies";
+import { VlcProgrammeHub } from "./vlc-lead/programme/VlcProgrammeHub";
 import { vlcViewFromTab, vlcTabFromView, type VlcViewId } from "./vlc-apps";
 
 export interface VlcLeadDashboardProps {
@@ -108,6 +109,7 @@ export function VlcLeadDashboard({ activeSection, onSectionChange }: VlcLeadDash
       {view === "leave" && <VlcLeaveRequests onNavigate={nav} onRefresh={refresh} />}
       {view === "reports" && <VlcTaskReports onNavigate={nav} onRefresh={refresh} />}
       {view === "policies" && <VlcPolicies />}
+      {view === "programmes" && <VlcProgrammeHub />}
     </div>
   );
 }

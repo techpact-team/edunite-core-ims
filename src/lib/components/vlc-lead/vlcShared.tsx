@@ -99,7 +99,8 @@ export async function loadVlcWorkspace(): Promise<VlcWorkspaceData> {
   // "VLC" — e.g. "VLC", "Nairobi VLC", "Kampala VLC" — so the VLC Lead sees
   // the whole Virtual Learning Community team, not just a single exact
   // department code. Tasks are scoped the same way.
-  const vlcFilter = "%VLC";
+  // VLC department codes are "VLC" and "VLCD" — match both.
+  const vlcFilter = "VLC%";
   const [staffRes, tasksRes, attRes, leaveRes, reportsRes] = await Promise.all([
     supabase
       .from("emis_staff")

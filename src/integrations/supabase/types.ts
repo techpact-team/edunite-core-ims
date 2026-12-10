@@ -5213,6 +5213,427 @@ export type Database = {
           },
         ]
       }
+      vlc_activities: {
+        Row: {
+          challenges: string | null
+          completion_date: string | null
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          description: string | null
+          due_date: string | null
+          expected_deliverables: string | null
+          expected_outcome: string | null
+          finance_reference: string | null
+          id: string
+          meal_reference: string | null
+          programme_id: string | null
+          progress: number
+          progress_requested_at: string | null
+          progress_update_requested: boolean
+          reference: string
+          required_resources: string | null
+          responsible_name: string | null
+          responsible_staff_id: string | null
+          review_comment: string | null
+          start_date: string | null
+          status: string
+          supporting_team: string | null
+          title: string
+          updated_at: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          challenges?: string | null
+          completion_date?: string | null
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          description?: string | null
+          due_date?: string | null
+          expected_deliverables?: string | null
+          expected_outcome?: string | null
+          finance_reference?: string | null
+          id?: string
+          meal_reference?: string | null
+          programme_id?: string | null
+          progress?: number
+          progress_requested_at?: string | null
+          progress_update_requested?: boolean
+          reference?: string
+          required_resources?: string | null
+          responsible_name?: string | null
+          responsible_staff_id?: string | null
+          review_comment?: string | null
+          start_date?: string | null
+          status?: string
+          supporting_team?: string | null
+          title: string
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          challenges?: string | null
+          completion_date?: string | null
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          description?: string | null
+          due_date?: string | null
+          expected_deliverables?: string | null
+          expected_outcome?: string | null
+          finance_reference?: string | null
+          id?: string
+          meal_reference?: string | null
+          programme_id?: string | null
+          progress?: number
+          progress_requested_at?: string | null
+          progress_update_requested?: boolean
+          reference?: string
+          required_resources?: string | null
+          responsible_name?: string | null
+          responsible_staff_id?: string | null
+          review_comment?: string | null
+          start_date?: string | null
+          status?: string
+          supporting_team?: string | null
+          title?: string
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vlc_activities_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "vlc_programmes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vlc_deliverables: {
+        Row: {
+          activity_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          due_date: string | null
+          evidence: NonNullable<Json>
+          evidence_note: string | null
+          id: string
+          owner_name: string | null
+          owner_staff_id: string | null
+          programme_id: string | null
+          reference: string
+          review_comment: string | null
+          status: string
+          submitted_at: string | null
+          submitted_by_staff_id: string | null
+          title: string
+          updated_at: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          evidence?: NonNullable<Json>
+          evidence_note?: string | null
+          id?: string
+          owner_name?: string | null
+          owner_staff_id?: string | null
+          programme_id?: string | null
+          reference?: string
+          review_comment?: string | null
+          status?: string
+          submitted_at?: string | null
+          submitted_by_staff_id?: string | null
+          title: string
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          activity_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          evidence?: NonNullable<Json>
+          evidence_note?: string | null
+          id?: string
+          owner_name?: string | null
+          owner_staff_id?: string | null
+          programme_id?: string | null
+          reference?: string
+          review_comment?: string | null
+          status?: string
+          submitted_at?: string | null
+          submitted_by_staff_id?: string | null
+          title?: string
+          updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vlc_deliverables_activity_id_fkey"
+            columns: ["activity_id"]
+            isOneToOne: false
+            referencedRelation: "vlc_activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vlc_deliverables_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "vlc_programmes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vlc_field_reports: {
+        Row: {
+          achievements: string | null
+          activity_id: string | null
+          challenges: string | null
+          created_at: string
+          created_by: string | null
+          evidence: NonNullable<Json>
+          id: string
+          location: string | null
+          participants_count: number | null
+          programme_id: string | null
+          reference: string
+          report_type: string
+          reporting_date: string
+          review_comment: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          submitted_by_name: string | null
+          submitted_by_staff_id: string | null
+          summary: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          achievements?: string | null
+          activity_id?: string | null
+          challenges?: string | null
+          created_at?: string
+          created_by?: string | null
+          evidence?: NonNullable<Json>
+          id?: string
+          location?: string | null
+          participants_count?: number | null
+          programme_id?: string | null
+          reference?: string
+          report_type: string
+          reporting_date?: string
+          review_comment?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_by_name?: string | null
+          submitted_by_staff_id?: string | null
+          summary?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          achievements?: string | null
+          activity_id?: string | null
+          challenges?: string | null
+          created_at?: string
+          created_by?: string | null
+          evidence?: NonNullable<Json>
+          id?: string
+          location?: string | null
+          participants_count?: number | null
+          programme_id?: string | null
+          reference?: string
+          report_type?: string
+          reporting_date?: string
+          review_comment?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_by_name?: string | null
+          submitted_by_staff_id?: string | null
+          summary?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vlc_field_reports_activity_id_fkey"
+            columns: ["activity_id"]
+            isOneToOne: false
+            referencedRelation: "vlc_activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vlc_field_reports_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "vlc_programmes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vlc_programmes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          description: string | null
+          end_date: string | null
+          expected_outputs: string | null
+          finance_reference: string | null
+          id: string
+          kind: string
+          meal_reference: string | null
+          objectives: string | null
+          reference: string
+          responsible_name: string | null
+          responsible_staff_id: string | null
+          start_date: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          description?: string | null
+          end_date?: string | null
+          expected_outputs?: string | null
+          finance_reference?: string | null
+          id?: string
+          kind?: string
+          meal_reference?: string | null
+          objectives?: string | null
+          reference?: string
+          responsible_name?: string | null
+          responsible_staff_id?: string | null
+          start_date?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          description?: string | null
+          end_date?: string | null
+          expected_outputs?: string | null
+          finance_reference?: string | null
+          id?: string
+          kind?: string
+          meal_reference?: string | null
+          objectives?: string | null
+          reference?: string
+          responsible_name?: string | null
+          responsible_staff_id?: string | null
+          start_date?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      vlc_trainings: {
+        Row: {
+          activity_id: string | null
+          attendees: NonNullable<Json>
+          category: string
+          created_at: string
+          created_by: string | null
+          evaluation_notes: string | null
+          evaluation_score: number | null
+          facilitator_name: string | null
+          facilitator_staff_id: string | null
+          id: string
+          location: string | null
+          materials: NonNullable<Json>
+          outcomes: string | null
+          programme_id: string | null
+          reference: string
+          title: string
+          training_date: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id?: string | null
+          attendees?: NonNullable<Json>
+          category: string
+          created_at?: string
+          created_by?: string | null
+          evaluation_notes?: string | null
+          evaluation_score?: number | null
+          facilitator_name?: string | null
+          facilitator_staff_id?: string | null
+          id?: string
+          location?: string | null
+          materials?: NonNullable<Json>
+          outcomes?: string | null
+          programme_id?: string | null
+          reference?: string
+          title: string
+          training_date: string
+          updated_at?: string
+        }
+        Update: {
+          activity_id?: string | null
+          attendees?: NonNullable<Json>
+          category?: string
+          created_at?: string
+          created_by?: string | null
+          evaluation_notes?: string | null
+          evaluation_score?: number | null
+          facilitator_name?: string | null
+          facilitator_staff_id?: string | null
+          id?: string
+          location?: string | null
+          materials?: NonNullable<Json>
+          outcomes?: string | null
+          programme_id?: string | null
+          reference?: string
+          title?: string
+          training_date?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vlc_trainings_activity_id_fkey"
+            columns: ["activity_id"]
+            isOneToOne: false
+            referencedRelation: "vlc_activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "vlc_trainings_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "vlc_programmes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -5468,6 +5889,12 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      vlc_current_staff_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      vlc_is_lead: { Args: Record<PropertyKey, never>; Returns: boolean }
+      vlc_is_member: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       meal_evaluation_type: "baseline" | "midline" | "endline"
