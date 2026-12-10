@@ -72,7 +72,9 @@ export function RftPerformance({ ctx }: { ctx: FieldTrainerContextValue }) {
     const activeAssignments = assignments.rows.filter((a) => a.status === "active").length;
     const overdueAssignments = assignments.rows.filter(
       (a) =>
-        a.status === "active" && a.assignment_deadline && new Date(a.assignment_deadline) < new Date(),
+        a.status === "active" &&
+        a.assignment_deadline &&
+        new Date(a.assignment_deadline) < new Date(),
     ).length;
     return {
       totalParticipants,
@@ -150,15 +152,21 @@ export function RftPerformance({ ctx }: { ctx: FieldTrainerContextValue }) {
         <h3 className="text-sm font-bold text-foreground">Outstanding Actions</h3>
         <div className="grid sm:grid-cols-3 gap-3 text-sm">
           <div className="rounded-lg border border-border bg-background p-3">
-            <p className="text-[11px] text-muted-foreground uppercase tracking-wide">Active assignments</p>
+            <p className="text-[11px] text-muted-foreground uppercase tracking-wide">
+              Active assignments
+            </p>
             <p className="text-lg font-bold text-foreground">{stats.activeAssignments}</p>
           </div>
           <div className="rounded-lg border border-border bg-background p-3">
-            <p className="text-[11px] text-muted-foreground uppercase tracking-wide">Open corrective actions</p>
+            <p className="text-[11px] text-muted-foreground uppercase tracking-wide">
+              Open corrective actions
+            </p>
             <p className="text-lg font-bold text-foreground">{stats.openIssues}</p>
           </div>
           <div className="rounded-lg border border-border bg-background p-3">
-            <p className="text-[11px] text-muted-foreground uppercase tracking-wide">Reports returned</p>
+            <p className="text-[11px] text-muted-foreground uppercase tracking-wide">
+              Reports returned
+            </p>
             <p className="text-lg font-bold text-foreground">{stats.delayedReports}</p>
           </div>
         </div>
@@ -184,10 +192,16 @@ export function RftPerformance({ ctx }: { ctx: FieldTrainerContextValue }) {
               <tbody className="divide-y divide-border">
                 {reports.rows.map((r) => (
                   <tr key={r.record_id} className="hover:bg-muted/20">
-                    <td className="px-3 py-2 font-mono text-[11px] text-muted-foreground">{r.reference}</td>
+                    <td className="px-3 py-2 font-mono text-[11px] text-muted-foreground">
+                      {r.reference}
+                    </td>
                     <td className="px-3 py-2 font-medium text-foreground">{r.title}</td>
-                    <td className="px-3 py-2 text-muted-foreground">{r.region || r.region_scope || "—"}</td>
-                    <td className="px-3 py-2 text-muted-foreground">{r.participants_reached ?? "—"}</td>
+                    <td className="px-3 py-2 text-muted-foreground">
+                      {r.region || r.region_scope || "—"}
+                    </td>
+                    <td className="px-3 py-2 text-muted-foreground">
+                      {r.participants_reached ?? "—"}
+                    </td>
                     <td className="px-3 py-2">
                       <StatusBadge status={r.status} map={REPORT_STATUS_MAP} />
                     </td>
@@ -219,10 +233,16 @@ export function RftPerformance({ ctx }: { ctx: FieldTrainerContextValue }) {
               <tbody className="divide-y divide-border">
                 {issues.rows.map((i) => (
                   <tr key={i.record_id} className="hover:bg-muted/20">
-                    <td className="px-3 py-2 font-mono text-[11px] text-muted-foreground">{i.reference}</td>
+                    <td className="px-3 py-2 font-mono text-[11px] text-muted-foreground">
+                      {i.reference}
+                    </td>
                     <td className="px-3 py-2 font-medium text-foreground">{i.title}</td>
-                    <td className="px-3 py-2 text-muted-foreground">{i.responsible_person || "—"}</td>
-                    <td className="px-3 py-2 text-muted-foreground">{formatDate(i.action_deadline)}</td>
+                    <td className="px-3 py-2 text-muted-foreground">
+                      {i.responsible_person || "—"}
+                    </td>
+                    <td className="px-3 py-2 text-muted-foreground">
+                      {formatDate(i.action_deadline)}
+                    </td>
                     <td className="px-3 py-2">
                       <StatusBadge status={i.status} map={ISSUE_STATUS_MAP} />
                     </td>
@@ -240,8 +260,8 @@ export function RftPerformance({ ctx }: { ctx: FieldTrainerContextValue }) {
           <Link2 className="w-4 h-4 text-primary" /> MEAL & Programme Links
         </h3>
         <p className="text-[11px] text-muted-foreground">
-          Field activities linked to MEAL indicators and programme records so implementation
-          results feed into MEAL monitoring.
+          Field activities linked to MEAL indicators and programme records so implementation results
+          feed into MEAL monitoring.
         </p>
         {mealLinks.rows.length === 0 ? (
           <p className="text-xs text-muted-foreground">No MEAL links recorded yet.</p>
@@ -276,7 +296,9 @@ export function RftPerformance({ ctx }: { ctx: FieldTrainerContextValue }) {
                             toast.success("MEAL link removed.");
                             void mealLinks.reload();
                           } catch (err) {
-                            toast.error(err instanceof Error ? err.message : "Could not remove the link.");
+                            toast.error(
+                              err instanceof Error ? err.message : "Could not remove the link.",
+                            );
                           }
                         }}
                         className="inline-flex items-center gap-1 text-xs text-rose-600 hover:underline"
@@ -396,7 +418,11 @@ function MealLinkForm({
           </select>
         </Field>
         <Field label="Field Activity" required>
-          <select className={inputCls} value={recordId} onChange={(e) => setRecordId(e.target.value)}>
+          <select
+            className={inputCls}
+            value={recordId}
+            onChange={(e) => setRecordId(e.target.value)}
+          >
             <option value="">Select an activity…</option>
             {options.map((o) => (
               <option key={o.id} value={o.id}>
@@ -455,11 +481,7 @@ function Stat({
   tone?: "amber" | "rose";
 }) {
   const accent =
-    tone === "amber"
-      ? "text-amber-600"
-      : tone === "rose"
-        ? "text-rose-600"
-        : "text-foreground";
+    tone === "amber" ? "text-amber-600" : tone === "rose" ? "text-rose-600" : "text-foreground";
   return (
     <div className="rounded-xl border border-border bg-card p-4">
       <p className={`text-2xl font-bold ${accent}`}>{value}</p>

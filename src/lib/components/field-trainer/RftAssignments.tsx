@@ -204,12 +204,7 @@ export function RftAssignments({ ctx }: { ctx: FieldTrainerContextValue }) {
         />
       )}
 
-      <Modal
-        open={Boolean(detail)}
-        onClose={() => setDetail(null)}
-        title="Assignment Details"
-        wide
-      >
+      <Modal open={Boolean(detail)} onClose={() => setDetail(null)} title="Assignment Details" wide>
         {detail && <AssignmentDetail a={detail} />}
       </Modal>
     </div>
@@ -305,13 +300,22 @@ function AssignmentForm({
   };
 
   return (
-    <Modal open={open} onClose={onClose} title={editing ? "Edit Assignment" : "New Regional Assignment"} wide>
+    <Modal
+      open={open}
+      onClose={onClose}
+      title={editing ? "Edit Assignment" : "New Regional Assignment"}
+      wide
+    >
       <div className="grid sm:grid-cols-2 gap-3">
         <Field label="Region" required>
           <input className={inputCls} value={region} onChange={(e) => setRegion(e.target.value)} />
         </Field>
         <Field label="District">
-          <input className={inputCls} value={district} onChange={(e) => setDistrict(e.target.value)} />
+          <input
+            className={inputCls}
+            value={district}
+            onChange={(e) => setDistrict(e.target.value)}
+          />
         </Field>
         <Field label="Community">
           <input

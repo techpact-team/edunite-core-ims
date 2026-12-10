@@ -64,10 +64,14 @@ export function RftCoordination({ ctx }: { ctx: FieldTrainerContextValue }) {
   );
 
   const regionalComparison = useMemo(() => {
-    const map = new Map<string, { training: number; participants: number; stories: number; issues: number; reports: number }>();
+    const map = new Map<
+      string,
+      { training: number; participants: number; stories: number; issues: number; reports: number }
+    >();
     const ensure = (region: string) => {
       const key = region || "Unspecified";
-      if (!map.has(key)) map.set(key, { training: 0, participants: 0, stories: 0, issues: 0, reports: 0 });
+      if (!map.has(key))
+        map.set(key, { training: 0, participants: 0, stories: 0, issues: 0, reports: 0 });
       return map.get(key)!;
     };
     training.rows.forEach((t) => {
@@ -162,9 +166,18 @@ export function RftCoordination({ ctx }: { ctx: FieldTrainerContextValue }) {
         community: "",
         activities_conducted: `${picked.length} regional reports consolidated.`,
         participants_reached: totalParticipants || null,
-        achievements: picked.map((r) => r.achievements).filter(Boolean).join("\n"),
-        challenges: picked.map((r) => r.challenges).filter(Boolean).join("\n"),
-        recommendations: picked.map((r) => r.recommendations).filter(Boolean).join("\n"),
+        achievements: picked
+          .map((r) => r.achievements)
+          .filter(Boolean)
+          .join("\n"),
+        challenges: picked
+          .map((r) => r.challenges)
+          .filter(Boolean)
+          .join("\n"),
+        recommendations: picked
+          .map((r) => r.recommendations)
+          .filter(Boolean)
+          .join("\n"),
         summary: picked.map((r) => `${r.title}: ${r.summary}`).join("\n\n"),
         meal_indicator_ref: "",
         programme_ref: "",
@@ -222,7 +235,11 @@ export function RftCoordination({ ctx }: { ctx: FieldTrainerContextValue }) {
             count={outstanding.overdueAssignments.length}
             tone="rose"
           />
-          <OutstandingCard label="Draft reports" count={outstanding.draftReports.length} tone="amber" />
+          <OutstandingCard
+            label="Draft reports"
+            count={outstanding.draftReports.length}
+            tone="amber"
+          />
           <OutstandingCard
             label="Returned for correction"
             count={outstanding.returnedReports.length}
@@ -285,7 +302,9 @@ export function RftCoordination({ ctx }: { ctx: FieldTrainerContextValue }) {
                       {r.region || r.region_scope || "—"}
                     </td>
                     <td className="px-3 py-2 text-muted-foreground">{r.reporting_period || "—"}</td>
-                    <td className="px-3 py-2 text-muted-foreground">{formatDate(r.submitted_at)}</td>
+                    <td className="px-3 py-2 text-muted-foreground">
+                      {formatDate(r.submitted_at)}
+                    </td>
                     <td className="px-3 py-2">
                       <StatusBadge status={r.status} map={REPORT_STATUS_MAP} />
                     </td>
@@ -407,7 +426,9 @@ export function RftCoordination({ ctx }: { ctx: FieldTrainerContextValue }) {
       <Modal
         open={Boolean(reviewTarget)}
         onClose={() => setReviewTarget(null)}
-        title={reviewAction === "reviewed" ? "Review & Approve Report" : "Return Report for Correction"}
+        title={
+          reviewAction === "reviewed" ? "Review & Approve Report" : "Return Report for Correction"
+        }
       >
         {reviewTarget && (
           <div className="space-y-3">
@@ -417,7 +438,14 @@ export function RftCoordination({ ctx }: { ctx: FieldTrainerContextValue }) {
                 ({reviewTarget.reference})
               </span>
             </p>
-            <Field label={reviewAction === "reviewed" ? "Review feedback (optional)" : "Correction notes (required)"} required={reviewAction === "returned"}>
+            <Field
+              label={
+                reviewAction === "reviewed"
+                  ? "Review feedback (optional)"
+                  : "Correction notes (required)"
+              }
+              required={reviewAction === "returned"}
+            >
               <textarea
                 className={inputCls}
                 rows={3}
@@ -477,7 +505,9 @@ export function RftCoordination({ ctx }: { ctx: FieldTrainerContextValue }) {
                     />
                     <span>{formatDateTime(rv.created_at)}</span>
                   </div>
-                  {rv.feedback && <p className="mt-1 text-foreground whitespace-pre-wrap">{rv.feedback}</p>}
+                  {rv.feedback && (
+                    <p className="mt-1 text-foreground whitespace-pre-wrap">{rv.feedback}</p>
+                  )}
                 </div>
               ))
             )}
@@ -488,7 +518,15 @@ export function RftCoordination({ ctx }: { ctx: FieldTrainerContextValue }) {
   );
 }
 
-function OutstandingCard({ label, count, tone }: { label: string; count: number; tone: "rose" | "amber" | "sky" }) {
+function OutstandingCard({
+  label,
+  count,
+  tone,
+}: {
+  label: string;
+  count: number;
+  tone: "rose" | "amber" | "sky";
+}) {
   const tones: Record<string, string> = {
     rose: "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-400",
     amber: "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-400",
@@ -496,7 +534,9 @@ function OutstandingCard({ label, count, tone }: { label: string; count: number;
   };
   return (
     <div className="rounded-lg border border-border bg-background p-3 flex items-center gap-3">
-      <span className={`shrink-0 w-9 h-9 rounded-lg flex items-center justify-center font-bold ${tones[tone]}`}>
+      <span
+        className={`shrink-0 w-9 h-9 rounded-lg flex items-center justify-center font-bold ${tones[tone]}`}
+      >
         {count}
       </span>
       <span className="text-xs text-muted-foreground">{label}</span>

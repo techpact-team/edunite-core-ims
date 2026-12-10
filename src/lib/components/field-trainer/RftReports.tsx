@@ -387,10 +387,18 @@ function ReportForm({
           <input className={inputCls} value={region} onChange={(e) => setRegion(e.target.value)} />
         </Field>
         <Field label="District">
-          <input className={inputCls} value={district} onChange={(e) => setDistrict(e.target.value)} />
+          <input
+            className={inputCls}
+            value={district}
+            onChange={(e) => setDistrict(e.target.value)}
+          />
         </Field>
         <Field label="Community">
-          <input className={inputCls} value={community} onChange={(e) => setCommunity(e.target.value)} />
+          <input
+            className={inputCls}
+            value={community}
+            onChange={(e) => setCommunity(e.target.value)}
+          />
         </Field>
         <Field label="Intended Recipient">
           <input
@@ -579,6 +587,9 @@ function ReportDetail({ r, ctx }: { r: CoordinatorReport; ctx: FieldTrainerConte
       <Row label="Title" value={r.title} />
       <Row label="Type" value={<span className="capitalize">{r.report_type}</span>} />
       <Row label="Reporting Period" value={r.reporting_period || "—"} />
+      <Row label="Region" value={r.region || "—"} />
+      <Row label="District" value={r.district || "—"} />
+      <Row label="Community" value={r.community || "—"} />
       <Row label="Region / Scope" value={r.region_scope || "—"} />
       <Row
         label="Intended Recipient"
@@ -587,7 +598,14 @@ function ReportDetail({ r, ctx }: { r: CoordinatorReport; ctx: FieldTrainerConte
         }
       />
       <Row label="Status" value={<StatusBadge status={r.status} map={STATUS_MAP} />} />
+      <Row label="Activities Conducted" value={r.activities_conducted || "—"} />
+      <Row label="Participants Reached" value={r.participants_reached ?? "—"} />
+      <Row label="Achievements" value={r.achievements || "—"} />
+      <Row label="Challenges" value={r.challenges || "—"} />
+      <Row label="Recommendations" value={r.recommendations || "—"} />
       <Row label="Summary" value={r.summary || "—"} />
+      <Row label="MEAL Indicator Ref" value={r.meal_indicator_ref || "—"} mono />
+      <Row label="Programme Ref" value={r.programme_ref || "—"} mono />
       <Row label="Related Training" value={`${r.related_training.length} record(s)`} />
       <Row label="Related Stories" value={`${r.related_stories.length} record(s)`} />
       <Row label="Related Issues" value={`${r.related_issues.length} record(s)`} />

@@ -262,7 +262,11 @@ function TrainingForm({
           <input className={inputCls} value={region} onChange={(e) => setRegion(e.target.value)} />
         </Field>
         <Field label="District">
-          <input className={inputCls} value={district} onChange={(e) => setDistrict(e.target.value)} />
+          <input
+            className={inputCls}
+            value={district}
+            onChange={(e) => setDistrict(e.target.value)}
+          />
         </Field>
         <Field label="Community / Project Location">
           <input
@@ -282,7 +286,11 @@ function TrainingForm({
           <input className={inputCls} value={topic} onChange={(e) => setTopic(e.target.value)} />
         </Field>
         <Field label="Training Category">
-          <input className={inputCls} value={category} onChange={(e) => setCategory(e.target.value)} />
+          <input
+            className={inputCls}
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          />
         </Field>
         <Field label="Facilitator">
           <input

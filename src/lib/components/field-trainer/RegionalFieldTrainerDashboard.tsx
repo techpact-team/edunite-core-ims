@@ -82,8 +82,8 @@ export function RegionalFieldTrainerDashboard({ activeSection, onSectionChange }
           <div className="rounded-xl border border-border bg-card p-8 text-center space-y-2">
             <p className="text-sm font-semibold text-foreground">National Coordinator only</p>
             <p className="text-xs text-muted-foreground max-w-sm mx-auto">
-              The Coordination workspace is available to the National Coordinator for monitoring
-              and reviewing regional field activities across all trainers.
+              The Coordination workspace is available to the National Coordinator for monitoring and
+              reviewing regional field activities across all trainers.
             </p>
           </div>
         ))}

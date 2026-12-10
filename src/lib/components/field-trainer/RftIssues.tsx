@@ -250,7 +250,11 @@ function IssueForm({
           <input className={inputCls} value={region} onChange={(e) => setRegion(e.target.value)} />
         </Field>
         <Field label="District">
-          <input className={inputCls} value={district} onChange={(e) => setDistrict(e.target.value)} />
+          <input
+            className={inputCls}
+            value={district}
+            onChange={(e) => setDistrict(e.target.value)}
+          />
         </Field>
         <Field label="Project / Community">
           <input
@@ -384,7 +388,11 @@ function IssueDetail({
         patch["verified_by"] = ctx.staffName ?? "National Coordinator";
         patch["verified_at"] = new Date().toISOString();
       }
-      const updated = await updateRecord<Record<string, unknown>>(TABLES.issues, r.record_id, patch);
+      const updated = await updateRecord<Record<string, unknown>>(
+        TABLES.issues,
+        r.record_id,
+        patch,
+      );
       toast.success(`Status updated to "${next.replace(/_/g, " ")}".`);
       onUpdated(updated as unknown as CorrectedIssue);
     } catch (err) {

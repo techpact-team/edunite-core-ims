@@ -316,7 +316,11 @@ export const reviewFieldReport = createServerFn({ method: "POST" })
       .select("staff_id, dashboard_key, status")
       .eq("staff_id", ncStaffId)
       .maybeSingle();
-    if (!ncStaff || ncStaff.dashboard_key !== "national_coordinator" || ncStaff.status !== "active") {
+    if (
+      !ncStaff ||
+      ncStaff.dashboard_key !== "national_coordinator" ||
+      ncStaff.status !== "active"
+    ) {
       throw new Error("Only the National Coordinator may review field reports.");
     }
 
@@ -345,15 +349,13 @@ export const reviewFieldReport = createServerFn({ method: "POST" })
     if (updateError) throw new Error(updateError.message);
 
     // Append a review history entry.
-    const { error: reviewError } = await admin
-      .from("emis_field_report_reviews")
-      .insert({
-        report_id: data.reportId,
-        created_by: userId,
-        reviewer_staff_id: ncStaffId,
-        action: data.action,
-        feedback: data.feedback,
-      });
+    const { error: reviewError } = await admin.from("emis_field_report_reviews").insert({
+      report_id: data.reportId,
+      created_by: userId,
+      reviewer_staff_id: ncStaffId,
+      action: data.action,
+      feedback: data.feedback,
+    });
     if (reviewError) throw new Error(reviewError.message);
 
     // Notify the report owner.
