@@ -938,6 +938,7 @@ export type Database = {
       emis_cross_dept_requests: {
         Row: {
           amount: number | null
+          assigned_reviewer: string | null
           cfo_comments: string | null
           comments: NonNullable<Json>
           completed_at: string | null
@@ -960,10 +961,16 @@ export type Database = {
           invoice_requested_by_staff_id: string | null
           invoice_storage_path: string | null
           invoice_submitted_at: string | null
+          original_reference: string | null
           originating_department_code: string
+          parent_request_id: string | null
           priority: string
           receiving_department_code: string
           reference: string
+          rejection_reason: string | null
+          request_category: string | null
+          requesting_employee: string | null
+          required_completion_date: string | null
           responsible_officer: string | null
           status: string
           supporting_docs: NonNullable<Json>
@@ -973,6 +980,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount?: number | null
+          assigned_reviewer?: string | null
           cfo_comments?: string | null
           comments?: NonNullable<Json>
           completed_at?: string | null
@@ -995,10 +1003,16 @@ export type Database = {
           invoice_requested_by_staff_id?: string | null
           invoice_storage_path?: string | null
           invoice_submitted_at?: string | null
+          original_reference?: string | null
           originating_department_code: string
+          parent_request_id?: string | null
           priority?: string
           receiving_department_code: string
           reference: string
+          rejection_reason?: string | null
+          request_category?: string | null
+          requesting_employee?: string | null
+          required_completion_date?: string | null
           responsible_officer?: string | null
           status?: string
           supporting_docs?: NonNullable<Json>
@@ -1007,6 +1021,7 @@ export type Database = {
         }
         Update: {
           amount?: number | null
+          assigned_reviewer?: string | null
           cfo_comments?: string | null
           comments?: NonNullable<Json>
           completed_at?: string | null
@@ -1029,17 +1044,31 @@ export type Database = {
           invoice_requested_by_staff_id?: string | null
           invoice_storage_path?: string | null
           invoice_submitted_at?: string | null
+          original_reference?: string | null
           originating_department_code?: string
+          parent_request_id?: string | null
           priority?: string
           receiving_department_code?: string
           reference?: string
+          rejection_reason?: string | null
+          request_category?: string | null
+          requesting_employee?: string | null
+          required_completion_date?: string | null
           responsible_officer?: string | null
           status?: string
           supporting_docs?: NonNullable<Json>
           title?: string
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "emis_cross_dept_parent_fk"
+            columns: ["parent_request_id"]
+            isOneToOne: false
+            referencedRelation: "emis_cross_dept_requests"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       emis_departments: {
         Row: {
@@ -4880,6 +4909,120 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "emis_staff"
             referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_workflow_history: {
+        Row: {
+          action: string
+          actor_name: string | null
+          actor_staff_id: string | null
+          comments: string | null
+          created_at: string
+          from_status: string | null
+          id: string
+          request_id: string
+          to_status: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_name?: string | null
+          actor_staff_id?: string | null
+          comments?: string | null
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          request_id: string
+          to_status?: string | null
+        }
+        Update: {
+          action?: string
+          actor_name?: string | null
+          actor_staff_id?: string | null
+          comments?: string | null
+          created_at?: string
+          from_status?: string | null
+          id?: string
+          request_id?: string
+          to_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_workflow_history_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "emis_cross_dept_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      emis_workflow_tasks: {
+        Row: {
+          comments: NonNullable<Json>
+          completed_at: string | null
+          created_at: string
+          created_by_staff_id: string | null
+          deadline: string | null
+          department_code: string | null
+          description: string | null
+          evidence: NonNullable<Json>
+          id: string
+          priority: string
+          progress: number
+          request_id: string
+          responsible_employee: string | null
+          responsible_staff_id: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          comments?: NonNullable<Json>
+          completed_at?: string | null
+          created_at?: string
+          created_by_staff_id?: string | null
+          deadline?: string | null
+          department_code?: string | null
+          description?: string | null
+          evidence?: NonNullable<Json>
+          id?: string
+          priority?: string
+          progress?: number
+          request_id: string
+          responsible_employee?: string | null
+          responsible_staff_id?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          comments?: NonNullable<Json>
+          completed_at?: string | null
+          created_at?: string
+          created_by_staff_id?: string | null
+          deadline?: string | null
+          department_code?: string | null
+          description?: string | null
+          evidence?: NonNullable<Json>
+          id?: string
+          priority?: string
+          progress?: number
+          request_id?: string
+          responsible_employee?: string | null
+          responsible_staff_id?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_workflow_tasks_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "emis_cross_dept_requests"
+            referencedColumns: ["id"]
           },
         ]
       }
