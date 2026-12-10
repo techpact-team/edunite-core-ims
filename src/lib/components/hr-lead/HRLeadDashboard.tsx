@@ -18,6 +18,13 @@ import { HRLeaveRequests } from "./HRLeaveRequests";
 import { HRForms } from "./HRForms";
 import { HRGrievances } from "./HRGrievances";
 import { HRMessages } from "./HRMessages";
+import { HREmployeeRecords } from "./HREmployeeRecords";
+import { HRLeaveBalances } from "./HRLeaveBalances";
+import { HRPerformance } from "./HRPerformance";
+import { HROnboarding } from "./HROnboarding";
+import { HRExit } from "./HRExit";
+import { HRTraining } from "./HRTraining";
+import { HRRecruitment } from "./HRRecruitment";
 import { hrViewFromTab, hrTabFromView, type HRViewId } from "../hr-apps";
 
 export interface HRLeadDashboardProps {
@@ -108,6 +115,32 @@ export function HRLeadDashboard({ activeSection, onSectionChange }: HRLeadDashbo
         <HRGrievances data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
       )}
       {view === "messages" && <HRMessages />}
+      {view === "employees" && (
+        <HREmployeeRecords
+          data={data}
+          onNavigate={nav}
+          onRefresh={refresh}
+          refreshing={refreshing}
+        />
+      )}
+      {view === "leave-balances" && (
+        <HRLeaveBalances data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
+      )}
+      {view === "performance" && (
+        <HRPerformance data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
+      )}
+      {view === "onboarding" && (
+        <HROnboarding data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
+      )}
+      {view === "exit" && (
+        <HRExit data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
+      )}
+      {view === "training" && (
+        <HRTraining data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
+      )}
+      {view === "recruitment" && (
+        <HRRecruitment data={data} onNavigate={nav} onRefresh={refresh} refreshing={refreshing} />
+      )}
     </div>
   );
 }

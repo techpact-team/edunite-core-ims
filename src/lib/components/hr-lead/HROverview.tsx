@@ -7,13 +7,29 @@ import {
   CalendarClock,
   FileText,
   MessagesSquare,
-  MessageSquare,
   Inbox,
+  Users,
+  Target,
+  UserPlus,
+  LogOut,
+  GraduationCap,
+  Briefcase,
+  Umbrella,
 } from "lucide-react";
 import type { HRWorkspaceData } from "./hrShared";
 import { fmtDate } from "./hrShared";
 import { StatusBadge, EmptyState } from "../ui-primitives";
 import type { HRViewId } from "../hr-apps";
+
+const PEOPLE_TILES: { view: HRViewId; label: string; icon: any }[] = [
+  { view: "employees", label: "Employee Records", icon: Users },
+  { view: "leave-balances", label: "Leave Balances", icon: Umbrella },
+  { view: "performance", label: "Performance", icon: Target },
+  { view: "onboarding", label: "Onboarding", icon: UserPlus },
+  { view: "exit", label: "Exit Management", icon: LogOut },
+  { view: "training", label: "Training", icon: GraduationCap },
+  { view: "recruitment", label: "Recruitment", icon: Briefcase },
+];
 
 export interface HROverviewProps {
   data: HRWorkspaceData;
@@ -121,6 +137,29 @@ export function HROverview({ data, onNavigate }: HROverviewProps) {
             </button>
           );
         })}
+      </div>
+
+      <div className="space-y-3">
+        <h2 className="text-sm font-bold text-foreground">People Management</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+          {PEOPLE_TILES.map((t) => {
+            const Icon = t.icon;
+            return (
+              <button
+                key={t.view}
+                onClick={() => onNavigate(t.view)}
+                className="bg-card border border-border rounded-xl p-4 text-left hover:border-primary/40 hover:shadow-sm transition-all flex items-center gap-3"
+              >
+                <span className="shrink-0 rounded-lg bg-primary/10 text-primary p-2">
+                  <Icon className="w-4 h-4" />
+                </span>
+                <span className="text-sm font-semibold text-foreground leading-tight">
+                  {t.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <RecentActivity data={data} onNavigate={onNavigate} />
