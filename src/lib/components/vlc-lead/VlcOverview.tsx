@@ -19,10 +19,12 @@ import {
   Wallet,
   CalendarClock,
   Send,
+  ClipboardList,
 } from "lucide-react";
 import type { VlcWorkspaceData } from "./vlcShared";
 import type { VlcViewId } from "../vlc-apps";
 import { isOverdue } from "../vlc-lead/types";
+import { useVlcProgrammeWorkspace, isActivityDelayed } from "./programme/vlcProgrammeData";
 
 export function VlcOverview({
   data,
@@ -50,6 +52,7 @@ export function VlcOverview({
   const actions: { label: string; icon: typeof Plus; view: VlcViewId }[] = [
     { label: "Assign Task", icon: Plus, view: "tasks" },
     { label: "Review Tasks", icon: ClipboardCheck, view: "tasks" },
+    { label: "Programmes & Plans", icon: ClipboardList, view: "programmes" },
     { label: "Record Attendance", icon: QrCode, view: "attendance" },
     { label: "Request Finance", icon: Wallet, view: "finance" },
     { label: "Apply for Leave", icon: CalendarClock, view: "leave" },
@@ -139,6 +142,8 @@ export function VlcOverview({
         </div>
       </SectionCard>
 
+      <ProgrammeSummary onNavigate={onNavigate} />
+
       {stats.pendingReview > 0 && (
         <SectionCard title="Tasks awaiting your review" icon={ClipboardCheck}>
           <div className="space-y-2">
@@ -178,5 +183,72 @@ export function VlcOverview({
         </SectionCard>
       )}
     </div>
+  );
+}
+
+/** Lightweight programme summary that loads the VLC programme workspace once. */
+function ProgrammeSummary({ onNavigate }: { onNavigate: (v: VlcViewId) => void }) {
+  const { ws } = useVlcProgrammeWorkspace(true);
+
+  if (!ws) {
+    return (
+      <SectionCard title="Programme performance" icon={ClipboardList}>
+        <p className="text-sm text-muted-foreground">Loading programme data…</p>
+      </SectionCard>
+    );
+  }
+
+  const acts = ws.activities.filter((a) => a.status !== "cancelled");
+  const completed = acts.filter((a) => a.status === "completed").length;
+  const delayed = acts.filter(isActivityDelayed).length;
+  const outstanding = ws.deliverables.filter(
+    (d) => d.status === "pending" || d.status === "submitted",
+  ).length;
+
+  return (
+    <SectionCard
+      title="Programme performance"
+      description={`${ws.programmes.length} programmes · ${acts.length} activities`}
+      icon={ClipboardList}
+    >
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <button onClick={() => onNavigate("programmes")} className="text-left">
+          <StatCard
+            label="Programmes"
+            value={ws.programmes.length}
+            icon={ClipboardList}
+            tone="info"
+            hint="Open workspace"
+          />
+        </button>
+        <button onClick={() => onNavigate("programmes")} className="text-left">
+          <StatCard
+            label="Completed"
+            value={completed}
+            icon={CheckCircle2}
+            tone="positive"
+            hint="Verified activities"
+          />
+        </button>
+        <button onClick={() => onNavigate("programmes")} className="text-left">
+          <StatCard
+            label="Delayed"
+            value={delayed}
+            icon={AlertCircle}
+            tone={delayed ? "danger" : "positive"}
+            hint="Past deadline"
+          />
+        </button>
+        <button onClick={() => onNavigate("programmes")} className="text-left">
+          <StatCard
+            label="Outstanding deliverables"
+            value={outstanding}
+            icon={ListTodo}
+            tone={outstanding ? "pending" : "positive"}
+            hint="Pending or submitted"
+          />
+        </button>
+      </div>
+    </SectionCard>
   );
 }
