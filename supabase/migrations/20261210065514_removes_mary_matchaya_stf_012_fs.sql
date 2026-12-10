@@ -1,0 +1,1 @@
+DELETE FROM public.emis_staff WHERE staff_id = 'STF-012' AND full_name = 'Mary Matchaya';
