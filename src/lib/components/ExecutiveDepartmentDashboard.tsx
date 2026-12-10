@@ -22,7 +22,7 @@ import { PageHeader, SecondaryButton } from "./ui-primitives";
 import type { Section, DeptRow, StaffRow, TaskRow, ExecReport } from "./exec-lead/execShared";
 import { errorMsg, todayISO } from "./exec-lead/execShared";
 import { Overview } from "./exec-lead/Overview";
-import { DepartmentLeads } from "./exec-lead/DepartmentLeads";
+import { DepartmentLeads, loadDepartmentFinance } from "./exec-lead/DepartmentLeads";
 import { LeadReportsList, PendingReviews, ReviewedReports } from "./exec-lead/LeadReports";
 import { ReportDetail } from "./exec-lead/ReportDetail";
 import { TaskAssignment } from "./exec-lead/TaskAssignment";
@@ -64,6 +64,7 @@ export function ExecutiveDepartmentDashboard({
   const [staff, setStaff] = useState<StaffRow[]>([]);
   const [tasks, setTasks] = useState<TaskRow[]>([]);
   const [financePendingCount, setFinancePendingCount] = useState(0);
+  const [deptFinance, setDeptFinance] = useState<Record<string, any>>({});
 
   const loadData = useCallback(async () => {
     try {
@@ -138,6 +139,16 @@ export function ExecutiveDepartmentDashboard({
       setDepartments(deptRes.data ?? []);
       setStaff(stfRes.data ?? []);
       setTasks((taskRes.data ?? []) as TaskRow[]);
+
+      // Load the per-department financial position from actual finance
+      // records. Non-fatal — degrades to "—" if finance tables are unreadable.
+      try {
+        const codes = (deptRes.data ?? []).map((d: any) => d.code).filter(Boolean);
+        const fin = await loadDepartmentFinance(codes);
+        setDeptFinance(fin);
+      } catch {
+        setDeptFinance({});
+      }
     } catch (err) {
       setError(errorMsg(err));
     } finally {
@@ -239,6 +250,7 @@ export function ExecutiveDepartmentDashboard({
           staff={staff}
           reports={reports}
           tasks={tasks}
+          finance={deptFinance}
           onOpenReport={onOpenReport}
         />
       )}
