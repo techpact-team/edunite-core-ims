@@ -7224,6 +7224,21 @@ export type Database = {
         }
         Returns: Json
       }
+      emis_attendance_verify_gps_and_submit: {
+        Args: {
+          p_accuracy?: number
+          p_attendance_date: string
+          p_existing_id?: string
+          p_lat: number
+          p_lng: number
+          p_remarks: string
+          p_signature: string
+          p_staff_id: string
+          p_time_in: string
+          p_time_out: string
+        }
+        Returns: Json
+      }
       emis_can_create_work: {
         Args: { p_category: string; p_department: string; p_region: string }
         Returns: boolean
@@ -7318,10 +7333,10 @@ export type Database = {
       emis_qr_issue: { Args: { p_location_id: string }; Returns: Json }
       emis_qr_register: {
         Args: {
-          p_accuracy?: number
+          p_accuracy: number
           p_exception?: string
-          p_lat?: number
-          p_lng?: number
+          p_lat: number
+          p_lng: number
           p_nonce: string
           p_signature: string
         }

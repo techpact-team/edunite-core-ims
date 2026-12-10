@@ -38,6 +38,7 @@ export function QrManagementPanel() {
   const [locations, setLocations] = useState<QrLocationItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [editingLocation, setEditingLocation] = useState<QrLocationItem | null>(null);
   const [activeToken, setActiveToken] = useState<QrTokenIssue | null>(null);
   const [report, setReport] = useState<QrReport | null>(null);
   const [busy, setBusy] = useState(false);
@@ -163,6 +164,16 @@ export function QrManagementPanel() {
                 <div className="flex gap-2 flex-wrap">
                   <SecondaryButton
                     size="sm"
+                    icon={<MapPin className="w-3.5 h-3.5" />}
+                    onClick={() => {
+                      setEditingLocation(loc);
+                      setShowForm(true);
+                    }}
+                  >
+                    Edit Coordinates
+                  </SecondaryButton>
+                  <SecondaryButton
+                    size="sm"
                     icon={<RefreshCw className="w-3.5 h-3.5" />}
                     onClick={() => handleIssue(loc)}
                     disabled={busy || !loc.is_active}
@@ -186,9 +197,14 @@ export function QrManagementPanel() {
 
       {showForm && (
         <LocationForm
-          onClose={() => setShowForm(false)}
+          initialLocation={editingLocation}
+          onClose={() => {
+            setShowForm(false);
+            setEditingLocation(null);
+          }}
           onSaved={() => {
             setShowForm(false);
+            setEditingLocation(null);
             void load();
           }}
           save={saveQrLocation}

@@ -52,6 +52,7 @@ export const listQrLocationsFn = createServerFn({ method: "GET" })
 /* Admin: create / update / revoke location                            */
 /* ------------------------------------------------------------------ */
 const LocationInput = z.object({
+  locationId: z.string().uuid().optional(),
   locationCode: z.string().min(1).max(60),
   locationName: z.string().min(1).max(120),
   departmentCode: z.string().max(40).optional(),
@@ -78,25 +79,85 @@ export const saveQrLocationFn = createServerFn({ method: "POST" })
   .validator((d) => LocationInput.parse(d))
   .handler(async ({ data, context }) => {
     if (!canManageQrLocations(context.staff)) {
-      throw new Error("HR or administrator permission required to manage QR locations.");
+      throw new Error("HR or administrator permission required to manage attendance locations.");
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const payload: Record<string, unknown> = {
+      location_code: data.locationCode,
+      location_name: data.locationName,
+      department_code: data.departmentCode ?? null,
+      location_type: data.locationType,
+      latitude: data.latitude ?? null,
+      longitude: data.longitude ?? null,
+      geofence_radius_m: data.geofenceRadiusM,
+      is_active: data.isActive,
+      updated_at: new Date().toISOString(),
+    };
+    if (data.locationId) {
+      payload.location_id = data.locationId;
+    }
     const { error } = await supabaseAdmin.from("emis_qr_locations").upsert(
-      {
-        location_code: data.locationCode,
-        location_name: data.locationName,
-        department_code: data.departmentCode ?? null,
-        location_type: data.locationType,
-        latitude: data.latitude ?? null,
-        longitude: data.longitude ?? null,
-        geofence_radius_m: data.geofenceRadiusM,
-        is_active: data.isActive,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: "location_code" },
+      payload as any,
+      { onConflict: data.locationId ? "location_id" : "location_code" },
     );
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+/* Public/Staff: List all active locations with coordinates for GPS Geofencing */
+export const listActiveAttendanceLocationsFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("emis_qr_locations")
+      .select("location_id, location_code, location_name, department_code, location_type, latitude, longitude, geofence_radius_m, is_active")
+      .eq("is_active", true)
+      .order("location_name", { ascending: true });
+    if (error) throw new Error(error.message);
+    return (data ?? []) as unknown as QrLocationItem[];
+  });
+
+/* Staff: Submit manual attendance strictly verified against GPS geofence */
+const ManualAttendanceInput = z.object({
+  staffId: z.string().optional(),
+  attendanceDate: z.string(),
+  timeIn: z.string(),
+  timeOut: z.string().optional(),
+  remarks: z.string().optional(),
+  signature: z.string(),
+  latitude: z.number(),
+  longitude: z.number(),
+  accuracy: z.number().optional(),
+  existingId: z.string().uuid().optional(),
+});
+
+export const submitAttendanceWithGpsFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d) => ManualAttendanceInput.parse(d))
+  .handler(async ({ data, context }) => {
+    const result = await (context.supabase as unknown as RpcSupabase).rpc(
+      "emis_attendance_verify_gps_and_submit",
+      {
+        p_staff_id: data.staffId || null,
+        p_attendance_date: data.attendanceDate,
+        p_time_in: data.timeIn,
+        p_time_out: data.timeOut || null,
+        p_remarks: data.remarks || "",
+        p_signature: data.signature,
+        p_lat: data.latitude,
+        p_lng: data.longitude,
+        p_accuracy: data.accuracy ?? null,
+        p_existing_id: data.existingId || null,
+      },
+    );
+    if (result.error) throw new Error(result.error.message);
+    return result.data as unknown as {
+      ok: boolean;
+      attendance_id: string;
+      matched_location_name: string;
+      distance_m: number;
+      geofence_radius_m: number;
+    };
   });
 
 const RevokeInput = z.object({ locationId: z.string().uuid() });
