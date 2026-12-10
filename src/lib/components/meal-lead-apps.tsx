@@ -1,17 +1,22 @@
-import { LayoutDashboard, Inbox, MessageSquare, Send, Briefcase } from "lucide-react";
+import { LayoutDashboard, Inbox, MessageSquare, Send, Briefcase, Target } from "lucide-react";
 import type { LauncherModule } from "./Navigation";
 
 /**
- * MEAL Lead Dashboard Applications catalogue — exactly four applications per
- * the MEAL Lead spec, plus a landing Overview.
+ * MEAL Lead Dashboard Applications catalogue — four reporting applications
+ * plus a landing Overview and the expanded Programme Management workspace.
  *   1. Data Collection    — receive & organize information from Departmental Leads
  *   2. Lead Messages      — request information & communicate with Departmental Leads
  *   3. Executive Reports  — submit consolidated MEAL reports to the Executive Lead
  *   4. FARM STEW Executive Assistant — submit reports to the authorized assistant
- *
- * The Overview is the landing view shown above the launcher, not a tile.
+ *   5. Programme Mgmt      — results framework, indicators, beneficiaries, etc.
  */
-export type MealViewId = "overview" | "data" | "messages" | "exec" | "assistant";
+export type MealViewId =
+  | "overview"
+  | "data"
+  | "messages"
+  | "exec"
+  | "assistant"
+  | "programme";
 
 export const MEAL_APPS: LauncherModule[] = [
   {
@@ -38,6 +43,12 @@ export const MEAL_APPS: LauncherModule[] = [
     icon: Briefcase,
     tile: "bg-[#008A65] text-white hover:bg-[#007555]",
   },
+  {
+    id: "meal-programme",
+    label: "Programme Mgmt",
+    icon: Target,
+    tile: "bg-[#7c3aed] text-white hover:bg-[#6d28d9]",
+  },
 ];
 
 /** Overview tile shown as the first launcher entry (landing view). */
@@ -58,6 +69,7 @@ export function mealViewFromTab(tab: string): MealViewId {
     "meal-messages": "messages",
     "meal-exec": "exec",
     "meal-assistant": "assistant",
+    "meal-programme": "programme",
   };
   return map[tab] ?? "overview";
 }
@@ -70,6 +82,7 @@ export function mealTabFromView(view: MealViewId): string {
     messages: "meal-messages",
     exec: "meal-exec",
     assistant: "meal-assistant",
+    programme: "meal-programme",
   };
   return map[view];
 }

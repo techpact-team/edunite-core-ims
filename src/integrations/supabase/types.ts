@@ -4675,6 +4675,544 @@ export type Database = {
           },
         ]
       }
+      meal_beneficiaries: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          follow_up_notes: string | null
+          full_name: string
+          id: string
+          location: string | null
+          participation_status: string
+          project_code: string | null
+          reference: string
+          registration_date: string | null
+          services_received: string | null
+          training_participation: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          follow_up_notes?: string | null
+          full_name: string
+          id?: string
+          location?: string | null
+          participation_status?: string
+          project_code?: string | null
+          reference: string
+          registration_date?: string | null
+          services_received?: string | null
+          training_participation?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          follow_up_notes?: string | null
+          full_name?: string
+          id?: string
+          location?: string | null
+          participation_status?: string
+          project_code?: string | null
+          reference?: string
+          registration_date?: string | null
+          services_received?: string | null
+          training_participation?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      meal_data_forms: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          description: string | null
+          id: string
+          questions: NonNullable<Json>
+          reference: string
+          status: Database["public"]["Enums"]["meal_review_status"]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          description?: string | null
+          id?: string
+          questions?: NonNullable<Json>
+          reference: string
+          status?: Database["public"]["Enums"]["meal_review_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          description?: string | null
+          id?: string
+          questions?: NonNullable<Json>
+          reference?: string
+          status?: Database["public"]["Enums"]["meal_review_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      meal_data_responses: {
+        Row: {
+          collection_date: string | null
+          collector_name: string | null
+          collector_staff_id: string | null
+          created_at: string
+          evidence: NonNullable<Json>
+          form_id: string | null
+          form_reference: string | null
+          id: string
+          responses: NonNullable<Json>
+          review_notes: string | null
+          review_status: Database["public"]["Enums"]["meal_review_status"]
+          reviewed_at: string | null
+          reviewed_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          collection_date?: string | null
+          collector_name?: string | null
+          collector_staff_id?: string | null
+          created_at?: string
+          evidence?: NonNullable<Json>
+          form_id?: string | null
+          form_reference?: string | null
+          id?: string
+          responses?: NonNullable<Json>
+          review_notes?: string | null
+          review_status?: Database["public"]["Enums"]["meal_review_status"]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+        }
+        Update: {
+          collection_date?: string | null
+          collector_name?: string | null
+          collector_staff_id?: string | null
+          created_at?: string
+          evidence?: NonNullable<Json>
+          form_id?: string | null
+          form_reference?: string | null
+          id?: string
+          responses?: NonNullable<Json>
+          review_notes?: string | null
+          review_status?: Database["public"]["Enums"]["meal_review_status"]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_data_responses_form_id_fkey"
+            columns: ["form_id"]
+            isOneToOne: false
+            referencedRelation: "meal_data_forms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meal_evaluations: {
+        Row: {
+          actual_summary: string | null
+          created_at: string
+          evaluated_by: string | null
+          evaluated_name: string | null
+          evaluation_date: string
+          evaluation_type: Database["public"]["Enums"]["meal_evaluation_type"]
+          findings: string | null
+          id: string
+          methodology: string | null
+          project_code: string | null
+          recommendations: string | null
+          reference: string
+          status: Database["public"]["Enums"]["meal_review_status"]
+          target_summary: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actual_summary?: string | null
+          created_at?: string
+          evaluated_by?: string | null
+          evaluated_name?: string | null
+          evaluation_date: string
+          evaluation_type: Database["public"]["Enums"]["meal_evaluation_type"]
+          findings?: string | null
+          id?: string
+          methodology?: string | null
+          project_code?: string | null
+          recommendations?: string | null
+          reference: string
+          status?: Database["public"]["Enums"]["meal_review_status"]
+          target_summary?: string | null
+        }
+        Update: {
+          actual_summary?: string | null
+          created_at?: string
+          evaluated_by?: string | null
+          evaluated_name?: string | null
+          evaluation_date?: string
+          evaluation_type?: Database["public"]["Enums"]["meal_evaluation_type"]
+          findings?: string | null
+          id?: string
+          methodology?: string | null
+          project_code?: string | null
+          recommendations?: string | null
+          reference?: string
+          status?: Database["public"]["Enums"]["meal_review_status"]
+          target_summary?: string | null
+        }
+        Relationships: []
+      }
+      meal_feedback: {
+        Row: {
+          assigned_officer: string | null
+          category: string
+          closure_date: string | null
+          created_at: string
+          date_received: string
+          department_code: string | null
+          id: string
+          programme: string | null
+          reference: string
+          resolution_notes: string | null
+          resolution_status: Database["public"]["Enums"]["meal_feedback_status"]
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_officer?: string | null
+          category: string
+          closure_date?: string | null
+          created_at?: string
+          date_received: string
+          department_code?: string | null
+          id?: string
+          programme?: string | null
+          reference: string
+          resolution_notes?: string | null
+          resolution_status?: Database["public"]["Enums"]["meal_feedback_status"]
+          updated_at?: string
+        }
+        Update: {
+          assigned_officer?: string | null
+          category?: string
+          closure_date?: string | null
+          created_at?: string
+          date_received?: string
+          department_code?: string | null
+          id?: string
+          programme?: string | null
+          reference?: string
+          resolution_notes?: string | null
+          resolution_status?: Database["public"]["Enums"]["meal_feedback_status"]
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      meal_field_visits: {
+        Row: {
+          activity: string
+          attachments: NonNullable<Json>
+          challenges: string | null
+          corrective_actions: string | null
+          created_at: string
+          id: string
+          implementation_progress: string | null
+          observations: string | null
+          observer_name: string | null
+          observer_staff_id: string | null
+          project_code: string | null
+          recommendations: string | null
+          reference: string
+          status: Database["public"]["Enums"]["meal_review_status"]
+          visit_date: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity: string
+          attachments?: NonNullable<Json>
+          challenges?: string | null
+          corrective_actions?: string | null
+          created_at?: string
+          id?: string
+          implementation_progress?: string | null
+          observations?: string | null
+          observer_name?: string | null
+          observer_staff_id?: string | null
+          project_code?: string | null
+          recommendations?: string | null
+          reference: string
+          status?: Database["public"]["Enums"]["meal_review_status"]
+          visit_date: string
+        }
+        Update: {
+          activity?: string
+          attachments?: NonNullable<Json>
+          challenges?: string | null
+          corrective_actions?: string | null
+          created_at?: string
+          id?: string
+          implementation_progress?: string | null
+          observations?: string | null
+          observer_name?: string | null
+          observer_staff_id?: string | null
+          project_code?: string | null
+          recommendations?: string | null
+          reference?: string
+          status?: Database["public"]["Enums"]["meal_review_status"]
+          visit_date?: string
+        }
+        Relationships: []
+      }
+      meal_indicators: {
+        Row: {
+          actual: number | null
+          baseline: number | null
+          code: string
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          data_source: string | null
+          department_code: string | null
+          description: string | null
+          id: string
+          measurement_method: string | null
+          name: string
+          project_code: string | null
+          reporting_frequency: string | null
+          reporting_period: string | null
+          responsible_department: string | null
+          results_item_id: string | null
+          target: number | null
+          unit: string | null
+          updated_at: string
+          verification_status: Database["public"]["Enums"]["meal_verification_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          actual?: number | null
+          baseline?: number | null
+          code: string
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          data_source?: string | null
+          department_code?: string | null
+          description?: string | null
+          id?: string
+          measurement_method?: string | null
+          name: string
+          project_code?: string | null
+          reporting_frequency?: string | null
+          reporting_period?: string | null
+          responsible_department?: string | null
+          results_item_id?: string | null
+          target?: number | null
+          unit?: string | null
+          updated_at?: string
+          verification_status?: Database["public"]["Enums"]["meal_verification_status"]
+        }
+        Update: {
+          actual?: number | null
+          baseline?: number | null
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          data_source?: string | null
+          department_code?: string | null
+          description?: string | null
+          id?: string
+          measurement_method?: string | null
+          name?: string
+          project_code?: string | null
+          reporting_frequency?: string | null
+          reporting_period?: string | null
+          responsible_department?: string | null
+          results_item_id?: string | null
+          target?: number | null
+          unit?: string | null
+          updated_at?: string
+          verification_status?: Database["public"]["Enums"]["meal_verification_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_indicators_results_item_id_fkey"
+            columns: ["results_item_id"]
+            isOneToOne: false
+            referencedRelation: "meal_results_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meal_lessons: {
+        Row: {
+          created_at: string
+          id: string
+          implementation_challenges: string | null
+          lessons_learned: string | null
+          project_code: string | null
+          recommendations: string | null
+          recorded_by: string | null
+          recorded_name: string | null
+          reference: string
+          replicable_practices: string | null
+          status: Database["public"]["Enums"]["meal_lesson_status"]
+          successful_approaches: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          implementation_challenges?: string | null
+          lessons_learned?: string | null
+          project_code?: string | null
+          recommendations?: string | null
+          recorded_by?: string | null
+          recorded_name?: string | null
+          reference: string
+          replicable_practices?: string | null
+          status?: Database["public"]["Enums"]["meal_lesson_status"]
+          successful_approaches?: string | null
+          title: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          implementation_challenges?: string | null
+          lessons_learned?: string | null
+          project_code?: string | null
+          recommendations?: string | null
+          recorded_by?: string | null
+          recorded_name?: string | null
+          reference?: string
+          replicable_practices?: string | null
+          status?: Database["public"]["Enums"]["meal_lesson_status"]
+          successful_approaches?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      meal_programme_reports: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          created_at: string
+          data_sources: NonNullable<Json>
+          generated_by: string | null
+          generated_name: string | null
+          id: string
+          period_end: string | null
+          period_start: string | null
+          published_at: string | null
+          reference: string
+          report_type: string
+          status: Database["public"]["Enums"]["meal_report_status"]
+          summary: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          data_sources?: NonNullable<Json>
+          generated_by?: string | null
+          generated_name?: string | null
+          id?: string
+          period_end?: string | null
+          period_start?: string | null
+          published_at?: string | null
+          reference: string
+          report_type: string
+          status?: Database["public"]["Enums"]["meal_report_status"]
+          summary?: string | null
+          title: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          created_at?: string
+          data_sources?: NonNullable<Json>
+          generated_by?: string | null
+          generated_name?: string | null
+          id?: string
+          period_end?: string | null
+          period_start?: string | null
+          published_at?: string | null
+          reference?: string
+          report_type?: string
+          status?: Database["public"]["Enums"]["meal_report_status"]
+          summary?: string | null
+          title?: string
+        }
+        Relationships: []
+      }
+      meal_results_items: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string | null
+          created_by_name: string | null
+          department_code: string | null
+          description: string | null
+          id: string
+          level: Database["public"]["Enums"]["meal_results_level"]
+          parent_id: string | null
+          project_code: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          department_code?: string | null
+          description?: string | null
+          id?: string
+          level: Database["public"]["Enums"]["meal_results_level"]
+          parent_id?: string | null
+          project_code?: string | null
+          title: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          created_by_name?: string | null
+          department_code?: string | null
+          description?: string | null
+          id?: string
+          level?: Database["public"]["Enums"]["meal_results_level"]
+          parent_id?: string | null
+          project_code?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meal_results_items_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "meal_results_items"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -4932,7 +5470,28 @@ export type Database = {
       }
     }
     Enums: {
-      [_ in never]: never
+      meal_evaluation_type: "baseline" | "midline" | "endline"
+      meal_feedback_status:
+        | "open"
+        | "in_progress"
+        | "resolved"
+        | "closed"
+        | "escalated"
+      meal_lesson_status: "draft" | "approved" | "implemented" | "closed"
+      meal_report_status: "draft" | "submitted" | "approved" | "published"
+      meal_results_level:
+        | "goal"
+        | "objective"
+        | "outcome"
+        | "output"
+        | "activity"
+      meal_review_status:
+        | "draft"
+        | "submitted"
+        | "approved"
+        | "returned"
+        | "rejected"
+      meal_verification_status: "pending" | "verified" | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -5059,6 +5618,32 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      meal_evaluation_type: ["baseline", "midline", "endline"],
+      meal_feedback_status: [
+        "open",
+        "in_progress",
+        "resolved",
+        "closed",
+        "escalated",
+      ],
+      meal_lesson_status: ["draft", "approved", "implemented", "closed"],
+      meal_report_status: ["draft", "submitted", "approved", "published"],
+      meal_results_level: [
+        "goal",
+        "objective",
+        "outcome",
+        "output",
+        "activity",
+      ],
+      meal_review_status: [
+        "draft",
+        "submitted",
+        "approved",
+        "returned",
+        "rejected",
+      ],
+      meal_verification_status: ["pending", "verified", "rejected"],
+    },
   },
 } as const
