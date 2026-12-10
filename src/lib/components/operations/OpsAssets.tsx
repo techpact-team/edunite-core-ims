@@ -88,16 +88,28 @@ export function OpsAssets({ ws, reload }: { ws: OpsWorkspace; reload: () => Prom
                 onChange={(e) => setQuery(e.target.value)}
               />
             </div>
-            <select className={`${inputCls} w-auto`} value={cat} onChange={(e) => setCat(e.target.value)}>
+            <select
+              className={`${inputCls} w-auto`}
+              value={cat}
+              onChange={(e) => setCat(e.target.value)}
+            >
               <option value="">All categories</option>
               {ASSET_CATEGORIES.map((c) => (
-                <option key={c} value={c}>{c}</option>
+                <option key={c} value={c}>
+                  {c}
+                </option>
               ))}
             </select>
-            <select className={`${inputCls} w-auto`} value={status} onChange={(e) => setStatus(e.target.value)}>
+            <select
+              className={`${inputCls} w-auto`}
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+            >
               <option value="">All statuses</option>
               {ASSET_STATUSES.map((s) => (
-                <option key={s.value} value={s.value}>{s.label}</option>
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
               ))}
             </select>
           </div>
@@ -112,8 +124,15 @@ export function OpsAssets({ ws, reload }: { ws: OpsWorkspace; reload: () => Prom
           empty="No assets match these filters."
           headers={["Tag", "Asset", "Category", "Holder", "Location", "Condition", "Status", ""]}
           rows={rows.map((a) => [
-            <span key="t" className="font-mono text-xs font-semibold text-primary">{a.asset_tag}</span>,
-            <button key="n" type="button" className="text-left font-medium hover:underline" onClick={() => setSelectedId(a.id)}>
+            <span key="t" className="font-mono text-xs font-semibold text-primary">
+              {a.asset_tag}
+            </span>,
+            <button
+              key="n"
+              type="button"
+              className="text-left font-medium hover:underline"
+              onClick={() => setSelectedId(a.id)}
+            >
               {a.name}
             </button>,
             a.category,
@@ -122,7 +141,12 @@ export function OpsAssets({ ws, reload }: { ws: OpsWorkspace; reload: () => Prom
             labelOf(CONDITIONS, a.condition),
             <StatusBadge key="s" status={labelOf(ASSET_STATUSES, a.status)} />,
             canManage && a.status !== "disposed" ? (
-              <button key="e" type="button" className="text-xs font-semibold text-primary hover:underline" onClick={() => setEventFor(a)}>
+              <button
+                key="e"
+                type="button"
+                className="text-xs font-semibold text-primary hover:underline"
+                onClick={() => setEventFor(a)}
+              >
                 <ArrowRightLeft className="inline h-3 w-3" /> Record event
               </button>
             ) : (
@@ -142,7 +166,12 @@ export function OpsAssets({ ws, reload }: { ws: OpsWorkspace; reload: () => Prom
 
       {adding && <AssetForm ws={ws} onClose={() => setAdding(false)} onSaved={reload} />}
       {eventFor && (
-        <AssetEventForm ws={ws} asset={eventFor} onClose={() => setEventFor(null)} onSaved={reload} />
+        <AssetEventForm
+          ws={ws}
+          asset={eventFor}
+          onClose={() => setEventFor(null)}
+          onSaved={reload}
+        />
       )}
     </div>
   );
@@ -173,12 +202,19 @@ function AssetDetail({
         <div>
           <div className="font-mono text-xs font-semibold text-primary">{asset.asset_tag}</div>
           <h3 className="text-base font-bold text-foreground">{asset.name}</h3>
-          <p className="text-xs text-muted-foreground">{asset.description || "No description recorded."}</p>
+          <p className="text-xs text-muted-foreground">
+            {asset.description || "No description recorded."}
+          </p>
         </div>
-        <button type="button" className={btnGhost} onClick={onClose}>Close</button>
+        <button type="button" className={btnGhost} onClick={onClose}>
+          Close
+        </button>
       </div>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-        <Info label="Purchased" value={`${formatDate(asset.purchase_date)} · ${money(asset.purchase_cost, asset.currency)}`} />
+        <Info
+          label="Purchased"
+          value={`${formatDate(asset.purchase_date)} · ${money(asset.purchase_cost, asset.currency)}`}
+        />
         <Info label="Department" value={asset.department_code ?? "—"} />
         <Info label="Location" value={asset.location ?? "—"} />
         <Info label="Holder" value={asset.assigned_name ?? "Unassigned"} />
@@ -196,20 +232,37 @@ function AssetDetail({
         <Info label="Finance reference" value={asset.finance_reference ?? "—"} />
         <Info
           label="Disposal"
-          value={asset.disposal_date ? `${formatDate(asset.disposal_date)} · ${asset.disposal_method ?? ""}` : "—"}
+          value={
+            asset.disposal_date
+              ? `${formatDate(asset.disposal_date)} · ${asset.disposal_method ?? ""}`
+              : "—"
+          }
         />
       </div>
-      <h4 className="pt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">History</h4>
+      <h4 className="pt-1 text-xs font-bold uppercase tracking-wide text-muted-foreground">
+        History
+      </h4>
       <OpsTable
         empty="No allocation, maintenance or disposal records yet."
-        headers={["Date", "Event", "Holder / location", "Condition", "Cost", "Details", "Recorded by"]}
+        headers={[
+          "Date",
+          "Event",
+          "Holder / location",
+          "Condition",
+          "Cost",
+          "Details",
+          "Recorded by",
+        ]}
         rows={events.map((e) => [
           formatDate(e.event_date),
           labelOf(ASSET_EVENT_TYPES, e.event_type),
           e.to_holder_name ?? e.to_location ?? "—",
           labelOf(CONDITIONS, e.condition),
           e.cost ? money(e.cost) : "—",
-          <span key="d" className="text-xs">{e.details ?? "—"}{e.document.length > 0 ? ` · ${e.document.length} file(s)` : ""}</span>,
+          <span key="d" className="text-xs">
+            {e.details ?? "—"}
+            {e.document.length > 0 ? ` · ${e.document.length} file(s)` : ""}
+          </span>,
           e.recorded_by_name ?? "—",
         ])}
       />
@@ -280,7 +333,12 @@ function AssetForm({
   };
 
   return (
-    <Modal title="Register asset" description="Assets are numbered automatically and the tag never changes." onClose={onClose} wide>
+    <Modal
+      title="Register asset"
+      description="Assets are numbered automatically and the tag never changes."
+      onClose={onClose}
+      wide
+    >
       <form onSubmit={submit} className="space-y-3">
         <FormGrid>
           <Labeled label="Asset name" required span>
@@ -288,50 +346,107 @@ function AssetForm({
           </Labeled>
           <Labeled label="Category" required>
             <select className={inputCls} value={f.category} onChange={set("category")}>
-              {ASSET_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+              {ASSET_CATEGORIES.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
             </select>
           </Labeled>
           <Labeled label="Department">
-            <select className={inputCls} value={f.department_code} onChange={set("department_code")}>
+            <select
+              className={inputCls}
+              value={f.department_code}
+              onChange={set("department_code")}
+            >
               <option value="">—</option>
-              {DEPARTMENT_OPTIONS.map((d) => <option key={d}>{d}</option>)}
+              {DEPARTMENT_OPTIONS.map((d) => (
+                <option key={d}>{d}</option>
+              ))}
             </select>
           </Labeled>
           <Labeled label="Purchase date">
-            <input type="date" className={inputCls} value={f.purchase_date} onChange={set("purchase_date")} />
+            <input
+              type="date"
+              className={inputCls}
+              value={f.purchase_date}
+              onChange={set("purchase_date")}
+            />
           </Labeled>
           <Labeled label={`Purchase cost (${f.currency})`}>
-            <input type="number" min={0} step="0.01" className={inputCls} value={f.purchase_cost} onChange={set("purchase_cost")} />
+            <input
+              type="number"
+              min={0}
+              step="0.01"
+              className={inputCls}
+              value={f.purchase_cost}
+              onChange={set("purchase_cost")}
+            />
           </Labeled>
           <Labeled label="Current condition" required>
             <select className={inputCls} value={f.condition} onChange={set("condition")}>
-              {CONDITIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+              {CONDITIONS.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
             </select>
           </Labeled>
           <Labeled label="Location">
             <input className={inputCls} value={f.location} onChange={set("location")} />
           </Labeled>
           <Labeled label="Warranty provider">
-            <input className={inputCls} value={f.warranty_provider} onChange={set("warranty_provider")} />
+            <input
+              className={inputCls}
+              value={f.warranty_provider}
+              onChange={set("warranty_provider")}
+            />
           </Labeled>
           <Labeled label="Warranty expiry">
-            <input type="date" className={inputCls} value={f.warranty_expiry} onChange={set("warranty_expiry")} />
+            <input
+              type="date"
+              className={inputCls}
+              value={f.warranty_expiry}
+              onChange={set("warranty_expiry")}
+            />
           </Labeled>
           <Labeled label="Finance reference">
-            <input list="ops-finance-refs" className={inputCls} value={f.finance_reference} onChange={set("finance_reference")} placeholder="Purchase requisition" />
+            <input
+              list="ops-finance-refs"
+              className={inputCls}
+              value={f.finance_reference}
+              onChange={set("finance_reference")}
+              placeholder="Purchase requisition"
+            />
           </Labeled>
           <Labeled label="Description" span>
-            <textarea rows={2} className={inputCls} value={f.description} onChange={set("description")} />
+            <textarea
+              rows={2}
+              className={inputCls}
+              value={f.description}
+              onChange={set("description")}
+            />
           </Labeled>
         </FormGrid>
         <datalist id="ops-finance-refs">
-          {ws.finance.map((r) => <option key={r.reference} value={r.reference}>{r.title ?? ""}</option>)}
+          {ws.finance.map((r) => (
+            <option key={r.reference} value={r.reference}>
+              {r.title ?? ""}
+            </option>
+          ))}
         </datalist>
-        <DocUploader folder="assets" docs={docs} onChange={setDocs} label="Purchase / warranty documents" />
+        <DocUploader
+          folder="assets"
+          docs={docs}
+          onChange={setDocs}
+          label="Purchase / warranty documents"
+        />
         {flash?.tone === "error" && <Notice tone="error" text={flash.text} />}
         <div className="flex justify-end gap-2 pt-1">
-          <button type="button" className={btnGhost} onClick={onClose}>Cancel</button>
-          <button type="submit" className={btnPrimary} disabled={busy}>Register asset</button>
+          <button type="button" className={btnGhost} onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className={btnPrimary} disabled={busy}>
+            Register asset
+          </button>
         </div>
       </form>
     </Modal>
@@ -371,8 +486,8 @@ function AssetEventForm({
           asset_id: asset.id,
           event_type: eventType,
           event_date: eventDate,
-          to_staff_id: needsHolder ? holder?.staff_id ?? null : null,
-          to_holder_name: needsHolder ? holder?.full_name ?? null : null,
+          to_staff_id: needsHolder ? (holder?.staff_id ?? null) : null,
+          to_holder_name: needsHolder ? (holder?.full_name ?? null) : null,
           to_location: nullIfEmpty(location),
           condition: condition || null,
           cost: numOrNull(cost) ?? 0,
@@ -391,43 +506,96 @@ function AssetEventForm({
       <form onSubmit={submit} className="space-y-3">
         <FormGrid>
           <Labeled label="Event type" required>
-            <select className={inputCls} value={eventType} onChange={(e) => setEventType(e.target.value)}>
-              {ASSET_EVENT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+            <select
+              className={inputCls}
+              value={eventType}
+              onChange={(e) => setEventType(e.target.value)}
+            >
+              {ASSET_EVENT_TYPES.map((t) => (
+                <option key={t.value} value={t.value}>
+                  {t.label}
+                </option>
+              ))}
             </select>
           </Labeled>
           <Labeled label="Date" required>
-            <input type="date" className={inputCls} value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
+            <input
+              type="date"
+              className={inputCls}
+              value={eventDate}
+              onChange={(e) => setEventDate(e.target.value)}
+            />
           </Labeled>
           {needsHolder && (
             <Labeled label="Assign to employee" required span>
-              <select className={inputCls} value={staffId} onChange={(e) => setStaffId(e.target.value)} required>
+              <select
+                className={inputCls}
+                value={staffId}
+                onChange={(e) => setStaffId(e.target.value)}
+                required
+              >
                 <option value="">Select employee</option>
                 {ws.staff.map((s) => (
-                  <option key={s.staff_id} value={s.staff_id}>{s.full_name} · {s.department_code ?? ""}</option>
+                  <option key={s.staff_id} value={s.staff_id}>
+                    {s.full_name} · {s.department_code ?? ""}
+                  </option>
                 ))}
               </select>
             </Labeled>
           )}
           <Labeled label="Location">
-            <input className={inputCls} value={location} onChange={(e) => setLocation(e.target.value)} />
+            <input
+              className={inputCls}
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+            />
           </Labeled>
           <Labeled label="Condition at event">
-            <select className={inputCls} value={condition} onChange={(e) => setCondition(e.target.value)}>
-              {CONDITIONS.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            <select
+              className={inputCls}
+              value={condition}
+              onChange={(e) => setCondition(e.target.value)}
+            >
+              {CONDITIONS.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
             </select>
           </Labeled>
           <Labeled label={eventType === "disposal" ? "Disposal value" : "Cost"}>
-            <input type="number" min={0} step="0.01" className={inputCls} value={cost} onChange={(e) => setCost(e.target.value)} />
+            <input
+              type="number"
+              min={0}
+              step="0.01"
+              className={inputCls}
+              value={cost}
+              onChange={(e) => setCost(e.target.value)}
+            />
           </Labeled>
           <Labeled label={eventType === "disposal" ? "Disposal method" : "Details"} span>
-            <textarea rows={2} className={inputCls} value={details} onChange={(e) => setDetails(e.target.value)} />
+            <textarea
+              rows={2}
+              className={inputCls}
+              value={details}
+              onChange={(e) => setDetails(e.target.value)}
+            />
           </Labeled>
         </FormGrid>
-        <DocUploader folder="asset-events" docs={docs} onChange={setDocs} label="Evidence (service report, handover note)" />
+        <DocUploader
+          folder="asset-events"
+          docs={docs}
+          onChange={setDocs}
+          label="Evidence (service report, handover note)"
+        />
         {flash?.tone === "error" && <Notice tone="error" text={flash.text} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className={btnGhost} onClick={onClose}>Cancel</button>
-          <button type="submit" className={btnPrimary} disabled={busy}>Save record</button>
+          <button type="button" className={btnGhost} onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className={btnPrimary} disabled={busy}>
+            Save record
+          </button>
         </div>
       </form>
     </Modal>

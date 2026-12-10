@@ -199,7 +199,8 @@ export function DocList({
   docs: OpsDoc[];
   onRemove?: (index: number) => void;
 }) {
-  if (docs.length === 0) return <p className="text-xs text-muted-foreground">No documents attached.</p>;
+  if (docs.length === 0)
+    return <p className="text-xs text-muted-foreground">No documents attached.</p>;
   return (
     <ul className="space-y-1.5">
       {docs.map((d, i) => (

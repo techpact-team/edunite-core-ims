@@ -57,18 +57,30 @@ type GateField =
 const GATES: Record<string, { title: string; fields: GateField[] }> = {
   operations_review: { title: "Send to operations review", fields: ["comment"] },
   budget_confirmation: { title: "Start budget confirmation", fields: ["comment"] },
-  approval: { title: "Confirm budget and send for approval", fields: ["budget_amount", "budget_ref", "comment"] },
+  approval: {
+    title: "Confirm budget and send for approval",
+    fields: ["budget_amount", "budget_ref", "comment"],
+  },
   supplier_selection: { title: "Approved — select supplier", fields: ["approval_ref", "comment"] },
-  purchase_order: { title: "Supplier selected — raise purchase order", fields: ["supplier", "comment"] },
-  goods_received: { title: "Purchase order issued — record goods received", fields: ["po_no", "po_value", "gnote"] },
-  invoice_submitted: { title: "Goods received — record invoice", fields: ["inv_no", "inv_amt", "inv_date"] },
+  purchase_order: {
+    title: "Supplier selected — raise purchase order",
+    fields: ["supplier", "comment"],
+  },
+  goods_received: {
+    title: "Purchase order issued — record goods received",
+    fields: ["po_no", "po_value", "gnote"],
+  },
+  invoice_submitted: {
+    title: "Goods received — record invoice",
+    fields: ["inv_no", "inv_amt", "inv_date"],
+  },
   payment_processing: { title: "Invoice submitted — send for payment", fields: ["comment"] },
   paid: { title: "Payment processed — close request", fields: ["pay_ref", "pay_date"] },
 };
 
 const nextStageOf = (stage: string): string | null => {
   const i = PROCUREMENT_FLOW.indexOf(stage);
-  return i >= 0 && i < PROCUREMENT_FLOW.length - 1 ? PROCUREMENT_FLOW[i + 1] : null;
+  return i >= 0 && i < PROCUREMENT_FLOW.length - 1 ? (PROCUREMENT_FLOW[i + 1] ?? null) : null;
 };
 
 export function OpsProcurement({ ws, reload }: { ws: OpsWorkspace; reload: () => Promise<void> }) {
@@ -78,15 +90,22 @@ export function OpsProcurement({ ws, reload }: { ws: OpsWorkspace; reload: () =>
   const canManage = ws.me.isManager;
 
   const open = ws.procurement.filter((p) => p.stage !== "paid" && p.stage !== "rejected");
-  const awaitingMe = canManage ? open.length : open.filter((p) => p.requested_by_staff_id === ws.me.staffId).length;
-  const committed = open.reduce((s, p) => s + Number(p.purchase_order_value ?? p.estimated_cost ?? 0), 0);
+  const awaitingMe = canManage
+    ? open.length
+    : open.filter((p) => p.requested_by_staff_id === ws.me.staffId).length;
+  const committed = open.reduce(
+    (s, p) => s + Number(p.purchase_order_value ?? p.estimated_cost ?? 0),
+    0,
+  );
   const paidTotal = ws.procurement
     .filter((p) => p.stage === "paid")
     .reduce((s, p) => s + Number(p.invoice_amount ?? p.purchase_order_value ?? 0), 0);
 
   const rows = useMemo(() => {
-    if (filter === "open") return ws.procurement.filter((p) => p.stage !== "paid" && p.stage !== "rejected");
-    if (filter === "closed") return ws.procurement.filter((p) => p.stage === "paid" || p.stage === "rejected");
+    if (filter === "open")
+      return ws.procurement.filter((p) => p.stage !== "paid" && p.stage !== "rejected");
+    if (filter === "closed")
+      return ws.procurement.filter((p) => p.stage === "paid" || p.stage === "rejected");
     return ws.procurement;
   }, [ws.procurement, filter]);
 
@@ -98,7 +117,17 @@ export function OpsProcurement({ ws, reload }: { ws: OpsWorkspace; reload: () =>
         <Stat label={canManage ? "Open requests" : "My open requests"} value={awaitingMe} />
         <Stat label="Value in progress" value={money(committed)} />
         <Stat label="Paid" value={money(paidTotal)} />
-        <Stat label="Requests overdue (30+ days idle)" value={ws.procurement.filter((p) => p.stage !== "paid" && p.stage !== "rejected" && (daysFromToday(p.created_at.slice(0, 10)) ?? 0) <= -30).length} />
+        <Stat
+          label="Requests overdue (30+ days idle)"
+          value={
+            ws.procurement.filter(
+              (p) =>
+                p.stage !== "paid" &&
+                p.stage !== "rejected" &&
+                (daysFromToday(p.created_at.slice(0, 10)) ?? 0) <= -30,
+            ).length
+          }
+        />
       </div>
 
       <FlowStrip />
@@ -128,9 +157,24 @@ export function OpsProcurement({ ws, reload }: { ws: OpsWorkspace; reload: () =>
 
         <OpsTable
           empty="No procurement requests in this view."
-          headers={["Reference", "Request", "Department", "Requested by", "Stage", "Estimate", "Raised"]}
+          headers={[
+            "Reference",
+            "Request",
+            "Department",
+            "Requested by",
+            "Stage",
+            "Estimate",
+            "Raised",
+          ]}
           rows={rows.map((p) => [
-            <button key="r" type="button" className="font-mono text-xs font-semibold text-primary hover:underline" onClick={() => setSelectedId(p.id)}>{p.reference}</button>,
+            <button
+              key="r"
+              type="button"
+              className="font-mono text-xs font-semibold text-primary hover:underline"
+              onClick={() => setSelectedId(p.id)}
+            >
+              {p.reference}
+            </button>,
             p.title,
             p.department_code ?? "—",
             p.requested_by_name ?? "—",
@@ -173,7 +217,9 @@ function FlowStrip() {
             <span className="rounded-full border border-border bg-muted/40 px-2.5 py-1 font-medium text-foreground">
               {i + 1}. {labelOf(PROCUREMENT_STAGES, s)}
             </span>
-            {i < PROCUREMENT_FLOW.length - 1 && <ArrowRight className="h-3 w-3 text-muted-foreground" />}
+            {i < PROCUREMENT_FLOW.length - 1 && (
+              <ArrowRight className="h-3 w-3 text-muted-foreground" />
+            )}
           </li>
         ))}
       </ol>
@@ -205,7 +251,9 @@ function RequestDetail({
   const saveDocs = (next: OpsDoc[]) => {
     setDocs(next);
     void run(async () => {
-      const ok = await dbWrite(db.from("ops_procurement_requests").update({ documents: next }).eq("id", request.id));
+      const ok = await dbWrite(
+        db.from("ops_procurement_requests").update({ documents: next }).eq("id", request.id),
+      );
       if (!ok) throw new Error("Documents could not be saved.");
     }, "Documents saved.");
   };
@@ -217,13 +265,16 @@ function RequestDetail({
           <div className="font-mono text-xs font-semibold text-primary">{request.reference}</div>
           <h3 className="text-base font-bold text-foreground">{request.title}</h3>
           <p className="text-xs text-muted-foreground">
-            {request.department_code ?? "—"} · Requested by {request.requested_by_name ?? "—"} · Estimate {money(request.estimated_cost, request.currency)}
+            {request.department_code ?? "—"} · Requested by {request.requested_by_name ?? "—"} ·
+            Estimate {money(request.estimated_cost, request.currency)}
           </p>
           {request.description && <p className="text-sm text-foreground">{request.description}</p>}
         </div>
         <div className="flex flex-col items-end gap-2">
           <StatusBadge status={labelOf(PROCUREMENT_STAGES, request.stage)} />
-          <button type="button" className={btnGhost} onClick={onClose}>Close</button>
+          <button type="button" className={btnGhost} onClick={onClose}>
+            Close
+          </button>
         </div>
       </div>
 
@@ -246,16 +297,25 @@ function RequestDetail({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
         <Facts request={request} />
         <div className="space-y-2">
-          <h4 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Documents</h4>
+          <h4 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+            Documents
+          </h4>
           {canManage ? (
-            <DocUploader folder="procurement" docs={docs} onChange={saveDocs} label="Quotes, specs, PO, delivery note, invoice" />
+            <DocUploader
+              folder="procurement"
+              docs={docs}
+              onChange={saveDocs}
+              label="Quotes, specs, PO, delivery note, invoice"
+            />
           ) : (
             <DocList docs={docs} />
           )}
         </div>
       </div>
 
-      {request.rejection_reason && <Notice tone="error" text={`Rejected: ${request.rejection_reason}`} />}
+      {request.rejection_reason && (
+        <Notice tone="error" text={`Rejected: ${request.rejection_reason}`} />
+      )}
 
       {canManage && !closed && (
         <div className="flex flex-wrap gap-2 border-t border-border pt-3">
@@ -271,17 +331,21 @@ function RequestDetail({
       )}
       {flash && <Notice tone={flash.tone} text={flash.text} />}
 
-      <h4 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Audit trail</h4>
+      <h4 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+        Audit trail
+      </h4>
       <OpsTable
         empty="No movement recorded yet."
         headers={["When", "From", "To", "By", "Note"]}
-        rows={[...request.history].reverse().map((h) => [
-          formatDateTime(h.at),
-          h.from ? labelOf(PROCUREMENT_STAGES, h.from) : "—",
-          labelOf(PROCUREMENT_STAGES, h.to ?? null),
-          h.by ?? "—",
-          h.note ?? "—",
-        ])}
+        rows={[...request.history]
+          .reverse()
+          .map((h) => [
+            formatDateTime(h.at),
+            h.from ? labelOf(PROCUREMENT_STAGES, h.from) : "—",
+            labelOf(PROCUREMENT_STAGES, h.to ?? null),
+            h.by ?? "—",
+            h.note ?? "—",
+          ])}
       />
 
       {advanceTo && (
@@ -293,7 +357,9 @@ function RequestDetail({
           onSaved={onSaved}
         />
       )}
-      {rejecting && <RejectForm request={request} onClose={() => setRejecting(false)} onSaved={onSaved} />}
+      {rejecting && (
+        <RejectForm request={request} onClose={() => setRejecting(false)} onSaved={onSaved} />
+      )}
     </div>
   );
 }
@@ -301,12 +367,25 @@ function RequestDetail({
 function Facts({ request }: { request: Request }) {
   const rows: [string, string | null | undefined][] = [
     ["Budget reference", request.budget_reference],
-    ["Confirmed budget", request.budget_confirmed_amount ? money(request.budget_confirmed_amount, request.currency) : null],
+    [
+      "Confirmed budget",
+      request.budget_confirmed_amount
+        ? money(request.budget_confirmed_amount, request.currency)
+        : null,
+    ],
     ["Approval reference", request.approval_reference],
     ["Supplier", request.supplier_name],
     ["Purchase order", request.purchase_order_no],
-    ["Goods received", request.goods_received_at ? formatDateTime(request.goods_received_at) : null],
-    ["Invoice", request.invoice_number ? `${request.invoice_number} · ${money(request.invoice_amount, request.currency)}` : null],
+    [
+      "Goods received",
+      request.goods_received_at ? formatDateTime(request.goods_received_at) : null,
+    ],
+    [
+      "Invoice",
+      request.invoice_number
+        ? `${request.invoice_number} · ${money(request.invoice_amount, request.currency)}`
+        : null,
+    ],
     ["Payment reference", request.payment_reference],
   ];
   return (
@@ -351,60 +430,94 @@ function AdvanceForm({
     pay_date: request.payment_date ?? todayIso(),
   });
   const { busy, flash, run } = useOpsAction(onSaved);
-  const set = (k: keyof typeof v) => (e: { target: { value: string } }) => setV((p) => ({ ...p, [k]: e.target.value }));
+  const set = (k: keyof typeof v) => (e: { target: { value: string } }) =>
+    setV((p) => ({ ...p, [k]: e.target.value }));
   const has = (f: GateField) => gate.fields.includes(f);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    void run(async () => {
-      const payload: Record<string, unknown> = {
-        stage: target,
-        operations_comment: nullIfEmpty(v.comment),
-      };
-      if (has("budget_amount")) payload["budget_confirmed_amount"] = numOrNull(v.budget_amount);
-      if (has("budget_ref")) payload["budget_reference"] = nullIfEmpty(v.budget_ref);
-      if (has("approval_ref")) payload["approval_reference"] = nullIfEmpty(v.approval_ref);
-      if (has("supplier")) payload["supplier_id"] = nullIfEmpty(v.supplier);
-      if (has("po_no")) payload["purchase_order_no"] = nullIfEmpty(v.po_no);
-      if (has("po_value")) payload["purchase_order_value"] = numOrNull(v.po_value);
-      if (has("gnote")) payload["goods_received_note"] = nullIfEmpty(v.gnote);
-      if (has("inv_no")) payload["invoice_number"] = nullIfEmpty(v.inv_no);
-      if (has("inv_amt")) payload["invoice_amount"] = numOrNull(v.inv_amt);
-      if (has("inv_date")) payload["invoice_date"] = v.inv_date || null;
-      if (has("pay_ref")) payload["payment_reference"] = nullIfEmpty(v.pay_ref);
-      if (has("pay_date")) payload["payment_date"] = v.pay_date || null;
-      const ok = await dbWrite(db.from("ops_procurement_requests").update(payload).eq("id", request.id));
-      if (!ok) throw new Error("The stage could not be advanced.");
-      onClose();
-    }, `Moved to ${labelOf(PROCUREMENT_STAGES, target)}.`);
+    void run(
+      async () => {
+        const payload: Record<string, unknown> = {
+          stage: target,
+          operations_comment: nullIfEmpty(v.comment),
+        };
+        if (has("budget_amount")) payload["budget_confirmed_amount"] = numOrNull(v.budget_amount);
+        if (has("budget_ref")) payload["budget_reference"] = nullIfEmpty(v.budget_ref);
+        if (has("approval_ref")) payload["approval_reference"] = nullIfEmpty(v.approval_ref);
+        if (has("supplier")) payload["supplier_id"] = nullIfEmpty(v.supplier);
+        if (has("po_no")) payload["purchase_order_no"] = nullIfEmpty(v.po_no);
+        if (has("po_value")) payload["purchase_order_value"] = numOrNull(v.po_value);
+        if (has("gnote")) payload["goods_received_note"] = nullIfEmpty(v.gnote);
+        if (has("inv_no")) payload["invoice_number"] = nullIfEmpty(v.inv_no);
+        if (has("inv_amt")) payload["invoice_amount"] = numOrNull(v.inv_amt);
+        if (has("inv_date")) payload["invoice_date"] = v.inv_date || null;
+        if (has("pay_ref")) payload["payment_reference"] = nullIfEmpty(v.pay_ref);
+        if (has("pay_date")) payload["payment_date"] = v.pay_date || null;
+        const ok = await dbWrite(
+          db.from("ops_procurement_requests").update(payload).eq("id", request.id),
+        );
+        if (!ok) throw new Error("The stage could not be advanced.");
+        onClose();
+      },
+      `Moved to ${labelOf(PROCUREMENT_STAGES, target)}.`,
+    );
   };
 
   return (
-    <Modal title={gate.title} description={`${request.reference} · ${request.title}`} onClose={onClose}>
+    <Modal
+      title={gate.title}
+      description={`${request.reference} · ${request.title}`}
+      onClose={onClose}
+    >
       <form onSubmit={submit} className="space-y-3">
         <FormGrid>
           {has("budget_amount") && (
             <Labeled label="Confirmed budget amount" required>
-              <input type="number" min={0} step="0.01" required className={inputCls} value={v.budget_amount} onChange={set("budget_amount")} />
+              <input
+                type="number"
+                min={0}
+                step="0.01"
+                required
+                className={inputCls}
+                value={v.budget_amount}
+                onChange={set("budget_amount")}
+              />
             </Labeled>
           )}
           {has("budget_ref") && (
             <Labeled label="Budget reference (Finance)" required>
-              <input list="ops-proc-finance" required className={inputCls} value={v.budget_ref} onChange={set("budget_ref")} />
+              <input
+                list="ops-proc-finance"
+                required
+                className={inputCls}
+                value={v.budget_ref}
+                onChange={set("budget_ref")}
+              />
             </Labeled>
           )}
           {has("approval_ref") && (
             <Labeled label="Approval reference" required span>
-              <input required className={inputCls} value={v.approval_ref} onChange={set("approval_ref")} placeholder="Minute or approval number" />
+              <input
+                required
+                className={inputCls}
+                value={v.approval_ref}
+                onChange={set("approval_ref")}
+                placeholder="Minute or approval number"
+              />
             </Labeled>
           )}
           {has("supplier") && (
             <Labeled label="Selected supplier" required span>
               <select required className={inputCls} value={v.supplier} onChange={set("supplier")}>
                 <option value="">Select supplier</option>
-                {ws.suppliers.filter((s) => s.status === "active").map((s) => (
-                  <option key={s.id} value={s.id}>{s.name} ({s.reference})</option>
-                ))}
+                {ws.suppliers
+                  .filter((s) => s.status === "active")
+                  .map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.reference})
+                    </option>
+                  ))}
               </select>
             </Labeled>
           )}
@@ -415,12 +528,26 @@ function AdvanceForm({
           )}
           {has("po_value") && (
             <Labeled label="Purchase order value">
-              <input type="number" min={0} step="0.01" className={inputCls} value={v.po_value} onChange={set("po_value")} />
+              <input
+                type="number"
+                min={0}
+                step="0.01"
+                className={inputCls}
+                value={v.po_value}
+                onChange={set("po_value")}
+              />
             </Labeled>
           )}
           {has("gnote") && (
             <Labeled label="Goods received note" required span>
-              <textarea required rows={2} className={inputCls} value={v.gnote} onChange={set("gnote")} placeholder="What was delivered, condition, quantities checked" />
+              <textarea
+                required
+                rows={2}
+                className={inputCls}
+                value={v.gnote}
+                onChange={set("gnote")}
+                placeholder="What was delivered, condition, quantities checked"
+              />
             </Labeled>
           )}
           {has("inv_no") && (
@@ -430,22 +557,46 @@ function AdvanceForm({
           )}
           {has("inv_amt") && (
             <Labeled label="Invoice amount" required>
-              <input type="number" min={0} step="0.01" required className={inputCls} value={v.inv_amt} onChange={set("inv_amt")} />
+              <input
+                type="number"
+                min={0}
+                step="0.01"
+                required
+                className={inputCls}
+                value={v.inv_amt}
+                onChange={set("inv_amt")}
+              />
             </Labeled>
           )}
           {has("inv_date") && (
             <Labeled label="Invoice date">
-              <input type="date" className={inputCls} value={v.inv_date} onChange={set("inv_date")} />
+              <input
+                type="date"
+                className={inputCls}
+                value={v.inv_date}
+                onChange={set("inv_date")}
+              />
             </Labeled>
           )}
           {has("pay_ref") && (
             <Labeled label="Payment reference" required>
-              <input required className={inputCls} value={v.pay_ref} onChange={set("pay_ref")} placeholder="Bank / EFT reference" />
+              <input
+                required
+                className={inputCls}
+                value={v.pay_ref}
+                onChange={set("pay_ref")}
+                placeholder="Bank / EFT reference"
+              />
             </Labeled>
           )}
           {has("pay_date") && (
             <Labeled label="Payment date">
-              <input type="date" className={inputCls} value={v.pay_date} onChange={set("pay_date")} />
+              <input
+                type="date"
+                className={inputCls}
+                value={v.pay_date}
+                onChange={set("pay_date")}
+              />
             </Labeled>
           )}
           <Labeled label="Operations comment" span>
@@ -453,12 +604,20 @@ function AdvanceForm({
           </Labeled>
         </FormGrid>
         <datalist id="ops-proc-finance">
-          {ws.finance.map((r) => <option key={r.reference} value={r.reference}>{r.title ?? ""}</option>)}
+          {ws.finance.map((r) => (
+            <option key={r.reference} value={r.reference}>
+              {r.title ?? ""}
+            </option>
+          ))}
         </datalist>
         {flash?.tone === "error" && <Notice tone="error" text={flash.text} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className={btnGhost} onClick={onClose}>Cancel</button>
-          <button type="submit" className={btnPrimary} disabled={busy}>Confirm and advance</button>
+          <button type="button" className={btnGhost} onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className={btnPrimary} disabled={busy}>
+            Confirm and advance
+          </button>
         </div>
       </form>
     </Modal>
@@ -480,22 +639,39 @@ function RejectForm({
     e.preventDefault();
     void run(async () => {
       const ok = await dbWrite(
-        db.from("ops_procurement_requests").update({ stage: "rejected", rejection_reason: reason.trim() }).eq("id", request.id),
+        db
+          .from("ops_procurement_requests")
+          .update({ stage: "rejected", rejection_reason: reason.trim() })
+          .eq("id", request.id),
       );
       if (!ok) throw new Error("The request could not be rejected.");
       onClose();
     }, "Request rejected.");
   };
   return (
-    <Modal title="Reject procurement request" description="The reason is recorded in the audit trail." onClose={onClose}>
+    <Modal
+      title="Reject procurement request"
+      description="The reason is recorded in the audit trail."
+      onClose={onClose}
+    >
       <form onSubmit={submit} className="space-y-3">
         <Labeled label="Reason for rejection" required>
-          <textarea required rows={3} className={inputCls} value={reason} onChange={(e) => setReason(e.target.value)} />
+          <textarea
+            required
+            rows={3}
+            className={inputCls}
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+          />
         </Labeled>
         {flash?.tone === "error" && <Notice tone="error" text={flash.text} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className={btnGhost} onClick={onClose}>Cancel</button>
-          <button type="submit" className={btnDanger} disabled={busy || !reason.trim()}>Reject</button>
+          <button type="button" className={btnGhost} onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className={btnDanger} disabled={busy || !reason.trim()}>
+            Reject
+          </button>
         </div>
       </form>
     </Modal>
@@ -519,7 +695,8 @@ function NewRequestForm({
     currency: "USD",
   });
   const { busy, flash, run } = useOpsAction(onSaved);
-  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((p) => ({ ...p, [k]: e.target.value }));
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) =>
+    setF((p) => ({ ...p, [k]: e.target.value }));
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -545,29 +722,62 @@ function NewRequestForm({
   };
 
   return (
-    <Modal title="New departmental procurement request" description="Operations will review, confirm budget and route for approval." onClose={onClose}>
+    <Modal
+      title="New departmental procurement request"
+      description="Operations will review, confirm budget and route for approval."
+      onClose={onClose}
+    >
       <form onSubmit={submit} className="space-y-3">
         <FormGrid>
           <Labeled label="What is needed?" required span>
-            <input required className={inputCls} value={f.title} onChange={set("title")} placeholder="e.g. 500 workbooks for learner centres" />
+            <input
+              required
+              className={inputCls}
+              value={f.title}
+              onChange={set("title")}
+              placeholder="e.g. 500 workbooks for learner centres"
+            />
           </Labeled>
           <Labeled label="Department">
-            <select className={inputCls} value={f.department_code} onChange={set("department_code")}>
+            <select
+              className={inputCls}
+              value={f.department_code}
+              onChange={set("department_code")}
+            >
               <option value="">—</option>
-              {DEPARTMENT_OPTIONS.map((d) => <option key={d}>{d}</option>)}
+              {DEPARTMENT_OPTIONS.map((d) => (
+                <option key={d}>{d}</option>
+              ))}
             </select>
           </Labeled>
           <Labeled label="Estimated cost" required>
-            <input type="number" min={0.01} step="0.01" required className={inputCls} value={f.estimated_cost} onChange={set("estimated_cost")} />
+            <input
+              type="number"
+              min={0.01}
+              step="0.01"
+              required
+              className={inputCls}
+              value={f.estimated_cost}
+              onChange={set("estimated_cost")}
+            />
           </Labeled>
           <Labeled label="Justification and specification" span>
-            <textarea rows={3} className={inputCls} value={f.description} onChange={set("description")} />
+            <textarea
+              rows={3}
+              className={inputCls}
+              value={f.description}
+              onChange={set("description")}
+            />
           </Labeled>
         </FormGrid>
         {flash?.tone === "error" && <Notice tone="error" text={flash.text} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className={btnGhost} onClick={onClose}>Cancel</button>
-          <button type="submit" className={btnPrimary} disabled={busy}>Submit request</button>
+          <button type="button" className={btnGhost} onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className={btnPrimary} disabled={busy}>
+            Submit request
+          </button>
         </div>
       </form>
     </Modal>

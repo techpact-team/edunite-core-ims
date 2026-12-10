@@ -137,16 +137,32 @@ export function OpsTransport({ ws, reload }: { ws: OpsWorkspace; reload: () => P
       {tab === "fleet" && (
         <div className={`${cardCls} p-4 space-y-3`}>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-muted-foreground">Availability reflects vehicle status and any trip running right now.</p>
+            <p className="text-xs text-muted-foreground">
+              Availability reflects vehicle status and any trip running right now.
+            </p>
             {manager && (
-              <button type="button" className={btnPrimary} onClick={() => setModal({ kind: "vehicle" })}>
+              <button
+                type="button"
+                className={btnPrimary}
+                onClick={() => setModal({ kind: "vehicle" })}
+              >
                 <Plus className="h-4 w-4" /> Add vehicle
               </button>
             )}
           </div>
           <OpsTable
             empty="No vehicles registered yet."
-            headers={["Reference", "Vehicle", "Status", "Availability", "Allocated to", "Driver", "Odometer", "Service", ""]}
+            headers={[
+              "Reference",
+              "Vehicle",
+              "Status",
+              "Availability",
+              "Allocated to",
+              "Driver",
+              "Odometer",
+              "Service",
+              "",
+            ]}
             rows={ws.vehicles.map((v) => {
               const busyNow = onTripNow(v.id);
               const avail =
@@ -158,20 +174,45 @@ export function OpsTransport({ ws, reload }: { ws: OpsWorkspace; reload: () => P
                       ? "Available"
                       : "Allocated";
               return [
-                <span key="r" className="font-mono text-xs">{v.reference}</span>,
-                <span key="v"><span className="font-semibold">{v.make_model}</span><br /><span className="text-xs text-muted-foreground">{v.registration_number} · {labelOf(VEHICLE_TYPES, v.vehicle_type)}</span></span>,
+                <span key="r" className="font-mono text-xs">
+                  {v.reference}
+                </span>,
+                <span key="v">
+                  <span className="font-semibold">{v.make_model}</span>
+                  <br />
+                  <span className="text-xs text-muted-foreground">
+                    {v.registration_number} · {labelOf(VEHICLE_TYPES, v.vehicle_type)}
+                  </span>
+                </span>,
                 <StatusBadge key="s" status={labelOf(VEHICLE_STATUSES, v.status)} />,
                 avail,
                 [v.allocated_department, v.allocated_to_name].filter(Boolean).join(" · ") || "—",
                 driverName(v.driver_id),
                 `${Number(v.odometer_km).toLocaleString()} km`,
-                <span key="sv" className={serviceDue(v) ? "font-semibold text-destructive" : ""}>{v.next_service_date ? formatDate(v.next_service_date) : "—"}{serviceDue(v) ? " · due" : ""}</span>,
+                <span key="sv" className={serviceDue(v) ? "font-semibold text-destructive" : ""}>
+                  {v.next_service_date ? formatDate(v.next_service_date) : "—"}
+                  {serviceDue(v) ? " · due" : ""}
+                </span>,
                 manager ? (
                   <span key="a" className="flex gap-3">
-                    <button type="button" className={linkBtn} onClick={() => setModal({ kind: "allocate", vehicle: v })}>Allocate</button>
-                    <button type="button" className={linkBtn} onClick={() => setModal({ kind: "vehicle", vehicle: v })}>Edit</button>
+                    <button
+                      type="button"
+                      className={linkBtn}
+                      onClick={() => setModal({ kind: "allocate", vehicle: v })}
+                    >
+                      Allocate
+                    </button>
+                    <button
+                      type="button"
+                      className={linkBtn}
+                      onClick={() => setModal({ kind: "vehicle", vehicle: v })}
+                    >
+                      Edit
+                    </button>
                   </span>
-                ) : "",
+                ) : (
+                  ""
+                ),
               ];
             })}
           />
@@ -199,39 +240,110 @@ export function OpsTransport({ ws, reload }: { ws: OpsWorkspace; reload: () => P
                 </button>
               ))}
             </div>
-            <button type="button" className={btnPrimary} disabled={!ws.me.staffId} onClick={() => setModal({ kind: "trip" })}>
+            <button
+              type="button"
+              className={btnPrimary}
+              disabled={!ws.me.staffId}
+              onClick={() => setModal({ kind: "trip" })}
+            >
               <Plus className="h-4 w-4" /> Request trip
             </button>
           </div>
           <OpsTable
             empty="No trips in this view."
-            headers={["Reference", "Purpose & destination", "Requested by", "Departure", "Vehicle · driver", "Status", "Actions"]}
+            headers={[
+              "Reference",
+              "Purpose & destination",
+              "Requested by",
+              "Departure",
+              "Vehicle · driver",
+              "Status",
+              "Actions",
+            ]}
             rows={tripRows.map((t) => {
               const mine = t.requested_by_staff_id === ws.me.staffId;
               return [
-                <span key="r" className="font-mono text-xs">{t.reference}</span>,
-                <span key="p"><span className="font-semibold">{t.purpose}</span><br /><span className="text-xs text-muted-foreground">{t.destination} · {t.passengers} pax</span></span>,
+                <span key="r" className="font-mono text-xs">
+                  {t.reference}
+                </span>,
+                <span key="p">
+                  <span className="font-semibold">{t.purpose}</span>
+                  <br />
+                  <span className="text-xs text-muted-foreground">
+                    {t.destination} · {t.passengers} pax
+                  </span>
+                </span>,
                 t.requested_by_name ?? "—",
                 formatDateTime(t.departure_at),
-                t.vehicle_id ? `${vehicleLabel(t.vehicle_id)} · ${driverName(t.driver_id)}` : "Not yet assigned",
+                t.vehicle_id
+                  ? `${vehicleLabel(t.vehicle_id)} · ${driverName(t.driver_id)}`
+                  : "Not yet assigned",
                 <StatusBadge key="s" status={labelOf(TRIP_STATUSES, t.status)} />,
                 <span key="a" className="flex flex-wrap gap-3">
                   {manager && t.status === "requested" && (
                     <>
-                      <button type="button" className={linkBtn} onClick={() => setModal({ kind: "decide", trip: t, mode: "approve" })}><CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />Approve</button>
-                      <button type="button" className={linkBtn} onClick={() => setModal({ kind: "decide", trip: t, mode: "reject" })}><XCircle className="mr-1 inline h-3.5 w-3.5" />Reject</button>
+                      <button
+                        type="button"
+                        className={linkBtn}
+                        onClick={() => setModal({ kind: "decide", trip: t, mode: "approve" })}
+                      >
+                        <CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        className={linkBtn}
+                        onClick={() => setModal({ kind: "decide", trip: t, mode: "reject" })}
+                      >
+                        <XCircle className="mr-1 inline h-3.5 w-3.5" />
+                        Reject
+                      </button>
                     </>
                   )}
                   {manager && t.status === "approved" && (
-                    <button type="button" className={linkBtn} disabled={busy} onClick={() => void quick("ops_trips", t.id, { status: "in_progress" }, "Trip started.")}><Play className="mr-1 inline h-3.5 w-3.5" />Start</button>
+                    <button
+                      type="button"
+                      className={linkBtn}
+                      disabled={busy}
+                      onClick={() =>
+                        void quick("ops_trips", t.id, { status: "in_progress" }, "Trip started.")
+                      }
+                    >
+                      <Play className="mr-1 inline h-3.5 w-3.5" />
+                      Start
+                    </button>
                   )}
                   {manager && t.status === "in_progress" && (
-                    <button type="button" className={linkBtn} onClick={() => setModal({ kind: "complete", trip: t })}><CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />Complete</button>
+                    <button
+                      type="button"
+                      className={linkBtn}
+                      onClick={() => setModal({ kind: "complete", trip: t })}
+                    >
+                      <CheckCircle2 className="mr-1 inline h-3.5 w-3.5" />
+                      Complete
+                    </button>
                   )}
                   {mine && t.status === "requested" && (
-                    <button type="button" className={linkBtn} disabled={busy} onClick={() => void quick("ops_trips", t.id, { status: "cancelled" }, "Trip request cancelled.")}><Ban className="mr-1 inline h-3.5 w-3.5" />Cancel</button>
+                    <button
+                      type="button"
+                      className={linkBtn}
+                      disabled={busy}
+                      onClick={() =>
+                        void quick(
+                          "ops_trips",
+                          t.id,
+                          { status: "cancelled" },
+                          "Trip request cancelled.",
+                        )
+                      }
+                    >
+                      <Ban className="mr-1 inline h-3.5 w-3.5" />
+                      Cancel
+                    </button>
                   )}
-                  {t.decision_note && <span className="text-xs text-muted-foreground">{t.decision_note}</span>}
+                  {t.decision_note && (
+                    <span className="text-xs text-muted-foreground">{t.decision_note}</span>
+                  )}
                 </span>,
               ];
             })}
@@ -245,7 +357,14 @@ export function OpsTransport({ ws, reload }: { ws: OpsWorkspace; reload: () => P
             <h3 className="text-sm font-bold text-foreground">Mileage by vehicle</h3>
             <OpsTable
               empty="No vehicles registered yet."
-              headers={["Vehicle", "Odometer", "Km on completed trips", "Fuel (litres)", "Fuel cost", "Km per litre"]}
+              headers={[
+                "Vehicle",
+                "Odometer",
+                "Km on completed trips",
+                "Fuel (litres)",
+                "Fuel cost",
+                "Km per litre",
+              ]}
               rows={ws.vehicles.map((v) => {
                 const tripKm = ws.trips
                   .filter((t) => t.vehicle_id === v.id && t.status === "completed")
@@ -268,14 +387,27 @@ export function OpsTransport({ ws, reload }: { ws: OpsWorkspace; reload: () => P
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-bold text-foreground">Fuel records</h3>
               {manager && (
-                <button type="button" className={btnPrimary} onClick={() => setModal({ kind: "fuel" })}>
+                <button
+                  type="button"
+                  className={btnPrimary}
+                  onClick={() => setModal({ kind: "fuel" })}
+                >
                   <Fuel className="h-4 w-4" /> Record fuel
                 </button>
               )}
             </div>
             <OpsTable
               empty="No fuel recorded yet."
-              headers={["Date", "Vehicle", "Litres", "Cost", "Odometer", "Station", "Trip", "Recorded by"]}
+              headers={[
+                "Date",
+                "Vehicle",
+                "Litres",
+                "Cost",
+                "Odometer",
+                "Station",
+                "Trip",
+                "Recorded by",
+              ]}
               rows={[...ws.fuel]
                 .sort((a, b) => b.fuel_date.localeCompare(a.fuel_date))
                 .map((f) => [
@@ -296,20 +428,39 @@ export function OpsTransport({ ws, reload }: { ws: OpsWorkspace; reload: () => P
       {tab === "maintenance" && (
         <div className={`${cardCls} p-4 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-muted-foreground">Logging an open job marks the vehicle in maintenance; completing it returns the vehicle to service.</p>
+            <p className="text-xs text-muted-foreground">
+              Logging an open job marks the vehicle in maintenance; completing it returns the
+              vehicle to service.
+            </p>
             {manager && (
-              <button type="button" className={btnPrimary} onClick={() => setModal({ kind: "maintenance" })}>
+              <button
+                type="button"
+                className={btnPrimary}
+                onClick={() => setModal({ kind: "maintenance" })}
+              >
                 <Wrench className="h-4 w-4" /> Log maintenance
               </button>
             )}
           </div>
           <OpsTable
             empty="No maintenance records yet."
-            headers={["Reference", "Date", "Vehicle", "Type", "Description", "Provider", "Cost", "Status", ""]}
+            headers={[
+              "Reference",
+              "Date",
+              "Vehicle",
+              "Type",
+              "Description",
+              "Provider",
+              "Cost",
+              "Status",
+              "",
+            ]}
             rows={[...ws.maintenance]
               .sort((a, b) => b.service_date.localeCompare(a.service_date))
               .map((m) => [
-                <span key="r" className="font-mono text-xs">{m.reference}</span>,
+                <span key="r" className="font-mono text-xs">
+                  {m.reference}
+                </span>,
                 formatDate(m.service_date),
                 vehicleLabel(m.vehicle_id),
                 labelOf(MAINTENANCE_TYPES, m.maintenance_type),
@@ -318,10 +469,25 @@ export function OpsTransport({ ws, reload }: { ws: OpsWorkspace; reload: () => P
                 money(m.cost),
                 <StatusBadge key="s" status={labelOf(MAINTENANCE_STATUSES, m.status)} />,
                 manager && m.status !== "completed" ? (
-                  <button key="a" type="button" className={linkBtn} disabled={busy} onClick={() => void quick("ops_vehicle_maintenance", m.id, { status: "completed" }, "Maintenance completed. Vehicle returned to service.")}>
+                  <button
+                    key="a"
+                    type="button"
+                    className={linkBtn}
+                    disabled={busy}
+                    onClick={() =>
+                      void quick(
+                        "ops_vehicle_maintenance",
+                        m.id,
+                        { status: "completed" },
+                        "Maintenance completed. Vehicle returned to service.",
+                      )
+                    }
+                  >
                     Mark completed
                   </button>
-                ) : "",
+                ) : (
+                  ""
+                ),
               ])}
           />
         </div>
@@ -330,43 +496,107 @@ export function OpsTransport({ ws, reload }: { ws: OpsWorkspace; reload: () => P
       {tab === "drivers" && (
         <div className={`${cardCls} p-4 space-y-3`}>
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-muted-foreground">Licence expiry is flagged within 30 days.</p>
+            <p className="text-xs text-muted-foreground">
+              Licence expiry is flagged within 30 days.
+            </p>
             {manager && (
-              <button type="button" className={btnPrimary} onClick={() => setModal({ kind: "driver" })}>
+              <button
+                type="button"
+                className={btnPrimary}
+                onClick={() => setModal({ kind: "driver" })}
+              >
                 <Plus className="h-4 w-4" /> Add driver
               </button>
             )}
           </div>
           <OpsTable
             empty="No drivers registered yet."
-            headers={["Reference", "Name", "Licence", "Class", "Licence expiry", "Phone", "Status", "Assigned vehicle", ""]}
+            headers={[
+              "Reference",
+              "Name",
+              "Licence",
+              "Class",
+              "Licence expiry",
+              "Phone",
+              "Status",
+              "Assigned vehicle",
+              "",
+            ]}
             rows={ws.drivers.map((d) => {
               const days = daysFromToday(d.license_expiry);
               const flag = days !== null && days <= 30;
               return [
-                <span key="r" className="font-mono text-xs">{d.reference}</span>,
+                <span key="r" className="font-mono text-xs">
+                  {d.reference}
+                </span>,
                 d.full_name,
                 d.license_number,
                 d.license_class ?? "—",
-                <span key="e" className={flag ? "font-semibold text-destructive" : ""}>{formatDate(d.license_expiry)}{flag ? (days! < 0 ? " · expired" : " · expiring") : ""}</span>,
+                <span key="e" className={flag ? "font-semibold text-destructive" : ""}>
+                  {formatDate(d.license_expiry)}
+                  {flag ? (days! < 0 ? " · expired" : " · expiring") : ""}
+                </span>,
                 d.phone ?? "—",
                 <StatusBadge key="s" status={labelOf(DRIVER_STATUSES, d.status)} />,
                 ws.vehicles.find((v) => v.driver_id === d.id)?.registration_number ?? "—",
-                manager ? <button key="a" type="button" className={linkBtn} onClick={() => setModal({ kind: "driver", driver: d })}>Edit</button> : "",
+                manager ? (
+                  <button
+                    key="a"
+                    type="button"
+                    className={linkBtn}
+                    onClick={() => setModal({ kind: "driver", driver: d })}
+                  >
+                    Edit
+                  </button>
+                ) : (
+                  ""
+                ),
               ];
             })}
           />
         </div>
       )}
 
-      {modal?.kind === "vehicle" && <VehicleForm ws={ws} vehicle={modal.vehicle} onClose={() => setModal(null)} onSaved={reload} />}
-      {modal?.kind === "allocate" && <AllocateForm ws={ws} vehicle={modal.vehicle} onClose={() => setModal(null)} onSaved={reload} />}
-      {modal?.kind === "driver" && <DriverForm ws={ws} driver={modal.driver} onClose={() => setModal(null)} onSaved={reload} />}
-      {modal?.kind === "trip" && <TripRequestForm ws={ws} onClose={() => setModal(null)} onSaved={reload} />}
-      {modal?.kind === "decide" && <TripDecisionForm ws={ws} trip={modal.trip} mode={modal.mode} onClose={() => setModal(null)} onSaved={reload} />}
-      {modal?.kind === "complete" && <TripCompleteForm trip={modal.trip} onClose={() => setModal(null)} onSaved={reload} />}
-      {modal?.kind === "fuel" && <FuelForm ws={ws} onClose={() => setModal(null)} onSaved={reload} />}
-      {modal?.kind === "maintenance" && <MaintenanceForm ws={ws} onClose={() => setModal(null)} onSaved={reload} />}
+      {modal?.kind === "vehicle" && (
+        <VehicleForm
+          ws={ws}
+          vehicle={modal.vehicle}
+          onClose={() => setModal(null)}
+          onSaved={reload}
+        />
+      )}
+      {modal?.kind === "allocate" && (
+        <AllocateForm
+          ws={ws}
+          vehicle={modal.vehicle}
+          onClose={() => setModal(null)}
+          onSaved={reload}
+        />
+      )}
+      {modal?.kind === "driver" && (
+        <DriverForm ws={ws} driver={modal.driver} onClose={() => setModal(null)} onSaved={reload} />
+      )}
+      {modal?.kind === "trip" && (
+        <TripRequestForm ws={ws} onClose={() => setModal(null)} onSaved={reload} />
+      )}
+      {modal?.kind === "decide" && (
+        <TripDecisionForm
+          ws={ws}
+          trip={modal.trip}
+          mode={modal.mode}
+          onClose={() => setModal(null)}
+          onSaved={reload}
+        />
+      )}
+      {modal?.kind === "complete" && (
+        <TripCompleteForm trip={modal.trip} onClose={() => setModal(null)} onSaved={reload} />
+      )}
+      {modal?.kind === "fuel" && (
+        <FuelForm ws={ws} onClose={() => setModal(null)} onSaved={reload} />
+      )}
+      {modal?.kind === "maintenance" && (
+        <MaintenanceForm ws={ws} onClose={() => setModal(null)} onSaved={reload} />
+      )}
     </div>
   );
 }

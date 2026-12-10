@@ -117,7 +117,10 @@ export function formatDate(date: string | null | undefined): string {
   });
 }
 
-export function labelOf(list: { value: string; label: string }[], value: string | null | undefined) {
+export function labelOf(
+  list: { value: string; label: string }[],
+  value: string | null | undefined,
+) {
   if (!value) return "—";
   return list.find((o) => o.value === value)?.label ?? value;
 }
@@ -146,7 +149,9 @@ export async function dbWrite(
 }
 
 /** A trip occupies its vehicle from departure until return (or one day if open). */
-export function isTripActiveNow(t: Pick<OpsTrip, "status" | "departure_at" | "return_at">): boolean {
+export function isTripActiveNow(
+  t: Pick<OpsTrip, "status" | "departure_at" | "return_at">,
+): boolean {
   if (t.status !== "approved" && t.status !== "in_progress") return false;
   const now = Date.now();
   const start = new Date(t.departure_at).getTime();

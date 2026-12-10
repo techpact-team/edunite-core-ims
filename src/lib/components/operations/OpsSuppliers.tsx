@@ -40,7 +40,11 @@ export function OpsSuppliers({ ws, reload }: { ws: OpsWorkspace; reload: () => P
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     return ws.suppliers.filter(
-      (s) => !q || s.name.toLowerCase().includes(q) || s.services.toLowerCase().includes(q) || s.reference.toLowerCase().includes(q),
+      (s) =>
+        !q ||
+        s.name.toLowerCase().includes(q) ||
+        s.services.toLowerCase().includes(q) ||
+        s.reference.toLowerCase().includes(q),
     );
   }, [ws.suppliers, query]);
 
@@ -64,16 +68,40 @@ export function OpsSuppliers({ ws, reload }: { ws: OpsWorkspace; reload: () => P
         </div>
         <OpsTable
           empty="No suppliers recorded yet."
-          headers={["Reference", "Supplier", "Services / products", "Contact", "Status", "Rating", ""]}
+          headers={[
+            "Reference",
+            "Supplier",
+            "Services / products",
+            "Contact",
+            "Status",
+            "Rating",
+            "",
+          ]}
           rows={rows.map((s) => [
-            <span key="r" className="font-mono text-xs font-semibold text-primary">{s.reference}</span>,
-            <button key="n" type="button" className="text-left font-medium hover:underline" onClick={() => setSelectedId(s.id)}>{s.name}</button>,
+            <span key="r" className="font-mono text-xs font-semibold text-primary">
+              {s.reference}
+            </span>,
+            <button
+              key="n"
+              type="button"
+              className="text-left font-medium hover:underline"
+              onClick={() => setSelectedId(s.id)}
+            >
+              {s.name}
+            </button>,
             s.services || "—",
             s.contact_person ?? s.phone ?? s.email ?? "—",
             <StatusBadge key="s" status={labelOf(SUPPLIER_STATUSES, s.status)} />,
             s.performance_rating ? <Rating key="r2" value={s.performance_rating} /> : "—",
             canManage ? (
-              <button key="e" type="button" className="text-xs font-semibold text-primary hover:underline" onClick={() => setEditing(s)}>Edit</button>
+              <button
+                key="e"
+                type="button"
+                className="text-xs font-semibold text-primary hover:underline"
+                onClick={() => setEditing(s)}
+              >
+                Edit
+              </button>
             ) : (
               ""
             ),
@@ -81,7 +109,9 @@ export function OpsSuppliers({ ws, reload }: { ws: OpsWorkspace; reload: () => P
         />
       </div>
 
-      {selected && <SupplierHistory supplier={selected} ws={ws} onClose={() => setSelectedId(null)} />}
+      {selected && (
+        <SupplierHistory supplier={selected} ws={ws} onClose={() => setSelectedId(null)} />
+      )}
 
       {editing && (
         <SupplierForm
@@ -115,7 +145,10 @@ function SupplierHistory({
   const purchases = ws.procurement.filter((p) => p.supplier_id === supplier.id);
   const contracts = ws.contracts.filter((c) => c.supplier_id === supplier.id);
   const spend = purchases
-    .filter((p) => p.stage === "paid" || p.stage === "payment_processing" || p.stage === "invoice_submitted")
+    .filter(
+      (p) =>
+        p.stage === "paid" || p.stage === "payment_processing" || p.stage === "invoice_submitted",
+    )
     .reduce((s, p) => s + Number(p.invoice_amount ?? p.purchase_order_value ?? 0), 0);
 
   return (
@@ -126,46 +159,61 @@ function SupplierHistory({
           <h3 className="text-base font-bold text-foreground">{supplier.name}</h3>
           <p className="text-muted-foreground">{supplier.services || "No services recorded."}</p>
           <p className="text-xs text-muted-foreground">
-            {[supplier.contact_person, supplier.phone, supplier.email, supplier.address].filter(Boolean).join(" · ") || "No contact details."}
+            {[supplier.contact_person, supplier.phone, supplier.email, supplier.address]
+              .filter(Boolean)
+              .join(" · ") || "No contact details."}
           </p>
           <p className="text-xs text-muted-foreground">
-            Registration: {supplier.registration_number ?? "—"} {supplier.registration_body ? `(${supplier.registration_body})` : ""} · Tax no.: {supplier.tax_number ?? "—"}
+            Registration: {supplier.registration_number ?? "—"}{" "}
+            {supplier.registration_body ? `(${supplier.registration_body})` : ""} · Tax no.:{" "}
+            {supplier.tax_number ?? "—"}
           </p>
-          {supplier.performance_notes && <p className="text-xs text-foreground">Performance: {supplier.performance_notes}</p>}
+          {supplier.performance_notes && (
+            <p className="text-xs text-foreground">Performance: {supplier.performance_notes}</p>
+          )}
         </div>
-        <button type="button" className={btnGhost} onClick={onClose}>Close</button>
+        <button type="button" className={btnGhost} onClick={onClose}>
+          Close
+        </button>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div className="space-y-2">
-          <h4 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Documents</h4>
+          <h4 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+            Documents
+          </h4>
           <DocList docs={supplier.documents} />
         </div>
         <div className="space-y-2">
-          <h4 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Spend (invoiced / ordered)</h4>
+          <h4 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+            Spend (invoiced / ordered)
+          </h4>
           <p className="text-lg font-bold text-foreground">{money(spend)}</p>
           <p className="text-xs text-muted-foreground">{contracts.length} linked contract(s)</p>
         </div>
         <div className="space-y-2">
-          <h4 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Performance</h4>
+          <h4 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+            Performance
+          </h4>
           <p className="text-sm text-foreground">
-            {supplier.performance_rating ? `${supplier.performance_rating.toFixed(1)} / 5` : "Not yet rated"}
+            {supplier.performance_rating
+              ? `${supplier.performance_rating.toFixed(1)} / 5`
+              : "Not yet rated"}
           </p>
         </div>
       </div>
-      <h4 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Previous purchases</h4>
+      <h4 className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+        Previous purchases
+      </h4>
       <OpsTable
         empty="No procurement has been made with this supplier yet."
         headers={["Reference", "Title", "Purchase order", "Stage", "Amount", "Date"]}
         rows={purchases.map((p) => [
-          <span key="r" className="font-mono text-xs">{p.reference}</span>,
+          <span key="r" className="font-mono text-xs">
+            {p.reference}
+          </span>,
           p.title,
           p.purchase_order_no ?? "—",
-          labelOf(
-            [
-              { value: p.stage, label: p.stage.replace(/_/g, " ") },
-            ],
-            p.stage,
-          ),
+          labelOf([{ value: p.stage, label: p.stage.replace(/_/g, " ") }], p.stage),
           money(p.invoice_amount ?? p.purchase_order_value ?? p.estimated_cost, p.currency),
           formatDate(p.created_at.slice(0, 10)),
         ])}
@@ -206,32 +254,42 @@ function SupplierForm({
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    void run(async () => {
-      const payload = {
-        name: f.name.trim(),
-        contact_person: nullIfEmpty(f.contact_person),
-        email: nullIfEmpty(f.email),
-        phone: nullIfEmpty(f.phone),
-        address: nullIfEmpty(f.address),
-        services: f.services.trim(),
-        registration_number: nullIfEmpty(f.registration_number),
-        registration_body: nullIfEmpty(f.registration_body),
-        tax_number: nullIfEmpty(f.tax_number),
-        status: f.status,
-        performance_rating: numOrNull(f.rating),
-        performance_notes: nullIfEmpty(f.performance_notes),
-        documents: docs,
-      };
-      const ok = supplier
-        ? await dbWrite(db.from("ops_suppliers").update(payload).eq("id", supplier.id))
-        : await dbWrite(db.from("ops_suppliers").insert({ ...payload, created_by_name: ws.me.name || null }));
-      if (!ok) throw new Error("The supplier could not be saved.");
-      onClose();
-    }, supplier ? "Supplier updated." : "Supplier added.");
+    void run(
+      async () => {
+        const payload = {
+          name: f.name.trim(),
+          contact_person: nullIfEmpty(f.contact_person),
+          email: nullIfEmpty(f.email),
+          phone: nullIfEmpty(f.phone),
+          address: nullIfEmpty(f.address),
+          services: f.services.trim(),
+          registration_number: nullIfEmpty(f.registration_number),
+          registration_body: nullIfEmpty(f.registration_body),
+          tax_number: nullIfEmpty(f.tax_number),
+          status: f.status,
+          performance_rating: numOrNull(f.rating),
+          performance_notes: nullIfEmpty(f.performance_notes),
+          documents: docs,
+        };
+        const ok = supplier
+          ? await dbWrite(db.from("ops_suppliers").update(payload).eq("id", supplier.id))
+          : await dbWrite(
+              db.from("ops_suppliers").insert({ ...payload, created_by_name: ws.me.name || null }),
+            );
+        if (!ok) throw new Error("The supplier could not be saved.");
+        onClose();
+      },
+      supplier ? "Supplier updated." : "Supplier added.",
+    );
   };
 
   return (
-    <Modal title={supplier ? `Edit ${supplier.name}` : "Add supplier"} description="Reference numbers are assigned once and never change." onClose={onClose} wide>
+    <Modal
+      title={supplier ? `Edit ${supplier.name}` : "Add supplier"}
+      description="Reference numbers are assigned once and never change."
+      onClose={onClose}
+      wide
+    >
       <form onSubmit={submit} className="space-y-3">
         <FormGrid>
           <Labeled label="Supplier name" required span>
@@ -253,31 +311,65 @@ function SupplierForm({
             <textarea rows={2} className={inputCls} value={f.services} onChange={set("services")} />
           </Labeled>
           <Labeled label="Registration number">
-            <input className={inputCls} value={f.registration_number} onChange={set("registration_number")} />
+            <input
+              className={inputCls}
+              value={f.registration_number}
+              onChange={set("registration_number")}
+            />
           </Labeled>
           <Labeled label="Registration body">
-            <input className={inputCls} value={f.registration_body} onChange={set("registration_body")} placeholder="e.g. Companies registry" />
+            <input
+              className={inputCls}
+              value={f.registration_body}
+              onChange={set("registration_body")}
+              placeholder="e.g. Companies registry"
+            />
           </Labeled>
           <Labeled label="Tax number">
             <input className={inputCls} value={f.tax_number} onChange={set("tax_number")} />
           </Labeled>
           <Labeled label="Status">
             <select className={inputCls} value={f.status} onChange={set("status")}>
-              {SUPPLIER_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+              {SUPPLIER_STATUSES.map((s) => (
+                <option key={s.value} value={s.value}>
+                  {s.label}
+                </option>
+              ))}
             </select>
           </Labeled>
           <Labeled label="Performance rating (1–5)">
-            <input type="number" min={1} max={5} step="0.5" className={inputCls} value={f.rating} onChange={set("rating")} />
+            <input
+              type="number"
+              min={1}
+              max={5}
+              step="0.5"
+              className={inputCls}
+              value={f.rating}
+              onChange={set("rating")}
+            />
           </Labeled>
           <Labeled label="Performance notes">
-            <input className={inputCls} value={f.performance_notes} onChange={set("performance_notes")} />
+            <input
+              className={inputCls}
+              value={f.performance_notes}
+              onChange={set("performance_notes")}
+            />
           </Labeled>
         </FormGrid>
-        <DocUploader folder="suppliers" docs={docs} onChange={setDocs} label="Registration certificate, tax clearance, catalogue" />
+        <DocUploader
+          folder="suppliers"
+          docs={docs}
+          onChange={setDocs}
+          label="Registration certificate, tax clearance, catalogue"
+        />
         {flash?.tone === "error" && <Notice tone="error" text={flash.text} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className={btnGhost} onClick={onClose}>Cancel</button>
-          <button type="submit" className={btnPrimary} disabled={busy}>Save supplier</button>
+          <button type="button" className={btnGhost} onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className={btnPrimary} disabled={busy}>
+            Save supplier
+          </button>
         </div>
       </form>
     </Modal>

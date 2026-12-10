@@ -42,7 +42,10 @@ export function OpsInventory({ ws, reload }: { ws: OpsWorkspace; reload: () => P
     [ws.items, catFilter],
   );
   const lowStock = ws.items.filter((i) => i.reorder_alert);
-  const stockValue = ws.items.reduce((s, i) => s + i.quantity_on_hand * Number(i.unit_cost || 0), 0);
+  const stockValue = ws.items.reduce(
+    (s, i) => s + i.quantity_on_hand * Number(i.unit_cost || 0),
+    0,
+  );
 
   return (
     <div className="space-y-4">
@@ -66,7 +69,8 @@ export function OpsInventory({ ws, reload }: { ws: OpsWorkspace; reload: () => P
                   {i.quantity_on_hand} {i.unit} left (minimum {i.minimum_stock})
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  Suggested order: {Math.max(i.minimum_stock * 2 - i.quantity_on_hand, i.minimum_stock)} {i.unit}
+                  Suggested order:{" "}
+                  {Math.max(i.minimum_stock * 2 - i.quantity_on_hand, i.minimum_stock)} {i.unit}
                   {i.reorder_alerted_at ? ` · flagged ${formatDateTime(i.reorder_alerted_at)}` : ""}
                 </span>
               </li>
@@ -77,9 +81,17 @@ export function OpsInventory({ ws, reload }: { ws: OpsWorkspace; reload: () => P
 
       <div className={`${cardCls} p-4 space-y-3`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <select className={`${inputCls} w-auto`} value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
+          <select
+            className={`${inputCls} w-auto`}
+            value={catFilter}
+            onChange={(e) => setCatFilter(e.target.value)}
+          >
             <option value="">All categories</option>
-            {INVENTORY_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+            {INVENTORY_CATEGORIES.map((c) => (
+              <option key={c.value} value={c.value}>
+                {c.label}
+              </option>
+            ))}
           </select>
           {canManage && (
             <button type="button" className={btnPrimary} onClick={() => setAdding(true)}>
@@ -89,22 +101,51 @@ export function OpsInventory({ ws, reload }: { ws: OpsWorkspace; reload: () => P
         </div>
         <OpsTable
           empty="No stock items yet."
-          headers={["Code", "Item", "Category", "On hand", "Minimum", "Unit cost", "Location", "Status", ""]}
+          headers={[
+            "Code",
+            "Item",
+            "Category",
+            "On hand",
+            "Minimum",
+            "Unit cost",
+            "Location",
+            "Status",
+            "",
+          ]}
           rows={items.map((i) => [
-            <span key="c" className="font-mono text-xs font-semibold text-primary">{i.item_code}</span>,
+            <span key="c" className="font-mono text-xs font-semibold text-primary">
+              {i.item_code}
+            </span>,
             i.name,
             labelOf(INVENTORY_CATEGORIES, i.category),
-            <span key="q" className="font-semibold tabular-nums">{i.quantity_on_hand} {i.unit}</span>,
+            <span key="q" className="font-semibold tabular-nums">
+              {i.quantity_on_hand} {i.unit}
+            </span>,
             `${i.minimum_stock} ${i.unit}`,
             money(i.unit_cost),
             i.location ?? "—",
             i.reorder_alert ? (
-              <span key="s" className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive">Reorder</span>
+              <span
+                key="s"
+                className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-semibold text-destructive"
+              >
+                Reorder
+              </span>
             ) : (
-              <span key="s" className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">In stock</span>
+              <span
+                key="s"
+                className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary"
+              >
+                In stock
+              </span>
             ),
             canManage ? (
-              <button key="m" type="button" className="text-xs font-semibold text-primary hover:underline" onClick={() => setMoveFor(i)}>
+              <button
+                key="m"
+                type="button"
+                className="text-xs font-semibold text-primary hover:underline"
+                onClick={() => setMoveFor(i)}
+              >
                 <PackagePlus className="inline h-3 w-3" /> Record movement
               </button>
             ) : (
@@ -118,16 +159,33 @@ export function OpsInventory({ ws, reload }: { ws: OpsWorkspace; reload: () => P
         <h3 className="text-sm font-bold text-foreground">Stock movements</h3>
         <OpsTable
           empty="No stock has been received, issued or adjusted yet."
-          headers={["Date", "Item", "Movement", "Quantity", "Balance after", "Counterparty / reason", "Recorded by"]}
+          headers={[
+            "Date",
+            "Item",
+            "Movement",
+            "Quantity",
+            "Balance after",
+            "Counterparty / reason",
+            "Recorded by",
+          ]}
           rows={ws.movements.slice(0, 200).map((m) => {
             const item = ws.items.find((i) => i.id === m.item_id);
             return [
               formatDateTime(m.created_at),
               item?.name ?? "Removed item",
               labelOf(MOVEMENT_TYPES, m.movement_type),
-              <span key="q" className="tabular-nums">{m.movement_type === "issued" ? "-" : m.movement_type === "adjustment" && m.quantity < 0 ? "" : "+"}{Math.abs(m.quantity)}</span>,
+              <span key="q" className="tabular-nums">
+                {m.movement_type === "issued"
+                  ? "-"
+                  : m.movement_type === "adjustment" && m.quantity < 0
+                    ? ""
+                    : "+"}
+                {Math.abs(m.quantity)}
+              </span>,
               m.balance_after ?? "—",
-              m.movement_type === "adjustment" ? m.reason ?? "—" : m.counterparty ?? m.reference ?? "—",
+              m.movement_type === "adjustment"
+                ? (m.reason ?? "—")
+                : (m.counterparty ?? m.reference ?? "—"),
               m.recorded_by_name ?? "—",
             ];
           })}
@@ -135,7 +193,9 @@ export function OpsInventory({ ws, reload }: { ws: OpsWorkspace; reload: () => P
       </div>
 
       {adding && <ItemForm ws={ws} onClose={() => setAdding(false)} onSaved={reload} />}
-      {moveFor && <MovementForm ws={ws} item={moveFor} onClose={() => setMoveFor(null)} onSaved={reload} />}
+      {moveFor && (
+        <MovementForm ws={ws} item={moveFor} onClose={() => setMoveFor(null)} onSaved={reload} />
+      )}
     </div>
   );
 }
@@ -204,7 +264,11 @@ function ItemForm({
   };
 
   return (
-    <Modal title="Add stock item" description="Item codes are generated and never change." onClose={onClose}>
+    <Modal
+      title="Add stock item"
+      description="Item codes are generated and never change."
+      onClose={onClose}
+    >
       <form onSubmit={submit} className="space-y-3">
         <FormGrid>
           <Labeled label="Item name" required span>
@@ -212,20 +276,43 @@ function ItemForm({
           </Labeled>
           <Labeled label="Category" required>
             <select className={inputCls} value={f.category} onChange={set("category")}>
-              {INVENTORY_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+              {INVENTORY_CATEGORIES.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
             </select>
           </Labeled>
           <Labeled label="Unit of measure">
             <input className={inputCls} value={f.unit} onChange={set("unit")} />
           </Labeled>
           <Labeled label="Opening quantity">
-            <input type="number" min={0} className={inputCls} value={f.opening} onChange={set("opening")} />
+            <input
+              type="number"
+              min={0}
+              className={inputCls}
+              value={f.opening}
+              onChange={set("opening")}
+            />
           </Labeled>
           <Labeled label="Minimum stock level (reorder point)">
-            <input type="number" min={0} className={inputCls} value={f.minimum} onChange={set("minimum")} />
+            <input
+              type="number"
+              min={0}
+              className={inputCls}
+              value={f.minimum}
+              onChange={set("minimum")}
+            />
           </Labeled>
           <Labeled label="Unit cost">
-            <input type="number" min={0} step="0.01" className={inputCls} value={f.unit_cost} onChange={set("unit_cost")} />
+            <input
+              type="number"
+              min={0}
+              step="0.01"
+              className={inputCls}
+              value={f.unit_cost}
+              onChange={set("unit_cost")}
+            />
           </Labeled>
           <Labeled label="Storage location">
             <input className={inputCls} value={f.location} onChange={set("location")} />
@@ -233,8 +320,12 @@ function ItemForm({
         </FormGrid>
         {flash?.tone === "error" && <Notice tone="error" text={flash.text} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className={btnGhost} onClick={onClose}>Cancel</button>
-          <button type="submit" className={btnPrimary} disabled={busy}>Save item</button>
+          <button type="button" className={btnGhost} onClick={onClose}>
+            Cancel
+          </button>
+          <button type="submit" className={btnPrimary} disabled={busy}>
+            Save item
+          </button>
         </div>
       </form>
     </Modal>
@@ -293,50 +384,109 @@ function MovementForm({
   };
 
   return (
-    <Modal title={`Record movement · ${item.name}`} description={`On hand: ${item.quantity_on_hand} ${item.unit}`} onClose={onClose}>
+    <Modal
+      title={`Record movement · ${item.name}`}
+      description={`On hand: ${item.quantity_on_hand} ${item.unit}`}
+      onClose={onClose}
+    >
       <form onSubmit={submit} className="space-y-3">
         <FormGrid>
           <Labeled label="Movement" required>
             <select className={inputCls} value={type} onChange={(e) => setType(e.target.value)}>
-              {MOVEMENT_TYPES.map((m) => <option key={m.value} value={m.value}>{m.label}</option>)}
+              {MOVEMENT_TYPES.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
             </select>
           </Labeled>
-          <Labeled label={type === "adjustment" ? "Quantity change (use − to reduce)" : "Quantity"} required>
-            <input type="number" className={inputCls} required value={qty} onChange={(e) => setQty(e.target.value)} />
+          <Labeled
+            label={type === "adjustment" ? "Quantity change (use − to reduce)" : "Quantity"}
+            required
+          >
+            <input
+              type="number"
+              className={inputCls}
+              required
+              value={qty}
+              onChange={(e) => setQty(e.target.value)}
+            />
           </Labeled>
           <Labeled label="Date" required>
-            <input type="date" className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} />
+            <input
+              type="date"
+              className={inputCls}
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+            />
           </Labeled>
           {type === "received" && (
             <Labeled label="Supplier / source">
-              <input className={inputCls} value={counterparty} onChange={(e) => setCounterparty(e.target.value)} />
+              <input
+                className={inputCls}
+                value={counterparty}
+                onChange={(e) => setCounterparty(e.target.value)}
+              />
             </Labeled>
           )}
           {type === "issued" && (
             <Labeled label="Issued to" span>
-              <select className={inputCls} value={recipient} onChange={(e) => setRecipient(e.target.value)}>
+              <select
+                className={inputCls}
+                value={recipient}
+                onChange={(e) => setRecipient(e.target.value)}
+              >
                 <option value="">Select employee or department use</option>
-                {ws.staff.map((s) => <option key={s.staff_id} value={s.staff_id}>{s.full_name}</option>)}
+                {ws.staff.map((s) => (
+                  <option key={s.staff_id} value={s.staff_id}>
+                    {s.full_name}
+                  </option>
+                ))}
               </select>
             </Labeled>
           )}
           {type === "adjustment" && (
             <Labeled label="Reason for adjustment (required)" span>
-              <input className={inputCls} required value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Stock count variance" />
+              <input
+                className={inputCls}
+                required
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="e.g. Stock count variance"
+              />
             </Labeled>
           )}
           <Labeled label="Reference (delivery note, request)">
-            <input className={inputCls} value={reference} onChange={(e) => setReference(e.target.value)} />
+            <input
+              className={inputCls}
+              value={reference}
+              onChange={(e) => setReference(e.target.value)}
+            />
           </Labeled>
         </FormGrid>
         <p className="text-xs text-muted-foreground">
-          Balance after this movement: <span className={preview < 0 ? "font-bold text-destructive" : "font-bold text-foreground"}>{preview} {item.unit}</span>
-          {item.minimum_stock > 0 && preview <= item.minimum_stock && preview >= 0 ? " · will trigger a reorder notification" : ""}
+          Balance after this movement:{" "}
+          <span
+            className={preview < 0 ? "font-bold text-destructive" : "font-bold text-foreground"}
+          >
+            {preview} {item.unit}
+          </span>
+          {item.minimum_stock > 0 && preview <= item.minimum_stock && preview >= 0
+            ? " · will trigger a reorder notification"
+            : ""}
         </p>
         {flash?.tone === "error" && <Notice tone="error" text={flash.text} />}
         <div className="flex justify-end gap-2">
-          <button type="button" className={btnGhost} onClick={onClose}>Cancel</button>
-          <button type="submit" className={btnPrimary} disabled={busy || quantity === 0 || preview < 0}>Record movement</button>
+          <button type="button" className={btnGhost} onClick={onClose}>
+            Cancel
+          </button>
+          <button
+            type="submit"
+            className={btnPrimary}
+            disabled={busy || quantity === 0 || preview < 0}
+          >
+            Record movement
+          </button>
         </div>
       </form>
     </Modal>

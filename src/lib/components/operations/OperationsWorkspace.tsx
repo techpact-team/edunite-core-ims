@@ -15,7 +15,15 @@ import { OpsPolicies } from "./OpsPolicies";
 import { OpsContracts } from "./OpsContracts";
 import { cardCls } from "./opsUi";
 
-type Area = "assets" | "inventory" | "procurement" | "suppliers" | "transport" | "meetings" | "policies" | "contracts";
+type Area =
+  | "assets"
+  | "inventory"
+  | "procurement"
+  | "suppliers"
+  | "transport"
+  | "meetings"
+  | "policies"
+  | "contracts";
 
 const AREAS: { id: Area; label: string }[] = [
   { id: "assets", label: "Assets" },
@@ -34,7 +42,9 @@ export function OperationsWorkspace() {
 
   if (loading && !ws) {
     return (
-      <div className={`${cardCls} flex items-center justify-center gap-2 p-10 text-sm text-muted-foreground`}>
+      <div
+        className={`${cardCls} flex items-center justify-center gap-2 p-10 text-sm text-muted-foreground`}
+      >
         <Loader2 className="h-4 w-4 animate-spin" /> Loading operations records…
       </div>
     );
@@ -43,9 +53,17 @@ export function OperationsWorkspace() {
   if (error && !ws) {
     return (
       <div className={`${cardCls} space-y-2 p-6`}>
-        <p className="flex items-center gap-2 text-sm font-semibold text-destructive"><AlertTriangle className="h-4 w-4" /> Operations records could not be loaded.</p>
+        <p className="flex items-center gap-2 text-sm font-semibold text-destructive">
+          <AlertTriangle className="h-4 w-4" /> Operations records could not be loaded.
+        </p>
         <p className="text-xs text-muted-foreground">{error}</p>
-        <button type="button" onClick={() => void reload()} className="text-xs font-semibold text-primary hover:underline">Try again</button>
+        <button
+          type="button"
+          onClick={() => void reload()}
+          className="text-xs font-semibold text-primary hover:underline"
+        >
+          Try again
+        </button>
       </div>
     );
   }
@@ -60,7 +78,10 @@ export function OperationsWorkspace() {
         </div>
       )}
 
-      <nav className="flex gap-1 overflow-x-auto border-b border-border pb-2" aria-label="Operations areas">
+      <nav
+        className="flex gap-1 overflow-x-auto border-b border-border pb-2"
+        aria-label="Operations areas"
+      >
         {AREAS.map((a) => (
           <button
             key={a.id}
