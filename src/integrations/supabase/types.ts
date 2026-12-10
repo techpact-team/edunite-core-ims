@@ -1105,6 +1105,70 @@ export type Database = {
           },
         ]
       }
+      emis_executive_decisions: {
+        Row: {
+          assigned_to_staff_id: string
+          created_at: string
+          date_issued: string
+          department_code: string | null
+          description: string
+          id: string
+          implementation_deadline: string | null
+          issued_by_staff_id: string
+          priority: string
+          progress_updates: NonNullable<Json>
+          reference: string
+          status: string
+          supporting_documents: NonNullable<Json>
+          title: string
+          updated_at: string
+          verification_note: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to_staff_id: string
+          created_at?: string
+          date_issued?: string
+          department_code?: string | null
+          description?: string
+          id?: string
+          implementation_deadline?: string | null
+          issued_by_staff_id: string
+          priority?: string
+          progress_updates?: NonNullable<Json>
+          reference: string
+          status?: string
+          supporting_documents?: NonNullable<Json>
+          title: string
+          updated_at?: string
+          verification_note?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          assigned_to_staff_id?: string
+          created_at?: string
+          date_issued?: string
+          department_code?: string | null
+          description?: string
+          id?: string
+          implementation_deadline?: string | null
+          issued_by_staff_id?: string
+          priority?: string
+          progress_updates?: NonNullable<Json>
+          reference?: string
+          status?: string
+          supporting_documents?: NonNullable<Json>
+          title?: string
+          updated_at?: string
+          verification_note?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
+      }
       emis_executive_reports: {
         Row: {
           attachments: NonNullable<Json>
@@ -3118,6 +3182,7 @@ export type Database = {
           estimated_hours: number | null
           jira_issue_type: string | null
           jira_key: string | null
+          linked_decision_id: string | null
           linked_report_id: string | null
           position: number
           priority: string
@@ -3145,6 +3210,7 @@ export type Database = {
           estimated_hours?: number | null
           jira_issue_type?: string | null
           jira_key?: string | null
+          linked_decision_id?: string | null
           linked_report_id?: string | null
           position?: number
           priority?: string
@@ -3171,6 +3237,7 @@ export type Database = {
           estimated_hours?: number | null
           jira_issue_type?: string | null
           jira_key?: string | null
+          linked_decision_id?: string | null
           linked_report_id?: string | null
           position?: number
           priority?: string
