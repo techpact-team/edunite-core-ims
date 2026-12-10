@@ -32,7 +32,7 @@ export interface SuperAdminStaffItem {
   // 2FA status
   twoFactorEnrolled: boolean;
   // Invitation status
-  invitationStatus: "none" | "pending" | "delivered" | "failed" | "accepted";
+  invitationStatus: "none" | "pending" | "delivered" | "failed" | "accepted" | "active";
   invitationExpiresAt: string | null;
 }
 
@@ -44,7 +44,7 @@ export interface SuperAdminInvitationItem {
   role: string;
   departmentId: string | null;
   deliveryStatus: "pending" | "delivered" | "failed";
-  activationStatus: "pending" | "accepted" | "expired" | "revoked";
+  activationStatus: "pending" | "active" | "accepted" | "expired" | "revoked";
   deliveryError: string | null;
   expiresAt: string;
   createdAt: string;

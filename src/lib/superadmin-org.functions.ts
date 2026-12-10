@@ -1219,7 +1219,12 @@ export const validateStaffForInvitationFn = createServerFn({ method: "POST" })
         staff.dashboard_key === "superadmin" || Boolean(saGrant) || Boolean(saRole);
 
       // Only block invitation if the account is an active Super Admin or if their invitation has already been accepted
-      if ((isSuperAdmin || inv?.activation_status === "accepted") && binding.is_active) {
+      if (
+        (isSuperAdmin ||
+          inv?.activation_status === "active" ||
+          inv?.activation_status === "accepted") &&
+        binding.is_active
+      ) {
         return {
           ok: true,
           canInvite: false,

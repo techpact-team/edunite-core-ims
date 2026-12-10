@@ -287,9 +287,14 @@ export function InvitationsTab({
                       )}
                     </td>
                     <td className="py-3 px-4">
+                      {inv.activationStatus === "active" && (
+                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 inline-flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Active
+                        </span>
+                      )}
                       {inv.activationStatus === "accepted" && (
-                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
-                          Accepted
+                        <span className="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 inline-flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Active
                         </span>
                       )}
                       {inv.activationStatus === "pending" && (
