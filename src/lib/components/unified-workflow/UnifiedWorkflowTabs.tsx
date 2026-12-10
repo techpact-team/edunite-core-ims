@@ -3,7 +3,7 @@
 // responsibilities; these views surface the consolidated organisational
 // workflow across HR, Finance, Procurement, Programme, MEAL, Staff,
 // Executive and Regional field activities.
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Inbox as InboxIcon,
   ListTodo,
@@ -24,6 +24,7 @@ import {
   SectionCard,
   Field,
   PrimaryButton,
+  SecondaryButton,
   EmptyState,
   InfoCallout,
   RefChip,
@@ -42,7 +43,13 @@ import {
 } from "./unifiedWorkflowTypes";
 import { Modal, inputCls, formatDate, deptName, PriorityBadge } from "./uwfUi";
 
-function NewRequestForm({ wf, onDone }: { wf: ReturnType<typeof useUnifiedWorkflow>; onDone: () => void }) {
+function NewRequestForm({
+  wf,
+  onDone,
+}: {
+  wf: ReturnType<typeof useUnifiedWorkflow>;
+  onDone: () => void;
+}) {
   const [form, setForm] = useState({
     originating_department_code: wf.current.departmentCode ?? "",
     receiving_department_code: "",
@@ -60,7 +67,8 @@ function NewRequestForm({ wf, onDone }: { wf: ReturnType<typeof useUnifiedWorkfl
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.originating_department_code || !form.receiving_department_code || !form.title.trim()) return;
+    if (!form.originating_department_code || !form.receiving_department_code || !form.title.trim())
+      return;
     if (form.receiving_department_code === form.originating_department_code) return;
     setBusy(true);
     const created = await wf.createRequest({
@@ -84,48 +92,123 @@ function NewRequestForm({ wf, onDone }: { wf: ReturnType<typeof useUnifiedWorkfl
     <form onSubmit={submit} className="space-y-3">
       <div className="grid sm:grid-cols-2 gap-3">
         <Field label="Requesting Department" required>
-          <select className={inputCls} value={form.originating_department_code} onChange={(e) => setForm((f) => ({ ...f, originating_department_code: e.target.value }))} required>
+          <select
+            className={inputCls}
+            value={form.originating_department_code}
+            onChange={(e) =>
+              setForm((f) => ({ ...f, originating_department_code: e.target.value }))
+            }
+            required
+          >
             <option value="">Select…</option>
-            {wf.departments.map((d) => (<option key={d.code} value={d.code}>{d.name} ({d.code})</option>))}
+            {wf.departments.map((d) => (
+              <option key={d.code} value={d.code}>
+                {d.name} ({d.code})
+              </option>
+            ))}
           </select>
         </Field>
         <Field label="Assigned Department" required>
-          <select className={inputCls} value={form.receiving_department_code} onChange={(e) => setForm((f) => ({ ...f, receiving_department_code: e.target.value }))} required>
+          <select
+            className={inputCls}
+            value={form.receiving_department_code}
+            onChange={(e) => setForm((f) => ({ ...f, receiving_department_code: e.target.value }))}
+            required
+          >
             <option value="">Select…</option>
-            {wf.departments.filter((d) => d.code !== form.originating_department_code).map((d) => (<option key={d.code} value={d.code}>{d.name} ({d.code})</option>))}
+            {wf.departments
+              .filter((d) => d.code !== form.originating_department_code)
+              .map((d) => (
+                <option key={d.code} value={d.code}>
+                  {d.name} ({d.code})
+                </option>
+              ))}
           </select>
         </Field>
         <Field label="Requesting Employee">
-          <input className={inputCls} value={form.requesting_employee} onChange={(e) => setForm((f) => ({ ...f, requesting_employee: e.target.value }))} placeholder="Name of requester" />
+          <input
+            className={inputCls}
+            value={form.requesting_employee}
+            onChange={(e) => setForm((f) => ({ ...f, requesting_employee: e.target.value }))}
+            placeholder="Name of requester"
+          />
         </Field>
         <Field label="Assigned Reviewer">
-          <input className={inputCls} value={form.assigned_reviewer} onChange={(e) => setForm((f) => ({ ...f, assigned_reviewer: e.target.value }))} placeholder="Reviewer in receiving dept" />
+          <input
+            className={inputCls}
+            value={form.assigned_reviewer}
+            onChange={(e) => setForm((f) => ({ ...f, assigned_reviewer: e.target.value }))}
+            placeholder="Reviewer in receiving dept"
+          />
         </Field>
         <Field label="Request Category">
-          <select className={inputCls} value={form.request_category} onChange={(e) => setForm((f) => ({ ...f, request_category: e.target.value }))}>
-            {REQUEST_CATEGORIES.map((c) => (<option key={c} value={c}>{c}</option>))}
+          <select
+            className={inputCls}
+            value={form.request_category}
+            onChange={(e) => setForm((f) => ({ ...f, request_category: e.target.value }))}
+          >
+            {REQUEST_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
           </select>
         </Field>
         <Field label="Priority">
-          <select className={inputCls} value={form.priority} onChange={(e) => setForm((f) => ({ ...f, priority: e.target.value }))}>
-            {PRIORITIES.map((p) => (<option key={p} value={p}>{p}</option>))}
+          <select
+            className={inputCls}
+            value={form.priority}
+            onChange={(e) => setForm((f) => ({ ...f, priority: e.target.value }))}
+          >
+            {PRIORITIES.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
           </select>
         </Field>
         <Field label="Title" required>
-          <input className={inputCls} value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} required placeholder="Brief request title" />
+          <input
+            className={inputCls}
+            value={form.title}
+            onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+            required
+            placeholder="Brief request title"
+          />
         </Field>
         <Field label="Responsible Officer">
-          <input className={inputCls} value={form.responsible_officer} onChange={(e) => setForm((f) => ({ ...f, responsible_officer: e.target.value }))} placeholder="Owning officer" />
+          <input
+            className={inputCls}
+            value={form.responsible_officer}
+            onChange={(e) => setForm((f) => ({ ...f, responsible_officer: e.target.value }))}
+            placeholder="Owning officer"
+          />
         </Field>
         <Field label="Due Date">
-          <input type="date" className={inputCls} value={form.due_date} onChange={(e) => setForm((f) => ({ ...f, due_date: e.target.value }))} />
+          <input
+            type="date"
+            className={inputCls}
+            value={form.due_date}
+            onChange={(e) => setForm((f) => ({ ...f, due_date: e.target.value }))}
+          />
         </Field>
         <Field label="Required Completion Date">
-          <input type="date" className={inputCls} value={form.required_completion_date} onChange={(e) => setForm((f) => ({ ...f, required_completion_date: e.target.value }))} />
+          <input
+            type="date"
+            className={inputCls}
+            value={form.required_completion_date}
+            onChange={(e) => setForm((f) => ({ ...f, required_completion_date: e.target.value }))}
+          />
         </Field>
         <div className="sm:col-span-2">
           <Field label="Description">
-            <textarea className={inputCls} rows={3} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} placeholder="What is needed and why" />
+            <textarea
+              className={inputCls}
+              rows={3}
+              value={form.description}
+              onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+              placeholder="What is needed and why"
+            />
           </Field>
         </div>
       </div>
@@ -138,13 +221,21 @@ function NewRequestForm({ wf, onDone }: { wf: ReturnType<typeof useUnifiedWorkfl
         <Clock className="hidden" />
         <ListTodo className="hidden" />
         <ArrowRight className="hidden" />
-        <PrimaryButton type="submit" disabled={busy}>{busy ? "Submitting…" : "Submit Request"}</PrimaryButton>
+        <PrimaryButton type="submit" disabled={busy}>
+          {busy ? "Submitting…" : "Submit Request"}
+        </PrimaryButton>
       </div>
     </form>
   );
 }
 
-function RequestsTab({ wf, onOpen }: { wf: ReturnType<typeof useUnifiedWorkflow>; onOpen: (r: WorkflowRequest) => void }) {
+function RequestsTab({
+  wf,
+  onOpen,
+}: {
+  wf: ReturnType<typeof useUnifiedWorkflow>;
+  onOpen: (r: WorkflowRequest) => void;
+}) {
   const [showForm, setShowForm] = useState(false);
   const [q, setQ] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -164,23 +255,53 @@ function RequestsTab({ wf, onOpen }: { wf: ReturnType<typeof useUnifiedWorkflow>
     });
   }, [wf.requests, q, statusFilter, catFilter]);
 
-  const statusOptions = [...LIFECYCLE, "Rejected", "Cancelled", "Assigned", "Approved by Executive Director", "Forwarded to Executive Director"];
+  const statusOptions = [
+    ...LIFECYCLE,
+    "Rejected",
+    "Cancelled",
+    "Assigned",
+    "Approved by Executive Director",
+    "Forwarded to Executive Director",
+  ];
 
   return (
     <div className="space-y-3">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex flex-wrap gap-2">
-          <input className={`${inputCls} max-w-xs`} placeholder="Search requests…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <select className={inputCls} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+          <input
+            className={`${inputCls} max-w-xs`}
+            placeholder="Search requests…"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+          <select
+            className={inputCls}
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
             <option value="all">All statuses</option>
-            {statusOptions.map((s) => (<option key={s} value={s}>{s}</option>))}
+            {statusOptions.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
           </select>
-          <select className={inputCls} value={catFilter} onChange={(e) => setCatFilter(e.target.value)}>
+          <select
+            className={inputCls}
+            value={catFilter}
+            onChange={(e) => setCatFilter(e.target.value)}
+          >
             <option value="all">All categories</option>
-            {REQUEST_CATEGORIES.map((c) => (<option key={c} value={c}>{c}</option>))}
+            {REQUEST_CATEGORIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
           </select>
         </div>
-        <PrimaryButton size="sm" onClick={() => setShowForm((v) => !v)}><Plus className="w-4 h-4" /> New Request</PrimaryButton>
+        <PrimaryButton size="sm" onClick={() => setShowForm((v) => !v)}>
+          <Plus className="w-4 h-4" /> New Request
+        </PrimaryButton>
       </div>
 
       {showForm && (
@@ -190,7 +311,10 @@ function RequestsTab({ wf, onOpen }: { wf: ReturnType<typeof useUnifiedWorkflow>
       )}
 
       {rows.length === 0 ? (
-        <EmptyState message="No requests match the current filters." hint="Create a request to begin a workflow." />
+        <EmptyState
+          message="No requests match the current filters."
+          hint="Create a request to begin a workflow."
+        />
       ) : (
         <div className="bg-card border border-border rounded-xl overflow-hidden">
           <div className="overflow-x-auto">
@@ -209,26 +333,50 @@ function RequestsTab({ wf, onOpen }: { wf: ReturnType<typeof useUnifiedWorkflow>
                 {rows.map((r) => {
                   const od = isOverdue(r.required_completion_date ?? r.due_date, r.completed_at);
                   return (
-                    <tr key={r.id} className="hover:bg-muted/20 cursor-pointer" onClick={() => onOpen(r)}>
+                    <tr
+                      key={r.id}
+                      className="hover:bg-muted/20 cursor-pointer"
+                      onClick={() => onOpen(r)}
+                    >
                       <td className="py-2.5 px-3">
                         <RefChip>{r.reference}</RefChip>
-                        {r.original_reference && (<div className="text-[10px] text-muted-foreground mt-0.5">↳ {r.original_reference}</div>)}
+                        {r.original_reference && (
+                          <div className="text-[10px] text-muted-foreground mt-0.5">
+                            ↳ {r.original_reference}
+                          </div>
+                        )}
                       </td>
                       <td className="py-2.5 px-3">
                         <div className="font-semibold text-foreground">{r.title}</div>
-                        <div className="text-xs text-muted-foreground">{r.requesting_employee ?? "—"}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {r.requesting_employee ?? "—"}
+                        </div>
                       </td>
                       <td className="py-2.5 px-3 text-xs">
-                        <div className="font-medium text-foreground">{deptName(r.originating_department_code, wf.departments)}</div>
-                        <div className="text-muted-foreground flex items-center gap-1"><ArrowRight className="w-3 h-3" /> {deptName(r.receiving_department_code, wf.departments)}</div>
+                        <div className="font-medium text-foreground">
+                          {deptName(r.originating_department_code, wf.departments)}
+                        </div>
+                        <div className="text-muted-foreground flex items-center gap-1">
+                          <ArrowRight className="w-3 h-3" />{" "}
+                          {deptName(r.receiving_department_code, wf.departments)}
+                        </div>
                       </td>
-                      <td className="py-2.5 px-3 text-xs text-muted-foreground">{r.request_category ?? "—"}</td>
+                      <td className="py-2.5 px-3 text-xs text-muted-foreground">
+                        {r.request_category ?? "—"}
+                      </td>
                       <td className="py-2.5 px-3 text-xs">
                         {od ? (
-                          <span className="text-amber-600 font-semibold flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> {formatDate(r.required_completion_date ?? r.due_date)}</span>
-                        ) : formatDate(r.required_completion_date ?? r.due_date)}
+                          <span className="text-amber-600 font-semibold flex items-center gap-1">
+                            <AlertTriangle className="w-3 h-3" />{" "}
+                            {formatDate(r.required_completion_date ?? r.due_date)}
+                          </span>
+                        ) : (
+                          formatDate(r.required_completion_date ?? r.due_date)
+                        )}
                       </td>
-                      <td className="py-2.5 px-3"><StatusBadge status={r.status} /></td>
+                      <td className="py-2.5 px-3">
+                        <StatusBadge status={r.status} />
+                      </td>
                     </tr>
                   );
                 })}
@@ -241,8 +389,17 @@ function RequestsTab({ wf, onOpen }: { wf: ReturnType<typeof useUnifiedWorkflow>
   );
 }
 
-function InboxTab({ wf, onOpen }: { wf: ReturnType<typeof useUnifiedWorkflow>; onOpen: (r: WorkflowRequest) => void }) {
-  const buckets = useMemo(() => classifyInbox(wf.requests, wf.tasks, wf.current.departmentCode ?? undefined), [wf.requests, wf.tasks, wf.current.departmentCode]);
+function InboxTab({
+  wf,
+  onOpen,
+}: {
+  wf: ReturnType<typeof useUnifiedWorkflow>;
+  onOpen: (r: WorkflowRequest) => void;
+}) {
+  const buckets = useMemo(
+    () => classifyInbox(wf.requests, wf.tasks, wf.current.departmentCode ?? undefined),
+    [wf.requests, wf.tasks, wf.current.departmentCode],
+  );
 
   const renderList = (label: string, items: WorkflowRequest[]) => (
     <SectionCard title={label} description={`${items.length} item(s)`}>
@@ -251,12 +408,17 @@ function InboxTab({ wf, onOpen }: { wf: ReturnType<typeof useUnifiedWorkflow>; o
       ) : (
         <div className="divide-y divide-border">
           {items.map((r) => (
-            <button key={r.id} onClick={() => onOpen(r)} className="w-full text-left py-2.5 flex items-center gap-3 hover:bg-muted/20 px-2 -mx-2 rounded">
+            <button
+              key={r.id}
+              onClick={() => onOpen(r)}
+              className="w-full text-left py-2.5 flex items-center gap-3 hover:bg-muted/20 px-2 -mx-2 rounded"
+            >
               <RefChip>{r.reference}</RefChip>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium text-foreground truncate">{r.title}</p>
                 <p className="text-[11px] text-muted-foreground">
-                  {deptName(r.originating_department_code, wf.departments)} → {deptName(r.receiving_department_code, wf.departments)}
+                  {deptName(r.originating_department_code, wf.departments)} →{" "}
+                  {deptName(r.receiving_department_code, wf.departments)}
                 </p>
               </div>
               <StatusBadge status={r.status} />
@@ -270,12 +432,42 @@ function InboxTab({ wf, onOpen }: { wf: ReturnType<typeof useUnifiedWorkflow>; o
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        <StatCard label="Approvals" value={buckets.pendingApprovals.length} icon={CheckCircle2} tone="positive" />
-        <StatCard label="Reviews" value={buckets.pendingReviews.length} icon={InboxIcon} tone="review" />
-        <StatCard label="Returned" value={buckets.returned.length} icon={RotateCcw} tone="warning" />
-        <StatCard label="Overdue" value={buckets.overdue.length} icon={AlertTriangle} tone="danger" />
-        <StatCard label="Awaiting Verification" value={buckets.awaitingVerification.length} icon={ClipboardList} tone="pending" />
-        <StatCard label="Open Tasks" value={buckets.assignedActions.length} icon={ListTodo} tone="info" />
+        <StatCard
+          label="Approvals"
+          value={buckets.pendingApprovals.length}
+          icon={CheckCircle2}
+          tone="positive"
+        />
+        <StatCard
+          label="Reviews"
+          value={buckets.pendingReviews.length}
+          icon={InboxIcon}
+          tone="review"
+        />
+        <StatCard
+          label="Returned"
+          value={buckets.returned.length}
+          icon={RotateCcw}
+          tone="warning"
+        />
+        <StatCard
+          label="Overdue"
+          value={buckets.overdue.length}
+          icon={AlertTriangle}
+          tone="danger"
+        />
+        <StatCard
+          label="Awaiting Verification"
+          value={buckets.awaitingVerification.length}
+          icon={ClipboardList}
+          tone="pending"
+        />
+        <StatCard
+          label="Open Tasks"
+          value={buckets.assignedActions.length}
+          icon={ListTodo}
+          tone="info"
+        />
       </div>
       <div className="grid lg:grid-cols-2 gap-4">
         {renderList("Pending Approvals", buckets.pendingApprovals)}
@@ -283,7 +475,10 @@ function InboxTab({ wf, onOpen }: { wf: ReturnType<typeof useUnifiedWorkflow>; o
         {renderList("Returned Submissions", buckets.returned)}
         {renderList("Overdue Requests", buckets.overdue)}
         {renderList("Awaiting Verification", buckets.awaitingVerification)}
-        <SectionCard title="Assigned Actions" description={`${buckets.assignedActions.length} open task(s)`}>
+        <SectionCard
+          title="Assigned Actions"
+          description={`${buckets.assignedActions.length} open task(s)`}
+        >
           {buckets.assignedActions.length === 0 ? (
             <EmptyState message="No open tasks assigned to you." />
           ) : (
@@ -291,11 +486,18 @@ function InboxTab({ wf, onOpen }: { wf: ReturnType<typeof useUnifiedWorkflow>; o
               {buckets.assignedActions.map((t) => {
                 const req = wf.requests.find((r) => r.id === t.request_id);
                 return (
-                  <button key={t.id} onClick={() => req && onOpen(req)} className="w-full text-left py-2.5 flex items-center gap-3 hover:bg-muted/20 px-2 -mx-2 rounded">
+                  <button
+                    key={t.id}
+                    onClick={() => req && onOpen(req)}
+                    className="w-full text-left py-2.5 flex items-center gap-3 hover:bg-muted/20 px-2 -mx-2 rounded"
+                  >
                     <ListTodo className="w-4 h-4 text-primary shrink-0" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-foreground truncate">{t.title}</p>
-                      <p className="text-[11px] text-muted-foreground">{t.responsible_employee ?? "Unassigned"} · {t.progress}% · Due {formatDate(t.deadline)}</p>
+                      <p className="text-[11px] text-muted-foreground">
+                        {t.responsible_employee ?? "Unassigned"} · {t.progress}% · Due{" "}
+                        {formatDate(t.deadline)}
+                      </p>
                     </div>
                     <StatusBadge status={t.status} />
                   </button>
@@ -316,13 +518,20 @@ function TasksTab({ wf }: { wf: ReturnType<typeof useUnifiedWorkflow> }) {
     <div className="space-y-3">
       <div className="flex gap-2">
         {["all", "Pending", "In Progress", "Completed", "Verified", "Closed"].map((s) => (
-          <button key={s} onClick={() => setFilter(s)} className={`px-3 py-1.5 text-xs font-semibold rounded-lg ${filter === s ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>
+          <button
+            key={s}
+            onClick={() => setFilter(s)}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-lg ${filter === s ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
+          >
             {s === "all" ? "All" : s}
           </button>
         ))}
       </div>
       {rows.length === 0 ? (
-        <EmptyState message="No tasks in this view." hint="Tasks are created from approved requests." />
+        <EmptyState
+          message="No tasks in this view."
+          hint="Tasks are created from approved requests."
+        />
       ) : (
         <div className="grid md:grid-cols-2 gap-3">
           {rows.map((t) => {
@@ -342,9 +551,31 @@ function TasksTab({ wf }: { wf: ReturnType<typeof useUnifiedWorkflow> }) {
                     <div className="h-full bg-primary" style={{ width: `${t.progress}%` }} />
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <SecondaryButton size="sm" onClick={() => wf.updateTask(t.id, { progress: Math.min(100, t.progress + 25), status: t.progress + 25 >= 100 ? "Completed" : "In Progress" })}>+25%</SecondaryButton>
-                    <SecondaryButton size="sm" onClick={() => wf.updateTask(t.id, { progress: 100, status: "Completed" })}><CheckCircle2 className="w-3.5 h-3.5" /> Complete</SecondaryButton>
-                    {t.status === "Completed" && (<PrimaryButton size="sm" onClick={() => wf.updateTask(t.id, { status: "Verified" })}>Verify</PrimaryButton>)}
+                    <SecondaryButton
+                      size="sm"
+                      onClick={() =>
+                        wf.updateTask(t.id, {
+                          progress: Math.min(100, t.progress + 25),
+                          status: t.progress + 25 >= 100 ? "Completed" : "In Progress",
+                        })
+                      }
+                    >
+                      +25%
+                    </SecondaryButton>
+                    <SecondaryButton
+                      size="sm"
+                      onClick={() => wf.updateTask(t.id, { progress: 100, status: "Completed" })}
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Complete
+                    </SecondaryButton>
+                    {t.status === "Completed" && (
+                      <PrimaryButton
+                        size="sm"
+                        onClick={() => wf.updateTask(t.id, { status: "Verified" })}
+                      >
+                        Verify
+                      </PrimaryButton>
+                    )}
                   </div>
                 </div>
               </SectionCard>
@@ -356,10 +587,19 @@ function TasksTab({ wf }: { wf: ReturnType<typeof useUnifiedWorkflow> }) {
   );
 }
 
-function HistoryTab({ wf, onOpen }: { wf: ReturnType<typeof useUnifiedWorkflow>; onOpen: (r: WorkflowRequest) => void }) {
+function HistoryTab({
+  wf,
+  onOpen,
+}: {
+  wf: ReturnType<typeof useUnifiedWorkflow>;
+  onOpen: (r: WorkflowRequest) => void;
+}) {
   const reqMap = useMemo(() => new Map(wf.requests.map((r) => [r.id, r])), [wf.requests]);
   return (
-    <SectionCard title="Central Activity History" description="Chronological log of all workflow activities">
+    <SectionCard
+      title="Central Activity History"
+      description="Chronological log of all workflow activities"
+    >
       {wf.history.length === 0 ? (
         <EmptyState message="No workflow activity recorded yet." />
       ) : (
@@ -373,11 +613,23 @@ function HistoryTab({ wf, onOpen }: { wf: ReturnType<typeof useUnifiedWorkflow>;
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <p className="text-sm font-medium text-foreground">
                       {h.action}
-                      {h.to_status && (<>{` · `}<span className="text-muted-foreground">{h.to_status}</span></>)}
+                      {h.to_status && (
+                        <>
+                          {` · `}
+                          <span className="text-muted-foreground">{h.to_status}</span>
+                        </>
+                      )}
                     </p>
-                    <button onClick={() => r && onOpen(r)} className="text-[11px] font-mono text-primary hover:underline">{r?.reference ?? h.request_id.slice(0, 8)}</button>
+                    <button
+                      onClick={() => r && onOpen(r)}
+                      className="text-[11px] font-mono text-primary hover:underline"
+                    >
+                      {r?.reference ?? h.request_id.slice(0, 8)}
+                    </button>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">{h.actor_name ?? "System"} · {formatDate(h.created_at)}</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {h.actor_name ?? "System"} · {formatDate(h.created_at)}
+                  </p>
                   {h.comments && <p className="text-sm text-foreground/80 mt-0.5">{h.comments}</p>}
                 </div>
               </li>
@@ -398,7 +650,8 @@ function ReportsTab({ wf }: { wf: ReturnType<typeof useUnifiedWorkflow> }) {
       e.total++;
       if (["Closed", "Verified", "Rejected", "Cancelled"].includes(r.status)) e.closed++;
       else e.open++;
-      if (isOverdue(r.required_completion_date ?? r.due_date, r.completed_at) && !r.completed_at) e.overdue++;
+      if (isOverdue(r.required_completion_date ?? r.due_date, r.completed_at) && !r.completed_at)
+        e.overdue++;
       map.set(key, e);
     }
     return [...map.entries()].sort((a, b) => b[1].total - a[1].total);
@@ -406,7 +659,8 @@ function ReportsTab({ wf }: { wf: ReturnType<typeof useUnifiedWorkflow> }) {
 
   const byCategory = useMemo(() => {
     const map = new Map<string, number>();
-    for (const r of wf.requests) map.set(r.request_category ?? "General", (map.get(r.request_category ?? "General") ?? 0) + 1);
+    for (const r of wf.requests)
+      map.set(r.request_category ?? "General", (map.get(r.request_category ?? "General") ?? 0) + 1);
     return [...map.entries()].sort((a, b) => b[1] - a[1]);
   }, [wf.requests]);
 
@@ -418,8 +672,12 @@ function ReportsTab({ wf }: { wf: ReturnType<typeof useUnifiedWorkflow> }) {
 
   const totals = {
     requests: wf.requests.length,
-    open: wf.requests.filter((r) => !["Closed", "Verified", "Rejected", "Cancelled"].includes(r.status)).length,
-    overdue: wf.requests.filter((r) => isOverdue(r.required_completion_date ?? r.due_date, r.completed_at) && !r.completed_at).length,
+    open: wf.requests.filter(
+      (r) => !["Closed", "Verified", "Rejected", "Cancelled"].includes(r.status),
+    ).length,
+    overdue: wf.requests.filter(
+      (r) => isOverdue(r.required_completion_date ?? r.due_date, r.completed_at) && !r.completed_at,
+    ).length,
     tasks: wf.tasks.length,
     openTasks: wf.tasks.filter((t) => t.status === "Pending" || t.status === "In Progress").length,
   };
@@ -435,30 +693,69 @@ function ReportsTab({ wf }: { wf: ReturnType<typeof useUnifiedWorkflow> }) {
       </div>
       <div className="grid lg:grid-cols-2 gap-4">
         <SectionCard title="By Department" description="Workload & completion across departments">
-          {byDept.length === 0 ? (<EmptyState message="No data." />) : (
+          {byDept.length === 0 ? (
+            <EmptyState message="No data." />
+          ) : (
             <table className="w-full text-sm">
-              <thead className="text-xs uppercase text-muted-foreground"><tr><th className="text-left py-1.5">Department</th><th className="text-right py-1.5">Total</th><th className="text-right py-1.5">Open</th><th className="text-right py-1.5">Overdue</th></tr></thead>
+              <thead className="text-xs uppercase text-muted-foreground">
+                <tr>
+                  <th className="text-left py-1.5">Department</th>
+                  <th className="text-right py-1.5">Total</th>
+                  <th className="text-right py-1.5">Open</th>
+                  <th className="text-right py-1.5">Overdue</th>
+                </tr>
+              </thead>
               <tbody className="divide-y divide-border/60">
-                {byDept.map(([code, e]) => (<tr key={code}><td className="py-1.5 font-medium text-foreground">{deptName(code, wf.departments)}</td><td className="py-1.5 text-right">{e.total}</td><td className="py-1.5 text-right">{e.open}</td><td className="py-1.5 text-right text-amber-600">{e.overdue}</td></tr>))}
+                {byDept.map(([code, e]) => (
+                  <tr key={code}>
+                    <td className="py-1.5 font-medium text-foreground">
+                      {deptName(code, wf.departments)}
+                    </td>
+                    <td className="py-1.5 text-right">{e.total}</td>
+                    <td className="py-1.5 text-right">{e.open}</td>
+                    <td className="py-1.5 text-right text-amber-600">{e.overdue}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           )}
         </SectionCard>
         <SectionCard title="By Category" description="Request mix across the organisation">
-          {byCategory.length === 0 ? (<EmptyState message="No data." />) : (
+          {byCategory.length === 0 ? (
+            <EmptyState message="No data." />
+          ) : (
             <div className="space-y-2">
               {byCategory.map(([cat, n]) => {
                 const pct = totals.requests ? Math.round((n / totals.requests) * 100) : 0;
-                return (<div key={cat}><div className="flex justify-between text-xs text-muted-foreground mb-1"><span className="font-medium text-foreground">{cat}</span><span>{n} · {pct}%</span></div><div className="h-2 rounded bg-muted overflow-hidden"><div className="h-full bg-primary" style={{ width: `${pct}%` }} /></div></div>);
+                return (
+                  <div key={cat}>
+                    <div className="flex justify-between text-xs text-muted-foreground mb-1">
+                      <span className="font-medium text-foreground">{cat}</span>
+                      <span>
+                        {n} · {pct}%
+                      </span>
+                    </div>
+                    <div className="h-2 rounded bg-muted overflow-hidden">
+                      <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
               })}
             </div>
           )}
         </SectionCard>
       </div>
       <SectionCard title="Status Distribution" description="Current position across the lifecycle">
-        {byStatus.length === 0 ? (<EmptyState message="No data." />) : (
+        {byStatus.length === 0 ? (
+          <EmptyState message="No data." />
+        ) : (
           <div className="flex flex-wrap gap-2">
-            {byStatus.map(([s, n]) => (<div key={s} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/40"><StatusBadge status={s} /><span className="text-sm font-bold text-foreground">{n}</span></div>))}
+            {byStatus.map(([s, n]) => (
+              <div key={s} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/40">
+                <StatusBadge status={s} />
+                <span className="text-sm font-bold text-foreground">{n}</span>
+              </div>
+            ))}
           </div>
         )}
       </SectionCard>
@@ -466,13 +763,43 @@ function ReportsTab({ wf }: { wf: ReturnType<typeof useUnifiedWorkflow> }) {
   );
 }
 
-interface StreamRow { id: string; label: string; sub: string; status: string; }
-interface StreamDef { key: string; label: string; table: string; cols: string; }
+interface StreamRow {
+  id: string;
+  label: string;
+  sub: string;
+  status: string;
+}
+interface StreamDef {
+  key: string;
+  label: string;
+  table: string;
+  cols: string;
+}
 const STREAMS: StreamDef[] = [
-  { key: "fin", label: "Finance Requisitions", table: "emis_financial_requests", cols: "request_id,purpose,status" },
-  { key: "prog", label: "Programme Activities", table: "emis_programme_activities", cols: "activity_id,title,status" },
-  { key: "staff", label: "Staff Assignments", table: "emis_staff_tasks", cols: "work_id,title,status" },
-  { key: "ent", label: "Procurement / Enterprise", table: "emis_enterprise_requests", cols: "request_id,request_title,fulfilment_status" },
+  {
+    key: "fin",
+    label: "Finance Requisitions",
+    table: "emis_financial_requests",
+    cols: "request_id,purpose,status",
+  },
+  {
+    key: "prog",
+    label: "Programme Activities",
+    table: "emis_programme_activities",
+    cols: "activity_id,title,status",
+  },
+  {
+    key: "staff",
+    label: "Staff Assignments",
+    table: "emis_staff_tasks",
+    cols: "work_id,title,status",
+  },
+  {
+    key: "ent",
+    label: "Procurement / Enterprise",
+    table: "emis_enterprise_requests",
+    cols: "request_id,request_title,fulfilment_status",
+  },
 ];
 
 function ConnectionsTab({ wf }: { wf: ReturnType<typeof useUnifiedWorkflow> }) {
@@ -482,40 +809,106 @@ function ConnectionsTab({ wf }: { wf: ReturnType<typeof useUnifiedWorkflow> }) {
   const load = async () => {
     setLoading(true);
     const out: Record<string, StreamRow[]> = {};
-    await Promise.all(STREAMS.map(async (s) => {
-      try {
-        const { data } = await supabase.from(s.table).select(s.cols).order("created_at", { ascending: false }).limit(8);
-        if (s.key === "fin") out[s.key] = ((data as { request_id: string; purpose: string; status: string }[]) ?? []).map((d) => ({ id: d.request_id, label: d.purpose ?? "—", sub: d.request_id, status: d.status }));
-        else if (s.key === "prog") out[s.key] = ((data as { activity_id: string; title: string; status: string }[]) ?? []).map((d) => ({ id: d.activity_id, label: d.title ?? "—", sub: d.activity_id, status: d.status }));
-        else if (s.key === "staff") out[s.key] = ((data as { work_id: string; title: string; status: string }[]) ?? []).map((d) => ({ id: d.work_id, label: d.title ?? "—", sub: d.work_id, status: d.status }));
-        else if (s.key === "ent") out[s.key] = ((data as { request_id: string; request_title: string; fulfilment_status: string }[]) ?? []).map((d) => ({ id: d.request_id, label: d.request_title ?? "—", sub: d.request_id, status: d.fulfilment_status }));
-      } catch { out[s.key] = []; }
-    }));
+    await Promise.all(
+      STREAMS.map(async (s) => {
+        try {
+          // Dynamic table names are not expressible in the generated client
+          // types, so query through an untyped handle and normalise to a
+          // common row shape.
+          const { data } = await (
+            supabase as unknown as {
+              from: (t: string) => {
+                select: (c: string) => {
+                  order: (
+                    c: string,
+                    o: { ascending: boolean },
+                  ) => {
+                    limit: (n: number) => Promise<{ data: Record<string, unknown>[] | null }>;
+                  };
+                };
+              };
+            }
+          )
+            .from(s.table)
+            .select(s.cols)
+            .order("created_at", { ascending: false })
+            .limit(8);
+          const rows = data ?? [];
+          const pick = (r: Record<string, unknown>, k: string) =>
+            (r[k] as string | null | undefined) ?? "—";
+          if (s.key === "fin")
+            out[s.key] = rows.map((d) => ({
+              id: pick(d, "request_id"),
+              label: pick(d, "purpose"),
+              sub: pick(d, "request_id"),
+              status: pick(d, "status"),
+            }));
+          else if (s.key === "prog")
+            out[s.key] = rows.map((d) => ({
+              id: pick(d, "activity_id"),
+              label: pick(d, "title"),
+              sub: pick(d, "activity_id"),
+              status: pick(d, "status"),
+            }));
+          else if (s.key === "staff")
+            out[s.key] = rows.map((d) => ({
+              id: pick(d, "work_id"),
+              label: pick(d, "title"),
+              sub: pick(d, "work_id"),
+              status: pick(d, "status"),
+            }));
+          else if (s.key === "ent")
+            out[s.key] = rows.map((d) => ({
+              id: pick(d, "request_id"),
+              label: pick(d, "request_title"),
+              sub: pick(d, "request_id"),
+              status: pick(d, "fulfilment_status"),
+            }));
+        } catch {
+          out[s.key] = [];
+        }
+      }),
+    );
     setStreams(out);
     setLoading(false);
   };
 
-  useMemo(() => { void load(); }, []);
+  useEffect(() => {
+    void load();
+  }, []);
 
   const connected = useMemo(() => {
     const map = new Map<string, number>();
-    for (const r of wf.requests) map.set(r.request_category ?? "General", (map.get(r.request_category ?? "General") ?? 0) + 1);
+    for (const r of wf.requests)
+      map.set(r.request_category ?? "General", (map.get(r.request_category ?? "General") ?? 0) + 1);
     return map;
   }, [wf.requests]);
 
   return (
     <div className="space-y-4">
       <InfoCallout tone="info" icon={Network}>
-        Each department retains control of its own responsibilities while sharing relevant information with authorised departments. The streams below are connected to the unified workflow so HR, Finance, Procurement, Programme, MEAL, Staff, Executive and Regional activities feed into one integrated organisational workflow.
+        Each department retains control of its own responsibilities while sharing relevant
+        information with authorised departments. The streams below are connected to the unified
+        workflow so HR, Finance, Procurement, Programme, MEAL, Staff, Executive and Regional
+        activities feed into one integrated organisational workflow.
       </InfoCallout>
       <div className="grid md:grid-cols-2 gap-4">
         {STREAMS.map((s) => (
-          <SectionCard key={s.key} title={s.label} description={loading ? "Loading…" : `${streams[s.key]?.length ?? 0} recent item(s)`}>
-            {(streams[s.key] ?? []).length === 0 ? (<EmptyState message="No items in scope." />) : (
+          <SectionCard
+            key={s.key}
+            title={s.label}
+            description={loading ? "Loading…" : `${streams[s.key]?.length ?? 0} recent item(s)`}
+          >
+            {(streams[s.key] ?? []).length === 0 ? (
+              <EmptyState message="No items in scope." />
+            ) : (
               <div className="divide-y divide-border/60">
                 {(streams[s.key] ?? []).map((row) => (
                   <div key={row.id} className="py-2 flex items-center gap-3">
-                    <div className="min-w-0 flex-1"><p className="text-sm font-medium text-foreground truncate">{row.label}</p><p className="text-[11px] font-mono text-muted-foreground">{row.sub}</p></div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-medium text-foreground truncate">{row.label}</p>
+                      <p className="text-[11px] font-mono text-muted-foreground">{row.sub}</p>
+                    </div>
                     <StatusBadge status={row.status} />
                   </div>
                 ))}
@@ -524,9 +917,20 @@ function ConnectionsTab({ wf }: { wf: ReturnType<typeof useUnifiedWorkflow> }) {
           </SectionCard>
         ))}
       </div>
-      <SectionCard title="Unified Workflow Connections" description="Requests routed by connected workflow">
+      <SectionCard
+        title="Unified Workflow Connections"
+        description="Requests routed by connected workflow"
+      >
         <div className="flex flex-wrap gap-2">
-          {REQUEST_CATEGORIES.map((c) => (<div key={c} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/40 text-sm"><span className="font-medium text-foreground">{c}</span><span className="font-bold text-primary">{connected.get(c) ?? 0}</span></div>))}
+          {REQUEST_CATEGORIES.map((c) => (
+            <div
+              key={c}
+              className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/40 text-sm"
+            >
+              <span className="font-medium text-foreground">{c}</span>
+              <span className="font-bold text-primary">{connected.get(c) ?? 0}</span>
+            </div>
+          ))}
         </div>
       </SectionCard>
     </div>

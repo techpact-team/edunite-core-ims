@@ -186,8 +186,6 @@ export function classifyInbox(
         isOverdue(r.required_completion_date ?? r.due_date, r.completed_at),
     ),
     awaitingVerification: scoped.filter((r) => r.status === "Completed"),
-    assignedActions: tasks.filter(
-      (t) => t.status === "Pending" || t.status === "In Progress",
-    ),
+    assignedActions: tasks.filter((t) => t.status === "Pending" || t.status === "In Progress"),
   };
 }

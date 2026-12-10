@@ -168,10 +168,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
           .select("staff_id, full_name, position, department_code")
           .eq("status", "active")
           .order("full_name"),
-        supabase
-          .from(WORKFLOW_TABLE)
-          .select("*")
-          .order("created_at", { ascending: false }),
+        supabase.from(WORKFLOW_TABLE).select("*").order("created_at", { ascending: false }),
         supabase
           .from(HISTORY_TABLE)
           .select("*")
@@ -247,9 +244,8 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
   const notify = useCallback(
     async (departmentCode: string, message: string, recipients?: string[]) => {
       try {
-        const { dispatchWorkflowNotificationFn } = await import(
-          "../../staff-submission-notifications.functions"
-        );
+        const { dispatchWorkflowNotificationFn } =
+          await import("../../staff-submission-notifications.functions");
         await dispatchWorkflowNotificationFn({
           data: {
             departmentCode,
@@ -352,7 +348,10 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
         state.current.staffId,
         state.current.fullName,
       );
-      await notify(req.originating_department_code, `Request ${req.reference} advanced to ${status}.`);
+      await notify(
+        req.originating_department_code,
+        `Request ${req.reference} advanced to ${status}.`,
+      );
       toast.success(`Request moved to ${status}.`);
       await reload();
       return true;
@@ -527,11 +526,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
         evidence: [],
         created_by_staff_id: state.current.staffId,
       };
-      const { data, error } = await supabase
-        .from(TASKS_TABLE)
-        .insert(payload)
-        .select("*")
-        .single();
+      const { data, error } = await supabase.from(TASKS_TABLE).insert(payload).select("*").single();
       if (error) {
         toast.error(error.message);
         return null;

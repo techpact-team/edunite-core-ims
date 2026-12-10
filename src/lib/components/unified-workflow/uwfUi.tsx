@@ -13,10 +13,7 @@ export function formatDateTime(d: string | null): string {
   return d ? new Date(d).toLocaleString() : "—";
 }
 
-export function deptName(
-  code: string | null,
-  list: { code: string; name: string }[],
-): string {
+export function deptName(code: string | null, list: { code: string; name: string }[]): string {
   if (!code) return "—";
   return list.find((d) => d.code === code)?.name ?? code;
 }
@@ -53,10 +50,16 @@ export function Modal({
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 overflow-y-auto">
-      <div className={`w-full ${wide ? "max-w-3xl" : "max-w-md"} bg-card border border-border rounded-2xl shadow-2xl my-8`}>
+      <div
+        className={`w-full ${wide ? "max-w-3xl" : "max-w-md"} bg-card border border-border rounded-2xl shadow-2xl my-8`}
+      >
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
           <h3 className="text-sm font-bold text-foreground">{title}</h3>
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground" aria-label="Close">
+          <button
+            onClick={onClose}
+            className="text-muted-foreground hover:text-foreground"
+            aria-label="Close"
+          >
             <XCircle className="w-5 h-5" />
           </button>
         </div>
