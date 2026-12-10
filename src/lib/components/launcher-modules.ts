@@ -403,6 +403,14 @@ export function visibleModules(
   if (r === "regional_field_trainer") {
     return [...RFT_APPS];
   }
+  // ICT & Marketing Lead — the three ICT applications only.
+  if (r === "ict_marketing_lead") {
+    return [...ICT_APPS];
+  }
+  // Enrollment & Recruitment Lead — the four enrollment applications only.
+  if (r === "enrollment_recruitment_lead") {
+    return [...ENROLLMENT_APPS];
+  }
   if (r === "personal_assistant") {
     return [...EA_APPS];
   }

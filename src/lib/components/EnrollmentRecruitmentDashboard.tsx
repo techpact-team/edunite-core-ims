@@ -7,7 +7,14 @@
  * misleading zero.
  */
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Briefcase, CalendarClock, GraduationCap, UserPlus, Users, ClipboardList } from "lucide-react";
+import {
+  Briefcase,
+  CalendarClock,
+  GraduationCap,
+  UserPlus,
+  Users,
+  ClipboardList,
+} from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { SectionCard, StatCard, StatusBadge } from "./ui-primitives";
 import type { EnrollmentViewId } from "./enrollment-apps";
@@ -95,7 +102,11 @@ async function loadEnrollmentWorkspace(): Promise<EnrollmentWorkspace> {
       .select("*")
       .order("created_at", { ascending: false })
       .limit(300),
-    supabase.from("emis_learners").select("*").order("enrolled_at", { ascending: false }).limit(300),
+    supabase
+      .from("emis_learners")
+      .select("*")
+      .order("enrolled_at", { ascending: false })
+      .limit(300),
     supabase
       .from("emis_job_vacancies")
       .select("*")
@@ -130,7 +141,9 @@ async function loadEnrollmentWorkspace(): Promise<EnrollmentWorkspace> {
 function buildModel(d: EnrollmentWorkspace) {
   const now = Date.now();
   const decisionByApp = new Map(d.decisions.map((x) => [x.application_id, x] as const));
-  const applicantByApp = new Map(d.applications.map((a) => [a.application_id, a.applicant_name] as const));
+  const applicantByApp = new Map(
+    d.applications.map((a) => [a.application_id, a.applicant_name] as const),
+  );
   const vacancyTitle = new Map(d.vacancies.map((v) => [v.id, v.title] as const));
   const interviewByJobApp = new Map(d.interviews.map((i) => [i.application_id, i] as const));
   const applicantsPerVacancy = new Map<string, number>();
@@ -228,11 +241,7 @@ export function EnrollmentRecruitmentDashboard({
 
 function DecisionCell({ model, applicationId }: { model: EnrollmentModel; applicationId: string }) {
   const dec = model.decisionByApp.get(applicationId);
-  return dec ? (
-    <StatusBadge status={dec.decision} />
-  ) : (
-    <StatusBadge status="Awaiting decision" />
-  );
+  return dec ? <StatusBadge status={dec.decision} /> : <StatusBadge status="Awaiting decision" />;
 }
 
 function EnrollmentOverview({ model }: { model: EnrollmentModel }) {
@@ -240,7 +249,12 @@ function EnrollmentOverview({ model }: { model: EnrollmentModel }) {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-4">
-        <StatCard label="Applications" value={t.applications} icon={ClipboardList} hint="Enrollment applications" />
+        <StatCard
+          label="Applications"
+          value={t.applications}
+          icon={ClipboardList}
+          hint="Enrollment applications"
+        />
         <StatCard
           label="Awaiting decision"
           value={t.awaiting}
@@ -248,9 +262,26 @@ function EnrollmentOverview({ model }: { model: EnrollmentModel }) {
           tone={t.awaiting > 0 ? "pending" : "neutral"}
           hint="No decision recorded"
         />
-        <StatCard label="Learners" value={t.learners} icon={GraduationCap} tone="positive" hint="Enrolled learners" />
-        <StatCard label="Open vacancies" value={t.openVacancies} icon={Briefcase} tone="review" hint="Not closed or filled" />
-        <StatCard label="Job applicants" value={t.jobApplicants} icon={Users} hint="Recruitment applications" />
+        <StatCard
+          label="Learners"
+          value={t.learners}
+          icon={GraduationCap}
+          tone="positive"
+          hint="Enrolled learners"
+        />
+        <StatCard
+          label="Open vacancies"
+          value={t.openVacancies}
+          icon={Briefcase}
+          tone="review"
+          hint="Not closed or filled"
+        />
+        <StatCard
+          label="Job applicants"
+          value={t.jobApplicants}
+          icon={Users}
+          hint="Recruitment applications"
+        />
         <StatCard
           label="Interviews"
           value={t.interviewsScheduled}
@@ -259,16 +290,21 @@ function EnrollmentOverview({ model }: { model: EnrollmentModel }) {
           hint="Scheduled, upcoming"
         />
       </div>
-      <SectionCard title="Recent enrollment applications" description="Latest eight submissions and their decision">
+      <SectionCard
+        title="Recent enrollment applications"
+        description="Latest eight submissions and their decision"
+      >
         <DataTable
           empty="No enrollment applications have been submitted yet."
           headers={["Applicant", "Submitted", "Application status", "Decision"]}
-          rows={model.data.applications.slice(0, 8).map((a) => [
-            <span className="font-medium text-foreground">{a.applicant_name}</span>,
-            fmtDate(a.created_at),
-            <StatusBadge status={a.status} />,
-            <DecisionCell model={model} applicationId={a.application_id} />,
-          ])}
+          rows={model.data.applications
+            .slice(0, 8)
+            .map((a) => [
+              <span className="font-medium text-foreground">{a.applicant_name}</span>,
+              fmtDate(a.created_at),
+              <StatusBadge status={a.status} />,
+              <DecisionCell model={model} applicationId={a.application_id} />,
+            ])}
         />
       </SectionCard>
     </div>
@@ -277,10 +313,20 @@ function EnrollmentOverview({ model }: { model: EnrollmentModel }) {
 
 function EnrollmentList({ model }: { model: EnrollmentModel }) {
   return (
-    <SectionCard title="Enrollment applications" description="All applications with their decision and review note">
+    <SectionCard
+      title="Enrollment applications"
+      description="All applications with their decision and review note"
+    >
       <DataTable
         empty="No enrollment applications have been submitted yet."
-        headers={["Applicant", "Contact", "Submitted", "Application status", "Decision", "Reason / note"]}
+        headers={[
+          "Applicant",
+          "Contact",
+          "Submitted",
+          "Application status",
+          "Decision",
+          "Reason / note",
+        ]}
         rows={model.data.applications.map((a) => {
           const dec = model.decisionByApp.get(a.application_id);
           return [
@@ -331,7 +377,10 @@ function RecruitmentView({ model }: { model: EnrollmentModel }) {
           ])}
         />
       </SectionCard>
-      <SectionCard title="Applicants & interviews" description="Recruitment applications and their interview status">
+      <SectionCard
+        title="Applicants & interviews"
+        description="Recruitment applications and their interview status"
+      >
         <DataTable
           empty="No recruitment applications have been received yet."
           headers={["Applicant", "Position", "Applied", "Status", "Interview", "Outcome"]}

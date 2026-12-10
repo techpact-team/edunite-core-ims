@@ -183,8 +183,19 @@ function IctOverview({ model }: { model: IctModel }) {
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard label="Team members" value={t.members} icon={Users} hint="Active ICT & Marketing staff" />
-        <StatCard label="Open tasks" value={t.open} icon={ListTodo} tone="review" hint="To do or in progress" />
+        <StatCard
+          label="Team members"
+          value={t.members}
+          icon={Users}
+          hint="Active ICT & Marketing staff"
+        />
+        <StatCard
+          label="Open tasks"
+          value={t.open}
+          icon={ListTodo}
+          tone="review"
+          hint="To do or in progress"
+        />
         <StatCard
           label="Overdue tasks"
           value={t.overdue}
@@ -192,7 +203,13 @@ function IctOverview({ model }: { model: IctModel }) {
           tone={t.overdue > 0 ? "danger" : "neutral"}
           hint="Past their due date"
         />
-        <StatCard label="Completed tasks" value={t.done} icon={CheckCircle2} tone="positive" hint="Marked completed" />
+        <StatCard
+          label="Completed tasks"
+          value={t.done}
+          icon={CheckCircle2}
+          tone="positive"
+          hint="Marked completed"
+        />
       </div>
       <SectionCard title="Overdue tasks" description="Open team tasks past their due date">
         <TaskTable
@@ -207,7 +224,10 @@ function IctOverview({ model }: { model: IctModel }) {
 
 function IctTeam({ model }: { model: IctModel }) {
   return (
-    <SectionCard title="Team roster & workload" description="Open, overdue and completed tasks per member">
+    <SectionCard
+      title="Team roster & workload"
+      description="Open, overdue and completed tasks per member"
+    >
       <DataTable
         empty="No active ICT & Marketing staff were found in the staff directory."
         headers={["Name", "Position", "Department", "Open", "Overdue", "Completed"]}
@@ -227,7 +247,11 @@ function IctTeam({ model }: { model: IctModel }) {
 function IctTasks({ model }: { model: IctModel }) {
   return (
     <SectionCard title="Team tasks" description="Overdue first, then open, then completed">
-      <TaskTable tasks={model.tasks} model={model} empty="No tasks have been assigned to the team yet." />
+      <TaskTable
+        tasks={model.tasks}
+        model={model}
+        empty="No tasks have been assigned to the team yet."
+      />
     </SectionCard>
   );
 }
@@ -238,7 +262,8 @@ function TaskTable({ tasks, model, empty }: { tasks: LeadTask[]; model: IctModel
       empty={empty}
       headers={["Task", "Assignee", "Due", "Priority", "Stage"]}
       rows={tasks.map((t) => {
-        const assignee = model.nameById.get(t.assigned_to_staff_id ?? t.staff_id ?? "") ?? "Unassigned";
+        const assignee =
+          model.nameById.get(t.assigned_to_staff_id ?? t.staff_id ?? "") ?? "Unassigned";
         const late = isOverdueTask(t, model.today);
         return [
           <span className="font-medium text-foreground">{t.title}</span>,
