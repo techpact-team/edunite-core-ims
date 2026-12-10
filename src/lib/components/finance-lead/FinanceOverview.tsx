@@ -6,21 +6,39 @@
  *  - Finance Manager tasks pending review
  *  - Requisitions forwarded to / decided by the ED
  *  - Invoices awaiting submission
+ *  - Budget utilisation, expenditure, payments, income, reconciliation
  */
-import { Inbox, ListTodo, Send, Receipt, Clock, AlertTriangle } from "lucide-react";
+import {
+  Inbox,
+  ListTodo,
+  Send,
+  Receipt,
+  Clock,
+  AlertTriangle,
+  PiggyBank,
+  Wallet,
+  CreditCard,
+  TrendingUp,
+  Scale,
+} from "lucide-react";
 import type { FinanceWorkspaceData, FinanceRequisition } from "./FinanceShared";
+import type { FinanceExpansionData } from "./FinanceExpansionShared";
+import { fmtMoney, calcBudgetUtilisation } from "./FinanceExpansionShared";
 import type { FinanceViewId } from "../finance-apps";
 import { StatCard, SectionCard, EmptyState, StatusBadge } from "../ui-primitives";
 import { fmtDate } from "./FinanceShared";
 
 export function FinanceOverview({
   data,
+  expansion,
   onNavigate,
 }: {
   data: FinanceWorkspaceData;
+  expansion: FinanceExpansionData;
   onNavigate: (v: FinanceViewId) => void;
 }) {
   const { requisitions, tasks } = data;
+  const { budgets, expenditures, payments, income, reconciliations } = expansion;
 
   const awaitingReview = requisitions.filter(
     (r) =>
@@ -41,6 +59,35 @@ export function FinanceOverview({
   );
   const tasksPendingReview = tasks.filter((t) => t.progression === "pending_review");
 
+  // Expansion summary figures (computed from actual records).
+  const approvedBudgets = budgets.filter((b) => b.status === "approved" || b.status === "revised");
+  const totalBudget = approvedBudgets.reduce((s, b) => s + b.approved_limit, 0);
+  const totalExpenditure = expenditures
+    .filter((e) => e.status !== "reversed")
+    .reduce((s, e) => s + e.amount, 0);
+  const pendingPayments = payments.filter(
+    (p) => p.status !== "confirmed" && p.status !== "reversed",
+  );
+  const totalIncome = income.reduce((s, i) => s + i.amount_received, 0);
+  const pendingReconciliation = reconciliations.filter(
+    (r) => r.status === "draft" || r.status === "variance" || r.status === "in_review",
+  );
+
+  // Overall budget utilisation across all approved budgets.
+  const overallUtil = approvedBudgets.reduce(
+    (acc, b) => {
+      const u = calcBudgetUtilisation(b, expenditures, 0);
+      acc.expenditure += u.expenditure;
+      acc.pending += u.pending;
+      return acc;
+    },
+    { expenditure: 0, pending: 0 },
+  );
+  const overallPct =
+    totalBudget > 0
+      ? Math.round(((overallUtil.expenditure + overallUtil.pending) / totalBudget) * 1000) / 10
+      : 0;
+
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -49,7 +96,7 @@ export function FinanceOverview({
             Finance Lead Overview
           </h1>
           <p className="text-[14px] text-muted-foreground mt-1">
-            Requisitions, Finance Manager tasks, Executive submissions, and invoices at a glance.
+            Requisitions, budgets, expenditure, payments, income and reconciliation at a glance.
           </p>
         </div>
       </div>
@@ -93,6 +140,45 @@ export function FinanceOverview({
         </button>
       </div>
 
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <button onClick={() => onNavigate("budgets")} className="text-left">
+          <StatCard
+            label="Approved Budget"
+            value={fmtMoney(totalBudget)}
+            hint={`${overallPct}% utilised`}
+            icon={PiggyBank}
+            tone="info"
+          />
+        </button>
+        <button onClick={() => onNavigate("expenditure")} className="text-left">
+          <StatCard
+            label="Total Expenditure"
+            value={fmtMoney(totalExpenditure)}
+            hint={`${expenditures.length} transactions`}
+            icon={Wallet}
+            tone="warning"
+          />
+        </button>
+        <button onClick={() => onNavigate("payments")} className="text-left">
+          <StatCard
+            label="Payments Pending"
+            value={pendingPayments.length}
+            hint="Awaiting processing"
+            icon={CreditCard}
+            tone="pending"
+          />
+        </button>
+        <button onClick={() => onNavigate("income")} className="text-left">
+          <StatCard
+            label="Total Income"
+            value={fmtMoney(totalIncome)}
+            hint={`${income.length} records`}
+            icon={TrendingUp}
+            tone="review"
+          />
+        </button>
+      </div>
+
       <div className="grid lg:grid-cols-2 gap-4">
         <SectionCard title="Recent Requisitions" icon={Inbox}>
           {requisitions.length === 0 ? (
@@ -109,27 +195,36 @@ export function FinanceOverview({
           )}
         </SectionCard>
 
-        <SectionCard title="Finance Manager Tasks — Pending Review" icon={ListTodo}>
-          {tasksPendingReview.length === 0 ? (
-            <EmptyState
-              message="No tasks pending review"
-              hint="Finance Manager submissions awaiting your review appear here."
-            />
-          ) : (
-            <div className="space-y-2.5">
-              {tasksPendingReview.slice(0, 5).map((t) => (
-                <div key={t.task_id} className="rounded-lg border border-border/70 p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-semibold text-foreground truncate">{t.title}</p>
-                    <StatusBadge status="Pending Review" className="text-[11px] !px-2 !py-0.5" />
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {t.assigned_to_name ?? "Unassigned"} · due {fmtDate(t.due_date)}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
+        <SectionCard title="Reconciliation & Payments" icon={Scale}>
+          <div className="space-y-2.5">
+            <button
+              onClick={() => onNavigate("reconciliation")}
+              className="w-full text-left rounded-lg border border-border/70 p-3 hover:border-primary/40 transition-colors"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-foreground">Reconciliations Pending</p>
+                <StatusBadge
+                  status={pendingReconciliation.length > 0 ? "Pending" : "Reconciled"}
+                  className="text-[11px] !px-2 !py-0.5"
+                />
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                {pendingReconciliation.length} reconciliation(s) awaiting review
+              </p>
+            </button>
+            <button
+              onClick={() => onNavigate("payments")}
+              className="w-full text-left rounded-lg border border-border/70 p-3 hover:border-primary/40 transition-colors"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-foreground">Recent Payments</p>
+                <CreditCard className="w-4 h-4 text-muted-foreground" />
+              </div>
+              <p className="text-xs text-muted-foreground mt-1">
+                {payments.length} payment record(s) · {pendingPayments.length} pending
+              </p>
+            </button>
+          </div>
         </SectionCard>
       </div>
     </div>

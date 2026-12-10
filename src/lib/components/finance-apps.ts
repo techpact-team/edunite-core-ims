@@ -1,18 +1,39 @@
-import { LayoutDashboard, Inbox, ListTodo, Send, Receipt, Landmark } from "lucide-react";
+import {
+  LayoutDashboard,
+  Inbox,
+  ListTodo,
+  Send,
+  Receipt,
+  Landmark,
+  PiggyBank,
+  Wallet,
+  CreditCard,
+  TrendingUp,
+  Scale,
+  FileBarChart,
+  CalendarRange,
+} from "lucide-react";
 import type { LauncherModule } from "./Navigation";
 
 /**
- * Finance Lead (CFO) Dashboard Applications catalogue — exactly four
- * applications per the Finance Lead spec, plus a landing Overview.
- *   1. Requisitions        — receive financial requisitions from Dept Leads
- *   2. Finance Manager Tasks — assign tasks to the Finance Manager
- *   3. Executive Submissions — forward reviewed requisitions to the ED
- *   4. Invoices            — receive ED invoice requests, submit invoices
- *
- * The Overview is the landing view shown above the launcher, not a tile.
+ * Finance Lead (CFO) Dashboard Applications catalogue. The original four
+ * applications (Requisitions, Finance Manager Tasks, Executive Submissions,
+ * Invoices) are preserved; the expanded financial-management applications
+ * follow. The Overview is the landing view shown above the launcher, not a tile.
  */
 export type FinanceViewId =
-  "overview" | "requisitions" | "manager-tasks" | "exec-submissions" | "invoices";
+  | "overview"
+  | "requisitions"
+  | "manager-tasks"
+  | "exec-submissions"
+  | "invoices"
+  | "budgets"
+  | "expenditure"
+  | "payments"
+  | "income"
+  | "reconciliation"
+  | "reporting"
+  | "periods";
 
 export const FINANCE_APPS: LauncherModule[] = [
   {
@@ -39,6 +60,49 @@ export const FINANCE_APPS: LauncherModule[] = [
     icon: Receipt,
     tile: "bg-[#008A65] text-white hover:bg-[#007555]",
   },
+  // --- Expanded financial-management applications ---
+  {
+    id: "finance-budgets",
+    label: "Budgets",
+    icon: PiggyBank,
+    tile: "bg-[#4f46e5] text-white hover:bg-[#4338ca]",
+  },
+  {
+    id: "finance-expenditure",
+    label: "Expenditure",
+    icon: Wallet,
+    tile: "bg-[#b45309] text-white hover:bg-[#92400e]",
+  },
+  {
+    id: "finance-payments",
+    label: "Payments",
+    icon: CreditCard,
+    tile: "bg-[#0891b2] text-white hover:bg-[#0e7490]",
+  },
+  {
+    id: "finance-income",
+    label: "Income",
+    icon: TrendingUp,
+    tile: "bg-[#16a34a] text-white hover:bg-[#15803d]",
+  },
+  {
+    id: "finance-reconciliation",
+    label: "Reconciliation",
+    icon: Scale,
+    tile: "bg-[#7c3aed] text-white hover:bg-[#6d28d9]",
+  },
+  {
+    id: "finance-reporting",
+    label: "Financial Reporting",
+    icon: FileBarChart,
+    tile: "bg-[#db2777] text-white hover:bg-[#be185d]",
+  },
+  {
+    id: "finance-periods",
+    label: "Financial Periods",
+    icon: CalendarRange,
+    tile: "bg-[#0d9488] text-white hover:bg-[#0f766e]",
+  },
 ];
 
 /** Overview tile shown as the first launcher entry (landing view). */
@@ -57,6 +121,13 @@ export function financeViewFromTab(tab: string): FinanceViewId {
     "finance-manager-tasks": "manager-tasks",
     "finance-exec-submissions": "exec-submissions",
     "finance-invoices": "invoices",
+    "finance-budgets": "budgets",
+    "finance-expenditure": "expenditure",
+    "finance-payments": "payments",
+    "finance-income": "income",
+    "finance-reconciliation": "reconciliation",
+    "finance-reporting": "reporting",
+    "finance-periods": "periods",
   };
   return map[tab] ?? "overview";
 }

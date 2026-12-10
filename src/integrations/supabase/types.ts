@@ -643,6 +643,112 @@ export type Database = {
           },
         ]
       }
+      emis_budget_revisions: {
+        Row: {
+          budget_id: string
+          id: string
+          new_limit: number
+          previous_limit: number
+          reason: string
+          revised_at: string
+          revised_by_staff_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          budget_id: string
+          id?: string
+          new_limit?: number
+          previous_limit?: number
+          reason?: string
+          revised_at?: string
+          revised_by_staff_id?: string | null
+        }
+        Update: {
+          budget_id?: string
+          id?: string
+          new_limit?: number
+          previous_limit?: number
+          reason?: string
+          revised_at?: string
+          revised_by_staff_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_budget_revisions_budget_id_fkey"
+            columns: ["budget_id"]
+            isOneToOne: false
+            referencedRelation: "emis_budgets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "emis_budget_revisions_revised_by_staff_id_fkey"
+            columns: ["revised_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_budgets: {
+        Row: {
+          approved_at: string | null
+          approved_by_staff_id: string | null
+          approved_limit: number
+          category: string
+          created_at: string
+          currency: string
+          department_code: string | null
+          fiscal_year: string
+          id: string
+          notes: string
+          project_code: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by_staff_id?: string | null
+          approved_limit?: number
+          category?: string
+          created_at?: string
+          currency?: string
+          department_code?: string | null
+          fiscal_year: string
+          id?: string
+          notes?: string
+          project_code?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by_staff_id?: string | null
+          approved_limit?: number
+          category?: string
+          created_at?: string
+          currency?: string
+          department_code?: string | null
+          fiscal_year?: string
+          id?: string
+          notes?: string
+          project_code?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_budgets_approved_by_staff_id_fkey"
+            columns: ["approved_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_content_deliverables: {
         Row: {
           assigned_to_staff_id: string | null
@@ -1503,6 +1609,75 @@ export type Database = {
           },
         ]
       }
+      emis_expenditures: {
+        Row: {
+          amount: number
+          created_at: string
+          currency: string
+          department_code: string | null
+          description: string
+          expense_category: string
+          id: string
+          linked_requisition_id: string | null
+          payment_method: string
+          payment_reference: string
+          project_code: string | null
+          responsible_staff_id: string | null
+          status: string
+          supporting_documents: NonNullable<Json>
+          transaction_date: string
+          transaction_ref: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          department_code?: string | null
+          description?: string
+          expense_category?: string
+          id?: string
+          linked_requisition_id?: string | null
+          payment_method?: string
+          payment_reference?: string
+          project_code?: string | null
+          responsible_staff_id?: string | null
+          status?: string
+          supporting_documents?: NonNullable<Json>
+          transaction_date?: string
+          transaction_ref: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          currency?: string
+          department_code?: string | null
+          description?: string
+          expense_category?: string
+          id?: string
+          linked_requisition_id?: string | null
+          payment_method?: string
+          payment_reference?: string
+          project_code?: string | null
+          responsible_staff_id?: string | null
+          status?: string
+          supporting_documents?: NonNullable<Json>
+          transaction_date?: string
+          transaction_ref?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_expenditures_responsible_staff_id_fkey"
+            columns: ["responsible_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_field_coordinator_reports: {
         Row: {
           attachments: NonNullable<Json>
@@ -1851,6 +2026,135 @@ export type Database = {
           },
         ]
       }
+      emis_finance_payments: {
+        Row: {
+          amount: number
+          confirmed_at: string | null
+          confirmed_by_staff_id: string | null
+          created_at: string
+          currency: string
+          id: string
+          notes: string
+          payee: string
+          payment_date: string | null
+          payment_method: string
+          payment_ref: string
+          payment_reference: string
+          receipt_name: string | null
+          receipt_storage_path: string | null
+          requisition_id: string | null
+          status: string
+          updated_at: string
+          voucher_ref: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number
+          confirmed_at?: string | null
+          confirmed_by_staff_id?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string
+          payee?: string
+          payment_date?: string | null
+          payment_method?: string
+          payment_ref: string
+          payment_reference?: string
+          receipt_name?: string | null
+          receipt_storage_path?: string | null
+          requisition_id?: string | null
+          status?: string
+          updated_at?: string
+          voucher_ref?: string
+        }
+        Update: {
+          amount?: number
+          confirmed_at?: string | null
+          confirmed_by_staff_id?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          notes?: string
+          payee?: string
+          payment_date?: string | null
+          payment_method?: string
+          payment_ref?: string
+          payment_reference?: string
+          receipt_name?: string | null
+          receipt_storage_path?: string | null
+          requisition_id?: string | null
+          status?: string
+          updated_at?: string
+          voucher_ref?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_finance_payments_confirmed_by_staff_id_fkey"
+            columns: ["confirmed_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_financial_periods: {
+        Row: {
+          created_at: string
+          end_date: string
+          id: string
+          locked_at: string | null
+          locked_by_staff_id: string | null
+          notes: string
+          period_index: number
+          period_label: string
+          period_type: string
+          period_year: number
+          start_date: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          end_date: string
+          id?: string
+          locked_at?: string | null
+          locked_by_staff_id?: string | null
+          notes?: string
+          period_index?: number
+          period_label: string
+          period_type?: string
+          period_year: number
+          start_date: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          end_date?: string
+          id?: string
+          locked_at?: string | null
+          locked_by_staff_id?: string | null
+          notes?: string
+          period_index?: number
+          period_label?: string
+          period_type?: string
+          period_year?: number
+          start_date?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_financial_periods_locked_by_staff_id_fkey"
+            columns: ["locked_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_financial_requests: {
         Row: {
           amount: number
@@ -2090,6 +2394,55 @@ export type Database = {
             referencedColumns: ["staff_id"]
           },
         ]
+      }
+      emis_income_records: {
+        Row: {
+          amount_received: number
+          created_at: string
+          currency: string
+          date_received: string
+          funding_organisation: string
+          funding_period: string
+          id: string
+          income_ref: string
+          income_source: string
+          notes: string
+          project_code: string | null
+          supporting_documents: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_received?: number
+          created_at?: string
+          currency?: string
+          date_received?: string
+          funding_organisation?: string
+          funding_period?: string
+          id?: string
+          income_ref: string
+          income_source?: string
+          notes?: string
+          project_code?: string | null
+          supporting_documents?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          amount_received?: number
+          created_at?: string
+          currency?: string
+          date_received?: string
+          funding_organisation?: string
+          funding_period?: string
+          id?: string
+          income_ref?: string
+          income_source?: string
+          notes?: string
+          project_code?: string | null
+          supporting_documents?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
       }
       emis_invitations: {
         Row: {
@@ -3235,6 +3588,88 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "emis_qr_locations"
             referencedColumns: ["location_id"]
+          },
+        ]
+      }
+      emis_reconciliations: {
+        Row: {
+          account_label: string
+          adjustments: number
+          created_at: string
+          currency: string
+          deposits_in_transit: number
+          difference: number
+          id: string
+          notes: string
+          outstanding_payments: number
+          period_label: string
+          prepared_by_staff_id: string | null
+          reconciliation_ref: string
+          recorded_balance: number
+          reviewed_by_staff_id: string | null
+          statement_balance: number
+          statement_name: string | null
+          statement_storage_path: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_label?: string
+          adjustments?: number
+          created_at?: string
+          currency?: string
+          deposits_in_transit?: number
+          difference?: number
+          id?: string
+          notes?: string
+          outstanding_payments?: number
+          period_label?: string
+          prepared_by_staff_id?: string | null
+          reconciliation_ref: string
+          recorded_balance?: number
+          reviewed_by_staff_id?: string | null
+          statement_balance?: number
+          statement_name?: string | null
+          statement_storage_path?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          account_label?: string
+          adjustments?: number
+          created_at?: string
+          currency?: string
+          deposits_in_transit?: number
+          difference?: number
+          id?: string
+          notes?: string
+          outstanding_payments?: number
+          period_label?: string
+          prepared_by_staff_id?: string | null
+          reconciliation_ref?: string
+          recorded_balance?: number
+          reviewed_by_staff_id?: string | null
+          statement_balance?: number
+          statement_name?: string | null
+          statement_storage_path?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_reconciliations_prepared_by_staff_id_fkey"
+            columns: ["prepared_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_reconciliations_reviewed_by_staff_id_fkey"
+            columns: ["reviewed_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
           },
         ]
       }
