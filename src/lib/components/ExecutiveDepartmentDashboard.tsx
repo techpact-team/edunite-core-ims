@@ -28,6 +28,8 @@ import { ReportDetail } from "./exec-lead/ReportDetail";
 import { TaskAssignment } from "./exec-lead/TaskAssignment";
 import { OverdueTasks } from "./exec-lead/OverdueTasks";
 import { ExecutiveFinanceRequisitions } from "./exec-lead/ExecutiveFinanceRequisitions";
+import { ExecutiveDecisions } from "./exec-lead/ExecutiveDecisions";
+import { OrganisationalPerformanceOverview } from "./exec-lead/OrganisationalPerformanceOverview";
 
 export interface ExecutiveDepartmentDashboardProps {
   activeSection?: Section;
@@ -249,6 +251,8 @@ export function ExecutiveDepartmentDashboard({
       )}
       {section === "overdue-tasks" && <OverdueTasks tasks={overdueTasks} staff={staff} />}
       {section === "finance-requisitions" && <ExecutiveFinanceRequisitions />}
+      {section === "performance" && <OrganisationalPerformanceOverview onNavigate={setSection} />}
+      {section === "decisions" && <ExecutiveDecisions leadStaff={staff} />}
       {section === "report-detail" && (
         <ReportDetail
           reportId={reportId}

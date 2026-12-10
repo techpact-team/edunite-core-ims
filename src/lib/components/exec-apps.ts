@@ -6,6 +6,8 @@ import {
   CheckCircle2,
   ListTodo,
   AlertTriangle,
+  Gavel,
+  BarChart3,
 } from "lucide-react";
 import type { LauncherModule } from "./Navigation";
 
@@ -16,17 +18,20 @@ export type ExecutiveViewId =
   | "pending-reviews"
   | "reviewed-reports"
   | "tasks"
-  | "overdue-tasks";
+  | "overdue-tasks"
+  | "decisions"
+  | "performance";
 
 /**
  * Executive Director Applications catalogue for the Application Launcher.
- * Strictly six applications per the Executive Director Dashboard spec:
  * 1. Department Leads
  * 2. Department Lead Reports
  * 3. Pending Review Reports
  * 4. Reviewed Reports
  * 5. Task Assignment
  * 6. Overdue Tasks Assigned to Leads (No Report)
+ * 7. Executive Decisions (lifecycle, verification, follow-up)
+ * 8. Organisational Performance (consolidated management overview)
  *
  * The Overview is the landing page (shown above the launcher), not a tile.
  */
@@ -72,6 +77,18 @@ export const EXEC_APPS: LauncherModule[] = [
     label: "Overdue Tasks",
     icon: AlertTriangle,
     tile: "bg-[#E11D48] text-white hover:bg-[#be123c]",
+  },
+  {
+    id: "exec-decisions",
+    label: "Executive Decisions",
+    icon: Gavel,
+    tile: "bg-[#5B4BC4] text-white hover:bg-[#4a3ca8]",
+  },
+  {
+    id: "exec-performance",
+    label: "Organisational Performance",
+    icon: BarChart3,
+    tile: "bg-[#0E7490] text-white hover:bg-[#0b5d75]",
   },
 ];
 

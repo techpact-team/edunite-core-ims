@@ -93,9 +93,7 @@ export const getOrganisationalPerformance = createServerFn({ method: "GET" })
       .is("completed_at", null);
 
     // Scope of work (work plans) — accepted vs total
-    const { data: sow } = await admin
-      .from("emis_scope_of_work")
-      .select("department_code, status");
+    const { data: sow } = await admin.from("emis_scope_of_work").select("department_code, status");
 
     // Programmes
     const { count: activeProgrammes } = await admin
@@ -130,9 +128,7 @@ export const getOrganisationalPerformance = createServerFn({ method: "GET" })
     const { count: mealChecks } = await admin
       .from("emis_meal_checks")
       .select("check_id", { count: "exact", head: true });
-    const { data: mealResults } = await admin
-      .from("emis_meal_checks")
-      .select("result");
+    const { data: mealResults } = await admin.from("emis_meal_checks").select("result");
     let mealIndicatorAchievements = 0;
     for (const m of mealResults ?? []) {
       const r = String((m as any).result ?? "").toLowerCase();

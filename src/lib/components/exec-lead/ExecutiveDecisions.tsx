@@ -84,7 +84,8 @@ const STATUS_COLORS: Record<string, string> = {
   issued: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300",
   acknowledged: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/40 dark:text-cyan-300",
   in_progress: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300",
-  submitted_for_verification: "bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300",
+  submitted_for_verification:
+    "bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300",
   verified: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
   closed: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300",
   returned: "bg-rose-100 text-rose-800 dark:bg-rose-900/40 dark:text-rose-300",
@@ -144,9 +145,7 @@ export function ExecutiveDecisions({ leadStaff }: { leadStaff: StaffRow[] }) {
       setError(null);
       const { data, error: e } = await (supabase as any)
         .from("emis_executive_decisions")
-        .select(
-          "*, assignee:assigned_to_staff_id(full_name), issuer:issued_by_staff_id(full_name)",
-        )
+        .select("*, assignee:assigned_to_staff_id(full_name), issuer:issued_by_staff_id(full_name)")
         .order("created_at", { ascending: false });
       if (e) throw e;
       setDecisions(
@@ -212,10 +211,17 @@ export function ExecutiveDecisions({ leadStaff }: { leadStaff: StaffRow[] }) {
         await load();
         const updated = (await (supabase as any)
           .from("emis_executive_decisions")
-          .select("*, assignee:assigned_to_staff_id(full_name), issuer:issued_by_staff_id(full_name)")
+          .select(
+            "*, assignee:assigned_to_staff_id(full_name), issuer:issued_by_staff_id(full_name)",
+          )
           .eq("id", selected.id)
           .maybeSingle()) as any;
-        if (updated.data) setSelected({ ...updated.data, assignee_name: updated.data.assignee?.full_name, issuer_name: updated.data.issuer?.full_name });
+        if (updated.data)
+          setSelected({
+            ...updated.data,
+            assignee_name: updated.data.assignee?.full_name,
+            issuer_name: updated.data.issuer?.full_name,
+          });
       } else toast.error(res.error || "Action failed.");
     } catch (e: any) {
       toast.error(e?.message || "Action failed.");
@@ -228,7 +234,9 @@ export function ExecutiveDecisions({ leadStaff }: { leadStaff: StaffRow[] }) {
     if (!selected || !progressNote.trim()) return;
     setBusy(true);
     try {
-      const res = (await progressFn({ data: { decisionId: selected.id, note: progressNote.trim() } })) as any;
+      const res = (await progressFn({
+        data: { decisionId: selected.id, note: progressNote.trim() },
+      })) as any;
       if (res.ok) {
         toast.success("Progress update recorded.");
         setProgressNote("");
@@ -324,13 +332,19 @@ export function ExecutiveDecisions({ leadStaff }: { leadStaff: StaffRow[] }) {
               </SecondaryButton>
             )}
             {selected.status === "in_progress" && (
-              <SecondaryButton onClick={() => doTransition("submit_for_verification")} disabled={busy}>
+              <SecondaryButton
+                onClick={() => doTransition("submit_for_verification")}
+                disabled={busy}
+              >
                 <FileCheck className="w-4 h-4" /> Submit for Verification
               </SecondaryButton>
             )}
             {selected.status === "submitted_for_verification" && (
               <>
-                <PrimaryButton onClick={() => doTransition("verify", "Verified by executive.")} disabled={busy}>
+                <PrimaryButton
+                  onClick={() => doTransition("verify", "Verified by executive.")}
+                  disabled={busy}
+                >
                   <ShieldCheck className="w-4 h-4" /> Verify
                 </PrimaryButton>
                 <SecondaryButton
@@ -387,33 +401,49 @@ export function ExecutiveDecisions({ leadStaff }: { leadStaff: StaffRow[] }) {
               <h2 className="text-lg font-bold text-foreground">{selected.title}</h2>
               <div className="grid grid-cols-2 gap-3 text-xs">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase text-muted-foreground">Assigned to</p>
+                  <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+                    Assigned to
+                  </p>
                   <p className="text-foreground font-medium">{selected.assignee_name ?? "—"}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase text-muted-foreground">Priority</p>
+                  <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+                    Priority
+                  </p>
                   <p className="text-foreground font-medium capitalize">{selected.priority}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase text-muted-foreground">Date Issued</p>
+                  <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+                    Date Issued
+                  </p>
                   <p className="text-foreground">{fmtDate(selected.date_issued)}</p>
                 </div>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase text-muted-foreground">Deadline</p>
-                  <p className={`font-medium ${selected.implementation_deadline && selected.implementation_deadline < todayISO() && selected.status !== "closed" ? "text-rose-600" : "text-foreground"}`}>
+                  <p className="text-[11px] font-semibold uppercase text-muted-foreground">
+                    Deadline
+                  </p>
+                  <p
+                    className={`font-medium ${selected.implementation_deadline && selected.implementation_deadline < todayISO() && selected.status !== "closed" ? "text-rose-600" : "text-foreground"}`}
+                  >
                     {fmtDate(selected.implementation_deadline)}
                   </p>
                 </div>
               </div>
               {selected.description && (
                 <div>
-                  <p className="text-[11px] font-semibold uppercase text-muted-foreground mb-1">Description</p>
-                  <p className="text-sm text-foreground whitespace-pre-wrap">{selected.description}</p>
+                  <p className="text-[11px] font-semibold uppercase text-muted-foreground mb-1">
+                    Description
+                  </p>
+                  <p className="text-sm text-foreground whitespace-pre-wrap">
+                    {selected.description}
+                  </p>
                 </div>
               )}
               {selected.verification_note && (
                 <div className="p-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900">
-                  <p className="text-[11px] font-semibold uppercase text-emerald-700 dark:text-emerald-400 mb-1">Verification Note</p>
+                  <p className="text-[11px] font-semibold uppercase text-emerald-700 dark:text-emerald-400 mb-1">
+                    Verification Note
+                  </p>
                   <p className="text-sm text-foreground">{selected.verification_note}</p>
                 </div>
               )}
@@ -431,8 +461,12 @@ export function ExecutiveDecisions({ leadStaff }: { leadStaff: StaffRow[] }) {
                   {selected.progress_updates.map((u: any, i: number) => (
                     <li key={i} className="text-xs border-l-2 border-primary/40 pl-3 py-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold capitalize text-foreground">{u.type ?? "progress"}</span>
-                        <span className="text-muted-foreground">{new Date(u.at).toLocaleString()}</span>
+                        <span className="font-semibold capitalize text-foreground">
+                          {u.type ?? "progress"}
+                        </span>
+                        <span className="text-muted-foreground">
+                          {new Date(u.at).toLocaleString()}
+                        </span>
                       </div>
                       <p className="text-foreground mt-0.5 whitespace-pre-wrap">{u.note}</p>
                     </li>
@@ -460,7 +494,8 @@ export function ExecutiveDecisions({ leadStaff }: { leadStaff: StaffRow[] }) {
                 Assign Follow-Up Action
               </h3>
               <p className="text-xs text-muted-foreground">
-                Create a tracked task linked to this decision. It appears in the assignee's workspace.
+                Create a tracked task linked to this decision. It appears in the assignee's
+                workspace.
               </p>
               <div className="space-y-2">
                 <input
@@ -511,7 +546,8 @@ export function ExecutiveDecisions({ leadStaff }: { leadStaff: StaffRow[] }) {
         <div>
           <h2 className="text-base font-bold text-foreground">Executive Decisions</h2>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Formal directives with full lifecycle tracking — Draft → Issued → Acknowledged → In Progress → Verification → Verified → Closed.
+            Formal directives with full lifecycle tracking — Draft → Issued → Acknowledged → In
+            Progress → Verification → Verified → Closed.
           </p>
         </div>
         <div className="flex gap-2">
@@ -532,7 +568,9 @@ export function ExecutiveDecisions({ leadStaff }: { leadStaff: StaffRow[] }) {
 
       {showCreate && (
         <div className="border border-border rounded-2xl bg-card p-5 space-y-3">
-          <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">Create Decision (Draft)</h3>
+          <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+            Create Decision (Draft)
+          </h3>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -590,7 +628,8 @@ export function ExecutiveDecisions({ leadStaff }: { leadStaff: StaffRow[] }) {
           <CheckCircle2 className="w-8 h-8 text-emerald-600 mx-auto" />
           <p className="text-sm font-semibold text-foreground">No executive decisions yet</p>
           <p className="text-xs text-muted-foreground max-w-md mx-auto">
-            Create a decision to issue a formal directive to a department and track it through verification to closure.
+            Create a decision to issue a formal directive to a department and track it through
+            verification to closure.
           </p>
         </div>
       ) : (
@@ -609,7 +648,9 @@ export function ExecutiveDecisions({ leadStaff }: { leadStaff: StaffRow[] }) {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="font-mono font-bold text-primary text-xs">{d.reference}</span>
-                    <span className="font-semibold text-sm text-foreground truncate">{d.title}</span>
+                    <span className="font-semibold text-sm text-foreground truncate">
+                      {d.title}
+                    </span>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {overdue && (

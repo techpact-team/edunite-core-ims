@@ -244,7 +244,10 @@ export const transitionExecutiveDecision = createServerFn({ method: "POST" })
     // Notify the other party.
     const admin = await adminClient();
     const recipient =
-      data.action === "issue" || data.action === "verify" || data.action === "close" || data.action === "return"
+      data.action === "issue" ||
+      data.action === "verify" ||
+      data.action === "close" ||
+      data.action === "return"
         ? dec.assigned_to_staff_id
         : dec.issued_by_staff_id;
     const verb =

@@ -65,6 +65,8 @@ function execSectionFromTab(tab: string): string {
     "exec-reviewed-reports": "reviewed-reports",
     "exec-tasks": "tasks",
     "exec-overdue-tasks": "overdue-tasks",
+    "exec-decisions": "decisions",
+    "exec-performance": "performance",
     "exec-finance-requisitions": "finance-requisitions",
     "exec-report-detail": "report-detail",
   };
@@ -348,6 +350,8 @@ function ShellWithAuth() {
                     "reviewed-reports": "exec-reviewed-reports",
                     tasks: "exec-tasks",
                     "overdue-tasks": "exec-overdue-tasks",
+                    decisions: "exec-decisions",
+                    performance: "exec-performance",
                     "finance-requisitions": "exec-finance-requisitions",
                     "report-detail": "exec-report-detail",
                   };
