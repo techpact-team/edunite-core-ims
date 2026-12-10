@@ -99,47 +99,49 @@ export function RftMessages({ ctx }: { ctx: FieldTrainerContextValue }) {
 
       {!loading && !error && rows.length > 0 && (
         <div className="space-y-2">
-          {rows.filter((m) => !m.parent_message_id).map((m) => {
-            const outgoing =
-              m.sender_staff_id === ctx.staffId || (m.status === "sent" && !m.recipient_staff_id);
-            return (
-              <div
-                key={m.message_id}
-                className={`rounded-xl border border-border bg-card p-3 ${outgoing ? "border-l-4 border-l-primary/50" : "border-l-4 border-l-sky-400/50"}`}
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-foreground">
-                    {outgoing
-                      ? `To: ${ctx.coordinator?.name ?? "National Coordinator"}`
-                      : `From: National Coordinator`}
-                  </span>
-                  <StatusBadge status={m.status} map={STATUS_MAP} />
-                </div>
-                {m.subject && (
-                  <p className="text-sm font-semibold text-foreground mt-1">{m.subject}</p>
-                )}
-                <p className="text-sm text-foreground/80 mt-1 whitespace-pre-wrap">{m.body}</p>
-                {m.attachments?.length > 0 && (
-                  <div className="mt-2">
-                    <AttachmentsList attachments={m.attachments} />
+          {rows
+            .filter((m) => !m.parent_message_id)
+            .map((m) => {
+              const outgoing =
+                m.sender_staff_id === ctx.staffId || (m.status === "sent" && !m.recipient_staff_id);
+              return (
+                <div
+                  key={m.message_id}
+                  className={`rounded-xl border border-border bg-card p-3 ${outgoing ? "border-l-4 border-l-primary/50" : "border-l-4 border-l-sky-400/50"}`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-foreground">
+                      {outgoing
+                        ? `To: ${ctx.coordinator?.name ?? "National Coordinator"}`
+                        : `From: National Coordinator`}
+                    </span>
+                    <StatusBadge status={m.status} map={STATUS_MAP} />
                   </div>
-                )}
-                <div className="flex items-center justify-between mt-2">
-                  <span className="text-[10px] text-muted-foreground">
-                    {formatDateTime(m.sent_at ?? m.created_at)}
-                  </span>
-                  {m.status === "sent" && (
-                    <button
-                      onClick={() => setReplyTo(m)}
-                      className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
-                    >
-                      <Reply className="w-3 h-3" /> View thread
-                    </button>
+                  {m.subject && (
+                    <p className="text-sm font-semibold text-foreground mt-1">{m.subject}</p>
                   )}
+                  <p className="text-sm text-foreground/80 mt-1 whitespace-pre-wrap">{m.body}</p>
+                  {m.attachments?.length > 0 && (
+                    <div className="mt-2">
+                      <AttachmentsList attachments={m.attachments} />
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between mt-2">
+                    <span className="text-[10px] text-muted-foreground">
+                      {formatDateTime(m.sent_at ?? m.created_at)}
+                    </span>
+                    {m.status === "sent" && (
+                      <button
+                        onClick={() => setReplyTo(m)}
+                        className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
+                      >
+                        <Reply className="w-3 h-3" /> View thread
+                      </button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
         </div>
       )}
 

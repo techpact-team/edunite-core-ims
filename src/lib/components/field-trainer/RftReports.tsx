@@ -301,7 +301,7 @@ function ReportForm({
     try {
       const row = await insertRecord<Record<string, unknown>>(TABLES.reports, buildRow(status));
       if (status === "submitted") {
-        await dispatchReportNotice(notifyReport, String(row.record_id));
+        await dispatchReportNotice(notifyReport, String(row["record_id"]));
       }
       toast.success(
         status === "draft"
@@ -525,9 +525,7 @@ function makeReportRef(staffId: string | null): string {
   return `CR-${staffId ? staffId.replace(/\s+/g, "").slice(0, 6) : "RFT"}-${stamp}-${rand}`;
 }
 
-type NotifyReportFn = (opts: {
-  data: { reportId: string };
-}) => Promise<FieldReportNoticeResult>;
+type NotifyReportFn = (opts: { data: { reportId: string } }) => Promise<FieldReportNoticeResult>;
 
 /** Dispatches submission notices and reports each channel's real outcome. */
 async function dispatchReportNotice(notify: NotifyReportFn, reportId: string): Promise<void> {
@@ -536,9 +534,13 @@ async function dispatchReportNotice(notify: NotifyReportFn, reportId: string): P
     const inApp = res.coordinatorNotified.inApp ? "stored" : "failed";
     const email = res.coordinatorNotified.email ? "sent" : "not sent";
     if (res.coordinatorNotified.inApp && res.coordinatorNotified.email) {
-      toast.success(`Report delivered to ${res.coordinatorName}. In-app: ${inApp}; email: ${email}.`);
+      toast.success(
+        `Report delivered to ${res.coordinatorName}. In-app: ${inApp}; email: ${email}.`,
+      );
     } else {
-      toast.warning(`Report submitted to ${res.coordinatorName}. In-app: ${inApp}; email: ${email}.`);
+      toast.warning(
+        `Report submitted to ${res.coordinatorName}. In-app: ${inApp}; email: ${email}.`,
+      );
     }
   } catch (err) {
     toast.warning(
