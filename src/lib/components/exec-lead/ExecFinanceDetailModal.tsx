@@ -60,6 +60,7 @@ export function ExecFinanceDetailModal({
   const [cfoMessage, setCfoMessage] = useState("");
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [downloadErr, setDownloadErr] = useState<string | null>(null);
+  const [docBusy, setDocBusy] = useState<string | null>(null);
 
   const isAwaitingDecision = req.status === "Forwarded to Executive Director";
   const isApproved =
@@ -68,6 +69,33 @@ export function ExecFinanceDetailModal({
   const isReturned = req.status === "Returned by Executive Director";
   const invoiceRequested = req.status === "Invoice Requested" || !!req.invoice_requested_at;
   const invoiceSubmitted = !!req.invoice_submitted_at;
+
+  const downloadSupportingDoc = async (path: string, filename: string) => {
+    setDownloadErr(null);
+    setDocBusy(path);
+    try {
+      const { data, error } = await supabase.storage
+        .from(ATTACHMENT_BUCKET)
+        .createSignedUrl(path, 300);
+      if (error || !data?.signedUrl) {
+        setDownloadErr(error?.message ?? "Could not generate a download link for this document.");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = data.signedUrl;
+      a.download = filename;
+      a.rel = "noopener";
+      a.target = "_blank";
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (e: any) {
+      setDownloadErr(e?.message ?? "Could not download the document.");
+    } finally {
+      setDocBusy(null);
+    }
+  };
 
   const downloadInvoice = async () => {
     setDownloadErr(null);
@@ -167,14 +195,26 @@ export function ExecFinanceDetailModal({
                 Supporting Attachments
               </p>
               <ul className="text-sm space-y-1">
-                {(req.supporting_docs ?? []).map((d: any, i: number) => (
-                  <li key={i} className="flex items-center gap-2 text-foreground">
-                    <span className="text-primary">📎</span>
-                    <span className="truncate">
-                      {d.name ?? d.storagePath ?? `attachment ${i + 1}`}
-                    </span>
-                  </li>
-                ))}
+                {(req.supporting_docs ?? []).map((d: any, i: number) => {
+                  const docKey = d.storagePath ?? `doc-${i}`;
+                  const label = d.name ?? d.storagePath ?? `attachment ${i + 1}`;
+                  return (
+                    <li key={docKey} className="flex items-center gap-2 text-foreground">
+                      <span className="text-primary">📎</span>
+                      <span className="truncate flex-1 min-w-0">{label}</span>
+                      {d.storagePath && (
+                        <button
+                          type="button"
+                          onClick={() => void downloadSupportingDoc(d.storagePath, label)}
+                          disabled={docBusy === d.storagePath}
+                          className="shrink-0 text-xs font-semibold text-primary hover:underline disabled:opacity-50"
+                        >
+                          {docBusy === d.storagePath ? "Preparing…" : "Download"}
+                        </button>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}

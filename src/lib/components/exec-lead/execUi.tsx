@@ -106,7 +106,6 @@ export function ReportTable({
           <tr>
             <th className="text-left font-semibold px-4 py-3">Report</th>
             <th className="text-left font-semibold px-4 py-3">Department</th>
-            <th className="text-left font-semibold px-4 py-3">Submitted by</th>
             <th className="text-left font-semibold px-4 py-3">Submitted</th>
             {showPeriod && <th className="text-left font-semibold px-4 py-3">Period</th>}
             <th className="text-left font-semibold px-4 py-3">Status</th>
@@ -121,8 +120,12 @@ export function ReportTable({
             >
               <td className="px-4 py-3 font-medium text-foreground">{r.title}</td>
               <td className="px-4 py-3">{r.department_code}</td>
-              <td className="px-4 py-3">{r.author_name ?? "—"}</td>
-              <td className="px-4 py-3 text-muted-foreground">{fmtDate(r.created_at)}</td>
+              <td className="px-4 py-3">
+                <div className="font-medium text-foreground">
+                  {r.author_name ?? r.author_email ?? "Unknown reporter"}
+                </div>
+                <div className="text-xs text-muted-foreground">{fmtDate(r.created_at)}</div>
+              </td>
               {showPeriod && <td className="px-4 py-3 text-muted-foreground">{r.period_label}</td>}
               <td className="px-4 py-3">
                 <StatusBadge status={r.status} />

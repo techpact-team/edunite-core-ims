@@ -103,6 +103,11 @@ export function ExecutiveDepartmentDashboard({
       if (taskRes.error) throw taskRes.error;
       setFinancePendingCount(finRes.count ?? 0);
 
+      // Fallback reporter lookup: if the author join returns nothing, resolve the
+      // name from the staff directory already loaded above.
+      const staffById = new Map<string, StaffRow>(
+        ((stfRes.data ?? []) as StaffRow[]).map((s) => [s.staff_id, s]),
+      );
       const mapped: ExecReport[] = (repRes.data ?? []).map((r: any) => ({
         id: r.id,
         reference: r.reference,
@@ -122,7 +127,7 @@ export function ExecutiveDepartmentDashboard({
         source_report_ids: r.source_report_ids || [],
         created_at: r.created_at,
         updated_at: r.updated_at,
-        author_name: r.author?.full_name,
+        author_name: r.author?.full_name ?? staffById.get(r.author_staff_id)?.full_name,
         author_position: r.author?.position,
         author_dept_name: r.author?.department_name,
         author_email: r.author?.email,
