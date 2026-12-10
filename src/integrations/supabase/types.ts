@@ -1680,10 +1680,19 @@ export type Database = {
       }
       emis_field_coordinator_reports: {
         Row: {
+          achievements: string | null
+          activities_conducted: string | null
           attachments: NonNullable<Json>
+          challenges: string | null
+          community: string | null
           created_at: string
           created_by: string
+          district: string | null
           intended_recipient_staff_id: string | null
+          meal_indicator_ref: string | null
+          participants_reached: number | null
+          programme_ref: string | null
+          recommendations: string | null
           record_id: string
           reference: string
           region_scope: string | null
@@ -1704,10 +1713,19 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          achievements?: string | null
+          activities_conducted?: string | null
           attachments?: NonNullable<Json>
+          challenges?: string | null
+          community?: string | null
           created_at?: string
           created_by: string
+          district?: string | null
           intended_recipient_staff_id?: string | null
+          meal_indicator_ref?: string | null
+          participants_reached?: number | null
+          programme_ref?: string | null
+          recommendations?: string | null
           record_id?: string
           reference: string
           region_scope?: string | null
@@ -1727,10 +1745,19 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          achievements?: string | null
+          activities_conducted?: string | null
           attachments?: NonNullable<Json>
+          challenges?: string | null
+          community?: string | null
           created_at?: string
           created_by?: string
+          district?: string | null
           intended_recipient_staff_id?: string | null
+          meal_indicator_ref?: string | null
+          participants_reached?: number | null
+          programme_ref?: string | null
+          recommendations?: string | null
           record_id?: string
           reference?: string
           region_scope?: string | null
@@ -1761,6 +1788,7 @@ export type Database = {
       }
       emis_field_corrected_issues: {
         Row: {
+          action_deadline: string | null
           attachments: NonNullable<Json>
           community: string | null
           corrected_by: string | null
@@ -1769,18 +1797,24 @@ export type Database = {
           created_by: string
           date_corrected: string | null
           date_identified: string | null
+          district: string | null
           issue_description: string | null
           outcome: string | null
+          progress: string | null
           record_id: string
           reference: string
           region: string | null
+          responsible_person: string | null
           staff_id: string | null
           status: string
           title: string
           updated_at: string
+          verified_at: string | null
+          verified_by: string | null
         }
         ComputedFields: never
         Insert: {
+          action_deadline?: string | null
           attachments?: NonNullable<Json>
           community?: string | null
           corrected_by?: string | null
@@ -1789,17 +1823,23 @@ export type Database = {
           created_by: string
           date_corrected?: string | null
           date_identified?: string | null
+          district?: string | null
           issue_description?: string | null
           outcome?: string | null
+          progress?: string | null
           record_id?: string
           reference: string
           region?: string | null
+          responsible_person?: string | null
           staff_id?: string | null
           status?: string
           title: string
           updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
         }
         Update: {
+          action_deadline?: string | null
           attachments?: NonNullable<Json>
           community?: string | null
           corrected_by?: string | null
@@ -1808,15 +1848,20 @@ export type Database = {
           created_by?: string
           date_corrected?: string | null
           date_identified?: string | null
+          district?: string | null
           issue_description?: string | null
           outcome?: string | null
+          progress?: string | null
           record_id?: string
           reference?: string
           region?: string | null
+          responsible_person?: string | null
           staff_id?: string | null
           status?: string
           title?: string
           updated_at?: string
+          verified_at?: string | null
+          verified_by?: string | null
         }
         Relationships: [
           {
@@ -1827,6 +1872,40 @@ export type Database = {
             referencedColumns: ["staff_id"]
           },
         ]
+      }
+      emis_field_meal_links: {
+        Row: {
+          created_at: string
+          created_by: string
+          link_id: string
+          meal_indicator_ref: string | null
+          notes: string | null
+          programme_ref: string | null
+          record_id: string
+          record_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          link_id?: string
+          meal_indicator_ref?: string | null
+          notes?: string | null
+          programme_ref?: string | null
+          record_id: string
+          record_type: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          link_id?: string
+          meal_indicator_ref?: string | null
+          notes?: string | null
+          programme_ref?: string | null
+          record_id?: string
+          record_type?: string
+        }
+        Relationships: []
       }
       emis_field_messages: {
         Row: {
@@ -1882,9 +1961,112 @@ export type Database = {
           },
         ]
       }
+      emis_field_regional_assignments: {
+        Row: {
+          assignment_deadline: string | null
+          assignment_id: string
+          community: string | null
+          created_at: string
+          created_by: string
+          district: string | null
+          field_assignment: string
+          notes: string | null
+          reference: string
+          region: string
+          responsible_trainer_name: string | null
+          responsible_trainer_staff_id: string | null
+          status: string
+          training_location: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assignment_deadline?: string | null
+          assignment_id?: string
+          community?: string | null
+          created_at?: string
+          created_by: string
+          district?: string | null
+          field_assignment?: string
+          notes?: string | null
+          reference: string
+          region?: string
+          responsible_trainer_name?: string | null
+          responsible_trainer_staff_id?: string | null
+          status?: string
+          training_location?: string | null
+          updated_at?: string
+        }
+        Update: {
+          assignment_deadline?: string | null
+          assignment_id?: string
+          community?: string | null
+          created_at?: string
+          created_by?: string
+          district?: string | null
+          field_assignment?: string
+          notes?: string | null
+          reference?: string
+          region?: string
+          responsible_trainer_name?: string | null
+          responsible_trainer_staff_id?: string | null
+          status?: string
+          training_location?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_field_regional_assignmen_responsible_trainer_staff_id_fkey"
+            columns: ["responsible_trainer_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_field_report_reviews: {
+        Row: {
+          action: string
+          created_at: string
+          created_by: string
+          feedback: string | null
+          report_id: string
+          review_id: string
+          reviewer_staff_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          created_at?: string
+          created_by: string
+          feedback?: string | null
+          report_id: string
+          review_id?: string
+          reviewer_staff_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          created_by?: string
+          feedback?: string | null
+          report_id?: string
+          review_id?: string
+          reviewer_staff_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_field_report_reviews_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "emis_field_coordinator_reports"
+            referencedColumns: ["record_id"]
+          },
+        ]
+      }
       emis_field_success_stories: {
         Row: {
           attachments: NonNullable<Json>
+          background: string | null
           collection_date: string | null
           community: string | null
           consent_notes: string | null
@@ -1892,11 +2074,14 @@ export type Database = {
           created_at: string
           created_by: string
           description: string | null
+          intervention: string | null
           outcomes: string | null
+          programme: string | null
           record_id: string
           recorded_by: string | null
           reference: string
           region: string | null
+          results: string | null
           staff_id: string | null
           status: string
           submitted_at: string | null
@@ -1906,6 +2091,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           attachments?: NonNullable<Json>
+          background?: string | null
           collection_date?: string | null
           community?: string | null
           consent_notes?: string | null
@@ -1913,11 +2099,14 @@ export type Database = {
           created_at?: string
           created_by: string
           description?: string | null
+          intervention?: string | null
           outcomes?: string | null
+          programme?: string | null
           record_id?: string
           recorded_by?: string | null
           reference: string
           region?: string | null
+          results?: string | null
           staff_id?: string | null
           status?: string
           submitted_at?: string | null
@@ -1926,6 +2115,7 @@ export type Database = {
         }
         Update: {
           attachments?: NonNullable<Json>
+          background?: string | null
           collection_date?: string | null
           community?: string | null
           consent_notes?: string | null
@@ -1933,11 +2123,14 @@ export type Database = {
           created_at?: string
           created_by?: string
           description?: string | null
+          intervention?: string | null
           outcomes?: string | null
+          programme?: string | null
           record_id?: string
           recorded_by?: string | null
           reference?: string
           region?: string | null
+          results?: string | null
           staff_id?: string | null
           status?: string
           submitted_at?: string | null
@@ -1957,10 +2150,14 @@ export type Database = {
       emis_field_training_sessions: {
         Row: {
           attachments: NonNullable<Json>
+          attendance: number | null
+          category: string | null
           community: string | null
           created_at: string
           created_by: string
           description: string | null
+          district: string | null
+          facilitator: string | null
           outcomes: string | null
           participants: number | null
           record_id: string
@@ -1973,15 +2170,20 @@ export type Database = {
           topic: string | null
           trainer_name: string | null
           training_date: string | null
+          training_location: string | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           attachments?: NonNullable<Json>
+          attendance?: number | null
+          category?: string | null
           community?: string | null
           created_at?: string
           created_by: string
           description?: string | null
+          district?: string | null
+          facilitator?: string | null
           outcomes?: string | null
           participants?: number | null
           record_id?: string
@@ -1994,14 +2196,19 @@ export type Database = {
           topic?: string | null
           trainer_name?: string | null
           training_date?: string | null
+          training_location?: string | null
           updated_at?: string
         }
         Update: {
           attachments?: NonNullable<Json>
+          attendance?: number | null
+          category?: string | null
           community?: string | null
           created_at?: string
           created_by?: string
           description?: string | null
+          district?: string | null
+          facilitator?: string | null
           outcomes?: string | null
           participants?: number | null
           record_id?: string
@@ -2014,6 +2221,7 @@ export type Database = {
           topic?: string | null
           trainer_name?: string | null
           training_date?: string | null
+          training_location?: string | null
           updated_at?: string
         }
         Relationships: [

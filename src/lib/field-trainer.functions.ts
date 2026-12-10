@@ -8,8 +8,10 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
  * client (RLS scopes every row to `auth.uid() = created_by`). The server
  * resolves only what the browser cannot safely determine itself: the trainer's
  * verified staff identity, the configured National Coordinator (from the real
- * EMIS Staff Directory, never fabricated), and dispatch of report notifications
- * through the existing EMIS notification + mail services.
+ * EMIS Staff Directory, never fabricated), whether the caller IS the National
+ * Coordinator, the list of assignable regional trainers (for NC assignments),
+ * and dispatch of report notifications through the existing EMIS notification
+ * + mail services.
  */
 
 export type FieldTrainerCoordinator = {
@@ -18,10 +20,17 @@ export type FieldTrainerCoordinator = {
   email: string | null;
 } | null;
 
+export type AssignableTrainer = {
+  staffId: string;
+  name: string;
+};
+
 export type FieldTrainerContext = {
   staffId: string | null;
   staffName: string | null;
   coordinator: FieldTrainerCoordinator;
+  isNationalCoordinator: boolean;
+  trainers: AssignableTrainer[];
 };
 
 export type FieldReportNoticeResult = {
@@ -77,6 +86,23 @@ async function resolveCoordinator(admin: AdminClient): Promise<ResolvedCoordinat
   };
 }
 
+/** Active regional field trainers the NC can assign work to. */
+async function listAssignableTrainers(admin: AdminClient): Promise<AssignableTrainer[]> {
+  const { data } = await admin
+    .from("emis_staff")
+    .select("staff_id, full_name")
+    .eq("dashboard_key", "regional_field_trainer")
+    .eq("status", "active")
+    .order("full_name", { ascending: true });
+  if (!data) return [];
+  return data
+    .filter((s: { staff_id: string | null; full_name: string | null }) => Boolean(s.staff_id))
+    .map((s: { staff_id: string; full_name: string | null }) => ({
+      staffId: s.staff_id,
+      name: s.full_name ?? s.staff_id,
+    }));
+}
+
 export const getFieldTrainerContext = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -84,7 +110,13 @@ export const getFieldTrainerContext = createServerFn({ method: "GET" })
     const { getSafeAdmin } = await import("@/lib/safe-admin.server");
     const admin = await getSafeAdmin();
     if (!admin) {
-      return { staffId: null, staffName: null, coordinator: null } satisfies FieldTrainerContext;
+      return {
+        staffId: null,
+        staffName: null,
+        coordinator: null,
+        isNationalCoordinator: false,
+        trainers: [],
+      } satisfies FieldTrainerContext;
     }
 
     // 1. Resolve the trainer's own staff binding + display name.
@@ -108,7 +140,29 @@ export const getFieldTrainerContext = createServerFn({ method: "GET" })
     // 2. Resolve the National Coordinator from the actual Staff Directory.
     const coordinator = await resolveCoordinator(admin);
 
-    return { staffId, staffName, coordinator } satisfies FieldTrainerContext;
+    // 3. Determine whether the caller is themselves the National Coordinator,
+    //    and (if so) load the assignable regional trainers.
+    let isNationalCoordinator = false;
+    if (staffId) {
+      const { data: ncStaff } = await admin
+        .from("emis_staff")
+        .select("staff_id")
+        .eq("staff_id", staffId)
+        .eq("dashboard_key", "national_coordinator")
+        .eq("status", "active")
+        .maybeSingle();
+      isNationalCoordinator = Boolean(ncStaff);
+    }
+
+    const trainers = isNationalCoordinator ? await listAssignableTrainers(admin) : [];
+
+    return {
+      staffId,
+      staffName,
+      coordinator,
+      isNationalCoordinator,
+      trainers,
+    } satisfies FieldTrainerContext;
   });
 
 /**
@@ -213,4 +267,134 @@ export const notifyFieldReportSubmitted = createServerFn({ method: "POST" })
         email: senderRes.email?.success === true,
       },
     } satisfies FieldReportNoticeResult;
+  });
+
+/**
+ * National Coordinator review/return action on a field report. Records a review
+ * history entry, updates the report status + feedback, and notifies the report
+ * owner of the outcome. Only the configured National Coordinator may call this.
+ */
+export const reviewFieldReport = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((data: unknown) => {
+    const input = data as {
+      reportId?: unknown;
+      action?: unknown;
+      feedback?: unknown;
+    } | null;
+    if (typeof input?.reportId !== "string" || !/^[0-9a-f-]{36}$/i.test(input.reportId)) {
+      throw new Error("A valid report reference is required.");
+    }
+    if (input.action !== "reviewed" && input.action !== "returned") {
+      throw new Error("Action must be 'reviewed' or 'returned'.");
+    }
+    return {
+      reportId: input.reportId,
+      action: input.action as "reviewed" | "returned",
+      feedback: typeof input.feedback === "string" ? input.feedback : "",
+    };
+  })
+  .handler(async ({ context, data }) => {
+    const { userId } = context;
+    const { getSafeAdmin } = await import("@/lib/safe-admin.server");
+    const { notifyStaffMember } = await import("@/lib/notifications.server");
+    const admin = await getSafeAdmin();
+    if (!admin) throw new Error("Service is unavailable.");
+
+    // Caller must be the National Coordinator.
+    const { data: ncBinding } = await admin
+      .from("emis_staff_auth_bindings")
+      .select("staff_id")
+      .eq("auth_user_id", userId)
+      .eq("is_active", true)
+      .maybeSingle();
+    const ncStaffId: string | null = ncBinding?.staff_id ?? null;
+    if (!ncStaffId) throw new Error("Your account is not linked to a staff record.");
+
+    const { data: ncStaff } = await admin
+      .from("emis_staff")
+      .select("staff_id, dashboard_key, status")
+      .eq("staff_id", ncStaffId)
+      .maybeSingle();
+    if (!ncStaff || ncStaff.dashboard_key !== "national_coordinator" || ncStaff.status !== "active") {
+      throw new Error("Only the National Coordinator may review field reports.");
+    }
+
+    // Load the report.
+    const { data: report, error: reportError } = await admin
+      .from("emis_field_coordinator_reports")
+      .select("record_id, reference, title, created_by")
+      .eq("record_id", data.reportId)
+      .maybeSingle();
+    if (reportError) throw new Error(reportError.message);
+    if (!report) throw new Error("Report not found.");
+
+    const now = new Date().toISOString();
+    const newStatus = data.action === "reviewed" ? "reviewed" : "refinements_requested";
+
+    const { error: updateError } = await admin
+      .from("emis_field_coordinator_reports")
+      .update({
+        status: newStatus,
+        review_feedback: data.feedback,
+        reviewed_at: now,
+        reviewer_staff_id: ncStaffId,
+        updated_at: now,
+      })
+      .eq("record_id", data.reportId);
+    if (updateError) throw new Error(updateError.message);
+
+    // Append a review history entry.
+    const { error: reviewError } = await admin
+      .from("emis_field_report_reviews")
+      .insert({
+        report_id: data.reportId,
+        created_by: userId,
+        reviewer_staff_id: ncStaffId,
+        action: data.action,
+        feedback: data.feedback,
+      });
+    if (reviewError) throw new Error(reviewError.message);
+
+    // Notify the report owner.
+    const { data: ownerBinding } = await admin
+      .from("emis_staff_auth_bindings")
+      .select("staff_id")
+      .eq("auth_user_id", report.created_by)
+      .eq("is_active", true)
+      .maybeSingle();
+    const ownerStaffId: string | null = ownerBinding?.staff_id ?? null;
+    let ownerEmail: string | null = null;
+    let ownerName = "Regional Field Trainer";
+    if (ownerStaffId) {
+      const { data: ownerStaff } = await admin
+        .from("emis_staff")
+        .select("full_name")
+        .eq("staff_id", ownerStaffId)
+        .maybeSingle();
+      ownerName = ownerStaff?.full_name ?? ownerName;
+    }
+    try {
+      const { data: ownerUser } = await admin.auth.admin.getUserById(report.created_by);
+      ownerEmail = ownerUser.user?.email ?? null;
+    } catch {
+      ownerEmail = null;
+    }
+
+    const verb = data.action === "reviewed" ? "reviewed and approved" : "returned for correction";
+    if (ownerStaffId) {
+      await notifyStaffMember({
+        recordId: report.record_id,
+        recordType: "field_coordinator_report",
+        actorStaffId: ncStaffId,
+        adminClient: admin,
+        staffId: ownerStaffId,
+        email: ownerEmail,
+        name: ownerName,
+        type: "field_report_reviewed",
+        message: `The National Coordinator ${verb} your report "${report.title}" (${report.reference}).${data.feedback ? ` Feedback: ${data.feedback}` : ""}`,
+      });
+    }
+
+    return { status: newStatus, action: data.action };
   });

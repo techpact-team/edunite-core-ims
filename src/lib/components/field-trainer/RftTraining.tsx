@@ -80,8 +80,9 @@ export function RftTraining({ ctx }: { ctx: FieldTrainerContextValue }) {
                 <th className="text-left px-3 py-2 font-semibold">Title</th>
                 <th className="text-left px-3 py-2 font-semibold">Date</th>
                 <th className="text-left px-3 py-2 font-semibold">Location</th>
-                <th className="text-left px-3 py-2 font-semibold">Topic</th>
+                <th className="text-left px-3 py-2 font-semibold">Category</th>
                 <th className="text-left px-3 py-2 font-semibold">Participants</th>
+                <th className="text-left px-3 py-2 font-semibold">Attendance</th>
                 <th className="text-left px-3 py-2 font-semibold">Status</th>
                 <th className="px-3 py-2"></th>
               </tr>
@@ -95,10 +96,13 @@ export function RftTraining({ ctx }: { ctx: FieldTrainerContextValue }) {
                   <td className="px-3 py-2 font-medium text-foreground">{r.title}</td>
                   <td className="px-3 py-2 text-muted-foreground">{formatDate(r.training_date)}</td>
                   <td className="px-3 py-2 text-muted-foreground">
-                    {[r.community, r.region].filter(Boolean).join(", ") || "—"}
+                    {[r.training_location, r.community, r.district, r.region]
+                      .filter(Boolean)
+                      .join(", ") || "—"}
                   </td>
-                  <td className="px-3 py-2 text-muted-foreground">{r.topic || "—"}</td>
+                  <td className="px-3 py-2 text-muted-foreground">{r.category || "—"}</td>
                   <td className="px-3 py-2 text-muted-foreground">{r.participants ?? "—"}</td>
+                  <td className="px-3 py-2 text-muted-foreground">{r.attendance ?? "—"}</td>
                   <td className="px-3 py-2">
                     <StatusBadge status={r.status} map={STATUS_MAP} />
                   </td>
@@ -168,10 +172,15 @@ function TrainingForm({
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
   const [region, setRegion] = useState("");
+  const [district, setDistrict] = useState("");
   const [community, setCommunity] = useState("");
+  const [trainingLocation, setTrainingLocation] = useState("");
   const [topic, setTopic] = useState("");
+  const [category, setCategory] = useState("");
+  const [facilitator, setFacilitator] = useState("");
   const [description, setDescription] = useState("");
   const [participants, setParticipants] = useState("");
+  const [attendance, setAttendance] = useState("");
   const [outcomes, setOutcomes] = useState("");
   const [attachments, setAttachments] = useState<FileAttachment[]>([]);
 
@@ -179,10 +188,15 @@ function TrainingForm({
     setTitle("");
     setDate("");
     setRegion("");
+    setDistrict("");
     setCommunity("");
+    setTrainingLocation("");
     setTopic("");
+    setCategory("");
+    setFacilitator("");
     setDescription("");
     setParticipants("");
+    setAttendance("");
     setOutcomes("");
     setAttachments([]);
   };
@@ -192,10 +206,15 @@ function TrainingForm({
     title: title.trim(),
     training_date: date || null,
     region: region.trim(),
+    district: district.trim(),
     community: community.trim(),
+    training_location: trainingLocation.trim(),
     topic: topic.trim(),
+    category: category.trim(),
+    facilitator: facilitator.trim(),
     description: description.trim(),
     participants: participants ? Number(participants) : null,
+    attendance: attendance ? Number(attendance) : null,
     trainer_name: ctx.staffName ?? "",
     outcomes: outcomes.trim(),
     attachments,
@@ -242,6 +261,9 @@ function TrainingForm({
         <Field label="Region / Assigned Project Area">
           <input className={inputCls} value={region} onChange={(e) => setRegion(e.target.value)} />
         </Field>
+        <Field label="District">
+          <input className={inputCls} value={district} onChange={(e) => setDistrict(e.target.value)} />
+        </Field>
         <Field label="Community / Project Location">
           <input
             className={inputCls}
@@ -249,8 +271,25 @@ function TrainingForm({
             onChange={(e) => setCommunity(e.target.value)}
           />
         </Field>
+        <Field label="Training Location / Venue">
+          <input
+            className={inputCls}
+            value={trainingLocation}
+            onChange={(e) => setTrainingLocation(e.target.value)}
+          />
+        </Field>
         <Field label="Training Topic">
           <input className={inputCls} value={topic} onChange={(e) => setTopic(e.target.value)} />
+        </Field>
+        <Field label="Training Category">
+          <input className={inputCls} value={category} onChange={(e) => setCategory(e.target.value)} />
+        </Field>
+        <Field label="Facilitator">
+          <input
+            className={inputCls}
+            value={facilitator}
+            onChange={(e) => setFacilitator(e.target.value)}
+          />
         </Field>
         <Field label="Number of Participants" hint="Leave blank if not known.">
           <input
@@ -259,6 +298,15 @@ function TrainingForm({
             className={inputCls}
             value={participants}
             onChange={(e) => setParticipants(e.target.value)}
+          />
+        </Field>
+        <Field label="Attendance (actual)" hint="Number who actually attended.">
+          <input
+            type="number"
+            min="0"
+            className={inputCls}
+            value={attendance}
+            onChange={(e) => setAttendance(e.target.value)}
           />
         </Field>
         <Field label="Trainer Name">
@@ -322,9 +370,14 @@ function TrainingDetail({ r }: { r: TrainingSession }) {
       <Row label="Title" value={r.title} />
       <Row label="Training Date" value={formatDate(r.training_date)} />
       <Row label="Region / Project" value={r.region || "—"} />
-      <Row label="Community / Location" value={r.community || "—"} />
+      <Row label="District" value={r.district || "—"} />
+      <Row label="Community" value={r.community || "—"} />
+      <Row label="Training Location / Venue" value={r.training_location || "—"} />
+      <Row label="Category" value={r.category || "—"} />
       <Row label="Topic" value={r.topic || "—"} />
+      <Row label="Facilitator" value={r.facilitator || "—"} />
       <Row label="Participants" value={r.participants != null ? String(r.participants) : "—"} />
+      <Row label="Attendance (actual)" value={r.attendance != null ? String(r.attendance) : "—"} />
       <Row label="Trainer" value={r.trainer_name || "—"} />
       <Row label="Description" value={r.description || "—"} />
       <Row label="Outcomes / Remarks" value={r.outcomes || "—"} />

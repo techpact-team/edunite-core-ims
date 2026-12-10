@@ -247,7 +247,17 @@ function ReportForm({
   const [reportType, setReportType] = useState<CoordinatorReport["report_type"]>("consolidated");
   const [period, setPeriod] = useState("");
   const [regionScope, setRegionScope] = useState("");
+  const [region, setRegion] = useState("");
+  const [district, setDistrict] = useState("");
+  const [community, setCommunity] = useState("");
+  const [activitiesConducted, setActivitiesConducted] = useState("");
+  const [participantsReached, setParticipantsReached] = useState("");
+  const [achievements, setAchievements] = useState("");
+  const [challenges, setChallenges] = useState("");
+  const [recommendations, setRecommendations] = useState("");
   const [summary, setSummary] = useState("");
+  const [mealIndicatorRef, setMealIndicatorRef] = useState("");
+  const [programmeRef, setProgrammeRef] = useState("");
   const [relatedTraining, setRelatedTraining] = useState<string[]>([]);
   const [relatedStories, setRelatedStories] = useState<string[]>([]);
   const [relatedIssues, setRelatedIssues] = useState<string[]>([]);
@@ -261,7 +271,17 @@ function ReportForm({
     setReportType("consolidated");
     setPeriod("");
     setRegionScope("");
+    setRegion("");
+    setDistrict("");
+    setCommunity("");
+    setActivitiesConducted("");
+    setParticipantsReached("");
+    setAchievements("");
+    setChallenges("");
+    setRecommendations("");
     setSummary("");
+    setMealIndicatorRef("");
+    setProgrammeRef("");
     setRelatedTraining([]);
     setRelatedStories([]);
     setRelatedIssues([]);
@@ -277,7 +297,17 @@ function ReportForm({
     report_type: reportType,
     reporting_period: period.trim(),
     region_scope: regionScope.trim(),
+    region: region.trim(),
+    district: district.trim(),
+    community: community.trim(),
+    activities_conducted: activitiesConducted.trim(),
+    participants_reached: participantsReached ? Number(participantsReached) : null,
+    achievements: achievements.trim(),
+    challenges: challenges.trim(),
+    recommendations: recommendations.trim(),
     summary: summary.trim(),
+    meal_indicator_ref: mealIndicatorRef.trim(),
+    programme_ref: programmeRef.trim(),
     related_training: relatedTraining,
     related_stories: relatedStories,
     related_issues: relatedIssues,
@@ -353,6 +383,15 @@ function ReportForm({
             onChange={(e) => setRegionScope(e.target.value)}
           />
         </Field>
+        <Field label="Region">
+          <input className={inputCls} value={region} onChange={(e) => setRegion(e.target.value)} />
+        </Field>
+        <Field label="District">
+          <input className={inputCls} value={district} onChange={(e) => setDistrict(e.target.value)} />
+        </Field>
+        <Field label="Community">
+          <input className={inputCls} value={community} onChange={(e) => setCommunity(e.target.value)} />
+        </Field>
         <Field label="Intended Recipient">
           <input
             className={inputCls}
@@ -364,6 +403,25 @@ function ReportForm({
             readOnly
           />
         </Field>
+        <Field label="Participants Reached">
+          <input
+            type="number"
+            min="0"
+            className={inputCls}
+            value={participantsReached}
+            onChange={(e) => setParticipantsReached(e.target.value)}
+          />
+        </Field>
+        <div className="sm:col-span-2">
+          <Field label="Activities Conducted">
+            <textarea
+              className={inputCls}
+              rows={2}
+              value={activitiesConducted}
+              onChange={(e) => setActivitiesConducted(e.target.value)}
+            />
+          </Field>
+        </div>
         <div className="sm:col-span-2">
           <Field label="Report Summary">
             <textarea
@@ -374,6 +432,52 @@ function ReportForm({
             />
           </Field>
         </div>
+        <div className="sm:col-span-2">
+          <Field label="Achievements">
+            <textarea
+              className={inputCls}
+              rows={2}
+              value={achievements}
+              onChange={(e) => setAchievements(e.target.value)}
+            />
+          </Field>
+        </div>
+        <div className="sm:col-span-2">
+          <Field label="Challenges">
+            <textarea
+              className={inputCls}
+              rows={2}
+              value={challenges}
+              onChange={(e) => setChallenges(e.target.value)}
+            />
+          </Field>
+        </div>
+        <div className="sm:col-span-2">
+          <Field label="Recommendations">
+            <textarea
+              className={inputCls}
+              rows={2}
+              value={recommendations}
+              onChange={(e) => setRecommendations(e.target.value)}
+            />
+          </Field>
+        </div>
+        <Field label="MEAL Indicator Reference">
+          <input
+            className={inputCls}
+            placeholder="e.g. IND-001"
+            value={mealIndicatorRef}
+            onChange={(e) => setMealIndicatorRef(e.target.value)}
+          />
+        </Field>
+        <Field label="Programme Reference">
+          <input
+            className={inputCls}
+            placeholder="e.g. PROG-VLC-2026"
+            value={programmeRef}
+            onChange={(e) => setProgrammeRef(e.target.value)}
+          />
+        </Field>
 
         <RelatedPicker
           label="Related Training Sessions"

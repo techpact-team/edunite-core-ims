@@ -142,6 +142,7 @@ export function RftIssues({ ctx }: { ctx: FieldTrainerContextValue }) {
         {detail && (
           <IssueDetail
             r={detail}
+            ctx={ctx}
             onUpdated={(updated) => {
               setDetail(updated);
               void reload();
@@ -170,10 +171,14 @@ function IssueForm({
 }) {
   const [title, setTitle] = useState("");
   const [region, setRegion] = useState("");
+  const [district, setDistrict] = useState("");
   const [community, setCommunity] = useState("");
   const [dateIdentified, setDateIdentified] = useState("");
   const [issueDesc, setIssueDesc] = useState("");
   const [correctiveAction, setCorrectiveAction] = useState("");
+  const [responsiblePerson, setResponsiblePerson] = useState("");
+  const [actionDeadline, setActionDeadline] = useState("");
+  const [progress, setProgress] = useState("");
   const [dateCorrected, setDateCorrected] = useState("");
   const [correctedBy, setCorrectedBy] = useState("");
   const [outcome, setOutcome] = useState("");
@@ -182,10 +187,14 @@ function IssueForm({
   const reset = () => {
     setTitle("");
     setRegion("");
+    setDistrict("");
     setCommunity("");
     setDateIdentified("");
     setIssueDesc("");
     setCorrectiveAction("");
+    setResponsiblePerson("");
+    setActionDeadline("");
+    setProgress("");
     setDateCorrected("");
     setCorrectedBy("");
     setOutcome("");
@@ -205,17 +214,21 @@ function IssueForm({
         reference: makeIssueRef(ctx.staffId),
         title: title.trim(),
         region: region.trim(),
+        district: district.trim(),
         community: community.trim(),
         date_identified: dateIdentified || null,
         issue_description: issueDesc.trim(),
         corrective_action: correctiveAction.trim(),
+        responsible_person: responsiblePerson.trim(),
+        action_deadline: actionDeadline || null,
+        progress: progress.trim(),
         date_corrected: dateCorrected || null,
         corrected_by: correctedBy.trim(),
         outcome: outcome.trim(),
         attachments,
         status,
       });
-      toast.success("Corrected issue recorded.");
+      toast.success("Corrective action recorded.");
       reset();
       onSaved();
     } catch (err) {
@@ -236,11 +249,21 @@ function IssueForm({
         <Field label="Region">
           <input className={inputCls} value={region} onChange={(e) => setRegion(e.target.value)} />
         </Field>
+        <Field label="District">
+          <input className={inputCls} value={district} onChange={(e) => setDistrict(e.target.value)} />
+        </Field>
         <Field label="Project / Community">
           <input
             className={inputCls}
             value={community}
             onChange={(e) => setCommunity(e.target.value)}
+          />
+        </Field>
+        <Field label="Responsible Person">
+          <input
+            className={inputCls}
+            value={responsiblePerson}
+            onChange={(e) => setResponsiblePerson(e.target.value)}
           />
         </Field>
         <Field label="Date Identified">
@@ -251,12 +274,27 @@ function IssueForm({
             onChange={(e) => setDateIdentified(e.target.value)}
           />
         </Field>
+        <Field label="Action Deadline">
+          <input
+            type="date"
+            className={inputCls}
+            value={actionDeadline}
+            onChange={(e) => setActionDeadline(e.target.value)}
+          />
+        </Field>
         <Field label="Date Corrected">
           <input
             type="date"
             className={inputCls}
             value={dateCorrected}
             onChange={(e) => setDateCorrected(e.target.value)}
+          />
+        </Field>
+        <Field label="Corrected By">
+          <input
+            className={inputCls}
+            value={correctedBy}
+            onChange={(e) => setCorrectedBy(e.target.value)}
           />
         </Field>
         <div className="sm:col-span-2">
@@ -282,13 +320,16 @@ function IssueForm({
             />
           </Field>
         </div>
-        <Field label="Corrected By / Responsible Person" hint="Where known.">
-          <input
-            className={inputCls}
-            value={correctedBy}
-            onChange={(e) => setCorrectedBy(e.target.value)}
-          />
-        </Field>
+        <div className="sm:col-span-2">
+          <Field label="Progress / Implementation Notes">
+            <textarea
+              className={inputCls}
+              rows={2}
+              value={progress}
+              onChange={(e) => setProgress(e.target.value)}
+            />
+          </Field>
+        </div>
         <Field label="Recorded By">
           <input className={inputCls} value={ctx.staffName ?? ""} readOnly />
         </Field>
@@ -327,18 +368,23 @@ function IssueForm({
 
 function IssueDetail({
   r,
+  ctx,
   onUpdated,
 }: {
   r: CorrectedIssue;
+  ctx: FieldTrainerContextValue;
   onUpdated: (r: CorrectedIssue) => void;
 }) {
   const [saving, setSaving] = useState(false);
   const advance = async (next: CorrectedIssue["status"]) => {
     setSaving(true);
     try {
-      const updated = await updateRecord<Record<string, unknown>>(TABLES.issues, r.record_id, {
-        status: next,
-      });
+      const patch: Record<string, unknown> = { status: next };
+      if (next === "verified") {
+        patch["verified_by"] = ctx.staffName ?? "National Coordinator";
+        patch["verified_at"] = new Date().toISOString();
+      }
+      const updated = await updateRecord<Record<string, unknown>>(TABLES.issues, r.record_id, patch);
       toast.success(`Status updated to "${next.replace(/_/g, " ")}".`);
       onUpdated(updated as unknown as CorrectedIssue);
     } catch (err) {
@@ -352,12 +398,18 @@ function IssueDetail({
       <Row label="Reference" value={r.reference} mono />
       <Row label="Title" value={r.title} />
       <Row label="Region" value={r.region || "—"} />
+      <Row label="District" value={r.district || "—"} />
       <Row label="Project / Community" value={r.community || "—"} />
+      <Row label="Responsible Person" value={r.responsible_person || "—"} />
+      <Row label="Action Deadline" value={formatDate(r.action_deadline)} />
       <Row label="Date Identified" value={formatDate(r.date_identified)} />
       <Row label="Date Corrected" value={formatDate(r.date_corrected)} />
       <Row label="Issue Description" value={r.issue_description || "—"} />
       <Row label="Corrective Action" value={r.corrective_action || "—"} />
+      <Row label="Progress / Notes" value={r.progress || "—"} />
       <Row label="Corrected By" value={r.corrected_by || "—"} />
+      <Row label="Verified By" value={r.verified_by || "—"} />
+      <Row label="Verified At" value={formatDateTime(r.verified_at)} />
       <Row label="Outcome" value={r.outcome || "—"} />
       <Row label="Status" value={<StatusBadge status={r.status} map={STATUS_MAP} />} />
       <Row label="Created" value={formatDateTime(r.created_at)} />

@@ -176,6 +176,10 @@ function StoryForm({
   const [date, setDate] = useState("");
   const [region, setRegion] = useState("");
   const [community, setCommunity] = useState("");
+  const [programme, setProgramme] = useState("");
+  const [background, setBackground] = useState("");
+  const [intervention, setIntervention] = useState("");
+  const [results, setResults] = useState("");
   const [description, setDescription] = useState("");
   const [outcomes, setOutcomes] = useState("");
   const [consent, setConsent] = useState<"not_set" | "granted" | "denied" | "anonymous">("not_set");
@@ -187,6 +191,10 @@ function StoryForm({
     setDate("");
     setRegion("");
     setCommunity("");
+    setProgramme("");
+    setBackground("");
+    setIntervention("");
+    setResults("");
     setDescription("");
     setOutcomes("");
     setConsent("not_set");
@@ -200,6 +208,10 @@ function StoryForm({
     collection_date: date || null,
     region: region.trim(),
     community: community.trim(),
+    programme: programme.trim(),
+    background: background.trim(),
+    intervention: intervention.trim(),
+    results: results.trim(),
     description: description.trim(),
     outcomes: outcomes.trim(),
     recorded_by: ctx.staffName ?? "",
@@ -256,9 +268,47 @@ function StoryForm({
             onChange={(e) => setCommunity(e.target.value)}
           />
         </Field>
+        <Field label="Programme">
+          <input
+            className={inputCls}
+            placeholder="e.g. VLC Programme 2026"
+            value={programme}
+            onChange={(e) => setProgramme(e.target.value)}
+          />
+        </Field>
         <Field label="Recorded By">
           <input className={inputCls} value={ctx.staffName ?? ""} readOnly />
         </Field>
+        <div className="sm:col-span-2">
+          <Field label="Story Background / Context">
+            <textarea
+              className={inputCls}
+              rows={2}
+              value={background}
+              onChange={(e) => setBackground(e.target.value)}
+            />
+          </Field>
+        </div>
+        <div className="sm:col-span-2">
+          <Field label="Intervention">
+            <textarea
+              className={inputCls}
+              rows={2}
+              value={intervention}
+              onChange={(e) => setIntervention(e.target.value)}
+            />
+          </Field>
+        </div>
+        <div className="sm:col-span-2">
+          <Field label="Results">
+            <textarea
+              className={inputCls}
+              rows={2}
+              value={results}
+              onChange={(e) => setResults(e.target.value)}
+            />
+          </Field>
+        </div>
         <div className="sm:col-span-2">
           <Field label="Story Description">
             <textarea
@@ -347,7 +397,11 @@ function StoryDetail({ r }: { r: SuccessStory }) {
       <Row label="Collection Date" value={formatDate(r.collection_date)} />
       <Row label="Region / Project" value={r.region || "—"} />
       <Row label="Community" value={r.community || "—"} />
+      <Row label="Programme" value={r.programme || "—"} />
       <Row label="Recorded By" value={r.recorded_by || "—"} />
+      <Row label="Background" value={r.background || "—"} />
+      <Row label="Intervention" value={r.intervention || "—"} />
+      <Row label="Results" value={r.results || "—"} />
       <Row label="Description" value={r.description || "—"} />
       <Row label="Outcomes" value={r.outcomes || "—"} />
       <Row label="Consent" value={<StatusBadge status={r.consent_status} map={CONSENT_MAP} />} />
@@ -357,7 +411,7 @@ function StoryDetail({ r }: { r: SuccessStory }) {
       <Row label="Created" value={formatDateTime(r.created_at)} />
       <div>
         <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
-          Supporting Evidence
+          Supporting Photographs / Documents
         </span>
         <div className="mt-1">
           <AttachmentsList attachments={r.attachments} />

@@ -1,9 +1,10 @@
 /**
  * Regional Field Trainer Dashboard root — resolves the trainer's verified
- * context once, then routes between the six launcher applications.
+ * context once, then routes between the launcher applications. National
+ * Coordinator-only views (coordination) are gated on the resolved context.
  * Failed context loads show an error with retry; never fabricated zeros.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { useFieldTrainerContext } from "./RftShared";
 import { RftOverview } from "./RftOverview";
@@ -12,6 +13,9 @@ import { RftStories } from "./RftStories";
 import { RftIssues } from "./RftIssues";
 import { RftReports } from "./RftReports";
 import { RftMessages } from "./RftMessages";
+import { RftAssignments } from "./RftAssignments";
+import { RftCoordination } from "./RftCoordination";
+import { RftPerformance } from "./RftPerformance";
 import type { RftViewId } from "../field-trainer-apps";
 
 interface Props {
@@ -31,10 +35,6 @@ export function RegionalFieldTrainerDashboard({ activeSection, onSectionChange }
   );
 
   const { data, loading, error, reload } = useFieldTrainerContext();
-
-  useEffect(() => {
-    // no-op: keep context fresh on mount
-  }, []);
 
   if (loading) {
     return (
@@ -63,6 +63,9 @@ export function RegionalFieldTrainerDashboard({ activeSection, onSectionChange }
     );
   }
 
+  // National Coordination is a National Coordinator-only workspace.
+  const isNC = data.isNationalCoordinator;
+
   return (
     <div className="space-y-5">
       {view === "overview" && <RftOverview ctx={data} onNavigate={setView} />}
@@ -71,6 +74,20 @@ export function RegionalFieldTrainerDashboard({ activeSection, onSectionChange }
       {view === "issues" && <RftIssues ctx={data} />}
       {view === "reports" && <RftReports ctx={data} />}
       {view === "messages" && <RftMessages ctx={data} />}
+      {view === "assignments" && <RftAssignments ctx={data} />}
+      {view === "coordination" &&
+        (isNC ? (
+          <RftCoordination ctx={data} />
+        ) : (
+          <div className="rounded-xl border border-border bg-card p-8 text-center space-y-2">
+            <p className="text-sm font-semibold text-foreground">National Coordinator only</p>
+            <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+              The Coordination workspace is available to the National Coordinator for monitoring
+              and reviewing regional field activities across all trainers.
+            </p>
+          </div>
+        ))}
+      {view === "performance" && <RftPerformance ctx={data} />}
     </div>
   );
 }

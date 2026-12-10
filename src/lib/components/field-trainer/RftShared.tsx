@@ -3,9 +3,10 @@
  *
  * All field records are persisted in Cloud (Postgres) and scoped per-trainer
  * by RLS (`auth.uid() = created_by`). The browser client reads/writes them
- * directly; the server only resolves the trainer's verified identity and the
- * configured National Coordinator. Failed loads surface an error — never a
- * fabricated zero.
+ * directly; the server only resolves the trainer's verified identity, the
+ * configured National Coordinator, whether the caller IS the National
+ * Coordinator, and the list of assignable regional trainers. Failed loads
+ * surface an error — never a fabricated zero.
  */
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -25,6 +26,9 @@ export const TABLES = {
   issues: "emis_field_corrected_issues",
   reports: "emis_field_coordinator_reports",
   messages: "emis_field_messages",
+  assignments: "emis_field_regional_assignments",
+  reviews: "emis_field_report_reviews",
+  mealLinks: "emis_field_meal_links",
 } as const;
 
 /* ------------------------------- Types --------------------------------- */
@@ -34,10 +38,15 @@ export type TrainingSession = {
   title: string;
   training_date: string | null;
   region: string;
+  district: string;
   community: string;
+  training_location: string;
   topic: string;
+  category: string;
+  facilitator: string;
   description: string;
   participants: number | null;
+  attendance: number | null;
   trainer_name: string;
   outcomes: string;
   attachments: FileAttachment[];
@@ -53,6 +62,10 @@ export type SuccessStory = {
   collection_date: string | null;
   region: string;
   community: string;
+  programme: string;
+  background: string;
+  intervention: string;
+  results: string;
   description: string;
   outcomes: string;
   recorded_by: string;
@@ -69,12 +82,18 @@ export type CorrectedIssue = {
   reference: string;
   title: string;
   region: string;
+  district: string;
   community: string;
   date_identified: string | null;
   issue_description: string;
   corrective_action: string;
+  responsible_person: string;
+  action_deadline: string | null;
+  progress: string;
   date_corrected: string | null;
   corrected_by: string;
+  verified_by: string;
+  verified_at: string | null;
   outcome: string;
   attachments: FileAttachment[];
   status: "reported" | "in_progress" | "corrected" | "verified";
@@ -87,8 +106,18 @@ export type CoordinatorReport = {
   title: string;
   report_type: "training" | "stories" | "issues" | "consolidated";
   reporting_period: string;
+  region: string;
   region_scope: string;
+  district: string;
+  community: string;
+  activities_conducted: string;
+  participants_reached: number | null;
+  achievements: string;
+  challenges: string;
+  recommendations: string;
   summary: string;
+  meal_indicator_ref: string;
+  programme_ref: string;
   related_training: string[];
   related_stories: string[];
   related_issues: string[];
@@ -116,10 +145,52 @@ export type FieldMessage = {
   created_at: string;
 };
 
+export type RegionalAssignment = {
+  assignment_id: string;
+  reference: string;
+  region: string;
+  district: string;
+  community: string;
+  training_location: string;
+  field_assignment: string;
+  responsible_trainer_staff_id: string | null;
+  responsible_trainer_name: string;
+  assignment_deadline: string | null;
+  status: "active" | "completed" | "cancelled";
+  notes: string;
+  created_at: string;
+};
+
+export type ReportReview = {
+  review_id: string;
+  report_id: string;
+  reviewer_staff_id: string | null;
+  action: "reviewed" | "returned" | "consolidated";
+  feedback: string;
+  created_at: string;
+};
+
+export type MealLink = {
+  link_id: string;
+  record_type: "training" | "stories" | "issues" | "reports";
+  record_id: string;
+  meal_indicator_ref: string;
+  programme_ref: string;
+  notes: string;
+  created_at: string;
+};
+
+export type AssignableTrainer = {
+  staffId: string;
+  name: string;
+};
+
 export type FieldTrainerContextValue = {
   staffId: string | null;
   staffName: string | null;
   coordinator: { staffId: string; name: string; email: string | null } | null;
+  isNationalCoordinator: boolean;
+  trainers: AssignableTrainer[];
 };
 
 /* --------------------------- Context hook ------------------------------ */
@@ -226,6 +297,29 @@ export async function updateRecord<T extends Record<string, unknown>>(
     .single();
   if (error) throw new Error(error.message);
   return data as T;
+}
+
+/** Update a record keyed by a non-default id column (e.g. assignment_id). */
+export async function updateRecordByKey<T extends Record<string, unknown>>(
+  table: string,
+  idCol: string,
+  id: string,
+  patch: T,
+): Promise<T> {
+  const { data, error } = await db
+    .from(table)
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq(idCol, id)
+    .select()
+    .single();
+  if (error) throw new Error(error.message);
+  return data as T;
+}
+
+/** Delete a field record (RLS restricts to the owner / NC). */
+export async function deleteRecord(table: string, id: string, idCol = "record_id"): Promise<void> {
+  const { error } = await db.from(table).delete().eq(idCol, id);
+  if (error) throw new Error(error.message);
 }
 
 /** Submits a saved draft record (status → submitted) with a timestamp. */
