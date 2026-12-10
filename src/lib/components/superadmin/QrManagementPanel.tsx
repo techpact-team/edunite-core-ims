@@ -207,7 +207,7 @@ export function QrManagementPanel() {
             setEditingLocation(null);
             void load();
           }}
-          save={saveQrLocation}
+          save={(data) => saveQrLocation({ data })}
         />
       )}
 
@@ -217,24 +217,49 @@ export function QrManagementPanel() {
 }
 
 /* ---------------- Location form ---------------- */
+type LocationType =
+  | "office"
+  | "regional"
+  | "department"
+  | "training"
+  | "programme"
+  | "event"
+  | "workshop"
+  | "project";
+
+interface LocationSaveInput {
+  locationId?: string | undefined;
+  locationCode: string;
+  locationName: string;
+  departmentCode?: string | undefined;
+  locationType: LocationType;
+  latitude?: number | undefined;
+  longitude?: number | undefined;
+  geofenceRadiusM: number;
+  isActive: boolean;
+}
+
 function LocationForm({
+  initialLocation,
   onClose,
   onSaved,
   save,
 }: {
+  initialLocation: QrLocationItem | null;
   onClose: () => void;
   onSaved: () => void;
-  save: ReturnType<typeof useServerFn<typeof saveQrLocationFn>>;
+  save: (data: LocationSaveInput) => Promise<unknown>;
 }) {
+  const isEditing = initialLocation !== null;
   const [form, setForm] = useState({
-    locationCode: "",
-    locationName: "",
-    departmentCode: "",
-    locationType: "office" as const,
-    latitude: "",
-    longitude: "",
-    geofenceRadiusM: 100,
-    isActive: true,
+    locationCode: initialLocation?.location_code ?? "",
+    locationName: initialLocation?.location_name ?? "",
+    departmentCode: initialLocation?.department_code ?? "",
+    locationType: (initialLocation?.location_type ?? "office") as LocationType,
+    latitude: initialLocation?.latitude != null ? String(initialLocation.latitude) : "",
+    longitude: initialLocation?.longitude != null ? String(initialLocation.longitude) : "",
+    geofenceRadiusM: initialLocation?.geofence_radius_m ?? 100,
+    isActive: initialLocation?.is_active ?? true,
   });
   const [busy, setBusy] = useState(false);
 
@@ -247,16 +272,15 @@ function LocationForm({
     setBusy(true);
     try {
       await save({
-        data: {
-          locationCode: form.locationCode.trim(),
-          locationName: form.locationName.trim(),
-          departmentCode: form.departmentCode.trim() || undefined,
-          locationType: form.locationType,
-          latitude: form.latitude ? Number(form.latitude) : undefined,
-          longitude: form.longitude ? Number(form.longitude) : undefined,
-          geofenceRadiusM: Number(form.geofenceRadiusM) || 100,
-          isActive: form.isActive,
-        },
+        locationId: initialLocation?.location_id,
+        locationCode: form.locationCode.trim(),
+        locationName: form.locationName.trim(),
+        departmentCode: form.departmentCode.trim() || undefined,
+        locationType: form.locationType,
+        latitude: form.latitude ? Number(form.latitude) : undefined,
+        longitude: form.longitude ? Number(form.longitude) : undefined,
+        geofenceRadiusM: Number(form.geofenceRadiusM) || 100,
+        isActive: form.isActive,
       });
       toast.success("Location saved.");
       onSaved();
@@ -272,7 +296,8 @@ function LocationForm({
       <div className="bg-card border border-border rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-bold flex items-center gap-2">
-            <MapPin className="w-5 h-5 text-primary" /> Add Attendance Location
+            <MapPin className="w-5 h-5 text-primary" />{" "}
+            {isEditing ? "Edit Attendance Location" : "Add Attendance Location"}
           </h3>
           <button onClick={onClose}>
             <X className="w-5 h-5 text-muted-foreground" />

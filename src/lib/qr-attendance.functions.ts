@@ -94,12 +94,11 @@ export const saveQrLocationFn = createServerFn({ method: "POST" })
       updated_at: new Date().toISOString(),
     };
     if (data.locationId) {
-      payload.location_id = data.locationId;
+      payload["location_id"] = data.locationId;
     }
-    const { error } = await supabaseAdmin.from("emis_qr_locations").upsert(
-      payload as any,
-      { onConflict: data.locationId ? "location_id" : "location_code" },
-    );
+    const { error } = await supabaseAdmin
+      .from("emis_qr_locations")
+      .upsert(payload as any, { onConflict: data.locationId ? "location_id" : "location_code" });
     if (error) throw new Error(error.message);
     return { ok: true };
   });
@@ -110,7 +109,9 @@ export const listActiveAttendanceLocationsFn = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("emis_qr_locations")
-      .select("location_id, location_code, location_name, department_code, location_type, latitude, longitude, geofence_radius_m, is_active")
+      .select(
+        "location_id, location_code, location_name, department_code, location_type, latitude, longitude, geofence_radius_m, is_active",
+      )
       .eq("is_active", true)
       .order("location_name", { ascending: true });
     if (error) throw new Error(error.message);
