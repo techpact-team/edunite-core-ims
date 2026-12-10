@@ -35,6 +35,7 @@ import { ExecutiveDepartmentDashboard } from "./ExecutiveDepartmentDashboard";
 import { StaffDashboard, type StaffTab } from "./staff/StaffDashboard";
 import { DepartmentalPerformance } from "./DepartmentalPerformance";
 import { CrossDepartmentCoordination } from "./CrossDepartmentCoordination";
+import { UnifiedWorkflowPanel } from "./unified-workflow/UnifiedWorkflowPanel";
 import { canAccessTab, isExecutiveRole, isSuperAdminRole } from "./launcher-modules";
 
 const STAFF_TABS: readonly StaffTab[] = [
@@ -447,7 +448,12 @@ function ShellWithAuth() {
             {effectiveTab === "notifications" && <GovernanceAndReports view="notifications" />}
             {effectiveTab === "reporting" && <ReportingHub />}
             {effectiveTab === "dept-performance" && <DepartmentalPerformance scope="org" />}
-            {effectiveTab === "cross-dept" && <CrossDepartmentCoordination />}
+            {effectiveTab === "cross-dept" && (
+              <div className="space-y-6">
+                <CrossDepartmentCoordination />
+                <UnifiedWorkflowPanel />
+              </div>
+            )}
 
             {effectiveTab === "unassigned" && (
               <div className="bg-card border border-border rounded-xl p-8 text-center space-y-3 max-w-lg mx-auto mt-8">
