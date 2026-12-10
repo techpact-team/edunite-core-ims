@@ -14,8 +14,9 @@ import { getFieldTrainerContext } from "@/lib/field-trainer.functions";
 import type { FileAttachment } from "@/lib/ims-types";
 import { PageHeader } from "../ui-primitives";
 import { FileUploader } from "../FileUploader";
-import { RefreshCw, Loader2, Inbox, Paperclip, Download, X } from "lucide-react";
+import { RefreshCw, Loader2, Inbox, Paperclip, Download, X, Send } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
+import { toast } from "sonner";
 
 /* ----------------------------- Table names ----------------------------- */
 export const TABLES = {
@@ -164,7 +165,7 @@ async function authUid(): Promise<string> {
 // tables, so the generic helpers below operate on a permissively-typed client
 // (matching the existing permissive-client pattern used elsewhere in the app).
 type AnyClient = import("@supabase/supabase-js").SupabaseClient<any>;
-const db = supabase as unknown as AnyClient;
+export const db = supabase as unknown as AnyClient;
 
 /* --------------------------- Record helpers ---------------------------- */
 export function makeRef(prefix: string, staffId: string | null): string {
@@ -225,6 +226,43 @@ export async function updateRecord<T extends Record<string, unknown>>(
     .single();
   if (error) throw new Error(error.message);
   return data as T;
+}
+
+/** Submits a saved draft record (status → submitted) with a timestamp. */
+export function SubmitDraftButton({
+  table,
+  recordId,
+  onDone,
+}: {
+  table: string;
+  recordId: string;
+  onDone: () => void;
+}) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          await updateRecord(table, recordId, {
+            status: "submitted",
+            submitted_at: new Date().toISOString(),
+          });
+          toast.success("Record submitted.");
+          onDone();
+        } catch (err) {
+          toast.error(err instanceof Error ? err.message : "Could not submit the record.");
+        } finally {
+          setBusy(false);
+        }
+      }}
+      className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline disabled:opacity-50"
+    >
+      <Send className="w-3.5 h-3.5" /> Submit
+    </button>
+  );
 }
 
 /** Generic per-trainer list loader. */

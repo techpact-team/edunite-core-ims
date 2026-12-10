@@ -11,6 +11,7 @@ import {
   Field,
   inputCls,
   insertRecord,
+  db,
   updateRecord,
   Modal,
   PageHeader,
@@ -98,7 +99,7 @@ export function RftMessages({ ctx }: { ctx: FieldTrainerContextValue }) {
 
       {!loading && !error && rows.length > 0 && (
         <div className="space-y-2">
-          {rows.map((m) => {
+          {rows.filter((m) => !m.parent_message_id).map((m) => {
             const outgoing =
               m.sender_staff_id === ctx.staffId || (m.status === "sent" && !m.recipient_staff_id);
             return (
@@ -127,12 +128,12 @@ export function RftMessages({ ctx }: { ctx: FieldTrainerContextValue }) {
                   <span className="text-[10px] text-muted-foreground">
                     {formatDateTime(m.sent_at ?? m.created_at)}
                   </span>
-                  {outgoing && m.status === "sent" && (
+                  {m.status === "sent" && (
                     <button
                       onClick={() => setReplyTo(m)}
                       className="inline-flex items-center gap-1 text-[11px] text-primary hover:underline"
                     >
-                      <Reply className="w-3 h-3" /> View reply
+                      <Reply className="w-3 h-3" /> View thread
                     </button>
                   )}
                 </div>
@@ -262,40 +263,117 @@ function ComposeModal({
 }
 
 function MessageThread({ m, ctx }: { m: FieldMessage; ctx: FieldTrainerContextValue }) {
+  const rootId = m.parent_message_id ?? m.message_id;
+  const [thread, setThread] = useState<FieldMessage[]>([]);
+  const [loadingThread, setLoadingThread] = useState(true);
+  const [threadError, setThreadError] = useState<string | null>(null);
+  const [reply, setReply] = useState("");
+  const [sending, setSending] = useState(false);
+
+  const loadThread = useCallback(async () => {
+    setLoadingThread(true);
+    setThreadError(null);
+    const { data, error } = await db
+      .from(TABLES.messages)
+      .select("*")
+      .or(`message_id.eq.${rootId},parent_message_id.eq.${rootId}`)
+      .order("created_at", { ascending: true });
+    if (error) setThreadError(error.message);
+    else setThread((data ?? []) as FieldMessage[]);
+    setLoadingThread(false);
+  }, [rootId]);
+
+  useEffect(() => {
+    void loadThread();
+  }, [loadThread]);
+
+  const sendReply = async () => {
+    if (!ctx.coordinator) {
+      toast.error("No National Coordinator is configured.");
+      return;
+    }
+    if (!reply.trim()) {
+      toast.error("Reply cannot be empty.");
+      return;
+    }
+    setSending(true);
+    try {
+      await insertRecord(TABLES.messages, {
+        sender_staff_id: ctx.staffId,
+        recipient_staff_id: ctx.coordinator.staffId,
+        parent_message_id: rootId,
+        subject: m.subject ?? "",
+        body: reply.trim(),
+        attachments: [],
+        status: "sent",
+        sent_at: new Date().toISOString(),
+      });
+      setReply("");
+      toast.success("Reply sent.");
+      await loadThread();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not send the reply.");
+    } finally {
+      setSending(false);
+    }
+  };
+
   return (
     <div className="space-y-3 text-sm">
-      <Row
-        label="From"
-        value={m.sender_staff_id === ctx.staffId ? "You" : "National Coordinator"}
-      />
-      <Row
-        label="To"
-        value={
-          m.recipient_staff_id === ctx.staffId
-            ? "You"
-            : (ctx.coordinator?.name ?? "National Coordinator")
-        }
-      />
       <Row label="Subject" value={m.subject || "—"} />
-      <Row label="Status" value={<StatusBadge status={m.status} map={STATUS_MAP} />} />
-      <Row label="Sent" value={formatDateTime(m.sent_at)} />
-      <Row label="Read" value={formatDateTime(m.read_at)} />
-      <div>
-        <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
-          Message
-        </span>
-        <p className="mt-1 text-foreground whitespace-pre-wrap">{m.body}</p>
-      </div>
-      {m.attachments?.length > 0 && (
-        <div>
-          <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
-            Attachments
-          </span>
-          <div className="mt-1">
-            <AttachmentsList attachments={m.attachments} />
-          </div>
-        </div>
+      {loadingThread && <p className="text-xs text-muted-foreground">Loading conversation…</p>}
+      {threadError && <p className="text-xs text-destructive">{threadError}</p>}
+      {!loadingThread &&
+        !threadError &&
+        thread.map((t) => {
+          const mine = t.sender_staff_id === ctx.staffId;
+          return (
+            <div
+              key={t.message_id}
+              className={`rounded-lg border border-border p-3 ${mine ? "bg-primary/5" : "bg-sky-50 dark:bg-sky-950/20"}`}
+            >
+              <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                <span className="font-semibold text-foreground">
+                  {mine ? "You" : (ctx.coordinator?.name ?? "National Coordinator")}
+                </span>
+                <span>{formatDateTime(t.sent_at ?? t.created_at)}</span>
+              </div>
+              <p className="mt-1 text-foreground whitespace-pre-wrap">{t.body}</p>
+              <div className="mt-1 flex flex-wrap gap-3 text-[10px] text-muted-foreground">
+                <span>Status: {t.status}</span>
+                <span>Read: {formatDateTime(t.read_at)}</span>
+              </div>
+              {t.attachments?.length > 0 && (
+                <div className="mt-2">
+                  <AttachmentsList attachments={t.attachments} />
+                </div>
+              )}
+            </div>
+          );
+        })}
+      {!loadingThread && !threadError && thread.length === 0 && (
+        <p className="text-xs text-muted-foreground">No messages in this conversation.</p>
       )}
+      <div className="space-y-2 border-t border-border pt-3">
+        <Field label="Reply">
+          <textarea
+            className={inputCls}
+            rows={3}
+            value={reply}
+            onChange={(e) => setReply(e.target.value)}
+            disabled={!ctx.coordinator}
+          />
+        </Field>
+        <div className="flex justify-end">
+          <button
+            onClick={sendReply}
+            disabled={sending || !ctx.coordinator}
+            className="inline-flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+          >
+            <Send className="w-4 h-4" /> Send Reply
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

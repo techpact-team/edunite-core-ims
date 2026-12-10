@@ -10,6 +10,7 @@ import {
   Field,
   inputCls,
   insertRecord,
+  SubmitDraftButton,
   Modal,
   PageHeader,
   StatusBadge,
@@ -109,13 +110,22 @@ export function RftStories({ ctx }: { ctx: FieldTrainerContextValue }) {
                   <td className="px-3 py-2">
                     <StatusBadge status={r.status} map={STATUS_MAP} />
                   </td>
-                  <td className="px-3 py-2 text-right">
-                    <button
-                      onClick={() => setDetail(r)}
-                      className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                    >
-                      <Eye className="w-3.5 h-3.5" /> View Story
-                    </button>
+                  <td className="px-3 py-2 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-3">
+                      {r.status === "draft" && (
+                        <SubmitDraftButton
+                          table={TABLES.stories}
+                          recordId={r.record_id}
+                          onDone={() => void reload()}
+                        />
+                      )}
+                      <button
+                        onClick={() => setDetail(r)}
+                        className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                      >
+                        <Eye className="w-3.5 h-3.5" /> View Story
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}

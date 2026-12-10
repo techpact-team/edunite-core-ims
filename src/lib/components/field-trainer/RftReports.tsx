@@ -28,6 +28,11 @@ import {
   type CorrectedIssue,
 } from "./RftShared";
 import { FileUploader } from "../FileUploader";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  notifyFieldReportSubmitted,
+  type FieldReportNoticeResult,
+} from "@/lib/field-trainer.functions";
 import { toast } from "sonner";
 import type { FileAttachment } from "@/lib/ims-types";
 
@@ -54,6 +59,28 @@ export function RftReports({ ctx }: { ctx: FieldTrainerContextValue }) {
   const [formOpen, setFormOpen] = useState(false);
   const [detail, setDetail] = useState<CoordinatorReport | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const notifyReport = useServerFn(notifyFieldReportSubmitted);
+
+  const submitDraftReport = async (r: CoordinatorReport) => {
+    if (!ctx.coordinator) {
+      toast.error("Cannot submit — no National Coordinator is configured.");
+      return;
+    }
+    setSubmitting(true);
+    try {
+      await updateRecord(TABLES.reports, r.record_id, {
+        status: "submitted",
+        submitted_at: new Date().toISOString(),
+        intended_recipient_staff_id: ctx.coordinator.staffId,
+      });
+      await dispatchReportNotice(notifyReport, r.record_id);
+      void reload();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not submit the report.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const coordinatorAvailable = Boolean(ctx.coordinator);
 
@@ -138,13 +165,29 @@ export function RftReports({ ctx }: { ctx: FieldTrainerContextValue }) {
                   <td className="px-3 py-2 text-muted-foreground max-w-[200px] truncate">
                     {r.review_feedback || "—"}
                   </td>
-                  <td className="px-3 py-2 text-right">
-                    <button
-                      onClick={() => setDetail(r)}
-                      className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
-                    >
-                      <Eye className="w-3.5 h-3.5" /> View
-                    </button>
+                  <td className="px-3 py-2 text-right whitespace-nowrap">
+                    <div className="inline-flex items-center gap-3">
+                      {r.status === "draft" && (
+                        <button
+                          onClick={() => submitDraftReport(r)}
+                          disabled={submitting || !coordinatorAvailable}
+                          title={
+                            coordinatorAvailable
+                              ? "Submit to the National Coordinator"
+                              : "No National Coordinator configured"
+                          }
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline disabled:opacity-50 disabled:no-underline"
+                        >
+                          <Send className="w-3.5 h-3.5" /> Submit
+                        </button>
+                      )}
+                      <button
+                        onClick={() => setDetail(r)}
+                        className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
+                      >
+                        <Eye className="w-3.5 h-3.5" /> View
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -211,6 +254,7 @@ function ReportForm({
   const [attachments, setAttachments] = useState<FileAttachment[]>([]);
 
   const coordinatorAvailable = Boolean(ctx.coordinator);
+  const notifyReport = useServerFn(notifyFieldReportSubmitted);
 
   const reset = () => {
     setTitle("");
@@ -255,7 +299,10 @@ function ReportForm({
     }
     setSubmitting(true);
     try {
-      await insertRecord(TABLES.reports, buildRow(status));
+      const row = await insertRecord<Record<string, unknown>>(TABLES.reports, buildRow(status));
+      if (status === "submitted") {
+        await dispatchReportNotice(notifyReport, String(row.record_id));
+      }
       toast.success(
         status === "draft"
           ? "Report saved as draft."
@@ -476,4 +523,28 @@ function makeReportRef(staffId: string | null): string {
     .toUpperCase()
     .padStart(4, "0");
   return `CR-${staffId ? staffId.replace(/\s+/g, "").slice(0, 6) : "RFT"}-${stamp}-${rand}`;
+}
+
+type NotifyReportFn = (opts: {
+  data: { reportId: string };
+}) => Promise<FieldReportNoticeResult>;
+
+/** Dispatches submission notices and reports each channel's real outcome. */
+async function dispatchReportNotice(notify: NotifyReportFn, reportId: string): Promise<void> {
+  try {
+    const res = await notify({ data: { reportId } });
+    const inApp = res.coordinatorNotified.inApp ? "stored" : "failed";
+    const email = res.coordinatorNotified.email ? "sent" : "not sent";
+    if (res.coordinatorNotified.inApp && res.coordinatorNotified.email) {
+      toast.success(`Report delivered to ${res.coordinatorName}. In-app: ${inApp}; email: ${email}.`);
+    } else {
+      toast.warning(`Report submitted to ${res.coordinatorName}. In-app: ${inApp}; email: ${email}.`);
+    }
+  } catch (err) {
+    toast.warning(
+      err instanceof Error
+        ? `Report submitted, but notifications were not dispatched: ${err.message}`
+        : "Report submitted, but notifications were not dispatched.",
+    );
+  }
 }
