@@ -1167,7 +1167,22 @@ export type Database = {
           verified_at?: string | null
           verified_by?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "emis_executive_decisions_assigned_to_staff_id_fkey"
+            columns: ["assigned_to_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_executive_decisions_issued_by_staff_id_fkey"
+            columns: ["issued_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
       }
       emis_executive_reports: {
         Row: {
