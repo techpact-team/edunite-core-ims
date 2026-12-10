@@ -57,11 +57,7 @@ export function UnifiedWorkflowPanel() {
         {wf.loading ? (
           <p className="text-sm text-muted-foreground">Loading workflow…</p>
         ) : liveSelected ? (
-          <RequestDetail
-            wf={wf}
-            request={liveSelected}
-            onClose={() => setSelected(null)}
-          />
+          <RequestDetail wf={wf} request={liveSelected} onClose={() => setSelected(null)} />
         ) : (
           <UnifiedWorkflowTabs wf={wf} tab={tab} onOpen={(r) => setSelected(r)} />
         )}
