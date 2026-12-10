@@ -22,20 +22,8 @@ import {
   SecondaryButton,
   Field,
 } from "../ui-primitives";
-import {
-  HRHeader,
-  fmtDate,
-  inputCls,
-  labelCls,
-  errorMsg,
-  type HRStaffRow,
-} from "./hrShared";
-import {
-  type ContractRow,
-  CONTRACT_TYPES,
-  daysUntil,
-  prettyLabel,
-} from "./hrPeopleShared";
+import { HRHeader, fmtDate, inputCls, labelCls, errorMsg, type HRStaffRow } from "./hrShared";
+import { type ContractRow, CONTRACT_TYPES, daysUntil, prettyLabel } from "./hrPeopleShared";
 import { AlertCircle, CheckCircle2, FileText, Upload, RefreshCw, Search } from "lucide-react";
 
 const TABS = [
@@ -58,11 +46,7 @@ export function HREmployeeRecords({
 
   if (selected) {
     return (
-      <EmployeeDetail
-        staff={selected}
-        onBack={() => setSelected(null)}
-        onRefresh={onRefresh}
-      />
+      <EmployeeDetail staff={selected} onBack={() => setSelected(null)} onRefresh={onRefresh} />
     );
   }
 
@@ -75,9 +59,7 @@ export function HREmployeeRecords({
         refreshing={refreshing}
       />
       <SubTabs tabs={TABS} active={tab} onChange={setTab} />
-      {tab === "directory" && (
-        <StaffDirectory staff={data.staff} onSelect={setSelected} />
-      )}
+      {tab === "directory" && <StaffDirectory staff={data.staff} onSelect={setSelected} />}
       {tab === "contracts" && <ContractsTab staff={data.staff} onRefresh={onRefresh} />}
     </div>
   );
@@ -136,7 +118,9 @@ function StaffDirectory({
                 >
                   <td className="px-4 py-3 font-medium text-foreground">
                     {s.full_name}
-                    <div className="text-[11px] text-muted-foreground font-normal">{s.staff_id}</div>
+                    <div className="text-[11px] text-muted-foreground font-normal">
+                      {s.staff_id}
+                    </div>
                   </td>
                   <td className="px-4 py-3 text-muted-foreground">{s.position}</td>
                   <td className="px-4 py-3 text-muted-foreground">{s.department_name ?? "—"}</td>
@@ -174,11 +158,7 @@ function EmployeeDetail({
   const load = useCallback(async () => {
     setLoading(true);
     const [pRes, cRes] = await Promise.all([
-      supabase
-        .from("emis_staff")
-        .select("*")
-        .eq("staff_id", staff.staff_id)
-        .maybeSingle(),
+      supabase.from("emis_staff").select("*").eq("staff_id", staff.staff_id).maybeSingle(),
       supabase
         .from("emis_contracts")
         .select("*")
@@ -277,50 +257,121 @@ function EmployeeDetail({
             {editing ? (
               <div className="grid sm:grid-cols-2 gap-3">
                 <Field label="Employee Number">
-                  <input className={inputCls} value={form.employee_number ?? ""} onChange={(e) => setForm({ ...form, employee_number: e.target.value })} />
+                  <input
+                    className={inputCls}
+                    value={form.employee_number ?? ""}
+                    onChange={(e) => setForm({ ...form, employee_number: e.target.value })}
+                  />
                 </Field>
                 <Field label="Gender">
-                  <select className={inputCls} value={form.gender ?? ""} onChange={(e) => setForm({ ...form, gender: e.target.value })}>
+                  <select
+                    className={inputCls}
+                    value={form.gender ?? ""}
+                    onChange={(e) => setForm({ ...form, gender: e.target.value })}
+                  >
                     <option value="">—</option>
-                    <option>Male</option><option>Female</option><option>Other</option>
+                    <option>Male</option>
+                    <option>Female</option>
+                    <option>Other</option>
                   </select>
                 </Field>
                 <Field label="Date of Birth">
-                  <input type="date" className={inputCls} value={form.date_of_birth ?? ""} onChange={(e) => setForm({ ...form, date_of_birth: e.target.value })} />
+                  <input
+                    type="date"
+                    className={inputCls}
+                    value={form.date_of_birth ?? ""}
+                    onChange={(e) => setForm({ ...form, date_of_birth: e.target.value })}
+                  />
                 </Field>
                 <Field label="National ID">
-                  <input className={inputCls} value={form.national_id ?? ""} onChange={(e) => setForm({ ...form, national_id: e.target.value })} />
+                  <input
+                    className={inputCls}
+                    value={form.national_id ?? ""}
+                    onChange={(e) => setForm({ ...form, national_id: e.target.value })}
+                  />
                 </Field>
                 <Field label="Residential Address">
-                  <input className={inputCls} value={form.residential_address ?? ""} onChange={(e) => setForm({ ...form, residential_address: e.target.value })} />
+                  <input
+                    className={inputCls}
+                    value={form.residential_address ?? ""}
+                    onChange={(e) => setForm({ ...form, residential_address: e.target.value })}
+                  />
                 </Field>
                 <Field label="Employment Start Date">
-                  <input type="date" className={inputCls} value={form.employment_start_date ?? ""} onChange={(e) => setForm({ ...form, employment_start_date: e.target.value })} />
+                  <input
+                    type="date"
+                    className={inputCls}
+                    value={form.employment_start_date ?? ""}
+                    onChange={(e) => setForm({ ...form, employment_start_date: e.target.value })}
+                  />
                 </Field>
                 <Field label="Contract Type">
-                  <select className={inputCls} value={form.contract_type ?? ""} onChange={(e) => setForm({ ...form, contract_type: e.target.value })}>
+                  <select
+                    className={inputCls}
+                    value={form.contract_type ?? ""}
+                    onChange={(e) => setForm({ ...form, contract_type: e.target.value })}
+                  >
                     <option value="">—</option>
-                    {CONTRACT_TYPES.map((c) => <option key={c}>{c}</option>)}
+                    {CONTRACT_TYPES.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
                   </select>
                 </Field>
                 <Field label="Contract Duration (months)">
-                  <input type="number" className={inputCls} value={form.contract_duration_months ?? ""} onChange={(e) => setForm({ ...form, contract_duration_months: e.target.value ? Number(e.target.value) : null })} />
+                  <input
+                    type="number"
+                    className={inputCls}
+                    value={form.contract_duration_months ?? ""}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        contract_duration_months: e.target.value ? Number(e.target.value) : null,
+                      })
+                    }
+                  />
                 </Field>
                 <Field label="Supervisor Staff ID">
-                  <input className={inputCls} value={form.supervisor_staff_id ?? ""} onChange={(e) => setForm({ ...form, supervisor_staff_id: e.target.value })} />
+                  <input
+                    className={inputCls}
+                    value={form.supervisor_staff_id ?? ""}
+                    onChange={(e) => setForm({ ...form, supervisor_staff_id: e.target.value })}
+                  />
                 </Field>
                 <Field label="Emergency Contact Name">
-                  <input className={inputCls} value={form.emergency_contact_name ?? ""} onChange={(e) => setForm({ ...form, emergency_contact_name: e.target.value })} />
+                  <input
+                    className={inputCls}
+                    value={form.emergency_contact_name ?? ""}
+                    onChange={(e) => setForm({ ...form, emergency_contact_name: e.target.value })}
+                  />
                 </Field>
                 <Field label="Emergency Contact Phone">
-                  <input className={inputCls} value={form.emergency_contact_phone ?? ""} onChange={(e) => setForm({ ...form, emergency_contact_phone: e.target.value })} />
+                  <input
+                    className={inputCls}
+                    value={form.emergency_contact_phone ?? ""}
+                    onChange={(e) => setForm({ ...form, emergency_contact_phone: e.target.value })}
+                  />
                 </Field>
                 <Field label="Emergency Contact Relationship">
-                  <input className={inputCls} value={form.emergency_contact_relationship ?? ""} onChange={(e) => setForm({ ...form, emergency_contact_relationship: e.target.value })} />
+                  <input
+                    className={inputCls}
+                    value={form.emergency_contact_relationship ?? ""}
+                    onChange={(e) =>
+                      setForm({ ...form, emergency_contact_relationship: e.target.value })
+                    }
+                  />
                 </Field>
                 <div className="sm:col-span-2 flex gap-2 pt-1">
-                  <SecondaryButton onClick={() => { setEditing(false); setForm(profile); }}>Cancel</SecondaryButton>
-                  <PrimaryButton onClick={save} disabled={busy}>{busy ? "Saving…" : "Save record"}</PrimaryButton>
+                  <SecondaryButton
+                    onClick={() => {
+                      setEditing(false);
+                      setForm(profile);
+                    }}
+                  >
+                    Cancel
+                  </SecondaryButton>
+                  <PrimaryButton onClick={save} disabled={busy}>
+                    {busy ? "Saving…" : "Save record"}
+                  </PrimaryButton>
                 </div>
               </div>
             ) : (
@@ -330,14 +381,48 @@ function EmployeeDetail({
                 <ReadField label="Date of Birth" value={fmtDate(profile?.date_of_birth)} />
                 <ReadField label="National ID" value={profile?.national_id} />
                 <ReadField label="Residential Address" value={profile?.residential_address} />
-                <ReadField label="Employment Start" value={fmtDate(profile?.employment_start_date)} />
+                <ReadField
+                  label="Employment Start"
+                  value={fmtDate(profile?.employment_start_date)}
+                />
                 <ReadField label="Contract Type" value={profile?.contract_type} />
-                <ReadField label="Contract Duration (months)" value={profile?.contract_duration_months} />
+                <ReadField
+                  label="Contract Duration (months)"
+                  value={profile?.contract_duration_months}
+                />
                 <ReadField label="Supervisor" value={profile?.supervisor_staff_id} />
-                <ReadField label="Emergency Contact" value={profile?.emergency_contact_name ? `${profile.emergency_contact_name} (${profile.emergency_contact_relationship ?? ""}) · ${profile.emergency_contact_phone ?? ""}` : null} />
-                <ReadField label="Qualifications" value={(profile?.qualifications ?? []).length ? `${profile.qualifications.length} record(s)` : null} />
-                <ReadField label="Professional Experience" value={(profile?.professional_experience ?? []).length ? `${profile.professional_experience.length} record(s)` : null} />
-                <ReadField label="Supporting Documents" value={(profile?.supporting_documents ?? []).length ? `${profile.supporting_documents.length} file(s)` : null} />
+                <ReadField
+                  label="Emergency Contact"
+                  value={
+                    profile?.emergency_contact_name
+                      ? `${profile.emergency_contact_name} (${profile.emergency_contact_relationship ?? ""}) · ${profile.emergency_contact_phone ?? ""}`
+                      : null
+                  }
+                />
+                <ReadField
+                  label="Qualifications"
+                  value={
+                    (profile?.qualifications ?? []).length
+                      ? `${profile.qualifications.length} record(s)`
+                      : null
+                  }
+                />
+                <ReadField
+                  label="Professional Experience"
+                  value={
+                    (profile?.professional_experience ?? []).length
+                      ? `${profile.professional_experience.length} record(s)`
+                      : null
+                  }
+                />
+                <ReadField
+                  label="Supporting Documents"
+                  value={
+                    (profile?.supporting_documents ?? []).length
+                      ? `${profile.supporting_documents.length} file(s)`
+                      : null
+                  }
+                />
               </div>
             )}
             {!editing && (
@@ -347,26 +432,41 @@ function EmployeeDetail({
         </div>
 
         <div className="space-y-4">
-          <SectionCard title="Contracts" description="Employment contract history" icon={FileText} bodyClassName="space-y-2">
+          <SectionCard
+            title="Contracts"
+            description="Employment contract history"
+            icon={FileText}
+            bodyClassName="space-y-2"
+          >
             {contracts.length === 0 ? (
               <p className="text-sm text-muted-foreground">No contracts recorded.</p>
             ) : (
               contracts.map((c) => (
                 <div key={c.id} className="p-3 rounded-lg border border-border bg-card space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-foreground">{c.contract_number}</span>
+                    <span className="text-sm font-semibold text-foreground">
+                      {c.contract_number}
+                    </span>
                     <StatusBadge status={c.status} />
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {c.contract_type} · {fmtDate(c.start_date)} – {fmtDate(c.end_date)}
                   </p>
-                  {c.end_date && c.status === "active" && (() => {
-                    const d = daysUntil(c.end_date);
-                    if (d === null) return null;
-                    if (d < 0) return <p className="text-xs text-destructive">Expired {Math.abs(d)} day(s) ago</p>;
-                    if (d <= 30) return <p className="text-xs text-amber-600">Expires in {d} day(s)</p>;
-                    return <p className="text-xs text-muted-foreground">Expires in {d} day(s)</p>;
-                  })()}
+                  {c.end_date &&
+                    c.status === "active" &&
+                    (() => {
+                      const d = daysUntil(c.end_date);
+                      if (d === null) return null;
+                      if (d < 0)
+                        return (
+                          <p className="text-xs text-destructive">
+                            Expired {Math.abs(d)} day(s) ago
+                          </p>
+                        );
+                      if (d <= 30)
+                        return <p className="text-xs text-amber-600">Expires in {d} day(s)</p>;
+                      return <p className="text-xs text-muted-foreground">Expires in {d} day(s)</p>;
+                    })()}
                   {c.document_name && (
                     <p className="text-xs text-primary flex items-center gap-1">
                       <FileText className="w-3 h-3" /> {c.document_name}
@@ -375,7 +475,13 @@ function EmployeeDetail({
                 </div>
               ))
             )}
-            <AddContractForm staffId={staff.staff_id} onSaved={() => { void load(); onRefresh(); }} />
+            <AddContractForm
+              staffId={staff.staff_id}
+              onSaved={() => {
+                void load();
+                onRefresh();
+              }}
+            />
           </SectionCard>
         </div>
       </div>
@@ -395,7 +501,7 @@ function ReadField({ label, value }: { label: string; value: any }) {
 function AddContractForm({ staffId, onSaved }: { staffId: string; onSaved: () => void }) {
   const [open, setOpen] = useState(false);
   const [num, setNum] = useState("");
-  const [type, setType] = useState(CONTRACT_TYPES[1]);
+  const [type, setType] = useState<string>(CONTRACT_TYPES[1] ?? "Fixed-term");
   const [start, setStart] = useState(new Date().toISOString().slice(0, 10));
   const [end, setEnd] = useState("");
   const [docUrl, setDocUrl] = useState("");
@@ -406,7 +512,10 @@ function AddContractForm({ staffId, onSaved }: { staffId: string; onSaved: () =>
 
   const submit = async () => {
     setErr(null);
-    if (!num.trim() || !start) { setErr("Contract number and start date are required."); return; }
+    if (!num.trim() || !start) {
+      setErr("Contract number and start date are required.");
+      return;
+    }
     setBusy(true);
     try {
       const { error } = await supabase.from("emis_contracts").insert({
@@ -421,7 +530,11 @@ function AddContractForm({ staffId, onSaved }: { staffId: string; onSaved: () =>
         notes,
       });
       if (error) throw error;
-      setNum(""); setEnd(""); setDocUrl(""); setDocName(""); setNotes("");
+      setNum("");
+      setEnd("");
+      setDocUrl("");
+      setDocName("");
+      setNotes("");
       setOpen(false);
       onSaved();
     } catch (e: any) {
@@ -432,27 +545,67 @@ function AddContractForm({ staffId, onSaved }: { staffId: string; onSaved: () =>
   };
 
   if (!open) {
-    return <PrimaryButton onClick={() => setOpen(true)} className="w-full"><Upload className="w-4 h-4" /> Add contract</PrimaryButton>;
+    return (
+      <PrimaryButton onClick={() => setOpen(true)} className="w-full">
+        <Upload className="w-4 h-4" /> Add contract
+      </PrimaryButton>
+    );
   }
   return (
     <div className="p-3 rounded-lg border border-primary/30 bg-primary/5 space-y-2">
       {err && <p className="text-xs text-destructive">{err}</p>}
-      <Field label="Contract Number"><input className={inputCls} value={num} onChange={(e) => setNum(e.target.value)} /></Field>
+      <Field label="Contract Number">
+        <input className={inputCls} value={num} onChange={(e) => setNum(e.target.value)} />
+      </Field>
       <Field label="Type">
         <select className={inputCls} value={type} onChange={(e) => setType(e.target.value)}>
-          {CONTRACT_TYPES.map((c) => <option key={c}>{c}</option>)}
+          {CONTRACT_TYPES.map((c) => (
+            <option key={c}>{c}</option>
+          ))}
         </select>
       </Field>
       <div className="grid grid-cols-2 gap-2">
-        <Field label="Start"><input type="date" className={inputCls} value={start} onChange={(e) => setStart(e.target.value)} /></Field>
-        <Field label="End"><input type="date" className={inputCls} value={end} onChange={(e) => setEnd(e.target.value)} /></Field>
+        <Field label="Start">
+          <input
+            type="date"
+            className={inputCls}
+            value={start}
+            onChange={(e) => setStart(e.target.value)}
+          />
+        </Field>
+        <Field label="End">
+          <input
+            type="date"
+            className={inputCls}
+            value={end}
+            onChange={(e) => setEnd(e.target.value)}
+          />
+        </Field>
       </div>
-      <Field label="Document URL"><input className={inputCls} value={docUrl} onChange={(e) => setDocUrl(e.target.value)} placeholder="Storage URL" /></Field>
-      <Field label="Document Name"><input className={inputCls} value={docName} onChange={(e) => setDocName(e.target.value)} /></Field>
-      <Field label="Notes"><textarea rows={2} className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
+      <Field label="Document URL">
+        <input
+          className={inputCls}
+          value={docUrl}
+          onChange={(e) => setDocUrl(e.target.value)}
+          placeholder="Storage URL"
+        />
+      </Field>
+      <Field label="Document Name">
+        <input className={inputCls} value={docName} onChange={(e) => setDocName(e.target.value)} />
+      </Field>
+      <Field label="Notes">
+        <textarea
+          rows={2}
+          className={inputCls}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+        />
+      </Field>
       <div className="flex gap-2">
         <SecondaryButton onClick={() => setOpen(false)}>Cancel</SecondaryButton>
-        <PrimaryButton onClick={submit} disabled={busy}>{busy ? "Saving…" : "Save contract"}</PrimaryButton>
+        <PrimaryButton onClick={submit} disabled={busy}>
+          {busy ? "Saving…" : "Save contract"}
+        </PrimaryButton>
       </div>
     </div>
   );
@@ -474,13 +627,22 @@ function ContractsTab({ staff, onRefresh }: { staff: HRStaffRow[]; onRefresh: ()
     setLoading(false);
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const name = (id: string) => staff.find((s) => s.staff_id === id)?.full_name ?? id;
 
   const today = new Date().toISOString().slice(0, 10);
   const filtered = useMemo(() => {
-    if (filter === "expiring") return contracts.filter((c) => c.status === "active" && c.end_date && c.end_date >= today && (daysUntil(c.end_date) ?? 99) <= 30);
+    if (filter === "expiring")
+      return contracts.filter(
+        (c) =>
+          c.status === "active" &&
+          c.end_date &&
+          c.end_date >= today &&
+          (daysUntil(c.end_date) ?? 99) <= 30,
+      );
     if (filter === "expired") return contracts.filter((c) => c.end_date && c.end_date < today);
     if (filter === "active") return contracts.filter((c) => c.status === "active");
     return contracts;
@@ -489,7 +651,10 @@ function ContractsTab({ staff, onRefresh }: { staff: HRStaffRow[]; onRefresh: ()
   const renew = async (c: ContractRow) => {
     const newNum = window.prompt("New contract number:", c.contract_number + "-R");
     if (!newNum) return;
-    const start = window.prompt("New start date (YYYY-MM-DD):", new Date().toISOString().slice(0, 10));
+    const start = window.prompt(
+      "New start date (YYYY-MM-DD):",
+      new Date().toISOString().slice(0, 10),
+    );
     if (!start) return;
     const end = window.prompt("New end date (YYYY-MM-DD-DD) — leave blank if permanent:", "");
     const { error } = await supabase.from("emis_contracts").insert({
@@ -502,7 +667,10 @@ function ContractsTab({ staff, onRefresh }: { staff: HRStaffRow[]; onRefresh: ()
       renewed_from_id: c.id,
       notes: `Renewed from ${c.contract_number}`,
     });
-    if (error) { window.alert(error.message); return; }
+    if (error) {
+      window.alert(error.message);
+      return;
+    }
     // mark old as renewed
     await supabase.from("emis_contracts").update({ status: "renewed" }).eq("id", c.id);
     void load();
@@ -524,7 +692,10 @@ function ContractsTab({ staff, onRefresh }: { staff: HRStaffRow[]; onRefresh: ()
       {loading ? (
         <p className="text-sm text-muted-foreground text-center py-6">Loading…</p>
       ) : filtered.length === 0 ? (
-        <EmptyState message="No contracts" hint="Contracts added from a staff record appear here." />
+        <EmptyState
+          message="No contracts"
+          hint="Contracts added from a staff record appear here."
+        />
       ) : (
         <div className="border border-border rounded-xl bg-card overflow-hidden">
           <table className="w-full text-sm">
@@ -544,11 +715,20 @@ function ContractsTab({ staff, onRefresh }: { staff: HRStaffRow[]; onRefresh: ()
                   <td className="px-4 py-3 font-medium text-foreground">{name(c.staff_id)}</td>
                   <td className="px-4 py-3">{c.contract_number}</td>
                   <td className="px-4 py-3 text-muted-foreground">{c.contract_type}</td>
-                  <td className="px-4 py-3 text-muted-foreground">{fmtDate(c.start_date)} – {fmtDate(c.end_date)}</td>
-                  <td className="px-4 py-3"><StatusBadge status={c.status} /></td>
+                  <td className="px-4 py-3 text-muted-foreground">
+                    {fmtDate(c.start_date)} – {fmtDate(c.end_date)}
+                  </td>
+                  <td className="px-4 py-3">
+                    <StatusBadge status={c.status} />
+                  </td>
                   <td className="px-4 py-3">
                     {c.status === "active" && (
-                      <button onClick={() => renew(c)} className="text-xs font-semibold text-primary hover:underline">Renew</button>
+                      <button
+                        onClick={() => renew(c)}
+                        className="text-xs font-semibold text-primary hover:underline"
+                      >
+                        Renew
+                      </button>
                     )}
                   </td>
                 </tr>

@@ -66,6 +66,7 @@ export interface OnboardingRow {
   completion_date: string | null;
   notes: string;
   status: string;
+  created_at: string;
 }
 
 export interface ExitRow {

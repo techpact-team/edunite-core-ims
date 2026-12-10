@@ -94,7 +94,9 @@ function BalancesTab({ staff, onRefresh }: { staff: HRStaffRow[]; onRefresh: () 
     setLoading(false);
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
 
   const name = (id: string) => staff.find((s) => s.staff_id === id)?.full_name ?? id;
 
@@ -105,23 +107,51 @@ function BalancesTab({ staff, onRefresh }: { staff: HRStaffRow[]; onRefresh: () 
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <StatCard label="Entitlements Set" value={entitlements.length} icon={CalendarClock} tone="info" />
-        <StatCard label="Staff Without Entitlements" value={missingStaff.length} icon={CalendarClock} tone={missingStaff.length ? "warning" : "positive"} />
-        <StatCard label="Categories" value={LEAVE_CATEGORIES.length} icon={CalendarClock} tone="neutral" />
+        <StatCard
+          label="Entitlements Set"
+          value={entitlements.length}
+          icon={CalendarClock}
+          tone="info"
+        />
+        <StatCard
+          label="Staff Without Entitlements"
+          value={missingStaff.length}
+          icon={CalendarClock}
+          tone={missingStaff.length ? "warning" : "positive"}
+        />
+        <StatCard
+          label="Categories"
+          value={LEAVE_CATEGORIES.length}
+          icon={CalendarClock}
+          tone="neutral"
+        />
         <StatCard label="Year" value={YEAR} icon={CalendarClock} tone="neutral" />
       </div>
 
       {adding && (
-        <EntitlementForm staff={staff} onSaved={() => { setAdding(false); void load(); onRefresh(); }} onCancel={() => setAdding(false)} />
+        <EntitlementForm
+          staff={staff}
+          onSaved={() => {
+            setAdding(false);
+            void load();
+            onRefresh();
+          }}
+          onCancel={() => setAdding(false)}
+        />
       )}
       {!adding && (
-        <PrimaryButton onClick={() => setAdding(true)}><Plus className="w-4 h-4" /> Set entitlement</PrimaryButton>
+        <PrimaryButton onClick={() => setAdding(true)}>
+          <Plus className="w-4 h-4" /> Set entitlement
+        </PrimaryButton>
       )}
 
       {loading ? (
         <p className="text-sm text-muted-foreground text-center py-6">Calculating balances…</p>
       ) : balances.length === 0 ? (
-        <EmptyState message="No leave entitlements configured" hint="Set annual entitlements for staff to track balances." />
+        <EmptyState
+          message="No leave entitlements configured"
+          hint="Set annual entitlements for staff to track balances."
+        />
       ) : (
         <div className="border border-border rounded-xl bg-card overflow-hidden">
           <table className="w-full text-sm">
@@ -141,7 +171,11 @@ function BalancesTab({ staff, onRefresh }: { staff: HRStaffRow[]; onRefresh: () 
                   <td className="px-4 py-3">{b.category}</td>
                   <td className="px-4 py-3 text-right">{b.annual_entitlement_days}</td>
                   <td className="px-4 py-3 text-right">{b.taken}</td>
-                  <td className={`px-4 py-3 text-right font-semibold ${b.remaining === 0 ? "text-destructive" : "text-foreground"}`}>{b.remaining}</td>
+                  <td
+                    className={`px-4 py-3 text-right font-semibold ${b.remaining === 0 ? "text-destructive" : "text-foreground"}`}
+                  >
+                    {b.remaining}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -152,9 +186,17 @@ function BalancesTab({ staff, onRefresh }: { staff: HRStaffRow[]; onRefresh: () 
   );
 }
 
-function EntitlementForm({ staff, onSaved, onCancel }: { staff: HRStaffRow[]; onSaved: () => void; onCancel: () => void }) {
+function EntitlementForm({
+  staff,
+  onSaved,
+  onCancel,
+}: {
+  staff: HRStaffRow[];
+  onSaved: () => void;
+  onCancel: () => void;
+}) {
   const [staffId, setStaffId] = useState(staff[0]?.staff_id ?? "");
-  const [category, setCategory] = useState(LEAVE_CATEGORIES[0]);
+  const [category, setCategory] = useState<string>(LEAVE_CATEGORIES[0] ?? "Annual Leave");
   const [days, setDays] = useState(20);
   const [accrual, setAccrual] = useState(new Date().toISOString().slice(0, 7) + "-01");
   const [notes, setNotes] = useState("");
@@ -163,16 +205,22 @@ function EntitlementForm({ staff, onSaved, onCancel }: { staff: HRStaffRow[]; on
 
   const submit = async () => {
     setErr(null);
-    if (!staffId) { setErr("Select a staff member."); return; }
+    if (!staffId) {
+      setErr("Select a staff member.");
+      return;
+    }
     setBusy(true);
     try {
-      const { error } = await supabase.from("emis_leave_entitlements").upsert({
-        staff_id: staffId,
-        category,
-        annual_entitlement_days: Number(days),
-        accrual_start: accrual || null,
-        notes,
-      }, { onConflict: "staff_id,category" });
+      const { error } = await supabase.from("emis_leave_entitlements").upsert(
+        {
+          staff_id: staffId,
+          category,
+          annual_entitlement_days: Number(days),
+          accrual_start: accrual || null,
+          notes,
+        },
+        { onConflict: "staff_id,category" },
+      );
       if (error) throw error;
       onSaved();
     } catch (e: any) {
@@ -189,21 +237,50 @@ function EntitlementForm({ staff, onSaved, onCancel }: { staff: HRStaffRow[]; on
       <div className="grid sm:grid-cols-2 gap-3">
         <Field label="Employee">
           <select className={inputCls} value={staffId} onChange={(e) => setStaffId(e.target.value)}>
-            {staff.map((s) => <option key={s.staff_id} value={s.staff_id}>{s.full_name}</option>)}
+            {staff.map((s) => (
+              <option key={s.staff_id} value={s.staff_id}>
+                {s.full_name}
+              </option>
+            ))}
           </select>
         </Field>
         <Field label="Leave Category">
-          <select className={inputCls} value={category} onChange={(e) => setCategory(e.target.value)}>
-            {LEAVE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+          <select
+            className={inputCls}
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
+            {LEAVE_CATEGORIES.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
           </select>
         </Field>
-        <Field label="Annual Entitlement (days)"><input type="number" min={0} className={inputCls} value={days} onChange={(e) => setDays(Number(e.target.value))} /></Field>
-        <Field label="Accrual Start"><input type="date" className={inputCls} value={accrual} onChange={(e) => setAccrual(e.target.value)} /></Field>
+        <Field label="Annual Entitlement (days)">
+          <input
+            type="number"
+            min={0}
+            className={inputCls}
+            value={days}
+            onChange={(e) => setDays(Number(e.target.value))}
+          />
+        </Field>
+        <Field label="Accrual Start">
+          <input
+            type="date"
+            className={inputCls}
+            value={accrual}
+            onChange={(e) => setAccrual(e.target.value)}
+          />
+        </Field>
       </div>
-      <Field label="Notes"><input className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
+      <Field label="Notes">
+        <input className={inputCls} value={notes} onChange={(e) => setNotes(e.target.value)} />
+      </Field>
       <div className="flex gap-2">
         <SecondaryButton onClick={onCancel}>Cancel</SecondaryButton>
-        <PrimaryButton onClick={submit} disabled={busy}>{busy ? "Saving…" : "Save entitlement"}</PrimaryButton>
+        <PrimaryButton onClick={submit} disabled={busy}>
+          {busy ? "Saving…" : "Save entitlement"}
+        </PrimaryButton>
       </div>
     </div>
   );
@@ -211,8 +288,14 @@ function EntitlementForm({ staff, onSaved, onCancel }: { staff: HRStaffRow[]; on
 
 function HistoryTab({ staff, leaves }: { staff: HRStaffRow[]; leaves: any[] }) {
   const name = (id: string) => staff.find((s) => s.staff_id === id)?.full_name ?? id;
-  const sorted = useMemo(() => [...leaves].sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? "")), [leaves]);
-  if (sorted.length === 0) return <EmptyState message="No leave history" hint="Submitted leave requests will appear here." />;
+  const sorted = useMemo(
+    () => [...leaves].sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? "")),
+    [leaves],
+  );
+  if (sorted.length === 0)
+    return (
+      <EmptyState message="No leave history" hint="Submitted leave requests will appear here." />
+    );
   return (
     <div className="border border-border rounded-xl bg-card overflow-hidden">
       <table className="w-full text-sm">
@@ -230,9 +313,13 @@ function HistoryTab({ staff, leaves }: { staff: HRStaffRow[]; leaves: any[] }) {
             <tr key={l.leave_id} className="hover:bg-muted/30">
               <td className="px-4 py-3 font-medium text-foreground">{name(l.staff_id)}</td>
               <td className="px-4 py-3">{l.category}</td>
-              <td className="px-4 py-3 text-muted-foreground">{fmtDate(l.start_date)} – {fmtDate(l.end_date)}</td>
+              <td className="px-4 py-3 text-muted-foreground">
+                {fmtDate(l.start_date)} – {fmtDate(l.end_date)}
+              </td>
               <td className="px-4 py-3 text-muted-foreground">{fmtDate(l.created_at)}</td>
-              <td className="px-4 py-3"><StatusBadge status={l.status} /></td>
+              <td className="px-4 py-3">
+                <StatusBadge status={l.status} />
+              </td>
             </tr>
           ))}
         </tbody>
@@ -259,10 +346,25 @@ function ReportTab({ staff }: { staff: HRStaffRow[] }) {
     const all = (data ?? []) as any[];
     const byStaff: Record<string, any> = {};
     for (const s of staff) {
-      byStaff[s.staff_id] = { name: s.full_name, dept: s.department_name, approved: 0, pending: 0, declined: 0, total: 0 };
+      byStaff[s.staff_id] = {
+        name: s.full_name,
+        dept: s.department_name,
+        approved: 0,
+        pending: 0,
+        declined: 0,
+        total: 0,
+      };
     }
     for (const l of all) {
-      if (!byStaff[l.staff_id]) byStaff[l.staff_id] = { name: l.staff_id, dept: "—", approved: 0, pending: 0, declined: 0, total: 0 };
+      if (!byStaff[l.staff_id])
+        byStaff[l.staff_id] = {
+          name: l.staff_id,
+          dept: "—",
+          approved: 0,
+          pending: 0,
+          declined: 0,
+          total: 0,
+        };
       byStaff[l.staff_id].total += 1;
       if (l.status === "approved") byStaff[l.staff_id].approved += 1;
       else if (l.status === "submitted" || l.status === "pending") byStaff[l.staff_id].pending += 1;
@@ -272,13 +374,24 @@ function ReportTab({ staff }: { staff: HRStaffRow[] }) {
     setLoading(false);
   }, [staff, year]);
 
-  useEffect(() => { void run(); }, [run]);
+  useEffect(() => {
+    void run();
+  }, [run]);
 
   return (
     <div className="space-y-3">
       <div className="flex items-end gap-3">
-        <Field label="Year"><input type="number" className={inputCls + " w-32"} value={year} onChange={(e) => setYear(Number(e.target.value))} /></Field>
-        <SecondaryButton onClick={run}><RefreshCw className="w-4 h-4" /> Run report</SecondaryButton>
+        <Field label="Year">
+          <input
+            type="number"
+            className={inputCls + " w-32"}
+            value={year}
+            onChange={(e) => setYear(Number(e.target.value))}
+          />
+        </Field>
+        <SecondaryButton onClick={run}>
+          <RefreshCw className="w-4 h-4" /> Run report
+        </SecondaryButton>
       </div>
       {loading ? (
         <p className="text-sm text-muted-foreground text-center py-6">Generating…</p>
@@ -302,7 +415,9 @@ function ReportTab({ staff }: { staff: HRStaffRow[] }) {
                 <tr key={i} className="hover:bg-muted/30">
                   <td className="px-4 py-3 font-medium text-foreground">{r.name}</td>
                   <td className="px-4 py-3 text-muted-foreground">{r.dept ?? "—"}</td>
-                  <td className="px-4 py-3 text-right text-emerald-600 font-semibold">{r.approved}</td>
+                  <td className="px-4 py-3 text-right text-emerald-600 font-semibold">
+                    {r.approved}
+                  </td>
                   <td className="px-4 py-3 text-right text-amber-600">{r.pending}</td>
                   <td className="px-4 py-3 text-right text-destructive">{r.declined}</td>
                   <td className="px-4 py-3 text-right font-bold">{r.total}</td>
