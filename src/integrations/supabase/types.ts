@@ -190,6 +190,79 @@ export type Database = {
           },
         ]
       }
+      emis_appraisals: {
+        Row: {
+          achievements: string
+          created_at: string
+          development_objectives: NonNullable<Json>
+          evaluation: string
+          id: string
+          improvement_areas: string
+          objectives: NonNullable<Json>
+          period_end: string
+          period_label: string
+          period_start: string
+          rating: string | null
+          staff_id: string
+          status: string
+          supervisor_feedback: string
+          supervisor_id: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          achievements?: string
+          created_at?: string
+          development_objectives?: NonNullable<Json>
+          evaluation?: string
+          id?: string
+          improvement_areas?: string
+          objectives?: NonNullable<Json>
+          period_end: string
+          period_label: string
+          period_start: string
+          rating?: string | null
+          staff_id: string
+          status?: string
+          supervisor_feedback?: string
+          supervisor_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          achievements?: string
+          created_at?: string
+          development_objectives?: NonNullable<Json>
+          evaluation?: string
+          id?: string
+          improvement_areas?: string
+          objectives?: NonNullable<Json>
+          period_end?: string
+          period_label?: string
+          period_start?: string
+          rating?: string | null
+          staff_id?: string
+          status?: string
+          supervisor_feedback?: string
+          supervisor_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_appraisals_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+          {
+            foreignKeyName: "emis_appraisals_supervisor_id_fkey"
+            columns: ["supervisor_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_attendance_config: {
         Row: {
           config_id: string
@@ -689,6 +762,73 @@ export type Database = {
           },
         ]
       }
+      emis_contracts: {
+        Row: {
+          contract_number: string
+          contract_type: string
+          created_at: string
+          document_name: string | null
+          document_url: string | null
+          end_date: string | null
+          id: string
+          notes: string
+          renewed_from_id: string | null
+          signed_at: string | null
+          staff_id: string
+          start_date: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          contract_number: string
+          contract_type: string
+          created_at?: string
+          document_name?: string | null
+          document_url?: string | null
+          end_date?: string | null
+          id?: string
+          notes?: string
+          renewed_from_id?: string | null
+          signed_at?: string | null
+          staff_id: string
+          start_date: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          contract_number?: string
+          contract_type?: string
+          created_at?: string
+          document_name?: string | null
+          document_url?: string | null
+          end_date?: string | null
+          id?: string
+          notes?: string
+          renewed_from_id?: string | null
+          signed_at?: string | null
+          staff_id?: string
+          start_date?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_contracts_renewed_from_id_fkey"
+            columns: ["renewed_from_id"]
+            isOneToOne: false
+            referencedRelation: "emis_contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "emis_contracts_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
       emis_cross_dept_requests: {
         Row: {
           amount: number | null
@@ -832,6 +972,39 @@ export type Database = {
             foreignKeyName: "emis_departments_lead_staff_id_fkey"
             columns: ["lead_staff_id"]
             isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_development_plans: {
+        Row: {
+          created_at: string
+          id: string
+          objectives: NonNullable<Json>
+          staff_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          objectives?: NonNullable<Json>
+          staff_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          objectives?: NonNullable<Json>
+          staff_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_development_plans_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: true
             referencedRelation: "emis_staff"
             referencedColumns: ["staff_id"]
           },
@@ -1267,6 +1440,63 @@ export type Database = {
           {
             foreignKeyName: "emis_executive_reports_reviewed_by_fkey"
             columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_exits: {
+        Row: {
+          asset_clearance_status: string
+          created_at: string
+          exit_interview: NonNullable<Json>
+          exit_type: string
+          final_clearance_date: string | null
+          final_clearance_status: string
+          id: string
+          last_working_date: string | null
+          outstanding_responsibilities: string
+          reason: string
+          staff_id: string
+          submission_date: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset_clearance_status?: string
+          created_at?: string
+          exit_interview?: NonNullable<Json>
+          exit_type: string
+          final_clearance_date?: string | null
+          final_clearance_status?: string
+          id?: string
+          last_working_date?: string | null
+          outstanding_responsibilities?: string
+          reason?: string
+          staff_id: string
+          submission_date?: string
+          updated_at?: string
+        }
+        Update: {
+          asset_clearance_status?: string
+          created_at?: string
+          exit_interview?: NonNullable<Json>
+          exit_type?: string
+          final_clearance_date?: string | null
+          final_clearance_status?: string
+          id?: string
+          last_working_date?: string | null
+          outstanding_responsibilities?: string
+          reason?: string
+          staff_id?: string
+          submission_date?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_exits_staff_id_fkey"
+            columns: ["staff_id"]
             isOneToOne: false
             referencedRelation: "emis_staff"
             referencedColumns: ["staff_id"]
@@ -1921,6 +2151,124 @@ export type Database = {
           },
         ]
       }
+      emis_job_applications: {
+        Row: {
+          applicant_name: string
+          applied_at: string
+          created_at: string
+          email: string | null
+          id: string
+          phone: string | null
+          profile: NonNullable<Json>
+          status: string
+          vacancy_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          applicant_name: string
+          applied_at?: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          phone?: string | null
+          profile?: NonNullable<Json>
+          status?: string
+          vacancy_id: string
+        }
+        Update: {
+          applicant_name?: string
+          applied_at?: string
+          created_at?: string
+          email?: string | null
+          id?: string
+          phone?: string | null
+          profile?: NonNullable<Json>
+          status?: string
+          vacancy_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_job_applications_vacancy_id_fkey"
+            columns: ["vacancy_id"]
+            isOneToOne: false
+            referencedRelation: "emis_job_vacancies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      emis_job_interviews: {
+        Row: {
+          application_id: string
+          assessment: string
+          created_at: string
+          id: string
+          outcome: string
+          scheduled_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          application_id: string
+          assessment?: string
+          created_at?: string
+          id?: string
+          outcome?: string
+          scheduled_at?: string | null
+        }
+        Update: {
+          application_id?: string
+          assessment?: string
+          created_at?: string
+          id?: string
+          outcome?: string
+          scheduled_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_job_interviews_application_id_fkey"
+            columns: ["application_id"]
+            isOneToOne: false
+            referencedRelation: "emis_job_applications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      emis_job_vacancies: {
+        Row: {
+          closing_date: string | null
+          created_at: string
+          department_code: string | null
+          description: string
+          id: string
+          opening_date: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          closing_date?: string | null
+          created_at?: string
+          department_code?: string | null
+          description?: string
+          id?: string
+          opening_date?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          closing_date?: string | null
+          created_at?: string
+          department_code?: string | null
+          description?: string
+          id?: string
+          opening_date?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       emis_learner_case_history: {
         Row: {
           actor_staff_id: string | null
@@ -2105,6 +2453,48 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "emis_applications"
             referencedColumns: ["application_id"]
+          },
+        ]
+      }
+      emis_leave_entitlements: {
+        Row: {
+          accrual_start: string | null
+          annual_entitlement_days: number
+          category: string
+          created_at: string
+          id: string
+          notes: string
+          staff_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          accrual_start?: string | null
+          annual_entitlement_days?: number
+          category: string
+          created_at?: string
+          id?: string
+          notes?: string
+          staff_id: string
+          updated_at?: string
+        }
+        Update: {
+          accrual_start?: string | null
+          annual_entitlement_days?: number
+          category?: string
+          created_at?: string
+          id?: string
+          notes?: string
+          staff_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_leave_entitlements_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
           },
         ]
       }
@@ -2308,6 +2698,66 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "emis_work_items"
             referencedColumns: ["work_id"]
+          },
+        ]
+      }
+      emis_onboarding: {
+        Row: {
+          appointment_date: string | null
+          completion_date: string | null
+          created_at: string
+          department_assignment_date: string | null
+          documentation_date: string | null
+          id: string
+          notes: string
+          orientation_date: string | null
+          recruitment_date: string | null
+          staff_id: string
+          stage: string
+          status: string
+          supervisor_assignment_date: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_date?: string | null
+          completion_date?: string | null
+          created_at?: string
+          department_assignment_date?: string | null
+          documentation_date?: string | null
+          id?: string
+          notes?: string
+          orientation_date?: string | null
+          recruitment_date?: string | null
+          staff_id: string
+          stage?: string
+          status?: string
+          supervisor_assignment_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          appointment_date?: string | null
+          completion_date?: string | null
+          created_at?: string
+          department_assignment_date?: string | null
+          documentation_date?: string | null
+          id?: string
+          notes?: string
+          orientation_date?: string | null
+          recruitment_date?: string | null
+          staff_id?: string
+          stage?: string
+          status?: string
+          supervisor_assignment_date?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_onboarding_staff_id_fkey"
+            columns: ["staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
           },
         ]
       }
@@ -3004,47 +3454,92 @@ export type Database = {
       }
       emis_staff: {
         Row: {
+          contract_duration_months: number | null
+          contract_type: string | null
           created_at: string
           dashboard_key: string | null
           dashboard_name: string | null
+          date_of_birth: string | null
           department_code: string | null
           department_name: string | null
           email: string | null
+          emergency_contact_name: string | null
+          emergency_contact_phone: string | null
+          emergency_contact_relationship: string | null
+          employee_number: string | null
+          employment_start_date: string | null
           full_name: string
+          gender: string | null
+          national_id: string | null
           phone: string | null
           position: string
+          professional_experience: NonNullable<Json>
+          qualifications: NonNullable<Json>
           region: string | null
+          residential_address: string | null
           staff_id: string
           status: string
+          supervisor_staff_id: string | null
+          supporting_documents: NonNullable<Json>
         }
         ComputedFields: never
         Insert: {
+          contract_duration_months?: number | null
+          contract_type?: string | null
           created_at?: string
           dashboard_key?: string | null
           dashboard_name?: string | null
+          date_of_birth?: string | null
           department_code?: string | null
           department_name?: string | null
           email?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          emergency_contact_relationship?: string | null
+          employee_number?: string | null
+          employment_start_date?: string | null
           full_name: string
+          gender?: string | null
+          national_id?: string | null
           phone?: string | null
           position: string
+          professional_experience?: NonNullable<Json>
+          qualifications?: NonNullable<Json>
           region?: string | null
+          residential_address?: string | null
           staff_id: string
           status?: string
+          supervisor_staff_id?: string | null
+          supporting_documents?: NonNullable<Json>
         }
         Update: {
+          contract_duration_months?: number | null
+          contract_type?: string | null
           created_at?: string
           dashboard_key?: string | null
           dashboard_name?: string | null
+          date_of_birth?: string | null
           department_code?: string | null
           department_name?: string | null
           email?: string | null
+          emergency_contact_name?: string | null
+          emergency_contact_phone?: string | null
+          emergency_contact_relationship?: string | null
+          employee_number?: string | null
+          employment_start_date?: string | null
           full_name?: string
+          gender?: string | null
+          national_id?: string | null
           phone?: string | null
           position?: string
+          professional_experience?: NonNullable<Json>
+          qualifications?: NonNullable<Json>
           region?: string | null
+          residential_address?: string | null
           staff_id?: string
           status?: string
+          supervisor_staff_id?: string | null
+          supporting_documents?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -3053,6 +3548,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "emis_departments"
             referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "emis_staff_supervisor_staff_id_fkey"
+            columns: ["supervisor_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
           },
         ]
       }
@@ -3419,6 +3921,89 @@ export type Database = {
           {
             foreignKeyName: "emis_technical_referrals_created_by_staff_id_fkey"
             columns: ["created_by_staff_id"]
+            isOneToOne: false
+            referencedRelation: "emis_staff"
+            referencedColumns: ["staff_id"]
+          },
+        ]
+      }
+      emis_training_programmes: {
+        Row: {
+          created_at: string
+          description: string
+          end_date: string | null
+          id: string
+          start_date: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          end_date?: string | null
+          id?: string
+          start_date?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          end_date?: string | null
+          id?: string
+          start_date?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      emis_training_records: {
+        Row: {
+          attendance_status: string
+          certificate_name: string | null
+          certificate_url: string | null
+          completed_at: string | null
+          created_at: string
+          id: string
+          programme_id: string
+          staff_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attendance_status?: string
+          certificate_name?: string | null
+          certificate_url?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          programme_id: string
+          staff_id: string
+        }
+        Update: {
+          attendance_status?: string
+          certificate_name?: string | null
+          certificate_url?: string | null
+          completed_at?: string | null
+          created_at?: string
+          id?: string
+          programme_id?: string
+          staff_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "emis_training_records_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "emis_training_programmes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "emis_training_records_staff_id_fkey"
+            columns: ["staff_id"]
             isOneToOne: false
             referencedRelation: "emis_staff"
             referencedColumns: ["staff_id"]
