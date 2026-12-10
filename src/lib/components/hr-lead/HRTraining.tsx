@@ -264,9 +264,9 @@ function ProgrammesTab({
                 <h3 className="text-sm font-bold text-foreground">{p.title}</h3>
               </div>
               {p.description && (
-                <p className="text-xs text-muted-foreground line-clamp-3">{p.description}</p>
+                <p className="text-sm text-muted-foreground line-clamp-3">{p.description}</p>
               )}
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 {fmtDate(p.start_date)} – {fmtDate(p.end_date)}
               </p>
               <StatusBadge status={prettyLabel(p.status)} />
@@ -429,7 +429,7 @@ function DevelopmentTab({
           </select>
         </Field>
         {existingObjectives.length > 0 && (
-          <div className="text-xs text-muted-foreground">
+          <div className="text-sm text-muted-foreground">
             Current objectives: {existingObjectives.join(" · ")}
           </div>
         )}
@@ -446,7 +446,7 @@ function DevelopmentTab({
             />
             <button
               onClick={() => setObjectives(objectives.filter((_, idx) => idx !== i))}
-              className="text-destructive text-xs px-2"
+              className="text-destructive text-sm px-2"
             >
               ✕
             </button>

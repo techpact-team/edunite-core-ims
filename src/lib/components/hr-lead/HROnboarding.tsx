@@ -111,7 +111,7 @@ export function HROnboarding({
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm font-bold text-foreground">{name(r.staff_id)}</p>
-                    <p className="text-xs text-muted-foreground">Started {fmtDate(r.created_at)}</p>
+                    <p className="text-sm text-muted-foreground">Started {fmtDate(r.created_at)}</p>
                   </div>
                   <StatusBadge status={prettyLabel(r.status)} />
                 </div>

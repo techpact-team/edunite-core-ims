@@ -315,7 +315,7 @@ function LeaveDetail({
                 <Send className="w-4 h-4" /> Forward to Executive
               </PrimaryButton>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               Forwarding routes the request to the authorized approver. HR review is not final
               approval.
             </p>
@@ -330,7 +330,7 @@ function Field({ label, value, multiline }: { label: string; value: string; mult
   if (!value || value === "—") return null;
   return (
     <div className="space-y-0.5">
-      <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+      <p className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
       <p className={`text-sm text-foreground ${multiline ? "whitespace-pre-wrap" : ""}`}>{value}</p>

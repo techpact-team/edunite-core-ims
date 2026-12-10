@@ -320,11 +320,11 @@ function PublishedForms({ data, onRefresh }: { data: HRWorkspaceData; onRefresh:
       {data.forms.map((f) => (
         <div key={f.id} className="bg-card border border-border rounded-xl p-4 space-y-2">
           <p className="text-sm font-bold text-foreground">{f.title}</p>
-          <p className="text-xs text-muted-foreground">Department: {f.department}</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">Department: {f.department}</p>
+          <p className="text-sm text-muted-foreground">
             {(f.questions ?? []).length} question(s) · Created {fmtDate(f.created_at)}
           </p>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {f.review ? "Submissions reviewed by HR" : "Submissions received without review"}
           </p>
         </div>

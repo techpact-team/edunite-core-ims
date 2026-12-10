@@ -20,8 +20,6 @@ import type { HRWorkspaceData } from "./hrShared";
 import { fmtDate } from "./hrShared";
 import { StatusBadge, EmptyState } from "../ui-primitives";
 import type { HRViewId } from "../hr-apps";
-import { DashboardWelcomeBanner } from "../DashboardWelcomeBanner";
-
 const PEOPLE_TILES: { view: HRViewId; label: string; icon: any }[] = [
   { view: "employees", label: "Employee Records", icon: Users },
   { view: "leave-balances", label: "Leave Balances", icon: Umbrella },
@@ -109,12 +107,6 @@ export function HROverview({ data, onNavigate }: HROverviewProps) {
 
   return (
     <div className="space-y-6">
-      <DashboardWelcomeBanner
-        department="Human Resources Department"
-        subtitle="Staff directory, attendance monitoring, leave requests, performance evaluations, and HR operations."
-        icon={Users}
-      />
-
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
         {cards.map((c) => {
           const Icon = c.icon;
@@ -137,10 +129,10 @@ export function HROverview({ data, onNavigate }: HROverviewProps) {
               <div className={`text-2xl sm:text-3xl font-extrabold ${toneText[c.tone] ?? "text-foreground"}`}>
                 {c.count}
               </div>
-              <div className="text-xs sm:text-sm font-semibold text-muted-foreground leading-snug">
+              <div className="text-sm sm:text-sm font-semibold text-muted-foreground leading-snug">
                 {c.label}
               </div>
-              <div className="text-xs text-muted-foreground/80">{c.hint}</div>
+              <div className="text-sm text-muted-foreground/80">{c.hint}</div>
             </button>
           );
         })}
@@ -203,7 +195,7 @@ function RecentActivity({
           <h3 className="text-base font-bold text-foreground">Recent Leave Requests</h3>
           <button
             onClick={() => onNavigate("leave")}
-            className="text-xs sm:text-sm font-semibold text-primary hover:underline"
+            className="text-sm sm:text-sm font-semibold text-primary hover:underline"
           >
             View all
           </button>
@@ -218,7 +210,7 @@ function RecentActivity({
                   <p className="text-sm sm:text-base font-medium text-foreground truncate">
                     {staffName(l.staff_id)}
                   </p>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                  <p className="text-sm sm:text-sm text-muted-foreground mt-0.5">
                     {l.category} · {fmtDate(l.start_date)} – {fmtDate(l.end_date)}
                   </p>
                 </div>
@@ -234,7 +226,7 @@ function RecentActivity({
           <h3 className="text-base font-bold text-foreground">Recent Attendance</h3>
           <button
             onClick={() => onNavigate("attendance")}
-            className="text-xs sm:text-sm font-semibold text-primary hover:underline"
+            className="text-sm sm:text-sm font-semibold text-primary hover:underline"
           >
             View all
           </button>
@@ -252,7 +244,7 @@ function RecentActivity({
                   <p className="text-sm sm:text-base font-medium text-foreground truncate">
                     {staffName(a.staff_id)}
                   </p>
-                  <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+                  <p className="text-sm sm:text-sm text-muted-foreground mt-0.5">
                     {fmtDate(a.attendance_date)} · In {a.time_in ?? "—"} / Out {a.time_out ?? "—"}
                   </p>
                 </div>

@@ -107,7 +107,7 @@ export const inputCls =
   "w-full text-sm p-2.5 rounded-lg border border-input bg-background text-foreground focus:ring-2 focus:ring-primary focus:border-transparent focus:outline-none";
 
 export const labelCls =
-  "block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1";
+  "block text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-1";
 
 export function todayISO() {
   return new Date().toISOString().slice(0, 10);
@@ -245,7 +245,7 @@ export function HRErrorBanner({ error }: { error: string }) {
     <div className="p-6 rounded-xl border border-rose-300 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200">
       <p className="font-semibold text-sm">Data could not be loaded</p>
       <p className="text-sm mt-1">{error}</p>
-      <p className="text-xs mt-2 text-rose-600 dark:text-rose-300">
+      <p className="text-sm mt-2 text-rose-600 dark:text-rose-300">
         Counts are not shown because the query failed — no misleading zeros are displayed.
       </p>
     </div>

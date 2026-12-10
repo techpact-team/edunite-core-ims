@@ -4,6 +4,7 @@ import { IMSProvider, useIMS, BRAND_LOGO_URL } from "../ims-context";
 import { IMSNavbar } from "./Navigation";
 import { EmployeeSelfService } from "./EmployeeSelfService";
 import { HRLeadDashboard } from "./hr-lead/HRLeadDashboard";
+import { DashboardWelcomeBanner } from "./DashboardWelcomeBanner";
 import { hrViewFromTab, hrTabFromView } from "./hr-apps";
 import { VlcLeadDashboard } from "./VlcLeadDashboard";
 import { vlcViewFromTab, vlcTabFromView } from "./vlc-apps";
@@ -341,6 +342,29 @@ function ShellWithAuth() {
   const isRftTab = effectiveTab === "rft-overview" || effectiveTab.startsWith("rft-");
   const isIctTab = effectiveTab.startsWith("ict-");
   const isEnrTab = effectiveTab.startsWith("enr-");
+  const dashboardDepartment: string | null = isSuperAdminTab
+    ? "Super Admin Department"
+    : isExecTab
+      ? "Executive Director's Office"
+      : isVlcTab
+        ? "VLC Department"
+        : isFinanceTab
+          ? "Finance Department"
+          : isStaffTab
+            ? "Staff Dashboard"
+            : isEaTab
+              ? "Personal Assistant Office"
+              : isRftTab
+                ? "Regional Field Trainer Department"
+                : isHrTab
+                  ? "Human Resources Department"
+                  : isIctTab
+                    ? "ICT & Marketing Department"
+                    : isEnrTab
+                      ? "Enrollment & Recruitment Department"
+                      : isMealLeadTab
+                        ? "MEAL Department"
+                        : null;
 
   return (
     <>
@@ -362,6 +386,7 @@ function ShellWithAuth() {
                 onClick={goBack}
               />
             )}
+            {dashboardDepartment && <DashboardWelcomeBanner department={dashboardDepartment} />}
             {isSuperAdminTab && (
               <SuperAdminDashboard
                 activeModuleTab={

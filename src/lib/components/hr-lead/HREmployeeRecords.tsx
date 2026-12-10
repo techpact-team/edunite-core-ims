@@ -118,7 +118,7 @@ function StaffDirectory({
                 >
                   <td className="px-4 py-3 font-medium text-foreground">
                     {s.full_name}
-                    <div className="text-[11px] text-muted-foreground font-normal">
+                    <div className="text-sm text-muted-foreground font-normal">
                       {s.staff_id}
                     </div>
                   </td>
@@ -449,7 +449,7 @@ function EmployeeDetail({
                     </span>
                     <StatusBadge status={c.status} />
                   </div>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-sm text-muted-foreground">
                     {c.contract_type} · {fmtDate(c.start_date)} – {fmtDate(c.end_date)}
                   </p>
                   {c.end_date &&
@@ -459,16 +459,16 @@ function EmployeeDetail({
                       if (d === null) return null;
                       if (d < 0)
                         return (
-                          <p className="text-xs text-destructive">
+                          <p className="text-sm text-destructive">
                             Expired {Math.abs(d)} day(s) ago
                           </p>
                         );
                       if (d <= 30)
-                        return <p className="text-xs text-amber-600">Expires in {d} day(s)</p>;
-                      return <p className="text-xs text-muted-foreground">Expires in {d} day(s)</p>;
+                        return <p className="text-sm text-amber-600">Expires in {d} day(s)</p>;
+                      return <p className="text-sm text-muted-foreground">Expires in {d} day(s)</p>;
                     })()}
                   {c.document_name && (
-                    <p className="text-xs text-primary flex items-center gap-1">
+                    <p className="text-sm text-primary flex items-center gap-1">
                       <FileText className="w-3 h-3" /> {c.document_name}
                     </p>
                   )}
@@ -553,7 +553,7 @@ function AddContractForm({ staffId, onSaved }: { staffId: string; onSaved: () =>
   }
   return (
     <div className="p-3 rounded-lg border border-primary/30 bg-primary/5 space-y-2">
-      {err && <p className="text-xs text-destructive">{err}</p>}
+      {err && <p className="text-sm text-destructive">{err}</p>}
       <Field label="Contract Number">
         <input className={inputCls} value={num} onChange={(e) => setNum(e.target.value)} />
       </Field>
@@ -725,7 +725,7 @@ function ContractsTab({ staff, onRefresh }: { staff: HRStaffRow[]; onRefresh: ()
                     {c.status === "active" && (
                       <button
                         onClick={() => renew(c)}
-                        className="text-xs font-semibold text-primary hover:underline"
+                        className="text-sm font-semibold text-primary hover:underline"
                       >
                         Renew
                       </button>

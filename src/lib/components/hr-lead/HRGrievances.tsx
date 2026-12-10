@@ -127,7 +127,7 @@ export function HRGrievances({
                   onClick={() => setSelected(g)}
                   className="cursor-pointer hover:bg-muted/30"
                 >
-                  <td className="px-4 py-3 font-mono text-xs text-primary">{g.reference}</td>
+                  <td className="px-4 py-3 font-mono text-sm text-primary">{g.reference}</td>
                   <td className="px-4 py-3 font-medium text-foreground">{g.subject}</td>
                   <td className="px-4 py-3">{staffName(g.staff_id)}</td>
                   <td className="px-4 py-3 text-muted-foreground">{fmtDate(g.created_at)}</td>
@@ -305,7 +305,7 @@ function GrievanceDetail({
                     className={`max-w-[85%] rounded-lg px-3 py-2 text-sm ${mine ? "bg-primary text-primary-foreground ml-auto" : "bg-muted text-foreground"}`}
                   >
                     <p className="whitespace-pre-wrap">{m.body}</p>
-                    <p className="text-[10px] opacity-70 mt-1">{fmtDateTime(m.created_at)}</p>
+                    <p className="text-sm opacity-70 mt-1">{fmtDateTime(m.created_at)}</p>
                   </div>
                 );
               })

@@ -240,7 +240,7 @@ function CreateAppraisal({ staff, onSaved }: { staff: HRStaffRow[]; onSaved: () 
             />
             <button
               onClick={() => setObjectives(objectives.filter((_, idx) => idx !== i))}
-              className="text-destructive text-xs px-2"
+              className="text-destructive text-sm px-2"
             >
               ✕
             </button>

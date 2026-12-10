@@ -271,9 +271,9 @@ function VacanciesTab({
                 <h3 className="text-sm font-bold text-foreground">{v.title}</h3>
               </div>
               {v.description && (
-                <p className="text-xs text-muted-foreground line-clamp-3">{v.description}</p>
+                <p className="text-sm text-muted-foreground line-clamp-3">{v.description}</p>
               )}
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 Opened {fmtDate(v.opening_date)}
                 {v.closing_date ? ` · closes ${fmtDate(v.closing_date)}` : ""}
               </p>
