@@ -20,6 +20,7 @@ import type { HRWorkspaceData } from "./hrShared";
 import { fmtDate } from "./hrShared";
 import { StatusBadge, EmptyState } from "../ui-primitives";
 import type { HRViewId } from "../hr-apps";
+import { DashboardWelcomeBanner } from "../DashboardWelcomeBanner";
 
 const PEOPLE_TILES: { view: HRViewId; label: string; icon: any }[] = [
   { view: "employees", label: "Employee Records", icon: Users },
@@ -107,53 +108,59 @@ export function HROverview({ data, onNavigate }: HROverviewProps) {
   ];
 
   return (
-    <div className="space-y-5">
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+    <div className="space-y-6">
+      <DashboardWelcomeBanner
+        department="Human Resources Department"
+        subtitle="Staff directory, attendance monitoring, leave requests, performance evaluations, and HR operations."
+        icon={Users}
+      />
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
         {cards.map((c) => {
           const Icon = c.icon;
           const toneText: Record<string, string> = {
-            info: "text-blue-600",
-            pending: "text-amber-600",
+            info: "text-blue-600 dark:text-blue-400",
+            pending: "text-amber-600 dark:text-amber-400",
             neutral: "text-foreground",
             review: "text-primary",
-            warning: "text-orange-600",
+            warning: "text-orange-600 dark:text-orange-400",
           };
           return (
             <button
               key={c.label}
               onClick={() => onNavigate(c.view)}
-              className="bg-card border border-border rounded-xl p-4 text-left hover:border-primary/40 hover:shadow-sm transition-all flex flex-col gap-2"
+              className="bg-card border border-border rounded-xl p-4 sm:p-5 text-left hover:border-primary/40 hover:shadow-sm transition-all flex flex-col gap-2"
             >
               <div className="flex items-center justify-between">
-                <Icon className={`w-5 h-5 ${toneText[c.tone] ?? "text-foreground"}`} />
+                <Icon className={`w-5 h-5 sm:w-6 sm:h-6 ${toneText[c.tone] ?? "text-foreground"}`} />
               </div>
-              <div className={`text-2xl font-bold ${toneText[c.tone] ?? "text-foreground"}`}>
+              <div className={`text-2xl sm:text-3xl font-extrabold ${toneText[c.tone] ?? "text-foreground"}`}>
                 {c.count}
               </div>
-              <div className="text-[11px] font-medium text-muted-foreground leading-tight">
+              <div className="text-xs sm:text-sm font-semibold text-muted-foreground leading-snug">
                 {c.label}
               </div>
-              <div className="text-[10px] text-muted-foreground/70">{c.hint}</div>
+              <div className="text-xs text-muted-foreground/80">{c.hint}</div>
             </button>
           );
         })}
       </div>
 
       <div className="space-y-3">
-        <h2 className="text-sm font-bold text-foreground">People Management</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+        <h2 className="text-base sm:text-lg font-bold text-foreground">People Management</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
           {PEOPLE_TILES.map((t) => {
             const Icon = t.icon;
             return (
               <button
                 key={t.view}
                 onClick={() => onNavigate(t.view)}
-                className="bg-card border border-border rounded-xl p-4 text-left hover:border-primary/40 hover:shadow-sm transition-all flex items-center gap-3"
+                className="bg-card border border-border rounded-xl p-4 sm:p-5 text-left hover:border-primary/40 hover:shadow-sm transition-all flex items-center gap-3.5"
               >
-                <span className="shrink-0 rounded-lg bg-primary/10 text-primary p-2">
-                  <Icon className="w-4 h-4" />
+                <span className="shrink-0 rounded-lg bg-primary/10 text-primary p-2.5">
+                  <Icon className="w-5 h-5" />
                 </span>
-                <span className="text-sm font-semibold text-foreground leading-tight">
+                <span className="text-sm sm:text-base font-semibold text-foreground leading-tight">
                   {t.label}
                 </span>
               </button>
@@ -192,26 +199,26 @@ function RecentActivity({
   return (
     <div className="grid lg:grid-cols-2 gap-4">
       <div className="bg-card border border-border rounded-xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-border flex items-center justify-between">
-          <h3 className="text-sm font-bold text-foreground">Recent Leave Requests</h3>
+        <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
+          <h3 className="text-base font-bold text-foreground">Recent Leave Requests</h3>
           <button
             onClick={() => onNavigate("leave")}
-            className="text-xs font-semibold text-primary hover:underline"
+            className="text-xs sm:text-sm font-semibold text-primary hover:underline"
           >
             View all
           </button>
         </div>
         {recentLeave.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-6">No leave requests.</p>
+          <p className="text-sm text-muted-foreground text-center py-8">No leave requests.</p>
         ) : (
           <ul className="divide-y divide-border">
             {recentLeave.map((l) => (
-              <li key={l.leave_id} className="px-4 py-3 flex items-center justify-between gap-3">
+              <li key={l.leave_id} className="px-5 py-3.5 flex items-center justify-between gap-3">
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-foreground truncate">
+                  <p className="text-sm sm:text-base font-medium text-foreground truncate">
                     {staffName(l.staff_id)}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                     {l.category} · {fmtDate(l.start_date)} – {fmtDate(l.end_date)}
                   </p>
                 </div>
@@ -223,29 +230,29 @@ function RecentActivity({
       </div>
 
       <div className="bg-card border border-border rounded-xl overflow-hidden">
-        <div className="px-4 py-3 border-b border-border flex items-center justify-between">
-          <h3 className="text-sm font-bold text-foreground">Recent Attendance</h3>
+        <div className="px-5 py-3.5 border-b border-border flex items-center justify-between">
+          <h3 className="text-base font-bold text-foreground">Recent Attendance</h3>
           <button
             onClick={() => onNavigate("attendance")}
-            className="text-xs font-semibold text-primary hover:underline"
+            className="text-xs sm:text-sm font-semibold text-primary hover:underline"
           >
             View all
           </button>
         </div>
         {recentAttendance.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-6">No attendance records.</p>
+          <p className="text-sm text-muted-foreground text-center py-8">No attendance records.</p>
         ) : (
           <ul className="divide-y divide-border">
             {recentAttendance.map((a) => (
               <li
                 key={a.attendance_id}
-                className="px-4 py-3 flex items-center justify-between gap-3"
+                className="px-5 py-3.5 flex items-center justify-between gap-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-foreground truncate">
+                  <p className="text-sm sm:text-base font-medium text-foreground truncate">
                     {staffName(a.staff_id)}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
                     {fmtDate(a.attendance_date)} · In {a.time_in ?? "—"} / Out {a.time_out ?? "—"}
                   </p>
                 </div>
