@@ -77,6 +77,16 @@ export function VlcPerformance({ ws }: { ws: VlcProgrammeWorkspace }) {
   );
 
   const programmeName = (id: string | null) => ws.programmes.find((p) => p.id === id)?.title ?? "—";
+  const financeRefs = new Set(
+    [...ws.programmes, ...ws.activities]
+      .map((item) => item.finance_reference).filter((ref): ref is string => !!ref),
+  );
+  const mealRefs = new Set(
+    [...ws.programmes, ...ws.activities]
+      .map((item) => item.meal_reference).filter((ref): ref is string => !!ref),
+  );
+  const linkedFinance = ws.finance?.filter((item) => financeRefs.has(item.reference)) ?? null;
+  const linkedMeal = ws.meal?.filter((item) => mealRefs.has(item.code)) ?? null;
 
   return (
     <div className="space-y-5">
@@ -232,15 +242,15 @@ export function VlcPerformance({ ws }: { ws: VlcProgrammeWorkspace }) {
         <div className="grid gap-5 lg:grid-cols-2">
           <div>
             <h3 className="text-sm font-semibold text-foreground mb-2">Finance links</h3>
-            {ws.finance === null ? (
+            {linkedFinance === null ? (
               <p className="text-xs text-muted-foreground">Finance requisitions unavailable.</p>
-            ) : ws.finance.length === 0 ? (
+            ) : linkedFinance.length === 0 ? (
               <p className="text-xs text-muted-foreground">No finance requisitions linked.</p>
             ) : (
               <DataTable
                 headers={["Reference", "Title", "Amount", "Status"]}
                 empty="No finance records."
-                rows={ws.finance
+                rows={linkedFinance
                   .slice(0, 10)
                   .map((f) => [
                     <span className="font-mono text-xs">{f.reference}</span>,
@@ -253,15 +263,15 @@ export function VlcPerformance({ ws }: { ws: VlcProgrammeWorkspace }) {
           </div>
           <div>
             <h3 className="text-sm font-semibold text-foreground mb-2">MEAL indicator links</h3>
-            {ws.meal === null ? (
+            {linkedMeal === null ? (
               <p className="text-xs text-muted-foreground">MEAL indicators unavailable.</p>
-            ) : ws.meal.length === 0 ? (
+            ) : linkedMeal.length === 0 ? (
               <p className="text-xs text-muted-foreground">No MEAL indicators linked.</p>
             ) : (
               <DataTable
                 headers={["Code", "Indicator", "Target", "Actual", "Achievement"]}
                 empty="No MEAL records."
-                rows={ws.meal
+                rows={linkedMeal
                   .slice(0, 10)
                   .map((m) => [
                     <span className="font-mono text-xs">{m.code}</span>,
