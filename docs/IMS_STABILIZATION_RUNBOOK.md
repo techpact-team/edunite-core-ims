@@ -1,0 +1,100 @@
+# EMIS integration stabilization — staging and rollout guide
+
+**Status:** Draft implementation. Not production certified. No database migrations from this branch have been deployed.
+
+## Shared repository / GoHighLevel AI Studio
+
+GoHighLevel AI Studio reads and writes the main branch. Work only in the pull-request branch until the tests below pass. Never force-push main or merge a failing build. After any GHL change to main, reconcile the branch and rerun tests before merge. Review all schema migrations against actual staging data and backups.
+
+## What this branch changes
+
+- Stops the unauthenticated mail diagnostics endpoint from issuing real email and authentication links. Public health checks expose liveness only.
+- Protects active staff/Super Admin identity, Executive decision transitions, independent field-verification actions, Operations management, Finance records and confidential MEAL information.
+- Resolves centralized workflow actor identity through real staff-auth bindings; preserves forwarded attachments/lineage; rejects forged origin departments and unauthorized reviewers; records status transitions in a single database transaction.
+- Adds field-data collection, assigned/published forms, private evidence paths and basic period-filtered MEAL summaries.
+- Uses actual departmental directory values in Operations; sends in-app meeting notices rather than marking a timestamp alone.
+- Records notification delivery attempts for both sender and recipient. Provider acceptance is **not** mailbox delivery.
+- Prevents payment-confirmation tampering and transactions in locked Finance reporting periods.
+- Corrects Executive metrics to show proper VLC scope and latest verified MEAL indicators; scope is explicitly labeled.
+- Routes National Coordinators, Regional Trainers and Executive Assistants to separate roles; an unconfigured department membership defaults to ordinary Staff.
+
+## Migration order — staging first
+
+Apply against a **restored staging copy** with the repository's pre-existing Supabase migrations already applied, in this order:
+
+1. supabase/migrations/20261211190000_ims_authorization_hardening.sql
+2. supabase/migrations/20261211191000_ims_workflow_authority_and_audit.sql
+3. supabase/migrations/20261211192000_ims_permissions_and_retention.sql
+4. supabase/migrations/20261211193000_ims_notification_delivery_audit.sql
+5. supabase/migrations/20261211194000_finance_period_integrity.sql
+
+Before applying, inspect actual schema, active staff-role assignments, helper functions and RLS policy names. Back up **database plus private object storage**. The migrations intentionally restrict access. Ensure named roles exist before enabling them.
+
+Do not run historical destructive reset migrations against production. Do not repair permissions by disabling RLS.
+
+## Acceptance gates
+
+### A. CI source checks
+
+- Bun install with frozen lockfile.
+- TypeScript noEmit compile.
+- ESLint.
+- Production build.
+- Pure unit tests for workflow transitions and dashboard routing.
+- GitHub Actions must report a passing check on the final PR head.
+
+### B. Authorized-account access
+
+Test separate real or staging accounts: Super Admin, Staff, Team Lead, Department Lead, Executive Director, Executive Assistant, HR Lead, CFO/Finance Lead, MEAL Lead, National Coordinator, Regional Field Trainer, and an unrelated employee.
+
+The unauthorized account must NOT read MEAL beneficiaries/complaints, modify Finance payments, impersonate originating departments, verify field corrections, access Executive decisions, or submit another person's report.
+
+### C. Critical reporting chain
+
+- Configure a Staff -> Team Lead -> Department Lead -> Executive relationship in Super Admin.
+- Staff submits a real report with a private storage attachment.
+- Check the original persisted report, record reference and actual recipient inbox under the recipient's login.
+- Sender and recipient each have a distinct in-app notification and email dispatch-attempt record.
+- Recipient requests corrections; sender can see and resubmit; authorized reviewer finalizes.
+- Changes and corrections remain in audit history after logout and login.
+- Test Finance requisition VLC -> CFO -> ED -> CFO -> VLC and invoice/feedback separately.
+
+### D. Field and MEAL
+
+- MEAL Lead creates, assigns and publishes a questionnaire.
+- Assigned collector signs in, submits real data and a private attachment.
+- Authorized reviewer reads and reviews it; an unassigned account cannot.
+- Latest indicator snapshots are distinguished from date-filtered activity counts.
+- Trainer reports activity, story and corrected issue; National Coordinator (separate account) verifies correction; trainer cannot self-verify.
+
+### E. Finance and operations
+
+- CFO budget lines are currency-aware and year-bound; values with different currencies are NOT summed.
+- Only authorized Finance Lead may confirm a processed payment with a payment reference.
+- Confirmed payments cannot be edited; locked/closed financial periods block backdated changes.
+- Operations Lead can manage assets/meetings; generic non-Operations coordinator cannot.
+- In-app meeting invitations are verified at recipient; email meeting invitations are **not** currently implemented.
+
+### F. Security / credential exposure
+
+- Mail diagnostic route returns HTTP 404 and does not generate authentication tokens.
+- Check prior access logs for unexpected diagnostic endpoint use and reset-link exposure.
+- Review tracked .env contents and Git history. If any secrets were committed, revoke and rotate them. Removing the file from HEAD alone does not remove earlier Git history exposure.
+- Backups and restoration are independently tested.
+
+## Remaining work / release blockers
+
+This branch is an **initial security and reporting stabilization**, not full end-to-end completion of all departmental modules.
+
+- Stage, validate and apply new Supabase migrations; regenerate database types after schema update.
+- Verify sender AND recipient email delivery using real SMTP/provider logs and webhook statuses. Database "accepted" means provider accepted, not mailbox delivered.
+- Add durable idempotent email outbox/retries, avoiding duplicate email on client or job retry.
+- Audit all older React-only/local-state reporting forms and replace every reachable fake success path with canonical persisted records.
+- Implement transactional Finance budget revisions, true line-item bank reconciliation, reliable payment and procurement associations and configurable FX rates.
+- Complete period-specific MEAL indicator measurements, beneficiary follow-up, evaluation comparisons, secure collector access across roles and full impact report exports.
+- Complete automatic overdue reminders with a verified scheduler and a deduplicating worker.
+- Integrate the organization-wide Executive metrics beyond the existing VLC programme register; update labels as data coverage expands.
+- Implement complete cross-department links (HR leave, Finance invoice, Procurement goods-received, VLC tasks, MEAL indicators, Field reports) and record-specific deep-link navigation.
+- Add live multi-user integration tests for all routes and mobile viewport tests; do not claim production readiness before these pass.
+
+**Release decision:** keep the pull request draft and keep GoHighLevel synchronized main untouched until all release-blocking gates have passed.
