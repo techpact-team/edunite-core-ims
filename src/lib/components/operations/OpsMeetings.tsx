@@ -6,7 +6,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Plus, Send, AlertTriangle } from "lucide-react";
 import type { OpsMeeting, OpsParticipant, OpsAction } from "./opsTypes";
-import { ACTION_STATUSES, MEETING_STATUSES, MEETING_TYPES, DEPARTMENT_OPTIONS } from "./opsTypes";
+import { ACTION_STATUSES, MEETING_STATUSES, MEETING_TYPES } from "./opsTypes";
 import {
   daysFromToday,
   db,
@@ -609,9 +609,9 @@ function MeetingForm({
               onChange={set("department_code")}
             >
               <option value="">Organisation-wide</option>
-              {DEPARTMENT_OPTIONS.map((d) => (
-                <option key={d}>{d}</option>
-              ))}
+              {ws.departments.map((d) => (
+                  <option key={d.code} value={d.code}>{d.name}</option>
+                ))}
             </select>
           </Labeled>
           <Labeled label="Date" required>
