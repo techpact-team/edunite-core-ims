@@ -6,7 +6,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Plus, RefreshCw, Bell } from "lucide-react";
 import type { OpsContract } from "./opsTypes";
-import { CONTRACT_STATUSES, CONTRACT_TYPES, DEPARTMENT_OPTIONS } from "./opsTypes";
+import { CONTRACT_STATUSES, CONTRACT_TYPES } from "./opsTypes";
 import {
   daysFromToday,
   db,
@@ -436,7 +436,7 @@ function ContractForm({
     contract_type: contract?.contract_type ?? "service",
     counterparty_name: contract?.counterparty_name ?? "",
     counterparty_contact: contract?.counterparty_contact ?? "",
-    responsible_department: contract?.responsible_department ?? "ADMIN",
+    responsible_department: contract?.responsible_department ?? ws.departments[0]?.code ?? "",
     owner_staff_id: contract?.owner_staff_id ?? "",
     start_date: contract?.start_date ?? "",
     end_date: contract?.end_date ?? "",
@@ -547,9 +547,9 @@ function ContractForm({
               value={f.responsible_department}
               onChange={set("responsible_department")}
             >
-              {DEPARTMENT_OPTIONS.map((d) => (
-                <option key={d}>{d}</option>
-              ))}
+              {ws.departments.map((d) => (
+                  <option key={d.code} value={d.code}>{d.name}</option>
+                ))}
             </select>
           </Labeled>
           <Labeled label="Contract owner">
