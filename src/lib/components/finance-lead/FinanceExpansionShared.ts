@@ -65,6 +65,7 @@ export interface FinancePaymentRow {
   id: string;
   payment_ref: string;
   requisition_id: string | null;
+  procurement_request_id?: string | null;
   voucher_ref: string;
   payee: string;
   amount: number;
@@ -181,6 +182,8 @@ export function calcBudgetUtilisation(
   const matches = expenditures.filter(
     (e) =>
       e.status !== "reversed" &&
+      e.currency === budget.currency &&
+      e.transaction_date.startsWith(String(budget.fiscal_year)) &&
       (budget.department_code ? e.department_code === budget.department_code : true) &&
       (budget.project_code ? e.project_code === budget.project_code : true) &&
       (budget.category ? e.expense_category === budget.category : true),
@@ -252,6 +255,7 @@ function mapPayment(r: any): FinancePaymentRow {
     id: r.id,
     payment_ref: r.payment_ref,
     requisition_id: r.requisition_id ?? null,
+    procurement_request_id: r.procurement_request_id ?? null,
     voucher_ref: r.voucher_ref ?? "",
     payee: r.payee ?? "",
     amount: num(r.amount),

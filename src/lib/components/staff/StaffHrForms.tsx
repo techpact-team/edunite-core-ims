@@ -212,8 +212,9 @@ function FormResponder({
       setMsg("Your response has been submitted to HR.");
       void notifyStaffSubmissionFn({
         data: {
-          staffId: form.id,
           kind: "hr_form",
+          recordId: form.id,
+          recordType: "hr_form",
           summary: `Submitted HR form "${form.title}".`,
         },
       });

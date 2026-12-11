@@ -26,6 +26,7 @@ export function pendingRequisitionsFor(
   );
   return requisitions
     .filter((r) => PENDING_REQUISITION_STATUSES.includes(r.status))
+    .filter((r) => (r.currency || "MWK") === budget.currency)
     .filter((r) => !recordedIds.has(r.id))
     .filter(
       (r) => !budget.department_code || r.originating_department_code === budget.department_code,

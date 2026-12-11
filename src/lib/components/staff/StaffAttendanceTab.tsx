@@ -226,15 +226,19 @@ export function StaffAttendanceTab() {
                 .from("emis_attendance_records")
                 .update(item.payload as TablesUpdate<"emis_attendance_records">)
                 .eq("attendance_id", item.attendanceId)
+                .select("attendance_id").single()
             : await supabase
                 .from("emis_attendance_records")
-                .insert(item.payload as TablesInsert<"emis_attendance_records">);
+                .insert(item.payload as TablesInsert<"emis_attendance_records">)
+                .select("attendance_id").single();
         if (res.error) return { ok: false, error: res.error.message };
         // Notify on successful delayed sync
         void notifyStaffSubmissionFn({
           data: {
             staffId: effectiveStaffId ?? "",
             kind: "attendance",
+            recordId: res.data?.attendance_id,
+            recordType: "attendance",
             summary: `Offline attendance submission synced successfully.`,
           },
         });
@@ -351,6 +355,8 @@ export function StaffAttendanceTab() {
         data: {
           staffId: effectiveStaffId ?? "",
           kind: "attendance",
+          recordId: res.attendance_id,
+          recordType: "attendance",
           summary: `${fullName.trim()} submitted GPS-verified attendance for ${date} (Time In: ${timeIn}, Time Out: ${timeOut || "—"}).`,
         },
       });

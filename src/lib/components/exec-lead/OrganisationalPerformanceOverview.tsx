@@ -161,9 +161,9 @@ export function OrganisationalPerformanceOverview({
           tone="primary"
         />
         <KpiTile
-          label="Active Programmes"
+          label="Active VLC Programmes"
           value={data.activeProgrammes}
-          hint="Programmes in progress"
+          hint="Registered VLC programmes in progress"
           icon={FolderKanban}
           tone="info"
         />
@@ -189,16 +189,16 @@ export function OrganisationalPerformanceOverview({
           tone="warning"
         />
         <KpiTile
-          label="Financial Commitments"
+          label="Commitments (MWK)"
           value={data.financialCommitments.toLocaleString()}
-          hint="Total committed spend"
+          hint="Eligible financial requests in MWK only"
           icon={Wallet}
           tone="primary"
         />
         <KpiTile
           label="MEAL Achievements"
           value={data.mealIndicatorAchievements}
-          hint={`of ${(data as any).mealChecksTotal ?? 0} checks`}
+          hint={`of ${(data as any).mealIndicatorsTotal ?? 0} verified MEAL indicators`}
           icon={Target}
           tone="success"
         />
@@ -210,16 +210,16 @@ export function OrganisationalPerformanceOverview({
           tone="info"
         />
         <KpiTile
-          label="Work Plans Accepted"
+          label="VLC Work Plans Complete"
           value={data.workPlanCompletionPct + "%"}
-          hint="Scope of Work completion"
+          hint="Completed VLC activity records"
           icon={CheckCircle2}
           tone="success"
         />
         <KpiTile
-          label="Programme Progress"
+          label="VLC Programme Progress"
           value={data.programmeImplementationPct + "%"}
-          hint="Implementation rate"
+          hint="Activity-based progress, not active count"
           icon={TrendingUp}
           tone="primary"
         />
@@ -228,12 +228,12 @@ export function OrganisationalPerformanceOverview({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <SectionCard
           title="Implementation Progress"
-          description="Programme and work-plan completion across the organisation"
+          description="Activity completion and progress from the existing VLC programme register"
           icon={TrendingUp}
           bodyClassName="space-y-4"
         >
-          <ProgressBar pct={data.workPlanCompletionPct} label="Work Plan Completion" />
-          <ProgressBar pct={data.programmeImplementationPct} label="Programme Implementation" />
+          <ProgressBar pct={data.workPlanCompletionPct} label="VLC Work Plan Completion" />
+          <ProgressBar pct={data.programmeImplementationPct} label="VLC Programme Implementation" />
         </SectionCard>
 
         <SectionCard

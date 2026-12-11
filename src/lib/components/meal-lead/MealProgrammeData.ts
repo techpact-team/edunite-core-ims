@@ -59,6 +59,7 @@ export interface MealDataForm {
   title: string;
   description: string | null;
   questions: MealFormQuestion[];
+  assigned_collector_ids?: string[] | null;
   status: MealReviewStatus;
   created_by_name: string | null;
   created_at: string;
@@ -81,7 +82,7 @@ export interface MealDataResponse {
   collector_name: string | null;
   collection_date: string | null;
   responses: Record<string, string>;
-  evidence: { name: string; url?: string }[];
+  evidence: { name: string; url?: string; storagePath?: string; questionId?: string }[];
   review_status: MealReviewStatus;
   review_notes: string | null;
   reviewed_by: string | null;
@@ -278,9 +279,8 @@ export async function loadMealProgramme(): Promise<MealProgrammeData> {
     lessons.error,
     reports.error,
   ].filter(Boolean);
-  if (errors.length === 10) {
-    // Every section failed — surface as a hard error.
-    throw new Error(errors[0] ?? "Could not load MEAL programme data.");
+  if (errors.length > 0) {
+    throw new Error(`MEAL source data could not be loaded (${errors.length} queries failed): ${errors[0]}`);
   }
 
   return {

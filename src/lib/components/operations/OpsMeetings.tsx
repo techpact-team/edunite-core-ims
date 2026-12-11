@@ -6,7 +6,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Plus, Send, AlertTriangle } from "lucide-react";
 import type { OpsMeeting, OpsParticipant, OpsAction } from "./opsTypes";
-import { ACTION_STATUSES, MEETING_STATUSES, MEETING_TYPES, DEPARTMENT_OPTIONS } from "./opsTypes";
+import { ACTION_STATUSES, MEETING_STATUSES, MEETING_TYPES } from "./opsTypes";
 import {
   daysFromToday,
   db,
@@ -185,14 +185,28 @@ function MeetingDetail({
 
   const sendInvites = () =>
     run(async () => {
-      const ok = await dbWrite(
-        db
-          .from("ops_meetings")
-          .update({ invitations_sent_at: new Date().toISOString() })
-          .eq("id", meeting.id),
-      );
-      if (!ok) throw new Error("Invitations could not be recorded.");
-    }, `Invitations recorded for ${participants.length} participant(s).`);
+      const recipientIds = participants
+        .map((p) => p.staff_id)
+        .filter((id): id is string => !!id);
+      if (recipientIds.length === 0) throw new Error("Select staff participants first.");
+      const { dispatchWorkflowNotificationFn } = await import("../../staff-submission-notifications.functions");
+      const dispatched = await dispatchWorkflowNotificationFn({
+        data: {
+          recipients: recipientIds,
+          type: "meeting_invitation",
+          recordId: meeting.id,
+          recordType: "ops_meeting",
+          message: `You have been invited to ${meeting.title} on ${meeting.meeting_date}. Open the Operations meeting workspace for details.`,
+        },
+      });
+      if (!dispatched.ok || dispatched.notified === 0) {
+        throw new Error("No invitation notifications could be dispatched.");
+      }
+      const saved = await dbWrite(db.from("ops_meetings")
+        .update({ participants, invitations_sent_at: new Date().toISOString() })
+        .eq("id", meeting.id));
+      if (!saved) throw new Error("Invitations were dispatched, but their record could not be updated.");
+    }, "In-app invitations dispatched; email delivery is not yet verified.");
 
   const saveParticipants = () =>
     run(async () => {
@@ -280,7 +294,7 @@ function MeetingDetail({
                 disabled={busy || !participants.length}
                 onClick={() => void sendInvites()}
               >
-                <Send className="h-4 w-4" /> Record invitations sent
+                <Send className="h-4 w-4" /> Send in-app invitations
               </button>
               <button
                 type="button"
@@ -609,9 +623,9 @@ function MeetingForm({
               onChange={set("department_code")}
             >
               <option value="">Organisation-wide</option>
-              {DEPARTMENT_OPTIONS.map((d) => (
-                <option key={d}>{d}</option>
-              ))}
+              {ws.departments.map((d) => (
+                  <option key={d.code} value={d.code}>{d.name}</option>
+                ))}
             </select>
           </Labeled>
           <Labeled label="Date" required>

@@ -140,11 +140,11 @@ export function ExecutiveFinanceRequisitions() {
 
   const notifyCfoAndVlc = (req: FinanceRequisition, message: string) => {
     void dispatch({
-      data: { departmentCode: FINANCE_DEPT, type: "cross_dept_update", message },
+      data: { departmentCode: FINANCE_DEPT, type: "cross_dept_update", recordId: req.id, recordType: "finance_requisition", message },
     }).catch(() => {});
     if (req.created_by_staff_id) {
       void dispatch({
-        data: { recipients: [req.created_by_staff_id], type: "cross_dept_update", message },
+        data: { recipients: [req.created_by_staff_id], type: "cross_dept_update", recordId: req.id, recordType: "finance_requisition", message },
       }).catch(() => {});
     }
   };
@@ -244,6 +244,8 @@ export function ExecutiveFinanceRequisitions() {
         data: {
           departmentCode: FINANCE_DEPT,
           type: "cross_dept_request",
+          recordId: req.id,
+          recordType: "finance_requisition",
           message: `Executive Director requested an invoice for approved requisition ${req.reference} ("${req.title.slice(0, 100)}").`,
         },
       }).catch(() => {});
@@ -288,6 +290,8 @@ export function ExecutiveFinanceRequisitions() {
         data: {
           departmentCode: FINANCE_DEPT,
           type: "cross_dept_update",
+          recordId: req.id,
+          recordType: "finance_requisition",
           message: `Message from the Executive Director on requisition ${req.reference} ("${req.title.slice(0, 100)}"): ${message.trim().slice(0, 200)}`,
         },
       }).catch(() => {});
@@ -339,6 +343,8 @@ export function ExecutiveFinanceRequisitions() {
         data: {
           departmentCode: FINANCE_DEPT,
           type: "cross_dept_update",
+          recordId: req.id,
+          recordType: "finance_requisition",
           message: `Executive Director ${acknowledge ? "acknowledged" : "sent feedback on"} the invoice for requisition ${req.reference}${
             feedback.trim() ? ` — ${feedback.trim().slice(0, 160)}` : ""
           }.`,

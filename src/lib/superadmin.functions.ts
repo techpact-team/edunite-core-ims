@@ -447,10 +447,13 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
 
     // Also update staff email if not set or changed
     if (!staff.email || staff.email !== data.email) {
-      await (supabaseAdmin as any)
+      const { error: staffEmailError } = await (supabaseAdmin as any)
         .from("emis_staff")
         .update({ email: data.email })
         .eq("staff_id", data.staffId);
+      if (staffEmailError) {
+        return { ok: false, error: "Staff email could not be saved: " + staffEmailError.message };
+      }
     }
 
     // 1. Provision or link the Supabase Auth user account
@@ -486,15 +489,19 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
     }
 
     // 2. Bind auth_user_id to the staff directory record (staff_id is PK)
-    await (supabaseAdmin as any).from("emis_staff_auth_bindings").upsert(
-      {
-        auth_user_id: authUserId,
-        staff_id: data.staffId,
-        is_active: true,
-        bound_at: new Date().toISOString(),
-      },
-      { onConflict: "staff_id" },
-    );
+    const { error: bindingError } = await (supabaseAdmin as any)
+      .from("emis_staff_auth_bindings").upsert(
+        {
+          auth_user_id: authUserId,
+          staff_id: data.staffId,
+          is_active: true,
+          bound_at: new Date().toISOString(),
+        },
+        { onConflict: "staff_id" },
+      );
+    if (bindingError) {
+      return { ok: false, error: "Staff identity binding failed: " + bindingError.message };
+    }
 
     // 3. Generate authentic invitation setup link
     const appBaseUrl =
@@ -504,7 +511,7 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
     const redirectUrl = `${appBaseUrl.replace(/\/$/, "")}/auth`;
 
     const token = crypto.randomUUID();
-    let setupUrl = `${redirectUrl}#mode=reset`;
+    let setupUrl: string | null = null;
 
     try {
       const { data: linkData, error: linkErr } = await (
@@ -515,8 +522,10 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
         options: { redirectTo: redirectUrl },
       });
       if (!linkErr && linkData?.properties?.action_link) {
-        setupUrl = toAppSetupLink(linkData.properties.action_link, redirectUrl, data.email);
-      } else {
+        const candidate = toAppSetupLink(linkData.properties.action_link, redirectUrl, data.email);
+        if (new URL(candidate).searchParams.has("token")) setupUrl = candidate;
+      }
+      if (!setupUrl) {
         // Fallback to recovery link which allows setting password
         const { data: recData } = await (supabaseAdmin as any).auth.admin.generateLink({
           type: "recovery",
@@ -524,11 +533,15 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
           options: { redirectTo: redirectUrl },
         });
         if (recData?.properties?.action_link) {
-          setupUrl = toAppSetupLink(recData.properties.action_link, redirectUrl, data.email);
+          const candidate = toAppSetupLink(recData.properties.action_link, redirectUrl, data.email);
+          if (new URL(candidate).searchParams.has("token")) setupUrl = candidate;
         }
       }
     } catch (e) {
-      console.warn("[sendStaffInvitationFn] generateLink fallback:", e);
+      console.warn("[sendStaffInvitationFn] secure link generation failed:", e);
+    }
+    if (!setupUrl) {
+      return { ok: false, error: "Cannot issue a tokenless invitation. Please retry after checking Auth configuration." };
     }
 
     // 4. Insert or update invitation record in database
@@ -576,7 +589,8 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
       });
 
       if (res.success) {
-        deliveryStatus = "delivered";
+        // SMTP/API accepted is not proof of delivery to the recipient mailbox.
+        deliveryStatus = "pending";
       } else {
         deliveryStatus = "failed";
         deliveryError = res.error ?? "Mail delivery rejected";
@@ -587,13 +601,14 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
     }
 
     // Update invitation delivery status
-    await (supabaseAdmin as any)
+    const { error: statusError } = await (supabaseAdmin as any)
       .from("emis_invitations")
       .update({
         delivery_status: deliveryStatus,
         delivery_error: deliveryError,
       })
       .eq("id", inv.id);
+    if (statusError) return { ok: false, error: "Could not persist invitation delivery status." };
 
     // Update staff email if not set
     if (!staff.email) {
@@ -609,7 +624,7 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
       actor_id: context.adminUserId,
       record_ref: data.staffId,
       record_type: "STAFF_INVITATION",
-      outcome: deliveryStatus === "delivered" ? "SUCCESS" : "FAILED",
+      outcome: deliveryStatus === "pending" ? "SUCCESS" : "FAILED",
       details: `Invitation for ${staff.full_name} (${data.staffId}) to ${data.email}. Status: ${deliveryStatus}`,
       metadata: { email: data.email, deliveryStatus, deliveryError },
     });
@@ -619,7 +634,7 @@ export const sendStaffInvitationFn = createServerFn({ method: "POST" })
       deliveryStatus,
       deliveryError,
       invitationId: inv.id,
-      setupUrl,
+      // Do not return a reusable one-time authentication link to the browser.
     };
   });
 

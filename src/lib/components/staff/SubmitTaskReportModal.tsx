@@ -172,7 +172,7 @@ export function SubmitTaskReportModal({
           kind: "operational_report",
           summary: `Completed task report for "${task.title}" submitted to ${selectedRoute?.recipient_name ?? "Team Lead"} for review.`,
           category: "operational",
-          recordId: reportId ?? task.task_id,
+          ...(reportId ? { recordId: reportId } : {}),
           recordType: "operational_report",
         },
       });

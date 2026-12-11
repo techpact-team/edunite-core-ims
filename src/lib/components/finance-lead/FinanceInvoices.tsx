@@ -119,6 +119,8 @@ export function FinanceInvoices({
         data: {
           departmentCode: "ED",
           type: "cross_dept_update",
+          recordId: openReq.id,
+          recordType: "finance_requisition",
           message: `Invoice ${invoiceNumber.trim()} submitted by the CFO for requisition ${openReq.reference} ("${openReq.title.slice(0, 100)}").`,
         },
       }).catch(() => {});

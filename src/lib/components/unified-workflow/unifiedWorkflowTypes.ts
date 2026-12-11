@@ -63,7 +63,7 @@ export function nextStatuses(status: string): string[] {
     case "In Progress":
       return ["Completed"];
     case "Completed":
-      return ["Verified", "Closed"];
+      return ["Verified"];
     case "Verified":
       return ["Closed"];
     default:

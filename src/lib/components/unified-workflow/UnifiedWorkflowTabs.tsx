@@ -134,12 +134,18 @@ function NewRequestForm({
           />
         </Field>
         <Field label="Assigned Reviewer">
-          <input
+          <select
             className={inputCls}
             value={form.assigned_reviewer}
             onChange={(e) => setForm((f) => ({ ...f, assigned_reviewer: e.target.value }))}
-            placeholder="Reviewer in receiving dept"
-          />
+          >
+            <option value="">Select a receiving department staff member</option>
+            {wf.staff.filter((s) => s.department_code === form.receiving_department_code).map((s) => (
+              <option key={s.staff_id} value={s.staff_id}>
+                {s.full_name} ({s.position})
+              </option>
+            ))}
+          </select>
         </Field>
         <Field label="Request Category">
           <select

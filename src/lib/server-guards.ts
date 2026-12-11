@@ -71,12 +71,12 @@ export async function resolveCallerStaffContext(userId: string): Promise<StaffAu
       .maybeSingle(),
     admin
       .from("emis_staff_role_assignments")
-      .select("role_code, is_active, system_roles(role_name)")
+      .select("role_code, is_active")
       .eq("staff_id", staffId),
-    admin.from("emis_access_grants").select("permission").eq("staff_id", staffId),
+    admin.from("emis_access_grants").select("permission, expires_at, scope_type").eq("staff_id", staffId),
   ]);
 
-  if (!staff || staff["status"] === "suspended" || staff["status"] === "archived") {
+  if (!staff || staff["status"] !== "active") {
     return null;
   }
 
@@ -84,19 +84,22 @@ export async function resolveCallerStaffContext(userId: string): Promise<StaffAu
   const roleRows = (roleResult.data ?? []) as Array<{
     role_code?: string | null;
     is_active?: boolean | null;
-    system_roles?: { role_name?: string } | Array<{ role_name?: string }> | null;
   }>;
-  for (const r of roleRows) {
-    if (r.is_active === false) continue;
-    if (r.role_code) roles.add(r.role_code.toLowerCase());
-    const sr = Array.isArray(r.system_roles) ? r.system_roles[0] : r.system_roles;
-    if (sr?.role_name) roles.add(sr.role_name.toLowerCase());
+  for (const role of roleRows) {
+    if (role.is_active !== true) continue;
+    if (role.role_code) roles.add(role.role_code.toLowerCase());
   }
 
   const permissions = new Set<string>();
-  const grantRows = (grantResult.data ?? []) as Array<{ permission?: string | null }>;
+  const grantRows = (grantResult.data ?? []) as Array<{
+    permission?: string | null;
+    expires_at?: string | null;
+    scope_type?: string | null;
+  }>;
   for (const g of grantRows) {
-    if (g.permission) permissions.add(g.permission);
+    if (!g.permission || (g.expires_at && new Date(g.expires_at).getTime() <= Date.now())) continue;
+    if (g.permission === "system.super_admin.access" && g.scope_type !== "organization") continue;
+    permissions.add(g.permission);
   }
 
   return {
@@ -116,8 +119,7 @@ export function isCallerSuperAdmin(ctx: StaffAuthContext | null): boolean {
     ctx.permissions.includes("system.super_admin.access") ||
     ctx.roles.includes("super_admin") ||
     ctx.roles.includes("system_admin") ||
-    ctx.roles.includes("platform_admin") ||
-    ctx.dashboardKey === "superadmin"
+    ctx.roles.includes("platform_admin")
   );
 }
 
@@ -127,12 +129,6 @@ export function isCallerSuperAdmin(ctx: StaffAuthContext | null): boolean {
 export const requireSuperAdminMiddleware = createMiddleware({ type: "function" })
   .middleware([requireSupabaseAuth])
   .server(async ({ context, next }) => {
-    const { data, error } = await context.supabase.rpc("emis_has_permission", {
-      p_permission: "system.super_admin.access",
-    });
-    if (!error && data) {
-      return next({ context: { adminUserId: context.userId } });
-    }
     const staffCtx = await resolveCallerStaffContext(context.userId);
     if (!isCallerSuperAdmin(staffCtx)) {
       throw new Error("Super Admin permission required.");

@@ -9,7 +9,6 @@ import {
   ASSET_EVENT_TYPES,
   ASSET_STATUSES,
   CONDITIONS,
-  DEPARTMENT_OPTIONS,
 } from "./opsTypes";
 import {
   dbWrite,
@@ -358,8 +357,8 @@ function AssetForm({
               onChange={set("department_code")}
             >
               <option value="">—</option>
-              {DEPARTMENT_OPTIONS.map((d) => (
-                <option key={d}>{d}</option>
+              {ws.departments.map((d) => (
+                <option key={d.code} value={d.code}>{d.name}</option>
               ))}
             </select>
           </Labeled>

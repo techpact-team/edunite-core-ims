@@ -164,6 +164,8 @@ export function FinanceRequisitions({
           data: {
             departmentCode: "ED",
             type: "cross_dept_request",
+            recordId: req.id,
+            recordType: "finance_requisition",
             message: `Financial requisition ${req.reference} ("${req.title.slice(0, 120)}") forwarded by the CFO for your authorized decision.`,
           },
         }).catch(() => {});
@@ -173,6 +175,8 @@ export function FinanceRequisitions({
           data: {
             recipients,
             type: "cross_dept_update",
+            recordId: req.id,
+            recordType: "finance_requisition",
             message:
               action === "forward"
                 ? `Your requisition ${req.reference} was forwarded by the CFO to the Executive Director.`

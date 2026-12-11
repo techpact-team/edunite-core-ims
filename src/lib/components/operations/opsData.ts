@@ -37,9 +37,12 @@ export const db = supabase as any;
 export const OPS_BUCKET = "emis-attachments";
 
 export interface OpsWorkspace {
-  me: { userId: string; staffId: string | null; name: string; isManager: boolean };
+  me: { userId: string; staffId: string | null; name: string; isManager: boolean; canManageProcurement: boolean };
+  departments: { code: string; name: string }[];
   staff: OpsStaffLite[];
   finance: OpsFinanceLink[];
+  approvedBudgets: { id: string; title: string; fiscal_year: string; department_code: string | null; approved_limit: number; currency: string }[];
+  confirmedPayments: { id: string; payment_ref: string; payment_reference: string; amount: number; currency: string; payment_date: string | null }[];
   assets: OpsAsset[];
   assetEvents: OpsAssetEvent[];
   items: OpsItem[];
@@ -61,10 +64,9 @@ export interface OpsWorkspace {
 }
 
 // ---------- Small helpers
-/** Mirrors ops_is_manager(): operations leadership positions. */
-export function isOpsManagerPosition(position: string | null | undefined): boolean {
-  return /(lead|manager|director|head|coordinator)/i.test(position ?? "");
-}
+/** Do not authorize Operations management from job-title text.
+ * The database RPC and RLS policies are the source of truth.
+ */
 
 export function errText(e: unknown): string {
   if (e && typeof e === "object" && "message" in e) {
@@ -176,9 +178,16 @@ export async function loadOpsWorkspace(): Promise<OpsWorkspace> {
 
   const recent = (table: string, col = "created_at") =>
     db.from(table).select("*").order(col, { ascending: false }).limit(1000);
+  const [managerRes, procurementPermission] = await Promise.all([
+    db.rpc("ops_is_manager"),
+    db.rpc("ops_can_manage_procurement"),
+  ]);
+  if (managerRes.error) throw managerRes.error;
+  if (procurementPermission.error) throw procurementPermission.error;
 
   const [
     staffRes,
+    deptRes,
     finRes,
     assetRes,
     evRes,
@@ -203,6 +212,11 @@ export async function loadOpsWorkspace(): Promise<OpsWorkspace> {
       .select("staff_id, full_name, position, department_code")
       .eq("status", "active")
       .order("full_name"),
+    db
+      .from("emis_departments")
+      .select("code, name")
+      .eq("status", "active")
+      .order("name"),
     db
       .from("emis_cross_dept_requests")
       .select("reference, title, amount, currency, status")
@@ -229,6 +243,7 @@ export async function loadOpsWorkspace(): Promise<OpsWorkspace> {
 
   const required = [
     staffRes,
+    deptRes,
     assetRes,
     evRes,
     itemRes,
@@ -251,6 +266,15 @@ export async function loadOpsWorkspace(): Promise<OpsWorkspace> {
     if (r.error) throw r.error;
   }
 
+  const [budgetChoices, paymentChoices] = procurementPermission.data === true
+    ? await Promise.all([
+        db.rpc("ops_approved_budget_choices"),
+        db.rpc("ops_confirmed_payment_choices"),
+      ])
+    : [{ data: [], error: null }, { data: [], error: null }];
+  if (budgetChoices.error) throw budgetChoices.error;
+  if (paymentChoices.error) throw paymentChoices.error;
+
   const staff = (staffRes.data ?? []) as OpsStaffLite[];
   const staffId = (binding?.staff_id as string | undefined) ?? null;
   const mine = staffId ? staff.find((s) => s.staff_id === staffId) : undefined;
@@ -268,10 +292,14 @@ export async function loadOpsWorkspace(): Promise<OpsWorkspace> {
       userId,
       staffId,
       name: mine?.full_name ?? "",
-      isManager: mine ? isOpsManagerPosition(mine.position) : false,
+      isManager: managerRes.data === true,
+      canManageProcurement: procurementPermission.data === true,
     },
+    departments: (deptRes.data ?? []) as { code: string; name: string }[],
     staff,
     finance,
+    approvedBudgets: budgetChoices.data ?? [],
+    confirmedPayments: paymentChoices.data ?? [],
     assets: (assetRes.data ?? []) as OpsAsset[],
     assetEvents: ((evRes.data ?? []) as any[]).map((e) => ({
       ...e,

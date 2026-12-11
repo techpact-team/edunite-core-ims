@@ -6,6 +6,7 @@
 // return, forward, comment) and task tracking (create, update progress, close).
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { useRealtimeData, type RealtimeTable } from "../../use-realtime";
 import { toast } from "sonner";
 import {
@@ -56,19 +57,28 @@ async function resolveCurrent(): Promise<CurrentStaff> {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return { ...fallback, fullName: "Guest" };
-    const { data } = await supabase
+    const { data: binding, error: bindingError } = await supabase
+      .from("emis_staff_auth_bindings")
+      .select("staff_id")
+      .eq("auth_user_id", user.id)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (bindingError) throw bindingError;
+    if (!binding?.staff_id) return fallback;
+    const { data, error: staffError } = await supabase
       .from("emis_staff")
       .select("staff_id, full_name, department_code, position")
-      .eq("staff_id", user.id)
+      .eq("staff_id", binding.staff_id)
+      .eq("status", "active")
       .maybeSingle();
-    if (data)
-      return {
-        staffId: (data.staff_id as string) ?? null,
-        fullName: (data.full_name as string) ?? "Staff",
-        departmentCode: (data.department_code as string) ?? null,
-        position: (data.position as string) ?? "",
-      };
-    return { ...fallback, staffId: user.id, fullName: "Staff" };
+    if (staffError) throw staffError;
+    if (!data) return fallback;
+    return {
+      staffId: data.staff_id,
+      fullName: data.full_name ?? "Staff",
+      departmentCode: data.department_code ?? null,
+      position: data.position ?? "",
+    };
   } catch {
     return fallback;
   }
@@ -90,8 +100,8 @@ interface RequestInsert {
   due_date: string | null;
   required_completion_date: string | null;
   created_by_staff_id: string | null;
-  supporting_docs: never[];
-  comments: never[];
+  supporting_docs: Json[];
+  comments: Json[];
   rejection_reason?: string;
   parent_request_id?: string;
   original_reference?: string;
@@ -225,7 +235,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       actorName: string,
     ) => {
       try {
-        await supabase.from(HISTORY_TABLE).insert({
+        const { error } = await supabase.from(HISTORY_TABLE).insert({
           request_id: requestId,
           actor_staff_id: actorStaffId,
           actor_name: actorName,
@@ -234,28 +244,35 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
           to_status: toStatus,
           comments,
         });
-      } catch {
-        // best-effort audit
+        if (error) throw error;
+      } catch (err) {
+        console.error("[EMIS audit history] insert failed", err);
+        toast.error("The record was saved, but audit history could not be written. Contact support.");
       }
     },
     [],
   );
 
   const notify = useCallback(
-    async (departmentCode: string, message: string, recipients?: string[]) => {
+    async (departmentCode: string, message: string, recipients?: string[], recordId?: string) => {
       try {
         const { dispatchWorkflowNotificationFn } =
           await import("../../staff-submission-notifications.functions");
-        await dispatchWorkflowNotificationFn({
+        const result = await dispatchWorkflowNotificationFn({
           data: {
             departmentCode,
             type: "unified_workflow",
             message,
             ...(recipients ? { recipients } : {}),
+            ...(recordId ? { recordId, recordType: "unified_request" } : {}),
           },
         });
-      } catch {
-        // best-effort
+        if (!result.ok || result.notified === 0) {
+          toast.warning("Record saved, but no workflow recipient was notified.");
+        }
+      } catch (error) {
+        console.error("[EMIS workflow notification] delivery failed", error);
+        toast.warning("Record saved, but its notification could not be dispatched.");
       }
     },
     [],
@@ -275,6 +292,10 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       due_date?: string | null;
       required_completion_date?: string | null;
     }): Promise<WorkflowRequest | null> => {
+      if (!state.current.staffId || !state.current.departmentCode) {
+        toast.error("An active EMIS staff binding and department are required.");
+        return null;
+      }
       const ref = newReference();
       const payload: RequestInsert = {
         reference: ref,
@@ -304,18 +325,11 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
         return null;
       }
       const created = data as unknown as WorkflowRequest;
-      await logHistory(
-        created.id,
-        "Created",
-        null,
-        created.status,
-        "Request submitted.",
-        state.current.staffId,
-        state.current.fullName,
-      );
+      // The AFTER INSERT database trigger records the creation in the same transaction.
       await notify(
         input.receiving_department_code,
         `New unified request ${ref}: ${input.title.slice(0, 140)}`,
+        undefined, created.id,
       );
       toast.success(`Request ${ref} created.`);
       await reload();
@@ -331,6 +345,13 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       const patch: Record<string, unknown> = { status };
       if (status === "Completed" || status === "Verified" || status === "Closed")
         patch["completed_at"] = new Date().toISOString();
+      if ((status === "Rejected" || status === "Returned for Correction") && !comment?.trim()) {
+        toast.error("Please provide a documented reason.");
+        return false;
+      }
+      if (status === "Rejected" || status === "Returned for Correction") {
+        patch["rejection_reason"] = comment!.trim();
+      }
       const { error } = await supabase
         .from(WORKFLOW_TABLE)
         .update(patch as never)
@@ -339,18 +360,11 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
         toast.error(error.message);
         return false;
       }
-      await logHistory(
-        id,
-        "Status advanced",
-        req.status,
-        status,
-        comment ?? "",
-        state.current.staffId,
-        state.current.fullName,
-      );
+      // Status and chronological audit are committed atomically by database triggers.
       await notify(
         req.originating_department_code,
         `Request ${req.reference} advanced to ${status}.`,
+        undefined, req.id,
       );
       toast.success(`Request moved to ${status}.`);
       await reload();
@@ -371,18 +385,11 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
         toast.error(error.message);
         return false;
       }
-      await logHistory(
-        id,
-        "Rejected",
-        req.status,
-        "Rejected",
-        reason.trim(),
-        state.current.staffId,
-        state.current.fullName,
-      );
+      // The database writes an immutable status-history entry with this update.
       await notify(
         req.originating_department_code,
         `Request ${req.reference} was rejected: ${reason.trim().slice(0, 120)}`,
+        undefined, req.id,
       );
       toast.success("Request rejected.");
       await reload();
@@ -397,24 +404,17 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       if (!req || !notes.trim()) return false;
       const { error } = await supabase
         .from(WORKFLOW_TABLE)
-        .update({ status: "Returned for Correction" })
+        .update({ status: "Returned for Correction", rejection_reason: notes.trim() })
         .eq("id", id);
       if (error) {
         toast.error(error.message);
         return false;
       }
-      await logHistory(
-        id,
-        "Returned for correction",
-        req.status,
-        "Returned for Correction",
-        notes.trim(),
-        state.current.staffId,
-        state.current.fullName,
-      );
+      // The database writes an immutable status-history entry with this update.
       await notify(
         req.originating_department_code,
         `Request ${req.reference} returned for correction: ${notes.trim().slice(0, 120)}`,
+        undefined, req.id,
       );
       toast.success("Request returned for correction.");
       await reload();
@@ -430,7 +430,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       const ref = newReference("FWD");
       const payload: RequestInsert = {
         reference: ref,
-        original_reference: req.reference,
+        original_reference: req.original_reference || req.reference,
         parent_request_id: req.id,
         originating_department_code: req.originating_department_code,
         receiving_department_code: toDept,
@@ -445,10 +445,10 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
         due_date: req.due_date,
         required_completion_date: req.required_completion_date,
         created_by_staff_id: state.current.staffId,
-        supporting_docs: [],
-        comments: [],
+        supporting_docs: (req.supporting_docs ?? []) as Json[],
+        comments: (req.comments ?? []) as Json[],
       };
-      const { error } = await supabase.from(WORKFLOW_TABLE).insert(payload);
+      const { data: forwarded, error } = await supabase.from(WORKFLOW_TABLE).insert(payload).select("id").single();
       if (error) {
         toast.error(error.message);
         return false;
@@ -465,6 +465,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       await notify(
         toDept,
         `Request ${req.reference} forwarded to your department: ${req.title.slice(0, 120)}`,
+        undefined, forwarded?.id,
       );
       toast.success(`Request forwarded to ${toDept} as ${ref}.`);
       await reload();
@@ -575,13 +576,14 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
         `Reminder for ${req.reference}: ${
           message || "Deadline approaching — please action this request."
         }`,
+        undefined, req.id,
       );
       await logHistory(
         req.id,
         "Reminder sent",
         req.status,
         req.status,
-        message || "Automated reminder dispatched.",
+        message || "Reminder manually requested by an authorized user.",
         state.current.staffId,
         state.current.fullName,
       );
