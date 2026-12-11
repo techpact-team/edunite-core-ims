@@ -16,7 +16,7 @@ const notifySchema = z.object({
   // have the staff id handy (e.g. SubmitTaskReportModal) can't accidentally
   // notify the wrong person. When supplied, it must match the session binding.
   staffId: z.string().max(64).optional(),
-  kind: z.enum(["attendance", "leave", "hr_request", "operational_report"]),
+  kind: z.enum(["attendance", "leave", "hr_request", "hr_form", "operational_report"]),
   summary: z.string().min(2).max(500),
   category: z.enum(["hr", "operational", "executive"]).optional(),
   recordId: z.string().max(120).optional(),
