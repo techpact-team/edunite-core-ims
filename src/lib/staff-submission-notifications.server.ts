@@ -7,7 +7,7 @@ import { sendMail } from "./mail.server";
 import { notificationEmail } from "./mail-templates.server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-export type StaffSubmissionKind = "attendance" | "leave" | "hr_request" | "operational_report";
+export type StaffSubmissionKind = "attendance" | "leave" | "hr_request" | "hr_form" | "operational_report";
 export type StaffCategory = "hr" | "operational" | "executive";
 
 type StaffRow = {
@@ -31,12 +31,14 @@ const CATEGORY_FOR_KIND: Record<StaffSubmissionKind, StaffCategory> = {
   attendance: "hr",
   leave: "hr",
   hr_request: "hr",
+  hr_form: "hr",
   operational_report: "operational",
 };
 const KIND_LABEL: Record<StaffSubmissionKind, string> = {
   attendance: "Attendance Record",
   leave: "Leave Request",
   hr_request: "HR Request",
+  hr_form: "HR Form Response",
   operational_report: "Operational Report",
 };
 
