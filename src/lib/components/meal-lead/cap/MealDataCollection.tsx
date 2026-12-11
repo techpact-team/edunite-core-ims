@@ -20,6 +20,7 @@ import {
 } from "../MealProgrammeData";
 import { inputCls, nextRef, DataTable, type AfterFn } from "../MealProgrammeShared";
 import { MealDataCollectorForm } from "./MealDataCollectorForm";
+import { MealEvidenceActions } from "./MealEvidenceActions";
 
 export function MealDataCollection({ data, after }: { data: MealProgrammeData; after: AfterFn }) {
   const [questions, setQuestions] = useState<MealFormQuestion[]>([]);
@@ -231,7 +232,7 @@ export function MealDataCollection({ data, after }: { data: MealProgrammeData; a
               <details>
                 <summary className="cursor-pointer">{r.collector_name ?? "—"}</summary>
                 <pre className="text-xs whitespace-pre-wrap">{JSON.stringify(r.responses, null, 2)}</pre>
-                <p className="text-xs">Evidence files: {(r.evidence ?? []).length}</p>
+                <MealEvidenceActions responseId={r.id} evidence={r.evidence ?? []} />
               </details>,
               <span className="text-muted-foreground">{fmtDate(r.collection_date)}</span>,
               <StatusBadge status={r.review_status} />,
