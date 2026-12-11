@@ -6,7 +6,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { Plus, FilePlus2, CheckCircle2 } from "lucide-react";
 import type { OpsPolicy } from "./opsTypes";
-import { DEPARTMENT_OPTIONS, POLICY_CATEGORIES, POLICY_STATUSES } from "./opsTypes";
+import { POLICY_CATEGORIES, POLICY_STATUSES } from "./opsTypes";
 import {
   daysFromToday,
   db,
@@ -472,7 +472,7 @@ function PolicyForm({
   const [f, setF] = useState({
     title: "",
     category: "Governance",
-    responsible_department: "ADMIN",
+    responsible_department: ws.departments[0]?.code ?? "",
     owner_name: ws.me.name ?? "",
     version: "1.0",
     summary: "",
@@ -534,9 +534,9 @@ function PolicyForm({
               value={f.responsible_department}
               onChange={set("responsible_department")}
             >
-              {DEPARTMENT_OPTIONS.map((d) => (
-                <option key={d}>{d}</option>
-              ))}
+              {ws.departments.map((d) => (
+                  <option key={d.code} value={d.code}>{d.name}</option>
+                ))}
             </select>
           </Labeled>
           <Labeled label="Policy owner">
