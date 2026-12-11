@@ -181,4 +181,60 @@ DROP TRIGGER IF EXISTS ims_workflow_audit_update_trg ON public.emis_cross_dept_r
 CREATE TRIGGER ims_workflow_audit_update_trg AFTER UPDATE ON public.emis_cross_dept_requests
 FOR EACH ROW EXECUTE FUNCTION public.emis_workflow_audit_transition();
 
+
+-- Validate originating department, staff ownership and reviewer identity
+-- at insert time; frontend form fields are never authorization evidence.
+CREATE OR REPLACE FUNCTION public.emis_workflow_request_insert_guard()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public,pg_temp AS $$
+DECLARE actor_id text; actor_dept text; parent_row public.emis_cross_dept_requests%ROWTYPE;
+BEGIN
+  IF NEW.reference NOT LIKE 'UWF-%' AND NEW.reference NOT LIKE 'FWD-%' THEN
+    RETURN NEW;
+  END IF;
+  actor_id:=public.emis_current_staff_id();
+  SELECT s.department_code INTO actor_dept
+  FROM public.emis_staff s WHERE s.staff_id=actor_id AND s.status='active';
+  IF actor_id IS NULL OR actor_dept IS NULL OR
+     NEW.created_by_staff_id IS DISTINCT FROM actor_id THEN
+    RAISE EXCEPTION 'An authenticated active staff identity is required to create a workflow';
+  END IF;
+  IF NEW.status NOT IN ('Draft','Submitted') THEN
+    RAISE EXCEPTION 'New unified requests must begin in Draft or Submitted';
+  END IF;
+  IF NEW.reference LIKE 'UWF-%' THEN
+    IF NEW.originating_department_code IS DISTINCT FROM actor_dept OR
+       NEW.parent_request_id IS NOT NULL OR NEW.original_reference IS NOT NULL THEN
+      RAISE EXCEPTION 'Staff may submit only from their own department';
+    END IF;
+  ELSE
+    IF NEW.parent_request_id IS NULL OR NOT public.emis_workflow_manager(NEW.parent_request_id)
+    THEN
+      RAISE EXCEPTION 'Only the receiving department manager may forward a request';
+    END IF;
+    SELECT * INTO parent_row FROM public.emis_cross_dept_requests
+      WHERE id=NEW.parent_request_id;
+    IF NOT FOUND OR
+       NEW.originating_department_code IS DISTINCT FROM parent_row.originating_department_code OR
+       NEW.original_reference IS DISTINCT FROM coalesce(parent_row.original_reference,parent_row.reference) OR
+       NEW.supporting_docs IS DISTINCT FROM parent_row.supporting_docs OR
+       NEW.comments IS DISTINCT FROM parent_row.comments THEN
+      RAISE EXCEPTION 'Forwarded requests must preserve the original reference, evidence and comments';
+    END IF;
+  END IF;
+  IF nullif(btrim(coalesce(NEW.assigned_reviewer,'')),'') IS NOT NULL AND
+     NOT EXISTS (
+       SELECT 1 FROM public.emis_staff s
+       WHERE s.staff_id=NEW.assigned_reviewer
+         AND s.status='active' AND s.department_code=NEW.receiving_department_code
+     ) THEN
+    RAISE EXCEPTION 'Assigned reviewer must be active in the receiving department';
+  END IF;
+  RETURN NEW;
+END $$;
+DROP TRIGGER IF EXISTS ims_workflow_request_insert_guard_trg
+  ON public.emis_cross_dept_requests;
+CREATE TRIGGER ims_workflow_request_insert_guard_trg
+  BEFORE INSERT ON public.emis_cross_dept_requests
+  FOR EACH ROW EXECUTE FUNCTION public.emis_workflow_request_insert_guard();
+
 COMMIT;
