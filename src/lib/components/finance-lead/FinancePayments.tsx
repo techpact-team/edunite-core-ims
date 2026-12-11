@@ -5,7 +5,7 @@
  * status, supporting receipts and payment history. Payments can be linked to
  * an existing approved requisition via requisition_id — no duplicate workflow.
  */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   SectionCard,
@@ -237,6 +237,22 @@ function PaymentForm({
 }) {
   const [paymentRef, setPaymentRef] = useState(`PMT-${Date.now().toString().slice(-6)}`);
   const [requisitionId, setRequisitionId] = useState("");
+  const [procurementId, setProcurementId] = useState("");
+  const [procurementChoices, setProcurementChoices] = useState<Array<{
+    id: string; reference: string; title: string; department_code: string | null;
+    invoice_amount: number; currency: string;
+  }>>([]);
+  const [procurementError, setProcurementError] = useState<string | null>(null);
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      const { data, error } = await (supabase as any).rpc("finance_eligible_procurements");
+      if (!live) return;
+      if (error) setProcurementError("Finance-linked procurement options are not available.");
+      else setProcurementChoices(data ?? []);
+    })();
+    return () => { live = false; };
+  }, []);
   const [voucherRef, setVoucherRef] = useState("");
   const [payee, setPayee] = useState("");
   const [amount, setAmount] = useState("");
@@ -262,6 +278,7 @@ function PaymentForm({
       const { error } = await (supabase as any).from("emis_finance_payments").insert({
         payment_ref: paymentRef.trim(),
         requisition_id: requisitionId || null,
+        procurement_request_id: procurementId || null,
         voucher_ref: voucherRef.trim(),
         payee: payee.trim(),
         amount: amt,
@@ -303,6 +320,26 @@ function PaymentForm({
                 </option>
               ))}
             </select>
+          </Field>
+          <Field label="Linked procurement request (optional)">
+            <select className={inputCls} value={procurementId}
+              onChange={(e) => {
+                const id = e.target.value;
+                setProcurementId(id);
+                const selected = procurementChoices.find((p) => p.id === id);
+                if (selected) {
+                  setCurrency(selected.currency);
+                  setAmount(String(selected.invoice_amount));
+                }
+              }}>
+              <option value="">No linked procurement request</option>
+              {procurementChoices.map((p) => (
+                <option value={p.id} key={p.id}>
+                  {p.reference} — {p.title.slice(0, 50)} ({p.currency} {Number(p.invoice_amount).toLocaleString()})
+                </option>
+              ))}
+            </select>
+            {procurementError && <p className="text-xs text-destructive">{procurementError}</p>}
           </Field>
           <div className="grid grid-cols-2 gap-3">
             <Field label="Payment Reference" required>
