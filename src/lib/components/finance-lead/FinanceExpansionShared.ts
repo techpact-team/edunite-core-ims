@@ -65,6 +65,7 @@ export interface FinancePaymentRow {
   id: string;
   payment_ref: string;
   requisition_id: string | null;
+  procurement_request_id?: string | null;
   voucher_ref: string;
   payee: string;
   amount: number;
@@ -254,6 +255,7 @@ function mapPayment(r: any): FinancePaymentRow {
     id: r.id,
     payment_ref: r.payment_ref,
     requisition_id: r.requisition_id ?? null,
+    procurement_request_id: r.procurement_request_id ?? null,
     voucher_ref: r.voucher_ref ?? "",
     payee: r.payee ?? "",
     amount: num(r.amount),
