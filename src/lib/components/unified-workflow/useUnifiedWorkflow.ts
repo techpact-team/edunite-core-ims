@@ -254,7 +254,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
   );
 
   const notify = useCallback(
-    async (departmentCode: string, message: string, recipients?: string[]) => {
+    async (departmentCode: string, message: string, recipients?: string[], recordId?: string) => {
       try {
         const { dispatchWorkflowNotificationFn } =
           await import("../../staff-submission-notifications.functions");
@@ -264,6 +264,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
             type: "unified_workflow",
             message,
             ...(recipients ? { recipients } : {}),
+            ...(recordId ? { recordId, recordType: "unified_request" } : {}),
           },
         });
         if (!result.ok || result.notified === 0) {
@@ -328,6 +329,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       await notify(
         input.receiving_department_code,
         `New unified request ${ref}: ${input.title.slice(0, 140)}`,
+        undefined, created.id,
       );
       toast.success(`Request ${ref} created.`);
       await reload();
@@ -362,6 +364,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       await notify(
         req.originating_department_code,
         `Request ${req.reference} advanced to ${status}.`,
+        undefined, req.id,
       );
       toast.success(`Request moved to ${status}.`);
       await reload();
@@ -386,6 +389,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       await notify(
         req.originating_department_code,
         `Request ${req.reference} was rejected: ${reason.trim().slice(0, 120)}`,
+        undefined, req.id,
       );
       toast.success("Request rejected.");
       await reload();
@@ -410,6 +414,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       await notify(
         req.originating_department_code,
         `Request ${req.reference} returned for correction: ${notes.trim().slice(0, 120)}`,
+        undefined, req.id,
       );
       toast.success("Request returned for correction.");
       await reload();
@@ -443,7 +448,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
         supporting_docs: (req.supporting_docs ?? []) as Json[],
         comments: (req.comments ?? []) as Json[],
       };
-      const { error } = await supabase.from(WORKFLOW_TABLE).insert(payload);
+      const { data: forwarded, error } = await supabase.from(WORKFLOW_TABLE).insert(payload).select("id").single();
       if (error) {
         toast.error(error.message);
         return false;
@@ -460,6 +465,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       await notify(
         toDept,
         `Request ${req.reference} forwarded to your department: ${req.title.slice(0, 120)}`,
+        undefined, forwarded?.id,
       );
       toast.success(`Request forwarded to ${toDept} as ${ref}.`);
       await reload();
