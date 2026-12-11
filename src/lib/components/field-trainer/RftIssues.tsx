@@ -384,10 +384,7 @@ function IssueDetail({
     setSaving(true);
     try {
       const patch: Record<string, unknown> = { status: next };
-      if (next === "verified") {
-        patch["verified_by"] = ctx.staffName ?? "National Coordinator";
-        patch["verified_at"] = new Date().toISOString();
-      }
+      // Verification identity and timestamp are enforced and stamped by the database.
       const updated = await updateRecord<Record<string, unknown>>(
         TABLES.issues,
         r.record_id,
@@ -431,7 +428,7 @@ function IssueDetail({
       </div>
       <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
         <span className="text-[11px] text-muted-foreground self-center mr-1">Advance status:</span>
-        {r.status !== "in_progress" && (
+        {r.status !== "in_progress" && r.status !== "verified" && (
           <button
             disabled={saving}
             onClick={() => advance("in_progress")}
@@ -440,7 +437,7 @@ function IssueDetail({
             In Progress
           </button>
         )}
-        {r.status !== "corrected" && (
+        {r.status !== "corrected" && r.status !== "verified" && (
           <button
             disabled={saving}
             onClick={() => advance("corrected")}
@@ -449,14 +446,16 @@ function IssueDetail({
             Mark Corrected
           </button>
         )}
-        <button
-          disabled={saving}
-          onClick={() => advance("verified")}
-          className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
-          title="Only use when a separately authorized person confirms the correction."
-        >
-          Mark Verified
-        </button>
+        {ctx.isNationalCoordinator && r.status === "corrected" && (
+          <button
+            disabled={saving}
+            onClick={() => advance("verified")}
+            className="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-primary text-primary-foreground hover:bg-primary/90"
+            title="Independent National Coordinator verification required."
+          >
+            Mark Verified
+          </button>
+        )}
       </div>
     </div>
   );
