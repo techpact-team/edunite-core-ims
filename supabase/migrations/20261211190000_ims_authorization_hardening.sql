@@ -256,7 +256,7 @@ public.emis_reconciliations,public.emis_financial_periods FROM authenticated;
 
 -- Only authorized Finance leadership can confirm a payment; status progression is audited separately.
 CREATE OR REPLACE FUNCTION public.emis_guard_payment_confirmation()
-RETURNS trigger LANGUAGE plpgsql SET search_path=public,pg_temp AS $
+RETURNS trigger LANGUAGE plpgsql SET search_path=public,pg_temp AS $$
 BEGIN
   IF OLD.status='confirmed' AND NEW IS DISTINCT FROM OLD THEN
     RAISE EXCEPTION 'Confirmed payments are immutable; use an audited reversal entry';
