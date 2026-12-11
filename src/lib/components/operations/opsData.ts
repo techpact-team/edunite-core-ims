@@ -37,7 +37,7 @@ export const db = supabase as any;
 export const OPS_BUCKET = "emis-attachments";
 
 export interface OpsWorkspace {
-  me: { userId: string; staffId: string | null; name: string; isManager: boolean };
+  me: { userId: string; staffId: string | null; name: string; isManager: boolean; canManageProcurement: boolean };
   departments: { code: string; name: string }[];
   staff: OpsStaffLite[];
   finance: OpsFinanceLink[];
@@ -176,8 +176,12 @@ export async function loadOpsWorkspace(): Promise<OpsWorkspace> {
 
   const recent = (table: string, col = "created_at") =>
     db.from(table).select("*").order(col, { ascending: false }).limit(1000);
-  const managerRes = await db.rpc("ops_is_manager");
+  const [managerRes, procurementPermission] = await Promise.all([
+    db.rpc("ops_is_manager"),
+    db.rpc("ops_can_manage_procurement"),
+  ]);
   if (managerRes.error) throw managerRes.error;
+  if (procurementPermission.error) throw procurementPermission.error;
 
   const [
     staffRes,
@@ -278,6 +282,7 @@ export async function loadOpsWorkspace(): Promise<OpsWorkspace> {
       staffId,
       name: mine?.full_name ?? "",
       isManager: managerRes.data === true,
+      canManageProcurement: procurementPermission.data === true,
     },
     departments: (deptRes.data ?? []) as { code: string; name: string }[],
     staff,
