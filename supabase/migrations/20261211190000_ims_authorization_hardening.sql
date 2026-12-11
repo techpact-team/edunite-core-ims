@@ -177,11 +177,34 @@ CREATE OR REPLACE FUNCTION public.ops_is_manager()
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path=public,pg_temp AS $$
   SELECT public.emis_verified_role_any(ARRAY[
-    'coo','lead_admin','operations_lead','operations_manager','procurement_officer'
+    'coo','lead_admin','operations_lead','operations_manager'
   ]);
-$$;
+$;
 REVOKE ALL ON FUNCTION public.ops_is_manager() FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.ops_is_manager() TO authenticated,service_role;
+
+-- Procurement officers can operate procurement requests, but cannot acquire
+-- blanket permissions to manage personnel documents, assets or contracts.
+CREATE OR REPLACE FUNCTION public.ops_can_manage_procurement()
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path=public,pg_temp AS $
+  SELECT public.ops_is_manager()
+    OR public.emis_verified_role_any(ARRAY['procurement_officer']);
+$;
+REVOKE ALL ON FUNCTION public.ops_can_manage_procurement() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.ops_can_manage_procurement() TO authenticated,service_role;
+
+DROP POLICY IF EXISTS "ops procurement read" ON public.ops_procurement_requests;
+CREATE POLICY ims_procurement_scoped_read ON public.ops_procurement_requests
+  FOR SELECT TO authenticated
+  USING (public.ops_can_manage_procurement()
+    OR requested_by_staff_id=public.ops_my_staff_id());
+DROP POLICY IF EXISTS "ops procurement manager update" ON public.ops_procurement_requests;
+CREATE POLICY ims_procurement_scoped_update ON public.ops_procurement_requests
+  FOR UPDATE TO authenticated USING (public.ops_can_manage_procurement())
+  WITH CHECK (public.ops_can_manage_procurement());
+DROP POLICY IF EXISTS "ops procurement manager delete" ON public.ops_procurement_requests;
+REVOKE DELETE ON public.ops_procurement_requests FROM authenticated;
 
 -- Finance read/write scope must match real role assignments.
 CREATE OR REPLACE FUNCTION public.emis_finance_can_read()
@@ -375,6 +398,10 @@ DROP TRIGGER IF EXISTS ims_exec_decision_guard ON public.emis_executive_decision
 CREATE TRIGGER ims_exec_decision_guard BEFORE UPDATE ON public.emis_executive_decisions
 FOR EACH ROW EXECUTE FUNCTION public.emis_guard_executive_decision();
 
+
+-- Operational audit history must survive staff changes and mistaken deletions.
+REVOKE DELETE ON public.ops_assets,public.ops_inventory_items,public.ops_suppliers
+  FROM authenticated;
 
 -- Contract details already have manager-only RLS. Protect supplier documents
 -- and unpublished policy content from ordinary staff as well.
