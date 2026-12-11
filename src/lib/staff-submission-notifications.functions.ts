@@ -481,6 +481,79 @@ export const dispatchWorkflowNotificationFn = createServerFn({ method: "POST" })
         }
       }
 
+      // Authenticated and verified departmental events reach BOTH parties
+      // by in-app notification and email, including the initiating staff member.
+      const dualChannel = new Set([
+        "cross_dept_request", "cross_dept_update", "unified_workflow", "meeting_invitation",
+      ]);
+      if (dualChannel.has(data.type)) {
+        const { notifyStaffMember } = await import("./notifications.server");
+        targetIds.add(context.staff.staffId);
+        const { data: profiles, error: profileError } = await supabaseAdmin
+          .from("emis_staff")
+          .select("staff_id, full_name, email")
+          .eq("status", "active")
+          .in("staff_id", [...targetIds]);
+        if (profileError || (profiles ?? []).length !== targetIds.size) {
+          return { ok: false, notified: 0, error: "All notification participants must be active." };
+        }
+        let savedInApp = 0;
+        let providerAccepted = 0;
+        let auditFailed = 0;
+        for (const recipient of profiles ?? []) {
+          const isSender = recipient.staff_id === context.staff.staffId;
+          const content = isSender
+            ? "Your action has been recorded. " + data.message
+            : data.message;
+          const result = await notifyStaffMember({
+            staffId: recipient.staff_id,
+            email: recipient.email,
+            name: recipient.full_name ?? recipient.staff_id,
+            type: data.type,
+            message: content,
+            recordId: data.recordId,
+            recordType: validatedRecordType,
+            actorStaffId: context.staff.staffId,
+            adminClient: supabaseAdmin,
+          });
+          if (result.inApp?.success) savedInApp++;
+          if (result.email?.success) providerAccepted++;
+          const auditRows = [
+            {
+              event_type: data.type,
+              record_id: data.recordId ?? null,
+              actor_staff_id: context.staff.staffId,
+              recipient_staff_id: recipient.staff_id,
+              channel: "in_app",
+              status: result.inApp?.success ? "saved" : "failed",
+              failure_reason: result.inApp?.error ?? null,
+            },
+            {
+              event_type: data.type,
+              record_id: data.recordId ?? null,
+              actor_staff_id: context.staff.staffId,
+              recipient_staff_id: recipient.staff_id,
+              channel: "email",
+              status: result.email
+                ? result.email.success ? "accepted" : "failed"
+                : "missing_address",
+              provider_message_id: result.email?.messageId ?? null,
+              failure_reason: result.email?.error ?? null,
+            },
+          ];
+          const { error: auditError } = await supabaseAdmin
+            .from("emis_notification_delivery_attempts").insert(auditRows);
+          if (auditError) auditFailed++;
+        }
+        const expected = targetIds.size;
+        return {
+          ok: savedInApp === expected && providerAccepted === expected && auditFailed === 0,
+          notified: savedInApp,
+          emailAccepted: providerAccepted,
+          auditFailed,
+        };
+      }
+
       let delivered = 0;
       for (const staffId of targetIds) {
         if (staffId === context.staff.staffId) continue;
