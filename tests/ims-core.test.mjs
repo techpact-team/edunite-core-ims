@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { resolveDashboardForStaff } from "../src/lib/dashboard-resolver.server.ts";
 import {
   nextStatuses,
   classifyInbox,
@@ -41,4 +42,16 @@ test("department inbox does not include unrelated departmental requests", () => 
   assert.deepEqual(result.pendingReviews.map((r) => r.id), ["R1"]);
   assert.deepEqual(result.awaitingVerification.map((r) => r.id), ["R3"]);
   assert.deepEqual(result.pendingApprovals, []);
+});
+
+test("position hints never confuse Executive Assistants with the Executive Director", () => {
+  assert.equal(resolveDashboardForStaff({ position: "FARM STEW Executive Assistant" }).dashboardKey, "personal_assistant");
+  assert.equal(resolveDashboardForStaff({ position: "Executive Director" }).dashboardKey, "executive-dashboard");
+  assert.equal(resolveDashboardForStaff({ position: "National Coordinator" }).dashboardKey, "national_coordinator");
+  assert.equal(resolveDashboardForStaff({ position: "Regional Field Trainer" }).dashboardKey, "regional_field_trainer");
+});
+
+test("department membership alone does not assign a privileged dashboard", () => {
+  assert.equal(resolveDashboardForStaff({ position: "Receptionist", departmentCode: "FIN" }).dashboardKey, "staff-dashboard");
+  assert.equal(resolveDashboardForStaff({ position: "Program Assistant", departmentCode: "ADM" }).dashboardKey, "staff-dashboard");
 });
