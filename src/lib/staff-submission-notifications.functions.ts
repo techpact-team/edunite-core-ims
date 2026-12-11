@@ -267,7 +267,7 @@ export const dispatchWorkflowNotificationFn = createServerFn({ method: "POST" })
           .includes(data.departmentCode)) return { ok: false, notified: 0 };
         if (request.created_by_staff_id !== context.staff.staffId &&
             ![request.originating_department_code, request.receiving_department_code]
-              .includes(context.staff.departmentCode)) return { ok: false, notified: 0 };
+              .includes(context.staff.departmentCode ?? "")) return { ok: false, notified: 0 };
 
         if (data.departmentCode === request.originating_department_code) {
           if (request.created_by_staff_id) targetIds.add(request.created_by_staff_id);
@@ -282,7 +282,7 @@ export const dispatchWorkflowNotificationFn = createServerFn({ method: "POST" })
           if (request.assigned_reviewer && activeIds.has(request.assigned_reviewer)) {
             targetIds.add(request.assigned_reviewer);
           } else {
-            const { data: leads, error: leadError } = await supabaseAdmin
+            const { data: leads, error: leadError } = await (supabaseAdmin as any)
               .from("emis_staff_role_assignments")
               .select("staff_id, role_code")
               .eq("is_active", true);
