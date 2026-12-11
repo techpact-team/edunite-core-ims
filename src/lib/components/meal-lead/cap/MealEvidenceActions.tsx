@@ -40,10 +40,10 @@ export function MealEvidenceActions({
                     const result = await getLink({
                       data: { responseId, questionId: item.questionId! },
                     });
-                    if (!result.ok || !result.signedUrl) {
-                      setError(result.error ?? "Evidence could not be opened.");
-                    } else {
+                    if (result.ok && "signedUrl" in result && result.signedUrl) {
                       setLinks((prev) => ({ ...prev, [id]: result.signedUrl }));
+                    } else {
+                      setError("error" in result ? String(result.error) : "Evidence could not be opened.");
                     }
                   } catch (err) {
                     setError(err instanceof Error ? err.message : "Evidence access failed.");
