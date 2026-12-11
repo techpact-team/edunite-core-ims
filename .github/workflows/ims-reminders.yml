@@ -1,0 +1,39 @@
+name: EMIS daily deadline reminders
+
+on:
+  schedule:
+    # 06:00 Africa/Blantyre (CAT, UTC+02, no DST).
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: emis-deadline-reminders
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Verify scheduler secrets
+        env:
+          API_SECRET: ${{ secrets.IMS_REMINDER_SECRET }}
+          APP_URL: ${{ vars.IMS_APP_URL }}
+        run: |
+          if [ -z "$API_SECRET" ] || [ -z "$APP_URL" ]; then
+            echo "::error::Configure IMS_REMINDER_SECRET and IMS_APP_URL in GitHub repository settings."
+            exit 1
+          fi
+      - name: Trigger authenticated reminder dispatch
+        env:
+          API_SECRET: ${{ secrets.IMS_REMINDER_SECRET }}
+          APP_URL: ${{ vars.IMS_APP_URL }}
+        run: |
+          curl --fail-with-body --silent --show-error --retry 2 \
+            --max-time 180 -X POST \
+            --header "Authorization: Bearer $API_SECRET" \
+            --header "Content-Type: application/json" \
+            --data '{}' "${APP_URL%/}/api/ims-reminders"
