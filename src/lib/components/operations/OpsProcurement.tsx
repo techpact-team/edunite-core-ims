@@ -417,7 +417,7 @@ function AdvanceForm({
   const [v, setV] = useState({
     comment: request.operations_comment ?? "",
     budget_amount: request.budget_confirmed_amount ? String(request.budget_confirmed_amount) : "",
-    budget_ref: request.budget_reference ?? "",
+    budget_id: request.budget_id ?? "",
     approval_ref: request.approval_reference ?? "",
     supplier: request.supplier_id ?? "",
     po_no: request.purchase_order_no ?? "",
@@ -426,7 +426,7 @@ function AdvanceForm({
     inv_no: request.invoice_number ?? "",
     inv_amt: request.invoice_amount ? String(request.invoice_amount) : "",
     inv_date: request.invoice_date ?? todayIso(),
-    pay_ref: request.payment_reference ?? "",
+    payment_id: request.payment_id ?? "",
     pay_date: request.payment_date ?? todayIso(),
   });
   const { busy, flash, run } = useOpsAction(onSaved);
@@ -443,7 +443,10 @@ function AdvanceForm({
           operations_comment: nullIfEmpty(v.comment),
         };
         if (has("budget_amount")) payload["budget_confirmed_amount"] = numOrNull(v.budget_amount);
-        if (has("budget_ref")) payload["budget_reference"] = nullIfEmpty(v.budget_ref);
+        if (has("budget_ref")) {
+          payload["budget_id"] = v.budget_id || null;
+          payload["budget_reference"] = v.budget_id || null;
+        }
         if (has("approval_ref")) payload["approval_reference"] = nullIfEmpty(v.approval_ref);
         if (has("supplier")) payload["supplier_id"] = nullIfEmpty(v.supplier);
         if (has("po_no")) payload["purchase_order_no"] = nullIfEmpty(v.po_no);
@@ -452,7 +455,12 @@ function AdvanceForm({
         if (has("inv_no")) payload["invoice_number"] = nullIfEmpty(v.inv_no);
         if (has("inv_amt")) payload["invoice_amount"] = numOrNull(v.inv_amt);
         if (has("inv_date")) payload["invoice_date"] = v.inv_date || null;
-        if (has("pay_ref")) payload["payment_reference"] = nullIfEmpty(v.pay_ref);
+        if (has("pay_ref")) {
+          const match = ws.confirmedPayments.find((p) => p.id === v.payment_id);
+          payload["payment_id"] = v.payment_id || null;
+          payload["payment_reference"] = match?.payment_reference ?? null;
+          payload["payment_date"] = match?.payment_date ?? null;
+        }
         if (has("pay_date")) payload["payment_date"] = v.pay_date || null;
         const ok = await dbWrite(
           db.from("ops_procurement_requests").update(payload).eq("id", request.id),
@@ -486,14 +494,22 @@ function AdvanceForm({
             </Labeled>
           )}
           {has("budget_ref") && (
-            <Labeled label="Budget reference (Finance)" required>
-              <input
-                list="ops-proc-finance"
-                required
-                className={inputCls}
-                value={v.budget_ref}
-                onChange={set("budget_ref")}
-              />
+            <Labeled label="Approved Finance budget" required>
+              <select
+                required className={inputCls}
+                value={v.budget_id}
+                onChange={set("budget_id")}
+              >
+                <option value="">Select a verified budget allocation</option>
+                {ws.approvedBudgets
+                  .filter((b) => b.currency === request.currency &&
+                    (!b.department_code || b.department_code === request.department_code))
+                  .map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.title} · {b.fiscal_year} · {b.currency} {Number(b.approved_limit).toLocaleString()}
+                    </option>
+                  ))}
+              </select>
             </Labeled>
           )}
           {has("approval_ref") && (
@@ -579,14 +595,19 @@ function AdvanceForm({
             </Labeled>
           )}
           {has("pay_ref") && (
-            <Labeled label="Payment reference" required>
-              <input
-                required
-                className={inputCls}
-                value={v.pay_ref}
-                onChange={set("pay_ref")}
-                placeholder="Bank / EFT reference"
-              />
+            <Labeled label="Confirmed Finance payment" required>
+              <select required className={inputCls}
+                value={v.payment_id} onChange={set("payment_id")}>
+                <option value="">Select a confirmed payment, not a typed reference</option>
+                {ws.confirmedPayments
+                  .filter((p) => p.currency === request.currency &&
+                    Number(p.amount) >= Number(request.invoice_amount ?? 0))
+                  .map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.payment_ref} · {p.currency} {Number(p.amount).toLocaleString()} · {p.payment_reference}
+                    </option>
+                  ))}
+              </select>
             </Labeled>
           )}
           {has("pay_date") && (
@@ -603,13 +624,6 @@ function AdvanceForm({
             <textarea rows={2} className={inputCls} value={v.comment} onChange={set("comment")} />
           </Labeled>
         </FormGrid>
-        <datalist id="ops-proc-finance">
-          {ws.finance.map((r) => (
-            <option key={r.reference} value={r.reference}>
-              {r.title ?? ""}
-            </option>
-          ))}
-        </datalist>
         {flash?.tone === "error" && <Notice tone="error" text={flash.text} />}
         <div className="flex justify-end gap-2">
           <button type="button" className={btnGhost} onClick={onClose}>
