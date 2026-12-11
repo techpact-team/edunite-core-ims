@@ -36,12 +36,20 @@ AND (
     WHEN p_permission='system.super_admin.access' THEN
       public.emis_verified_role_any(ARRAY['super_admin','system_admin'])
     WHEN p_permission IN ('hr.manage','hr.forms.publish','hr.export','attendance.read',
-                          'leave.approve','staff.directory.read') THEN
+                          'staff.directory.read') THEN
       public.emis_verified_role_any(ARRAY['hr_lead','hr_admin','hr_officer'])
       OR (p_permission='staff.directory.read' AND public.emis_verified_role_any(
           ARRAY['executive_director','executive_lead']))
     WHEN p_permission='attendance.record' THEN true
     WHEN p_permission IN ('leave.submit','finance.request.submit','work.read','work.create') THEN true
+    WHEN p_permission='leave.approve' THEN
+      public.emis_verified_role_any(ARRAY[
+        'hr_lead','hr_admin','hr_officer','executive_director','executive_lead'
+      ])
+    WHEN p_permission IN ('finance.manage','finance.view') THEN
+      public.emis_verified_role_any(ARRAY[
+        'finance_lead','finance-lead','finance_admin','management_finance'
+      ])
     WHEN p_permission='financial.approve' THEN
       public.emis_verified_role_any(ARRAY['executive_director','executive_lead'])
     WHEN p_permission IN ('finance.read','financial.review') THEN
