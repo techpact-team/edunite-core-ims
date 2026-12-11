@@ -235,7 +235,7 @@ function PaymentForm({
   onDone: (m: string) => void;
   onError: (e: string) => void;
 }) {
-  const [paymentRef, setPaymentRef] = useState(`PMT-${Date.now().toString().slice(-6)}`);
+  const [paymentRef, setPaymentRef] = useState(`PMT-${crypto.randomUUID().slice(0, 12).toUpperCase()}`);
   const [requisitionId, setRequisitionId] = useState("");
   const [procurementId, setProcurementId] = useState("");
   const [procurementChoices, setProcurementChoices] = useState<Array<{
@@ -269,8 +269,8 @@ function PaymentForm({
       onError("Payment reference is required.");
       return;
     }
-    if (!amt || Number.isNaN(amt)) {
-      onError("Enter a valid amount.");
+    if (!Number.isFinite(amt) || amt <= 0) {
+      onError("Enter an amount greater than zero.");
       return;
     }
     setBusy(true);
