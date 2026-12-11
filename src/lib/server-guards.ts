@@ -71,7 +71,7 @@ export async function resolveCallerStaffContext(userId: string): Promise<StaffAu
       .maybeSingle(),
     admin
       .from("emis_staff_role_assignments")
-      .select("role_code, is_active, system_roles(role_name)")
+      .select("role_code, is_active")
       .eq("staff_id", staffId),
     admin.from("emis_access_grants").select("permission, expires_at, scope_type").eq("staff_id", staffId),
   ]);
@@ -84,13 +84,10 @@ export async function resolveCallerStaffContext(userId: string): Promise<StaffAu
   const roleRows = (roleResult.data ?? []) as Array<{
     role_code?: string | null;
     is_active?: boolean | null;
-    system_roles?: { role_name?: string } | Array<{ role_name?: string }> | null;
   }>;
-  for (const r of roleRows) {
-    if (r.is_active === false) continue;
-    if (r.role_code) roles.add(r.role_code.toLowerCase());
-    const sr = Array.isArray(r.system_roles) ? r.system_roles[0] : r.system_roles;
-    if (sr?.role_name) roles.add(sr.role_name.toLowerCase());
+  for (const role of roleRows) {
+    if (role.is_active !== true) continue;
+    if (role.role_code) roles.add(role.role_code.toLowerCase());
   }
 
   const permissions = new Set<string>();
