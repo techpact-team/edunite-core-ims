@@ -181,6 +181,8 @@ export function calcBudgetUtilisation(
   const matches = expenditures.filter(
     (e) =>
       e.status !== "reversed" &&
+      e.currency === budget.currency &&
+      e.transaction_date.startsWith(String(budget.fiscal_year)) &&
       (budget.department_code ? e.department_code === budget.department_code : true) &&
       (budget.project_code ? e.project_code === budget.project_code : true) &&
       (budget.category ? e.expense_category === budget.category : true),
