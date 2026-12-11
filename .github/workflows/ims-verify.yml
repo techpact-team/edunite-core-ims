@@ -54,6 +54,10 @@ jobs:
           files = sorted(Path("supabase/migrations").glob("2026121119*.sql"))
           assert len(files) >= 7, "Expected seven new IMS migrations"
           for migration in files:
-              parse_sql(migration.read_text())
-              print(f"PostgreSQL syntax parsed: {migration.name}")
+              print(f"Checking PostgreSQL syntax: {migration.name}", flush=True)
+              try:
+                  parse_sql(migration.read_text())
+              except Exception as exc:
+                  raise RuntimeError(f"Migration {migration.name}: {exc}") from exc
+              print(f"PostgreSQL syntax parsed: {migration.name}", flush=True)
           PY
