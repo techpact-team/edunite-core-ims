@@ -449,9 +449,10 @@ function PaymentDetail({
     try {
       const patch: Record<string, unknown> = { status: newStatus };
       if (newStatus === "confirmed") {
-        const sid = await resolveStaffId();
-        patch["confirmed_at"] = new Date().toISOString();
-        if (sid) patch["confirmed_by_staff_id"] = sid;
+        if (!attachments[0] && !row.receipt_storage_path) {
+          throw new Error("Attach the payment receipt before confirming disbursement.");
+        }
+        // The database, not the client, stamps the authorized confirmer and time.
         if (attachments[0]) {
           patch["receipt_storage_path"] = attachments[0].storagePath;
           patch["receipt_name"] = attachments[0].name;
