@@ -23,6 +23,7 @@ export function MealDataCollectorForm({
   after: AfterFn;
 }) {
   const [staffId, setStaffId] = useState<string | null>(null);
+  const [authUserId, setAuthUserId] = useState<string | null>(null);
   const [staffName, setStaffName] = useState<string | null>(null);
   const [identityError, setIdentityError] = useState<string | null>(null);
   const [selected, setSelected] = useState<MealDataForm | null>(null);
@@ -55,6 +56,7 @@ export function MealDataCollectorForm({
       if (!staff) throw new Error("Your EMIS staff account is not active.");
       if (alive) {
         setStaffId(binding.staff_id);
+        setAuthUserId(auth.user.id);
         setStaffName(staff.full_name);
       }
     })().catch((err: unknown) => {
@@ -70,7 +72,7 @@ export function MealDataCollectorForm({
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!selected || !staffId || busy) return;
+    if (!selected || !staffId || !authUserId || busy) return;
     for (const q of selected.questions) {
       const present = q.type === "file_upload" ? !!files[q.id] : !!answers[q.id]?.trim();
       if (q.required && !present) {
@@ -86,7 +88,7 @@ export function MealDataCollectorForm({
         if (q.type !== "file_upload" || !file) continue;
         if (file.size > 10 * 1024 * 1024) throw Error("Attachment must be 10 MB or smaller.");
         const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-        const path = "meal/field-responses/" + staffId + "/" + crypto.randomUUID() + "-" + safeName;
+        const path = authUserId + "/meal/field-responses/" + crypto.randomUUID() + "-" + safeName;
         const { error } = await supabase.storage.from("emis-attachments").upload(path, file, {
           contentType: file.type || "application/octet-stream",
           upsert: false,
