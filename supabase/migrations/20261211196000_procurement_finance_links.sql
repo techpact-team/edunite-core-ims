@@ -6,6 +6,31 @@ BEGIN;
 ALTER TABLE public.ops_procurement_requests
   ADD COLUMN IF NOT EXISTS budget_id uuid REFERENCES public.emis_budgets(id) ON DELETE RESTRICT,
   ADD COLUMN IF NOT EXISTS payment_id uuid REFERENCES public.emis_finance_payments(id) ON DELETE RESTRICT;
+ALTER TABLE public.emis_finance_payments
+  ADD COLUMN IF NOT EXISTS procurement_request_id uuid
+  REFERENCES public.ops_procurement_requests(id) ON DELETE RESTRICT;
+CREATE UNIQUE INDEX IF NOT EXISTS ims_finance_one_payment_per_procurement
+  ON public.emis_finance_payments(procurement_request_id)
+  WHERE procurement_request_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION public.finance_eligible_procurements()
+RETURNS TABLE(id uuid, reference text, title text, department_code text,
+  invoice_amount numeric, currency text)
+LANGUAGE sql SECURITY DEFINER STABLE SET search_path=public,pg_temp AS $
+  SELECT o.id,o.reference,o.title,o.department_code,o.invoice_amount,o.currency
+  FROM public.ops_procurement_requests o
+  WHERE public.emis_finance_can_manage('emis_finance_payments')
+    AND o.stage IN ('invoice_submitted','payment_processing')
+    AND o.invoice_amount > 0
+    AND NOT EXISTS (
+      SELECT 1 FROM public.emis_finance_payments p
+      WHERE p.procurement_request_id=o.id
+    )
+  ORDER BY o.created_at DESC;
+$;
+REVOKE ALL ON FUNCTION public.finance_eligible_procurements() FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.finance_eligible_procurements() TO authenticated,service_role;
+
 CREATE UNIQUE INDEX IF NOT EXISTS ims_procurement_one_payment_per_request
   ON public.ops_procurement_requests(payment_id) WHERE payment_id IS NOT NULL;
 
@@ -34,13 +59,15 @@ LANGUAGE sql SECURITY DEFINER STABLE
 SET search_path=public,pg_temp AS $$
   SELECT p.id,p.payment_ref,p.payment_reference,p.amount,p.currency,p.payment_date
   FROM public.emis_finance_payments p
+  JOIN public.ops_procurement_requests o
+    ON o.id=p.procurement_request_id
   WHERE public.ops_can_manage_procurement()
+    AND o.stage='payment_processing'
     AND p.status='confirmed'
     AND nullif(btrim(p.payment_reference),'') IS NOT NULL
-    AND NOT EXISTS (
-      SELECT 1 FROM public.ops_procurement_requests o
-      WHERE o.payment_id=p.id AND o.stage='paid'
-    )
+    AND o.currency=p.currency
+    AND p.amount>=coalesce(o.invoice_amount,0)
+    AND o.payment_id IS NULL
   ORDER BY p.payment_date DESC NULLS LAST,p.payment_ref;
 $$;
 REVOKE ALL ON FUNCTION public.ops_approved_budget_choices() FROM PUBLIC,anon;
@@ -86,7 +113,8 @@ BEGIN
     IF NOT FOUND OR p.status <> 'confirmed' THEN
       RAISE EXCEPTION 'A confirmed Finance payment is required before marking procurement paid';
     END IF;
-    IF p.currency IS DISTINCT FROM NEW.currency OR
+    IF p.procurement_request_id IS DISTINCT FROM NEW.id OR
+      p.currency IS DISTINCT FROM NEW.currency OR
       nullif(btrim(p.payment_reference),'') IS NULL OR
       coalesce(NEW.invoice_amount,0)<=0 OR p.amount<NEW.invoice_amount THEN
       RAISE EXCEPTION 'Confirmed payment must cover the invoice amount in the matching currency';
