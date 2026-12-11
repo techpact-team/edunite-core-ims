@@ -277,7 +277,7 @@ BEGIN
     RAISE EXCEPTION 'Payment confirmation metadata is system-managed';
   END IF;
   RETURN NEW;
-END $;
+END $$;
 DROP TRIGGER IF EXISTS ims_payment_confirmation_guard ON public.emis_finance_payments;
 CREATE TRIGGER ims_payment_confirmation_guard BEFORE UPDATE ON public.emis_finance_payments
 FOR EACH ROW EXECUTE FUNCTION public.emis_guard_payment_confirmation();
