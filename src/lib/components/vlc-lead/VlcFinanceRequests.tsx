@@ -162,7 +162,7 @@ export function VlcFinanceRequests() {
     setBusy(true);
     try {
       const reference = refGen();
-      const { error } = await (supabase as any).from("emis_cross_dept_requests").insert({
+      const { data: savedRequest, error } = await (supabase as any).from("emis_cross_dept_requests").insert({
         reference,
         title: title.trim(),
         description: purpose.trim(),
@@ -174,7 +174,7 @@ export function VlcFinanceRequests() {
         priority: "Normal",
         status: "Submitted",
         supporting_docs: attachmentMeta(attachments),
-      });
+      }).select("id").single();
       if (error) throw error;
 
       // Notify the Finance Department (CFO / Finance Lead) in-app.
@@ -182,6 +182,8 @@ export function VlcFinanceRequests() {
         data: {
           departmentCode: FINANCE_DEPT,
           type: "cross_dept_request",
+          recordId: savedRequest.id,
+          recordType: "finance_requisition",
           message: `New financial requisition ${reference} (${currency} ${amt.toLocaleString()}) from VLC: "${title.trim().slice(0, 120)}".`,
         },
       }).catch(() => {});
@@ -265,6 +267,8 @@ export function VlcFinanceRequests() {
         data: {
           departmentCode: FINANCE_DEPT,
           type: "cross_dept_update",
+          recordId: revise.id,
+          recordType: "finance_requisition",
           message: `Requisition ${revise.reference} was revised and resubmitted by the VLC Lead.`,
         },
       }).catch(() => {});
