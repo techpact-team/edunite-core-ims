@@ -17,9 +17,13 @@ function authorized(request: Request): boolean {
 }
 
 const activeTaskStatuses = ["Pending", "In Progress"];
-const nowCatDate = () => new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Africa/Blantyre", year: "numeric", month: "2-digit", day: "2-digit",
-}).format(new Date());
+const nowCatDate = () => {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Blantyre", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date());
+  const value = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return value("year") + "-" + value("month") + "-" + value("day");
+};
 
 async function executeReminders() {
   const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
