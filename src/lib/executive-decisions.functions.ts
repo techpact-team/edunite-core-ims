@@ -24,6 +24,10 @@ async function adminClient() {
   return supabaseAdmin as any;
 }
 
+function isExecutive(ctx: { roles: string[]; dashboardKey: string | null }): boolean {
+  return ctx.roles.some((role) => ["executive_director", "executive_lead"].includes(role));
+}
+
 const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 async function resolveLeadEmail(admin: any, staffId: string) {
@@ -109,34 +113,22 @@ const followUpSchema = z.object({
   priority: z.enum(["low", "medium", "high", "urgent"]).default("medium"),
 });
 
-function nextStatus(action: string, current: string): string {
-  switch (action) {
-    case "issue":
-      return "issued";
-    case "acknowledge":
-      return "acknowledged";
-    case "start":
-      return "in_progress";
-    case "submit_for_verification":
-      return "submitted_for_verification";
-    case "verify":
-      return "verified";
-    case "close":
-      return "closed";
-    case "return":
-      return "returned";
-    default:
-      return current;
-  }
+function nextStatus(action: string, current: string): string | null {
+  const transitions: Record<string, Record<string, string>> = {
+    draft: { issue: "issued" },
+    issued: { acknowledge: "acknowledged", return: "returned" },
+    acknowledged: { start: "in_progress", return: "returned" },
+    in_progress: { submit_for_verification: "submitted_for_verification", return: "returned" },
+    submitted_for_verification: { verify: "verified", return: "returned" },
+    verified: { close: "closed", return: "returned" },
+    returned: { start: "in_progress" },
+  };
+  return transitions[current]?.[action] ?? null;
 }
 
-async function genReference(sb: any): Promise<string> {
+function genReference(): string {
   const year = new Date().getFullYear();
-  const { count } = await sb
-    .from("emis_executive_decisions")
-    .select("id", { count: "exact", head: true });
-  const seq = String((count ?? 0) + 1).padStart(3, "0");
-  return `ED-${year}-${seq}`;
+  return `ED-${year}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -148,8 +140,9 @@ export const createExecutiveDecision = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const staffCtx = await resolveCallerStaffContext(context.userId);
     if (!staffCtx) return { ok: false, error: "Active staff account required." };
+    if (!isExecutive(staffCtx)) return { ok: false, error: "Executive Management permission required." };
     const sb = await callerSupabase(context);
-    const reference = await genReference(sb);
+    const reference = genReference();
     const { data: inserted, error: insErr } = await sb
       .from("emis_executive_decisions")
       .insert({
@@ -192,12 +185,13 @@ export const transitionExecutiveDecision = createServerFn({ method: "POST" })
     const isIssuer = dec.issued_by_staff_id === staffCtx.staffId;
     const isAssignee = dec.assigned_to_staff_id === staffCtx.staffId;
     const newStatus = nextStatus(data.action, dec.status);
+    if (!newStatus) return { ok: false, error: `Invalid decision transition from ${dec.status}.` };
 
     // Authorization per action.
     // Verification / close / return / issue are executive (issuer) actions.
     // Acknowledge / start / submit_for_verification are assignee actions.
     const issuerActions = ["issue", "verify", "close", "return"];
-    if (issuerActions.includes(data.action) && !isIssuer) {
+    if (issuerActions.includes(data.action) && (!isIssuer || !isExecutive(staffCtx))) {
       return { ok: false, error: "Only the issuing executive can perform this action." };
     }
     const assigneeActions = ["acknowledge", "start", "submit_for_verification"];
@@ -289,6 +283,8 @@ export const addDecisionProgressUpdate = createServerFn({ method: "POST" })
       .eq("id", data.decisionId)
       .maybeSingle();
     if (!dec) return { ok: false, error: "Decision not found or not accessible." };
+    if (dec.assigned_to_staff_id !== staffCtx.staffId && dec.issued_by_staff_id !== staffCtx.staffId)
+      return { ok: false, error: "Only the decision parties may submit progress updates." };
 
     const arr = Array.isArray(dec.progress_updates) ? dec.progress_updates : [];
     arr.push({
@@ -325,8 +321,13 @@ export const assignDecisionFollowUp = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const staffCtx = await resolveCallerStaffContext(context.userId);
     if (!staffCtx) return { ok: false, error: "Active staff account required." };
+    if (!isExecutive(staffCtx)) return { ok: false, error: "Executive Management permission required." };
     const sb = await callerSupabase(context);
     const admin = await adminClient();
+    const { data: decision } = await sb.from("emis_executive_decisions")
+      .select("issued_by_staff_id").eq("id", data.decisionId).maybeSingle();
+    if (!decision || decision.issued_by_staff_id !== staffCtx.staffId)
+      return { ok: false, error: "Only the issuing executive can assign a decision follow-up." };
 
     const { data: assignee } = await admin
       .from("emis_staff")
