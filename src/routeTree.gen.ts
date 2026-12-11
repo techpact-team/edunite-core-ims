@@ -16,6 +16,7 @@ import { Route as SetupRouteImport } from './routes/setup'
 import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
 import { Route as ApiBootstrapSuperadminRouteImport } from './routes/api/bootstrap-superadmin'
 import { Route as ApiHealthCheckRouteImport } from './routes/api/health-check'
+import { Route as ApiImsRemindersRouteImport } from './routes/api/ims-reminders'
 import { Route as ApiMailDiagnosticRouteImport } from './routes/api/mail-diagnostic'
 
 const IndexRoute = IndexRouteImport.update({
@@ -52,6 +53,11 @@ const ApiHealthCheckRoute = ApiHealthCheckRouteImport.update({
   path: '/api/health-check',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiImsRemindersRoute = ApiImsRemindersRouteImport.update({
+  id: '/api/ims-reminders',
+  path: '/api/ims-reminders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMailDiagnosticRoute = ApiMailDiagnosticRouteImport.update({
   id: '/api/mail-diagnostic',
   path: '/api/mail-diagnostic',
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/app': typeof AuthenticatedAppRoute
   '/api/bootstrap-superadmin': typeof ApiBootstrapSuperadminRoute
   '/api/health-check': typeof ApiHealthCheckRoute
+  '/api/ims-reminders': typeof ApiImsRemindersRoute
   '/api/mail-diagnostic': typeof ApiMailDiagnosticRoute
 }
 export interface FileRoutesByTo {
@@ -74,6 +81,7 @@ export interface FileRoutesByTo {
   '/app': typeof AuthenticatedAppRoute
   '/api/bootstrap-superadmin': typeof ApiBootstrapSuperadminRoute
   '/api/health-check': typeof ApiHealthCheckRoute
+  '/api/ims-reminders': typeof ApiImsRemindersRoute
   '/api/mail-diagnostic': typeof ApiMailDiagnosticRoute
 }
 export interface FileRoutesById {
@@ -85,6 +93,7 @@ export interface FileRoutesById {
   '/_authenticated/app': typeof AuthenticatedAppRoute
   '/api/bootstrap-superadmin': typeof ApiBootstrapSuperadminRoute
   '/api/health-check': typeof ApiHealthCheckRoute
+  '/api/ims-reminders': typeof ApiImsRemindersRoute
   '/api/mail-diagnostic': typeof ApiMailDiagnosticRoute
 }
 export interface FileRouteTypes {
@@ -96,6 +105,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/api/bootstrap-superadmin'
     | '/api/health-check'
+    | '/api/ims-reminders'
     | '/api/mail-diagnostic'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -105,6 +115,7 @@ export interface FileRouteTypes {
     | '/app'
     | '/api/bootstrap-superadmin'
     | '/api/health-check'
+    | '/api/ims-reminders'
     | '/api/mail-diagnostic'
   id:
     | '__root__'
@@ -115,6 +126,7 @@ export interface FileRouteTypes {
     | '/_authenticated/app'
     | '/api/bootstrap-superadmin'
     | '/api/health-check'
+    | '/api/ims-reminders'
     | '/api/mail-diagnostic'
   fileRoutesById: FileRoutesById
 }
@@ -125,6 +137,7 @@ export interface RootRouteChildren {
   SetupRoute: typeof SetupRoute
   ApiBootstrapSuperadminRoute: typeof ApiBootstrapSuperadminRoute
   ApiHealthCheckRoute: typeof ApiHealthCheckRoute
+  ApiImsRemindersRoute: typeof ApiImsRemindersRoute
   ApiMailDiagnosticRoute: typeof ApiMailDiagnosticRoute
 }
 
@@ -179,6 +192,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiHealthCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ims-reminders': {
+      id: '/api/ims-reminders'
+      path: '/api/ims-reminders'
+      fullPath: '/api/ims-reminders'
+      preLoaderRoute: typeof ApiImsRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mail-diagnostic': {
       id: '/api/mail-diagnostic'
       path: '/api/mail-diagnostic'
@@ -207,6 +227,7 @@ const rootRouteChildren: RootRouteChildren = {
   SetupRoute: SetupRoute,
   ApiBootstrapSuperadminRoute: ApiBootstrapSuperadminRoute,
   ApiHealthCheckRoute: ApiHealthCheckRoute,
+  ApiImsRemindersRoute: ApiImsRemindersRoute,
   ApiMailDiagnosticRoute: ApiMailDiagnosticRoute,
 }
 export const routeTree = rootRouteImport

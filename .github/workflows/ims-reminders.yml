@@ -16,7 +16,7 @@ concurrency:
 jobs:
   dispatch:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 30
     steps:
       - name: Verify scheduler secrets
         env:
@@ -32,8 +32,21 @@ jobs:
           API_SECRET: ${{ secrets.IMS_REMINDER_SECRET }}
           APP_URL: ${{ vars.IMS_APP_URL }}
         run: |
-          curl --fail-with-body --silent --show-error --retry 2 \
-            --max-time 180 -X POST \
-            --header "Authorization: Bearer $API_SECRET" \
-            --header "Content-Type: application/json" \
-            --data '{}' "${APP_URL%/}/api/ims-reminders"
+          set -euo pipefail
+          cursor=''
+          while true; do
+            query=()
+            if [[ -n "$cursor" ]]; then query=(--url-query "cursor=$cursor"); fi
+            response=$(curl --fail-with-body --silent --show-error --retry 2 \
+              --retry-max-time 180 --max-time 90 -X POST \
+              --header "Authorization: Bearer $API_SECRET" \
+              "${query[@]}" "${APP_URL%/}/api/ims-reminders")
+            jq -e 'select(.ok == true) | del(.nextCursor)' <<< "$response"
+            next_cursor=$(jq -er '.nextCursor // ""' <<< "$response")
+            if [[ -z "$next_cursor" ]]; then break; fi
+            if [[ "$next_cursor" == "$cursor" ]]; then
+              echo '::error::The reminder scheduler repeated its pagination cursor.'
+              exit 1
+            fi
+            cursor=$next_cursor
+          done

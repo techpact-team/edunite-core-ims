@@ -119,8 +119,11 @@ Before enabling in production:
    retried that day; an operator must examine the ledger. Add retry leasing,
    a provider webhook and an outbox before production SLA commitments.
 
-The endpoint processes at most 100 eligible existing tasks and 200 recipients
-per run. Task volume beyond that requires pagination and a scalable queue.
+The endpoint processes up to 10 assigned tasks per request. GitHub Actions
+follows `nextCursor` until it reaches the end of the eligible tasks. Pages in
+the same run share one due-date cutoff and CAT calendar date. The job has a
+30-minute timeout. A same-day rerun skips dispatches already claimed in the
+ledger and can continue through the remaining tasks.
 
 ## Remaining work / release blockers
 
