@@ -48,3 +48,30 @@ test("workflow and Finance status updates have dedicated database audit triggers
   assert.match(finance, /CREATE TRIGGER ims_finance_request_audit_trg/);
   assert.match(finance, /CREATE TRIGGER ims_finance_request_guard_trg/);
 });
+
+test("procurement finalization requires authoritative Finance budget and payment links", () => {
+  const sql = read("supabase/migrations/20261211196000_procurement_finance_links.sql");
+  const screen = read("src/lib/components/operations/OpsProcurement.tsx");
+  assert.match(sql, /public\.ops_approved_budget_choices/);
+  assert.match(sql, /public\.finance_eligible_procurements/);
+  assert.match(sql, /p\.procurement_request_id IS DISTINCT FROM NEW\.id/);
+  assert.match(sql, /p\.status <> 'confirmed'/);
+  assert.ok(screen.includes('payload["budget_id"] = v.budget_id'));
+  assert.ok(screen.includes('payload["payment_id"] = v.payment_id'));
+});
+
+test("procurement roles cannot grant access to confidential Operations management", () => {
+  const sql = read("supabase/migrations/20261211190000_ims_authorization_hardening.sql");
+  const block = sql.split("CREATE OR REPLACE FUNCTION public.ops_is_manager()")[1]
+    ?.split("CREATE OR REPLACE FUNCTION public.ops_can_manage_procurement()")[0];
+  assert.ok(block, "Manager and procurement functions must be independently defined.");
+  assert.ok(!block.includes("'procurement_officer'"), "Procurement is not a blanket Operations management role.");
+});
+
+test("validated department notifications attempt both in-app and email delivery", () => {
+  const fn = read("src/lib/staff-submission-notifications.functions.ts");
+  assert.match(fn, /const dualChannel = new Set/);
+  assert.match(fn, /targetIds\.add\(context\.staff\.staffId\)/);
+  assert.match(fn, /await notifyStaffMember\(/);
+  assert.match(fn, /emis_notification_delivery_attempts/);
+});
