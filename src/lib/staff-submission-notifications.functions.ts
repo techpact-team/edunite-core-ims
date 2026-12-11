@@ -270,6 +270,7 @@ export const dispatchWorkflowNotificationFn = createServerFn({ method: "POST" })
       const { getAdminDbClient } = await import("./server-guards");
 
       const targetIds = new Set<string>();
+      let validatedRecordType = data.recordType;
       if (data.type === "meeting_invitation") {
         if (!data.recordId || !data.recipients?.length) return { ok: false, notified: 0 };
         const allowedOpsRoles = new Set([
@@ -291,6 +292,100 @@ export const dispatchWorkflowNotificationFn = createServerFn({ method: "POST" })
         );
         if (!data.recipients.every((id) => allowed.has(id))) return { ok: false, notified: 0 };
         for (const id of data.recipients) if (id !== context.staff.staffId) targetIds.add(id);
+      } else if (data.type === "cross_dept_request" || data.type === "cross_dept_update") {
+        if (!data.recordId) return { ok: false, notified: 0 };
+        const { data: request, error: requestError } = await supabaseAdmin
+          .from("emis_cross_dept_requests")
+          .select("id,created_by_staff_id,assigned_reviewer,originating_department_code,receiving_department_code,forwarded_to_ed_at")
+          .eq("id", data.recordId).maybeSingle();
+        if (requestError || !request) return { ok: false, notified: 0 };
+        const financial = ["FD", "FINANCE"].includes(request.receiving_department_code);
+        validatedRecordType = financial ? "finance_requisition" : "cross_dept_request";
+
+        const reviewerRoles = new Set([
+          "department_lead","team_lead","coo","lead_admin","vlc_lead",
+          "hr_lead","hr_admin","meal_lead","finance_lead","finance-lead",
+          "finance_admin","management_finance","staff_finance",
+          "operations_lead","operations_manager","national_coordinator",
+        ]);
+        const financeRoles = new Set([
+          "finance_lead","finance-lead","finance_admin",
+          "management_finance","staff_finance",
+        ]);
+        const executiveRoles = new Set(["executive_director","executive_lead"]);
+        const actorRoles = context.staff.roles;
+        const senderIsCreator = request.created_by_staff_id === context.staff.staffId;
+        const senderIsReceivingLead =
+          context.staff.departmentCode === request.receiving_department_code &&
+          actorRoles.some((role) => (financial ? financeRoles : reviewerRoles).has(role));
+        const senderIsExecutive =
+          financial && !!request.forwarded_to_ed_at &&
+          actorRoles.some((role) => executiveRoles.has(role));
+        const senderIsReviewer = request.assigned_reviewer === context.staff.staffId;
+        if (!senderIsCreator && !senderIsReceivingLead &&
+            !senderIsExecutive && !senderIsReviewer) {
+          return { ok: false, notified: 0 };
+        }
+
+        const departments = [
+          request.originating_department_code, request.receiving_department_code,
+          ...(financial && request.forwarded_to_ed_at ? ["ED"] : []),
+        ];
+        if (data.departmentCode && !departments.includes(data.departmentCode))
+          return { ok: false, notified: 0 };
+        const { data: parties, error: partyError } = await supabaseAdmin
+          .from("emis_staff")
+          .select("staff_id,department_code")
+          .eq("status", "active")
+          .in("department_code", departments);
+        if (partyError) return { ok: false, notified: 0 };
+        const { data: assignedRoles, error: rolesError } = await (supabaseAdmin as any)
+          .from("emis_staff_role_assignments")
+          .select("staff_id,role_code")
+          .eq("is_active", true);
+        if (rolesError) return { ok: false, notified: 0 };
+        const roles = new Map<string, Set<string>>();
+        for (const row of assignedRoles ?? []) {
+          const items = roles.get(row.staff_id) ?? new Set<string>();
+          items.add(String(row.role_code).toLowerCase());
+          roles.set(row.staff_id, items);
+        }
+        const eligible = new Set<string>();
+        if (request.created_by_staff_id) eligible.add(request.created_by_staff_id);
+        if (request.assigned_reviewer) eligible.add(request.assigned_reviewer);
+        for (const party of parties ?? []) {
+          const assigned = roles.get(party.staff_id) ?? new Set<string>();
+          if (party.department_code === request.receiving_department_code &&
+              [...assigned].some((role) => (financial ? financeRoles : reviewerRoles).has(role))) {
+            eligible.add(party.staff_id);
+          }
+          if (financial && request.forwarded_to_ed_at &&
+              party.department_code === "ED" &&
+              [...assigned].some((role) => executiveRoles.has(role))) {
+            eligible.add(party.staff_id);
+          }
+          if (!financial &&
+              party.department_code === request.originating_department_code &&
+              [...assigned].some((role) => reviewerRoles.has(role))) {
+            eligible.add(party.staff_id);
+          }
+        }
+
+        if (data.recipients) {
+          if (!data.recipients.every((id) => eligible.has(id)))
+            return { ok: false, notified: 0 };
+          for (const id of data.recipients) targetIds.add(id);
+        }
+        if (data.departmentCode) {
+          if (data.departmentCode === request.originating_department_code) {
+            if (request.created_by_staff_id) targetIds.add(request.created_by_staff_id);
+          } else {
+            for (const party of parties ?? []) {
+              if (party.department_code === data.departmentCode && eligible.has(party.staff_id))
+                targetIds.add(party.staff_id);
+            }
+          }
+        }
       } else if (data.type === "unified_workflow") {
         if (!data.recordId || !data.departmentCode) return { ok: false, notified: 0 };
         const { data: request, error: reqError } = await supabaseAdmin
@@ -363,7 +458,7 @@ export const dispatchWorkflowNotificationFn = createServerFn({ method: "POST" })
           type: data.type,
           message: data.message,
           recordId: data.recordId,
-          recordType: data.recordType,
+          recordType: validatedRecordType,
           actorStaffId: context.staff.staffId,
           adminClient: supabaseAdmin,
         });
