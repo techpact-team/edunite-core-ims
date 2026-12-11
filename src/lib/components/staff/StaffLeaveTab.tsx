@@ -192,7 +192,7 @@ export function StaffLeaveTab() {
         status: "submitted",
         staff_id: staffId ?? "",
         attachments: attachmentMeta,
-      });
+      }).select("leave_id").single();
       if (res.error) {
         setErr("Your leave request couldn't be submitted. Please try again.");
       } else {
@@ -206,6 +206,8 @@ export function StaffLeaveTab() {
           data: {
             staffId: staffId ?? "",
             kind: "leave",
+            recordId: res.data?.leave_id,
+            recordType: "leave",
             summary: `Leave request (${leaveType}) for ${startDate} to ${endDate}: ${reason.trim().slice(0, 120)}`,
           },
         });
@@ -241,7 +243,7 @@ export function StaffLeaveTab() {
         description: hrDesc.trim(),
         status: "pending",
         attachments: attachmentMeta,
-      });
+      }).select("id").single();
       if (res.error) {
         setErr("Your request couldn't be submitted. Please try again.");
       } else {
@@ -254,6 +256,8 @@ export function StaffLeaveTab() {
           data: {
             staffId: staffId ?? "",
             kind: "hr_request",
+            recordId: res.data?.id,
+            recordType: "hr_request",
             summary: `HR request (${hrType}): ${hrSubject.trim()}`,
           },
         });
