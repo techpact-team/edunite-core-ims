@@ -205,6 +205,47 @@ BEGIN
     END IF;
   END IF;
 
+  -- Decision, invoice and forwarding metadata may change only on the
+  -- corresponding authorized state transition, never through a comment-only PATCH.
+  IF (NEW.ed_decision IS DISTINCT FROM OLD.ed_decision OR
+      NEW.ed_decision_at IS DISTINCT FROM OLD.ed_decision_at OR
+      NEW.ed_decided_by_staff_id IS DISTINCT FROM OLD.ed_decided_by_staff_id) AND NOT (
+        (is_exec AND OLD.status='Forwarded to Executive Director'
+           AND NEW.status IN ('Approved by Executive Director','Rejected by Executive Director',
+                              'Returned by Executive Director'))
+        OR (is_creator AND OLD.status='Returned by Executive Director'
+            AND NEW.status='Resubmitted' AND NEW.ed_decision IS NULL
+            AND NEW.ed_decision_at IS NULL AND NEW.ed_decided_by_staff_id IS NULL)
+      ) THEN
+    RAISE EXCEPTION 'Executive decision metadata can change only on a reviewed transition';
+  END IF;
+  IF NEW.forwarded_to_ed_at IS DISTINCT FROM OLD.forwarded_to_ed_at AND NOT (
+      (is_cfo AND OLD.status='Under CFO Review' AND NEW.status='Forwarded to Executive Director')
+      OR (is_creator AND OLD.status='Returned by Executive Director'
+          AND NEW.status='Resubmitted' AND NEW.forwarded_to_ed_at IS NULL)
+    ) THEN
+    RAISE EXCEPTION 'Forwarding timestamp cannot be forged or modified';
+  END IF;
+  IF (NEW.invoice_requested_at IS DISTINCT FROM OLD.invoice_requested_at OR
+      NEW.invoice_requested_by_staff_id IS DISTINCT FROM OLD.invoice_requested_by_staff_id) AND NOT (
+        is_exec AND OLD.status='Approved by Executive Director' AND NEW.status='Invoice Requested'
+      ) THEN
+    RAISE EXCEPTION 'Only the Executive may request an invoice after approval';
+  END IF;
+  IF (NEW.invoice_reference IS DISTINCT FROM OLD.invoice_reference OR
+      NEW.invoice_storage_path IS DISTINCT FROM OLD.invoice_storage_path OR
+      NEW.invoice_submitted_at IS DISTINCT FROM OLD.invoice_submitted_at) AND NOT (
+        is_cfo AND OLD.status='Invoice Requested' AND NEW.status='Invoice Submitted'
+      ) THEN
+    RAISE EXCEPTION 'An invoice can only be submitted in the authorized Finance stage';
+  END IF;
+  IF (NEW.invoice_feedback IS DISTINCT FROM OLD.invoice_feedback OR
+      NEW.invoice_feedback_at IS DISTINCT FROM OLD.invoice_feedback_at) AND NOT (
+        is_exec AND OLD.status IN ('Invoice Submitted','Invoice Received')
+      ) THEN
+    RAISE EXCEPTION 'Invoice feedback is restricted to Executive receipt and review';
+  END IF;
+
   -- Allowlist updateable fields for each participant. updated_at is maintained
   -- by the existing touch trigger. All other fields remain immutable.
   before_row:=to_jsonb(OLD);
@@ -230,10 +271,12 @@ BEGIN
   ELSE
     before_row:=before_row - ARRAY[
       'updated_at','comments','status','title','description','amount',
-      'currency','supporting_docs'];
+      'currency','supporting_docs','forwarded_to_ed_at','ed_decision',
+      'ed_decision_at','ed_decided_by_staff_id','ed_feedback'];
     after_row:=after_row - ARRAY[
       'updated_at','comments','status','title','description','amount',
-      'currency','supporting_docs'];
+      'currency','supporting_docs','forwarded_to_ed_at','ed_decision',
+      'ed_decision_at','ed_decided_by_staff_id','ed_feedback'];
     IF (NEW.title IS DISTINCT FROM OLD.title OR
         NEW.amount IS DISTINCT FROM OLD.amount OR
         NEW.supporting_docs IS DISTINCT FROM OLD.supporting_docs OR
