@@ -28,6 +28,7 @@ Apply against a **restored staging copy** with the repository's pre-existing Sup
 4. supabase/migrations/20261211193000_ims_notification_delivery_audit.sql
 5. supabase/migrations/20261211194000_finance_period_integrity.sql
 6. supabase/migrations/20261211195000_finance_cross_dept_integrity.sql
+7. supabase/migrations/20261211196000_procurement_finance_links.sql
 
 Before applying, inspect actual schema, active staff-role assignments, helper functions and RLS policy names. Back up **database plus private object storage**. The migrations intentionally restrict access. Ensure named roles exist before enabling them.
 
@@ -77,6 +78,8 @@ The unauthorized account must NOT read MEAL beneficiaries/complaints, modify Fin
 - Only authorized Finance Lead may confirm a processed payment with a payment reference.
 - Confirmed payments cannot be edited; locked/closed financial periods block backdated changes.
 - Operations Lead can manage assets/meetings; generic non-Operations coordinator cannot.
+- Procurement Officer can manage requests, but not assets, contracts or confidential suppliers. Validate that every new procurement approval selects a real approved Finance budget, and every paid request has a confirmed Finance payment explicitly linked to that request.
+- Finance Lead can link a payment request to an eligible procurement invoice; an unrelated confirmed payment cannot be reused for a different procurement.
 - In-app meeting invitations are verified at recipient; email meeting invitations are **not** currently implemented.
 
 ### F. Security / credential exposure
@@ -92,6 +95,7 @@ This branch is an **initial security and reporting stabilization**, not full end
 
 - Stage, validate and apply new Supabase migrations; regenerate database types after schema update.
 - Verify sender AND recipient email delivery using real SMTP/provider logs and webhook statuses. Database "accepted" means provider accepted, not mailbox delivered.
+- Cross-department, unified-workflow and meeting invitation notifications now attempt both channels and persist delivery-attempt audit rows. Complete deduplicated event outbox, retries and provider delivery webhooks before release.
 - The central cross-department and Finance notification dispatcher currently persists in-app messages but does not yet provide durable two-party email delivery/retry guarantees. Treat email completeness as a release blocker.
 - CI source-level contract tests do not execute Supabase SQL. Apply SQL to a staging restore, run authenticated RLS tests, and compare source schemas before approval.
 - Add durable idempotent email outbox/retries, avoiding duplicate email on client or job retry.
