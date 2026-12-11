@@ -232,6 +232,14 @@ BEGIN
       ) THEN
     RAISE EXCEPTION 'Only the Executive may request an invoice after approval';
   END IF;
+  IF is_creator AND (
+      NEW.cfo_comments IS DISTINCT FROM OLD.cfo_comments OR
+      NEW.ed_feedback IS DISTINCT FROM OLD.ed_feedback) AND NOT (
+        OLD.status IN ('Returned for Correction','Returned by Executive Director') AND
+        NEW.status='Resubmitted' AND NEW.cfo_comments IS NULL AND NEW.ed_feedback IS NULL
+      ) THEN
+    RAISE EXCEPTION 'A requester may clear prior reviewer comments only when resubmitting a returned requisition';
+  END IF;
   IF (NEW.invoice_reference IS DISTINCT FROM OLD.invoice_reference OR
       NEW.invoice_storage_path IS DISTINCT FROM OLD.invoice_storage_path OR
       NEW.invoice_submitted_at IS DISTINCT FROM OLD.invoice_submitted_at) AND NOT (
@@ -271,11 +279,11 @@ BEGIN
   ELSE
     before_row:=before_row - ARRAY[
       'updated_at','comments','status','title','description','amount',
-      'currency','supporting_docs','forwarded_to_ed_at','ed_decision',
+      'currency','supporting_docs','cfo_comments','forwarded_to_ed_at','ed_decision',
       'ed_decision_at','ed_decided_by_staff_id','ed_feedback'];
     after_row:=after_row - ARRAY[
       'updated_at','comments','status','title','description','amount',
-      'currency','supporting_docs','forwarded_to_ed_at','ed_decision',
+      'currency','supporting_docs','cfo_comments','forwarded_to_ed_at','ed_decision',
       'ed_decision_at','ed_decided_by_staff_id','ed_feedback'];
     IF (NEW.title IS DISTINCT FROM OLD.title OR
         NEW.amount IS DISTINCT FROM OLD.amount OR
