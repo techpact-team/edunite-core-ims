@@ -161,7 +161,7 @@ export function CrossDepartmentCoordination({
       return;
     }
     const ref = `XDR-${Date.now().toString(36).toUpperCase()}`;
-    const { error: iErr } = await supabase.from("emis_cross_dept_requests").insert({
+    const { data: createdRequest, error: iErr } = await supabase.from("emis_cross_dept_requests").insert({
       reference: ref,
       originating_department_code: myDepartmentId,
       receiving_department_code: form.receiving_department_id,
@@ -174,7 +174,7 @@ export function CrossDepartmentCoordination({
       created_by_staff_id: myStaffId || null,
       supporting_docs: [],
       comments: [],
-    });
+    }).select("id").single();
     if (iErr) {
       toast.error(iErr.message);
       return;
@@ -185,6 +185,8 @@ export function CrossDepartmentCoordination({
           data: {
             departmentCode: form.receiving_department_id,
             type: "cross_dept_request",
+            recordId: createdRequest.id,
+            recordType: "cross_dept_request",
             message: `New cross-department request ${ref}: ${form.title.trim().slice(0, 140)}`,
           },
         }),
@@ -225,6 +227,8 @@ export function CrossDepartmentCoordination({
             data: {
               recipients: [req.created_by_staff_id!],
               type: "cross_dept_update",
+              recordId: id,
+              recordType: "cross_dept_request",
               message: `Cross-department request ${req.reference} status updated to ${status}.`,
             },
           }),
