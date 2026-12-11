@@ -73,10 +73,10 @@ export async function resolveCallerStaffContext(userId: string): Promise<StaffAu
       .from("emis_staff_role_assignments")
       .select("role_code, is_active, system_roles(role_name)")
       .eq("staff_id", staffId),
-    admin.from("emis_access_grants").select("permission").eq("staff_id", staffId),
+    admin.from("emis_access_grants").select("permission, expires_at, scope_type").eq("staff_id", staffId),
   ]);
 
-  if (!staff || staff["status"] === "suspended" || staff["status"] === "archived") {
+  if (!staff || staff["status"] !== "active") {
     return null;
   }
 
@@ -94,9 +94,15 @@ export async function resolveCallerStaffContext(userId: string): Promise<StaffAu
   }
 
   const permissions = new Set<string>();
-  const grantRows = (grantResult.data ?? []) as Array<{ permission?: string | null }>;
+  const grantRows = (grantResult.data ?? []) as Array<{
+    permission?: string | null;
+    expires_at?: string | null;
+    scope_type?: string | null;
+  }>;
   for (const g of grantRows) {
-    if (g.permission) permissions.add(g.permission);
+    if (!g.permission || (g.expires_at && new Date(g.expires_at).getTime() <= Date.now())) continue;
+    if (g.permission === "system.super_admin.access" && g.scope_type !== "organization") continue;
+    permissions.add(g.permission);
   }
 
   return {
@@ -116,8 +122,7 @@ export function isCallerSuperAdmin(ctx: StaffAuthContext | null): boolean {
     ctx.permissions.includes("system.super_admin.access") ||
     ctx.roles.includes("super_admin") ||
     ctx.roles.includes("system_admin") ||
-    ctx.roles.includes("platform_admin") ||
-    ctx.dashboardKey === "superadmin"
+    ctx.roles.includes("platform_admin")
   );
 }
 
@@ -127,12 +132,6 @@ export function isCallerSuperAdmin(ctx: StaffAuthContext | null): boolean {
 export const requireSuperAdminMiddleware = createMiddleware({ type: "function" })
   .middleware([requireSupabaseAuth])
   .server(async ({ context, next }) => {
-    const { data, error } = await context.supabase.rpc("emis_has_permission", {
-      p_permission: "system.super_admin.access",
-    });
-    if (!error && data) {
-      return next({ context: { adminUserId: context.userId } });
-    }
     const staffCtx = await resolveCallerStaffContext(context.userId);
     if (!isCallerSuperAdmin(staffCtx)) {
       throw new Error("Super Admin permission required.");
