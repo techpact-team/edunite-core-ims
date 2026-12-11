@@ -3,6 +3,11 @@
 -- Requires migrations through 20261210161217.
 BEGIN;
 
+-- The existing role-assignment table predates active/inactive assignment support.
+-- Add the missing lifecycle flag rather than referring to a nonexistent column.
+ALTER TABLE public.emis_staff_role_assignments
+  ADD COLUMN IF NOT EXISTS is_active boolean NOT NULL DEFAULT true;
+
 CREATE OR REPLACE FUNCTION public.emis_verified_role_any(p_roles text[])
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
 SET search_path=public,pg_temp AS $$
