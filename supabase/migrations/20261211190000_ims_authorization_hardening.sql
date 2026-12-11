@@ -233,8 +233,11 @@ public.emis_reconciliations,public.emis_financial_periods FROM authenticated;
 
 -- Only authorized Finance leadership can confirm a payment; status progression is audited separately.
 CREATE OR REPLACE FUNCTION public.emis_guard_payment_confirmation()
-RETURNS trigger LANGUAGE plpgsql SET search_path=public,pg_temp AS $$
+RETURNS trigger LANGUAGE plpgsql SET search_path=public,pg_temp AS $
 BEGIN
+  IF OLD.status='confirmed' AND NEW IS DISTINCT FROM OLD THEN
+    RAISE EXCEPTION 'Confirmed payments are immutable; use an audited reversal entry';
+  END IF;
   IF NEW.status IS DISTINCT FROM OLD.status AND NEW.status='confirmed' THEN
     IF NOT public.emis_verified_role_any(ARRAY[
       'finance_admin','finance_lead','finance-lead','management_finance'
@@ -246,9 +249,12 @@ BEGIN
     END IF;
     NEW.confirmed_by_staff_id := public.emis_current_staff_id();
     NEW.confirmed_at := now();
+  ELSIF NEW.confirmed_by_staff_id IS DISTINCT FROM OLD.confirmed_by_staff_id
+       OR NEW.confirmed_at IS DISTINCT FROM OLD.confirmed_at THEN
+    RAISE EXCEPTION 'Payment confirmation metadata is system-managed';
   END IF;
   RETURN NEW;
-END $$;
+END $;
 DROP TRIGGER IF EXISTS ims_payment_confirmation_guard ON public.emis_finance_payments;
 CREATE TRIGGER ims_payment_confirmation_guard BEFORE UPDATE ON public.emis_finance_payments
 FOR EACH ROW EXECUTE FUNCTION public.emis_guard_payment_confirmation();
