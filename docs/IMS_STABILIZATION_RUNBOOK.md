@@ -27,6 +27,7 @@ Apply against a **restored staging copy** with the repository's pre-existing Sup
 3. supabase/migrations/20261211192000_ims_permissions_and_retention.sql
 4. supabase/migrations/20261211193000_ims_notification_delivery_audit.sql
 5. supabase/migrations/20261211194000_finance_period_integrity.sql
+6. supabase/migrations/20261211195000_finance_cross_dept_integrity.sql
 
 Before applying, inspect actual schema, active staff-role assignments, helper functions and RLS policy names. Back up **database plus private object storage**. The migrations intentionally restrict access. Ensure named roles exist before enabling them.
 
@@ -52,6 +53,7 @@ The unauthorized account must NOT read MEAL beneficiaries/complaints, modify Fin
 ### C. Critical reporting chain
 
 - Configure a Staff -> Team Lead -> Department Lead -> Executive relationship in Super Admin.
+- Verify that source-checked notifications have actual persisted record UUIDs and matching owner bindings; HR forms use a recent-response verification RPC.
 - Staff submits a real report with a private storage attachment.
 - Check the original persisted report, record reference and actual recipient inbox under the recipient's login.
 - Sender and recipient each have a distinct in-app notification and email dispatch-attempt record.
@@ -70,6 +72,8 @@ The unauthorized account must NOT read MEAL beneficiaries/complaints, modify Fin
 ### E. Finance and operations
 
 - CFO budget lines are currency-aware and year-bound; values with different currencies are NOT summed.
+- Verify the restored database accepts `Under CFO Review`, ED decision and invoice statuses; inspect legacy statuses before validating the replacement CHECK constraint.
+- Confirm unrelated staff cannot read any Finance requisitions simply through `work.read`, and only authorized CFO/ED accounts may update Finance-specific fields.
 - Only authorized Finance Lead may confirm a processed payment with a payment reference.
 - Confirmed payments cannot be edited; locked/closed financial periods block backdated changes.
 - Operations Lead can manage assets/meetings; generic non-Operations coordinator cannot.
@@ -88,6 +92,8 @@ This branch is an **initial security and reporting stabilization**, not full end
 
 - Stage, validate and apply new Supabase migrations; regenerate database types after schema update.
 - Verify sender AND recipient email delivery using real SMTP/provider logs and webhook statuses. Database "accepted" means provider accepted, not mailbox delivered.
+- The central cross-department and Finance notification dispatcher currently persists in-app messages but does not yet provide durable two-party email delivery/retry guarantees. Treat email completeness as a release blocker.
+- CI source-level contract tests do not execute Supabase SQL. Apply SQL to a staging restore, run authenticated RLS tests, and compare source schemas before approval.
 - Add durable idempotent email outbox/retries, avoiding duplicate email on client or job retry.
 - Audit all older React-only/local-state reporting forms and replace every reachable fake success path with canonical persisted records.
 - Implement transactional Finance budget revisions, true line-item bank reconciliation, reliable payment and procurement associations and configurable FX rates.
