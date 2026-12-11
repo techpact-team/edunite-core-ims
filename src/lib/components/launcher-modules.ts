@@ -264,7 +264,7 @@ export function canAccessTab(
     return r === "enrollment_recruitment_lead" || isSuperAdmin;
   }
   if (tab === "rft-overview" || tab.startsWith("rft-")) {
-    return r === "regional_field_trainer" || isSuperAdmin;
+    return r === "regional_field_trainer" || r === "national_coordinator" || isSuperAdmin;
   }
   if (tab === "hr-module" || tab === "hr-workspace" || tab.startsWith("hr-")) {
     return isHR;
@@ -362,6 +362,9 @@ export function visibleModules(
     addModuleById("self-service");
     return modules;
   }
+
+  // National Coordinators use their existing coordination views without another account.
+  if (r === "national_coordinator") return [...RFT_APPS];
 
   // Regular Staff receive a minimal focused launcher (the 6 Staff apps are
   // shown when on staff-dashboard; outside it, only essential personal items).
