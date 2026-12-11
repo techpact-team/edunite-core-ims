@@ -576,6 +576,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
         `Reminder for ${req.reference}: ${
           message || "Deadline approaching — please action this request."
         }`,
+        undefined, req.id,
       );
       await logHistory(
         req.id,
