@@ -52,7 +52,7 @@ interface FinanceRow {
 const CURRENCIES = ["USD", "KES", "EUR", "GBP", "MWK"];
 
 function refGen(): string {
-  return `E2S-FIN-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  return `E2S-FIN-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 12).toUpperCase()}`;
 }
 
 function attachmentMeta(att: TaskAttachment[]) {
