@@ -6,6 +6,7 @@
 // return, forward, comment) and task tracking (create, update progress, close).
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
 import { useRealtimeData, type RealtimeTable } from "../../use-realtime";
 import { toast } from "sonner";
 import {
@@ -99,8 +100,8 @@ interface RequestInsert {
   due_date: string | null;
   required_completion_date: string | null;
   created_by_staff_id: string | null;
-  supporting_docs: unknown[] | null;
-  comments: unknown[] | null;
+  supporting_docs: Json[];
+  comments: Json[];
   rejection_reason?: string;
   parent_request_id?: string;
   original_reference?: string;
@@ -439,8 +440,8 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
         due_date: req.due_date,
         required_completion_date: req.required_completion_date,
         created_by_staff_id: state.current.staffId,
-        supporting_docs: req.supporting_docs ?? [],
-        comments: req.comments ?? [],
+        supporting_docs: (req.supporting_docs ?? []) as Json[],
+        comments: (req.comments ?? []) as Json[],
       };
       const { error } = await supabase.from(WORKFLOW_TABLE).insert(payload);
       if (error) {
