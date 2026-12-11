@@ -154,9 +154,16 @@ BEGIN
        nullif(btrim(coalesce(NEW.currency,'')),'') IS NULL THEN
       RAISE EXCEPTION 'Financial requisitions must be submitted by their originating staff with valid amount and currency';
     END IF;
-    IF NEW.forwarded_to_ed_at IS NOT NULL OR NEW.ed_decision IS NOT NULL OR
-       NEW.invoice_requested_at IS NOT NULL OR NEW.invoice_submitted_at IS NOT NULL THEN
-      RAISE EXCEPTION 'CFO, Executive and invoice fields must begin empty';
+    IF NEW.assigned_reviewer IS NOT NULL OR NEW.cfo_comments IS NOT NULL OR
+       NEW.forwarded_to_ed_at IS NOT NULL OR NEW.ed_decision IS NOT NULL OR
+       NEW.ed_decision_at IS NOT NULL OR NEW.ed_decided_by_staff_id IS NOT NULL OR
+       NEW.ed_feedback IS NOT NULL OR NEW.invoice_requested_at IS NOT NULL OR
+       NEW.invoice_requested_by_staff_id IS NOT NULL OR
+       NEW.invoice_request_instructions IS NOT NULL OR
+       NEW.invoice_reference IS NOT NULL OR NEW.invoice_storage_path IS NOT NULL OR
+       NEW.invoice_submitted_at IS NOT NULL OR NEW.invoice_feedback IS NOT NULL OR
+       NEW.invoice_feedback_at IS NOT NULL OR NEW.completed_at IS NOT NULL THEN
+      RAISE EXCEPTION 'Reviewer, CFO, Executive and invoice metadata must begin empty';
     END IF;
     RETURN NEW;
   END IF;
