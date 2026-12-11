@@ -16,7 +16,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ims_finance_one_payment_per_procurement
 CREATE OR REPLACE FUNCTION public.finance_eligible_procurements()
 RETURNS TABLE(id uuid, reference text, title text, department_code text,
   invoice_amount numeric, currency text)
-LANGUAGE sql SECURITY DEFINER STABLE SET search_path=public,pg_temp AS $
+LANGUAGE sql SECURITY DEFINER STABLE SET search_path=public,pg_temp AS $$
   SELECT o.id,o.reference,o.title,o.department_code,o.invoice_amount,o.currency
   FROM public.ops_procurement_requests o
   WHERE public.emis_finance_can_manage('emis_finance_payments')
@@ -27,7 +27,7 @@ LANGUAGE sql SECURITY DEFINER STABLE SET search_path=public,pg_temp AS $
       WHERE p.procurement_request_id=o.id
     )
   ORDER BY o.created_at DESC;
-$;
+$$;
 REVOKE ALL ON FUNCTION public.finance_eligible_procurements() FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.finance_eligible_procurements() TO authenticated,service_role;
 
