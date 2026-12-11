@@ -89,6 +89,39 @@ The unauthorized account must NOT read MEAL beneficiaries/complaints, modify Fin
 - Review tracked .env contents and Git history. If any secrets were committed, revoke and rotate them. Removing the file from HEAD alone does not remove earlier Git history exposure.
 - Backups and restoration are independently tested.
 
+## Automated unified-task deadline reminders
+
+The new `/api/ims-reminders` endpoint and `.github/workflows/ims-reminders.yml`
+provide scheduled reminders for the **existing unified-workflow tasks**, not all
+legacy tasks. It runs at **06:00 CAT (04:00 UTC)** once the workflow is merged
+into `main` and GitHub Actions schedules are enabled.
+
+Before enabling in production:
+
+1. Apply migration `20261211197000_scheduled_reminder_attempts.sql` in staging
+   after all prior new migrations, verify the unique ledger and RLS, then deploy
+   it only after a successful stage restore.
+2. Configure a strong, randomly generated `IMS_REMINDER_SECRET` (at least 32
+   characters) in **both** the application server environment and GitHub
+   Actions repository secrets. Do not commit the secret.
+3. Configure repository variable `IMS_APP_URL` with your deployed HTTPS
+   application origin, for example `https://emis.edunite2serve.org`.
+4. Verify an unauthenticated POST returns HTTP 401. Test one overdue
+   `emis_workflow_tasks` record with a real assigned staff member and an
+   operational reporting relationship. Confirm the assignee and configured
+   supervisor each receive an inbox record and an email dispatch attempt.
+5. Trigger the same job again; verify the unique ledger prevents duplicate
+   reminders for the same recipient, task, reminder kind and calendar day.
+6. A `sent` ledger status means an in-app notification was saved and the email
+   provider accepted the message. It does **not** mean mailbox delivery.
+7. This initial scheduler deliberately uses **at-most-once** daily dispatch,
+   not a durable retry queue. A failed send remains recorded but will not be
+   retried that day; an operator must examine the ledger. Add retry leasing,
+   a provider webhook and an outbox before production SLA commitments.
+
+The endpoint processes at most 100 eligible existing tasks and 200 recipients
+per run. Task volume beyond that requires pagination and a scalable queue.
+
 ## Remaining work / release blockers
 
 This branch is an **initial security and reporting stabilization**, not full end-to-end completion of all departmental modules.
