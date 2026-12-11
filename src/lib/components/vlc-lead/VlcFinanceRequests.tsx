@@ -243,6 +243,7 @@ export function VlcFinanceRequests() {
         forwarded_to_ed_at: null,
         ed_decision: null,
         ed_decision_at: null,
+        ed_decided_by_staff_id: null,
         ed_feedback: null,
         comments: [
           ...existingComments,
@@ -455,7 +456,7 @@ export function VlcFinanceRequests() {
                       {fmtDate(r.invoice_submitted_at)}
                     </p>
                   )}
-                  {r.status === "Returned for Correction" && (
+                  {(r.status === "Returned for Correction" || r.status === "Returned by Executive Director") && (
                     <div className="mt-2 pt-2 border-t border-border/60">
                       <SecondaryButton
                         size="sm"
