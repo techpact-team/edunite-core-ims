@@ -19,7 +19,7 @@ const notifySchema = z.object({
   kind: z.enum(["attendance", "leave", "hr_request", "hr_form", "operational_report"]),
   summary: z.string().min(2).max(500),
   category: z.enum(["hr", "operational", "executive"]).optional(),
-  recordId: z.string().max(120).optional(),
+  recordId: z.string().uuid().optional(),
   recordType: z.string().max(60).optional(),
 });
 
@@ -39,6 +39,36 @@ export const notifyStaffSubmissionFn = createServerFn({ method: "POST" })
     // Resolve the submitting staff from the verified session, not the client.
     const staffId = binding.staff_id;
     if (data.staffId && data.staffId !== staffId) return { ok: false };
+    if (!data.recordId) return { ok: false, error: "A persisted submission record is required." };
+
+    if (data.kind === "hr_form") {
+      const { data: recentlySaved, error: verifyError } = await (supabaseAdmin as any)
+        .rpc("emis_hr_recent_form_submission", {
+          p_form_id: data.recordId,
+          p_staff_id: staffId,
+        });
+      if (verifyError || recentlySaved !== true) {
+        return { ok: false, error: "The submitted HR response could not be verified." };
+      }
+    } else {
+      const sources: Record<string, { table: string; id: string; owner: string }> = {
+        attendance: { table: "emis_attendance_records", id: "attendance_id", owner: "staff_id" },
+        leave: { table: "emis_leave_requests", id: "leave_id", owner: "staff_id" },
+        hr_request: { table: "emis_hr_requests", id: "id", owner: "staff_id" },
+        operational_report: { table: "emis_operational_reports", id: "id", owner: "author_staff_id" },
+      };
+      const source = sources[data.kind];
+      if (!source) return { ok: false };
+      const { data: submission, error: sourceError } = await (supabaseAdmin as any)
+        .from(source.table)
+        .select(source.owner)
+        .eq(source.id, data.recordId)
+        .eq(source.owner, staffId)
+        .maybeSingle();
+      if (sourceError || !submission) {
+        return { ok: false, error: "The submitted record could not be verified for this staff account." };
+      }
+    }
 
     const { notifyStaffSubmission } = await import("./staff-submission-notifications.server");
     const opts: Parameters<typeof notifyStaffSubmission>[0] = {
@@ -49,7 +79,8 @@ export const notifyStaffSubmissionFn = createServerFn({ method: "POST" })
     };
     if (data.category) opts.category = data.category;
     if (data.recordId) opts.recordId = data.recordId;
-    if (data.recordType) opts.recordType = data.recordType;
+    // Record types are derived from the verified source kind, not a browser label.
+    opts.recordType = data.kind;
     try {
       const outcome = await notifyStaffSubmission(opts);
       return {
