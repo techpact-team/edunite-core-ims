@@ -28,4 +28,24 @@ CREATE POLICY ims_delivery_attempts_parties_read
  USING (recipient_staff_id=public.emis_current_staff_id()
    OR actor_staff_id=public.emis_current_staff_id()
    OR public.emis_verified_role_any(ARRAY['super_admin','system_admin']));
+
+-- Validate an HR form notification against the submitting employee's
+-- persisted response. Service-role only: no public enumeration of HR answers.
+CREATE OR REPLACE FUNCTION public.emis_hr_recent_form_submission(
+  p_form_id uuid,
+  p_staff_id text
+)
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
+SET search_path=emis_hr,public,pg_temp AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM emis_hr.responses r
+    WHERE r.form_id=p_form_id AND r.staff_id=p_staff_id
+      AND r.created_at >= now() - interval '15 minutes'
+  );
+$$;
+REVOKE ALL ON FUNCTION public.emis_hr_recent_form_submission(uuid,text)
+  FROM PUBLIC,anon,authenticated;
+GRANT EXECUTE ON FUNCTION public.emis_hr_recent_form_submission(uuid,text)
+  TO service_role;
+
 COMMIT;
