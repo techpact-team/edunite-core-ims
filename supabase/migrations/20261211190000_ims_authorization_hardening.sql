@@ -375,4 +375,27 @@ DROP TRIGGER IF EXISTS ims_exec_decision_guard ON public.emis_executive_decision
 CREATE TRIGGER ims_exec_decision_guard BEFORE UPDATE ON public.emis_executive_decisions
 FOR EACH ROW EXECUTE FUNCTION public.emis_guard_executive_decision();
 
+
+-- Contract details already have manager-only RLS. Protect supplier documents
+-- and unpublished policy content from ordinary staff as well.
+DROP POLICY IF EXISTS "ops suppliers read" ON public.ops_suppliers;
+CREATE POLICY ims_ops_suppliers_authorized_read ON public.ops_suppliers
+  FOR SELECT TO authenticated
+  USING (public.ops_is_manager() OR public.emis_finance_can_read());
+
+DROP POLICY IF EXISTS "ops policies read" ON public.ops_policies;
+CREATE POLICY ims_ops_policies_scoped_read ON public.ops_policies
+  FOR SELECT TO authenticated
+  USING (public.ops_is_manager()
+    OR (public.ops_is_staff() AND approval_status='approved'));
+
+DROP POLICY IF EXISTS "ops policy versions read" ON public.ops_policy_versions;
+CREATE POLICY ims_ops_policy_versions_scoped_read ON public.ops_policy_versions
+  FOR SELECT TO authenticated
+  USING (public.ops_is_manager()
+    OR EXISTS (
+      SELECT 1 FROM public.ops_policies p
+      WHERE p.id=policy_id AND p.approval_status='approved'
+    ));
+
 COMMIT;
