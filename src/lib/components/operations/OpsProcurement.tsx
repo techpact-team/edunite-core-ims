@@ -87,7 +87,7 @@ export function OpsProcurement({ ws, reload }: { ws: OpsWorkspace; reload: () =>
   const [filter, setFilter] = useState("open");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
-  const canManage = ws.me.isManager;
+  const canManage = ws.me.canManageProcurement;
 
   const open = ws.procurement.filter((p) => p.stage !== "paid" && p.stage !== "rejected");
   const awaitingMe = canManage
