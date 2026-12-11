@@ -234,29 +234,95 @@ export const dispatchWorkflowNotificationFn = createServerFn({ method: "POST" })
       const { getAdminDbClient } = await import("./server-guards");
 
       const targetIds = new Set<string>();
-      for (const id of data.recipients ?? []) {
-        if (id && id !== context.staff.staffId) {
-          targetIds.add(id);
+      if (data.type === "meeting_invitation") {
+        if (!data.recordId || !data.recipients?.length) return { ok: false, notified: 0 };
+        const allowedOpsRoles = new Set([
+          "coo", "lead_admin", "operations_lead", "operations_manager", "procurement_officer",
+        ]);
+        if (!context.staff.roles.some((role) => allowedOpsRoles.has(role))) {
+          return { ok: false, notified: 0 };
         }
-      }
+        const { data: meeting, error: meetingError } = await supabaseAdmin
+          .from("ops_meetings")
+          .select("participants")
+          .eq("id", data.recordId)
+          .maybeSingle();
+        if (meetingError || !meeting) return { ok: false, notified: 0 };
+        const allowed = new Set(
+          ((Array.isArray(meeting.participants) ? meeting.participants : []) as Array<{
+            staff_id?: string | null;
+          }>).map((p) => p.staff_id).filter(Boolean),
+        );
+        if (!data.recipients.every((id) => allowed.has(id))) return { ok: false, notified: 0 };
+        for (const id of data.recipients) if (id !== context.staff.staffId) targetIds.add(id);
+      } else if (data.type === "unified_workflow") {
+        if (!data.recordId || !data.departmentCode) return { ok: false, notified: 0 };
+        const { data: request, error: reqError } = await supabaseAdmin
+          .from("emis_cross_dept_requests")
+          .select("created_by_staff_id, originating_department_code, receiving_department_code, assigned_reviewer")
+          .eq("id", data.recordId)
+          .maybeSingle();
+        if (reqError || !request) return { ok: false, notified: 0 };
+        if (![request.originating_department_code, request.receiving_department_code]
+          .includes(data.departmentCode)) return { ok: false, notified: 0 };
+        if (request.created_by_staff_id !== context.staff.staffId &&
+            ![request.originating_department_code, request.receiving_department_code]
+              .includes(context.staff.departmentCode)) return { ok: false, notified: 0 };
 
-      if (data.departmentCode) {
-        const adminDb = await getAdminDbClient();
-        const { data: deptStaff } = await adminDb
-          .from("emis_staff")
-          .select("staff_id")
-          .eq("department_code", data.departmentCode)
-          .eq("status", "active");
-        for (const row of deptStaff ?? []) {
-          const sid = typeof row["staff_id"] === "string" ? row["staff_id"] : null;
-          if (sid && sid !== context.staff.staffId) {
-            targetIds.add(sid);
+        if (data.departmentCode === request.originating_department_code) {
+          if (request.created_by_staff_id) targetIds.add(request.created_by_staff_id);
+        } else {
+          const { data: activeStaff, error: staffError } = await supabaseAdmin
+            .from("emis_staff")
+            .select("staff_id")
+            .eq("department_code", request.receiving_department_code)
+            .eq("status", "active");
+          if (staffError) return { ok: false, notified: 0 };
+          const activeIds = new Set((activeStaff ?? []).map((r) => r.staff_id));
+          if (request.assigned_reviewer && activeIds.has(request.assigned_reviewer)) {
+            targetIds.add(request.assigned_reviewer);
+          } else {
+            const { data: leads, error: leadError } = await supabaseAdmin
+              .from("emis_staff_role_assignments")
+              .select("staff_id, role_code")
+              .eq("is_active", true);
+            if (leadError) return { ok: false, notified: 0 };
+            const reviewerRoles = new Set([
+              "team_lead", "department_lead", "coo", "lead_admin", "hr_lead",
+              "hr_admin", "finance_lead", "finance_admin", "management_finance",
+              "vlc_lead", "meal_lead", "executive_director", "executive_lead",
+              "operations_lead", "operations_manager", "national_coordinator",
+            ]);
+            for (const lead of leads ?? []) {
+              if (activeIds.has(lead.staff_id) && reviewerRoles.has(String(lead.role_code).toLowerCase())) {
+                targetIds.add(lead.staff_id);
+              }
+            }
+          }
+        }
+      } else {
+        for (const id of data.recipients ?? []) {
+          if (id && id !== context.staff.staffId) targetIds.add(id);
+        }
+        if (data.departmentCode) {
+          const adminDb = await getAdminDbClient();
+          const { data: deptStaff, error: deptError } = await adminDb
+            .from("emis_staff")
+            .select("staff_id")
+            .eq("department_code", data.departmentCode)
+            .eq("status", "active");
+          if (deptError) return { ok: false, notified: 0 };
+          for (const row of deptStaff ?? []) {
+            const sid = typeof row["staff_id"] === "string" ? row["staff_id"] : null;
+            if (sid && sid !== context.staff.staffId) targetIds.add(sid);
           }
         }
       }
 
+      let delivered = 0;
       for (const staffId of targetIds) {
-        await storeInAppNotification({
+        if (staffId === context.staff.staffId) continue;
+        const result = await storeInAppNotification({
           staffId,
           type: data.type,
           message: data.message,
@@ -265,8 +331,9 @@ export const dispatchWorkflowNotificationFn = createServerFn({ method: "POST" })
           actorStaffId: context.staff.staffId,
           adminClient: supabaseAdmin,
         });
+        if (result.success) delivered++;
       }
-      return { ok: true, notified: targetIds.size };
+      return { ok: delivered > 0, notified: delivered };
     } catch (err) {
       console.warn("[dispatchWorkflowNotificationFn] failed:", err);
       return { ok: false };
