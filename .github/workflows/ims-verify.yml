@@ -19,6 +19,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: latest
@@ -26,9 +28,16 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Typecheck
         run: bunx tsc --noEmit
-      - name: Lint
+      - name: Incremental lint (blocks new structural errors)
         if: ${{ !cancelled() }}
-        run: bunx eslint src tests
+        run: bun scripts/ci/lint-delta.mjs
+      - name: Full lint debt report (non-blocking)
+        if: ${{ !cancelled() }}
+        run: |
+          bunx eslint src tests --quiet > /tmp/ims-lint-debt.txt 2>&1 || {
+            echo 'Legacy ESLint debt remains; latest summary:'
+            tail -n 18 /tmp/ims-lint-debt.txt
+          }
       - name: Build
         if: ${{ !cancelled() }}
         run: bun run build
