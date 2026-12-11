@@ -15,28 +15,6 @@ export interface ResolvedDashboard {
   dashboardName: string;
 }
 
-const DEPT_DASHBOARD_MAP: Record<string, ResolvedDashboard> = {
-  FD: { dashboardKey: "finance_processing", dashboardName: "Finance Processing Dashboard" },
-  FIN: { dashboardKey: "finance_processing", dashboardName: "Finance Processing Dashboard" },
-  FARM: { dashboardKey: "farm_stew_national_overview", dashboardName: "FARM STEW Programmes" },
-  FS: { dashboardKey: "farm_stew_national_overview", dashboardName: "FARM STEW Programmes" },
-  MDPT: { dashboardKey: "meal_overview", dashboardName: "MEAL Department Dashboard" },
-  MEAL: { dashboardKey: "meal_overview", dashboardName: "MEAL Department Dashboard" },
-  VLCD: { dashboardKey: "staff-dashboard", dashboardName: "Virtual Learning Community" },
-  VLC: { dashboardKey: "staff-dashboard", dashboardName: "Virtual Learning Community" },
-  EDU: {
-    dashboardKey: "recruitment_ict_marketing_overview",
-    dashboardName: "Edunite ICT & Marketing",
-  },
-  ICTM: {
-    dashboardKey: "recruitment_ict_marketing_overview",
-    dashboardName: "Edunite ICT & Marketing",
-  },
-  ENT: { dashboardKey: "enterprise_overview", dashboardName: "Enterprise Operations" },
-  GH: { dashboardKey: "give_hope_operations", dashboardName: "Give-Hope Operations" },
-  ADM: { dashboardKey: "operations_overview", dashboardName: "Operations Overview Dashboard" },
-};
-
 const DEFAULT_STAFF_DASHBOARD: ResolvedDashboard = {
   dashboardKey: "staff-dashboard",
   dashboardName: "Regular Staff Dashboard",
@@ -53,7 +31,19 @@ export function resolveDashboardForStaff(input: {
 }): ResolvedDashboard {
   const pos = (input.position || "").toLowerCase();
 
-  if (pos.includes("executive") || pos.includes("ceo")) {
+  // Position matching is only a convenience for an unconfigured staff account.
+  // It must never grant Executive Director access to an Executive Assistant.
+  if (pos.includes("executive assistant") || pos.includes("personal assistant")) {
+    return { dashboardKey: "personal_assistant", dashboardName: "Executive Assistant Dashboard" };
+  }
+  if (pos.includes("national coordinator")) {
+    return { dashboardKey: "national_coordinator", dashboardName: "National Coordinator Dashboard" };
+  }
+  if (pos.includes("regional field trainer") || pos.includes("field trainer")) {
+    return { dashboardKey: "regional_field_trainer", dashboardName: "Regional Field Trainer Dashboard" };
+  }
+  if (pos.includes("executive director") || pos.includes("executive lead") ||
+      pos.includes("chief executive officer") || pos === "ceo") {
     return { dashboardKey: "executive-dashboard", dashboardName: "Executive Lead Dashboard" };
   }
   if (pos.includes("hr") || pos.includes("human")) {
@@ -78,6 +68,7 @@ export function resolveDashboardForStaff(input: {
     return { dashboardKey: "vlc_lead", dashboardName: "VLC Lead Dashboard" };
   }
 
-  const dept = input.departmentCode || "";
-  return DEPT_DASHBOARD_MAP[dept] ?? DEFAULT_STAFF_DASHBOARD;
+  // Do not turn department membership into a privileged application role.
+  // Super Admin must assign the real role and dashboard explicitly.
+  return DEFAULT_STAFF_DASHBOARD;
 }
