@@ -43,4 +43,4 @@ jobs:
         run: bun run build
       - name: Unit regression tests
         if: ${{ !cancelled() }}
-        run: bun test tests/ims-core.test.mjs
+        run: bun test tests/ims-core.test.mjs tests/ims-schema-contract.test.mjs
