@@ -212,6 +212,8 @@ const workflowNotifySchema = z.object({
     "cross_dept_request",
     "cross_dept_update",
     "report_submitted",
+    "unified_workflow",
+    "meeting_invitation",
   ]),
   message: z.string().min(2).max(500),
   recordId: z.string().max(120).optional(),
