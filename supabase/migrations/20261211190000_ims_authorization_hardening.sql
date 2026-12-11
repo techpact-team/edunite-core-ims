@@ -267,8 +267,9 @@ BEGIN
     ]) OR OLD.status <> 'processed' THEN
       RAISE EXCEPTION 'A processed payment can only be confirmed by authorized Finance leadership';
     END IF;
-    IF nullif(btrim(coalesce(NEW.payment_reference,'')),'') IS NULL THEN
-      RAISE EXCEPTION 'A payment reference is required before confirmation';
+    IF nullif(btrim(coalesce(NEW.payment_reference,'')),'') IS NULL OR
+       nullif(btrim(coalesce(NEW.receipt_storage_path,'')),'') IS NULL THEN
+      RAISE EXCEPTION 'Payment reference and stored receipt are required before confirmation';
     END IF;
     NEW.confirmed_by_staff_id := public.emis_current_staff_id();
     NEW.confirmed_at := now();
