@@ -41,6 +41,8 @@ export interface OpsWorkspace {
   departments: { code: string; name: string }[];
   staff: OpsStaffLite[];
   finance: OpsFinanceLink[];
+  approvedBudgets: { id: string; title: string; fiscal_year: string; department_code: string | null; approved_limit: number; currency: string }[];
+  confirmedPayments: { id: string; payment_ref: string; payment_reference: string; amount: number; currency: string; payment_date: string | null }[];
   assets: OpsAsset[];
   assetEvents: OpsAssetEvent[];
   items: OpsItem[];
@@ -264,6 +266,15 @@ export async function loadOpsWorkspace(): Promise<OpsWorkspace> {
     if (r.error) throw r.error;
   }
 
+  const [budgetChoices, paymentChoices] = procurementPermission.data === true
+    ? await Promise.all([
+        db.rpc("ops_approved_budget_choices"),
+        db.rpc("ops_confirmed_payment_choices"),
+      ])
+    : [{ data: [], error: null }, { data: [], error: null }];
+  if (budgetChoices.error) throw budgetChoices.error;
+  if (paymentChoices.error) throw paymentChoices.error;
+
   const staff = (staffRes.data ?? []) as OpsStaffLite[];
   const staffId = (binding?.staff_id as string | undefined) ?? null;
   const mine = staffId ? staff.find((s) => s.staff_id === staffId) : undefined;
@@ -287,6 +298,8 @@ export async function loadOpsWorkspace(): Promise<OpsWorkspace> {
     departments: (deptRes.data ?? []) as { code: string; name: string }[],
     staff,
     finance,
+    approvedBudgets: budgetChoices.data ?? [],
+    confirmedPayments: paymentChoices.data ?? [],
     assets: (assetRes.data ?? []) as OpsAsset[],
     assetEvents: ((evRes.data ?? []) as any[]).map((e) => ({
       ...e,
