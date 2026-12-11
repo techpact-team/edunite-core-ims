@@ -541,7 +541,7 @@ export const dispatchWorkflowNotificationFn = createServerFn({ method: "POST" })
               failure_reason: result.email?.error ?? null,
             },
           ];
-          const { error: auditError } = await supabaseAdmin
+          const { error: auditError } = await (supabaseAdmin as any)
             .from("emis_notification_delivery_attempts").insert(auditRows);
           if (auditError) auditFailed++;
         }
