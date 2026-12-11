@@ -56,19 +56,28 @@ async function resolveCurrent(): Promise<CurrentStaff> {
       data: { user },
     } = await supabase.auth.getUser();
     if (!user) return { ...fallback, fullName: "Guest" };
-    const { data } = await supabase
+    const { data: binding, error: bindingError } = await supabase
+      .from("emis_staff_auth_bindings")
+      .select("staff_id")
+      .eq("auth_user_id", user.id)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (bindingError) throw bindingError;
+    if (!binding?.staff_id) return fallback;
+    const { data, error: staffError } = await supabase
       .from("emis_staff")
       .select("staff_id, full_name, department_code, position")
-      .eq("staff_id", user.id)
+      .eq("staff_id", binding.staff_id)
+      .eq("status", "active")
       .maybeSingle();
-    if (data)
-      return {
-        staffId: (data.staff_id as string) ?? null,
-        fullName: (data.full_name as string) ?? "Staff",
-        departmentCode: (data.department_code as string) ?? null,
-        position: (data.position as string) ?? "",
-      };
-    return { ...fallback, staffId: user.id, fullName: "Staff" };
+    if (staffError) throw staffError;
+    if (!data) return fallback;
+    return {
+      staffId: data.staff_id,
+      fullName: data.full_name ?? "Staff",
+      departmentCode: data.department_code ?? null,
+      position: data.position ?? "",
+    };
   } catch {
     return fallback;
   }
@@ -275,6 +284,10 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       due_date?: string | null;
       required_completion_date?: string | null;
     }): Promise<WorkflowRequest | null> => {
+      if (!state.current.staffId || !state.current.departmentCode) {
+        toast.error("An active EMIS staff binding and department are required.");
+        return null;
+      }
       const ref = newReference();
       const payload: RequestInsert = {
         reference: ref,
@@ -430,7 +443,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       const ref = newReference("FWD");
       const payload: RequestInsert = {
         reference: ref,
-        original_reference: req.reference,
+        original_reference: req.original_reference || req.reference,
         parent_request_id: req.id,
         originating_department_code: req.originating_department_code,
         receiving_department_code: toDept,
@@ -445,8 +458,8 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
         due_date: req.due_date,
         required_completion_date: req.required_completion_date,
         created_by_staff_id: state.current.staffId,
-        supporting_docs: [],
-        comments: [],
+        supporting_docs: req.supporting_docs ?? [],
+        comments: req.comments ?? [],
       };
       const { error } = await supabase.from(WORKFLOW_TABLE).insert(payload);
       if (error) {
@@ -581,7 +594,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
         "Reminder sent",
         req.status,
         req.status,
-        message || "Automated reminder dispatched.",
+        message || "Reminder manually requested by an authorized user.",
         state.current.staffId,
         state.current.fullName,
       );
