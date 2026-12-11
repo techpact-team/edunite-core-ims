@@ -99,8 +99,8 @@ interface RequestInsert {
   due_date: string | null;
   required_completion_date: string | null;
   created_by_staff_id: string | null;
-  supporting_docs: never[];
-  comments: never[];
+  supporting_docs: unknown[] | null;
+  comments: unknown[] | null;
   rejection_reason?: string;
   parent_request_id?: string;
   original_reference?: string;
@@ -234,7 +234,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       actorName: string,
     ) => {
       try {
-        await supabase.from(HISTORY_TABLE).insert({
+        const { error } = await supabase.from(HISTORY_TABLE).insert({
           request_id: requestId,
           actor_staff_id: actorStaffId,
           actor_name: actorName,
@@ -243,8 +243,10 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
           to_status: toStatus,
           comments,
         });
-      } catch {
-        // best-effort audit
+        if (error) throw error;
+      } catch (err) {
+        console.error("[EMIS audit history] insert failed", err);
+        toast.error("The record was saved, but audit history could not be written. Contact support.");
       }
     },
     [],
@@ -255,7 +257,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       try {
         const { dispatchWorkflowNotificationFn } =
           await import("../../staff-submission-notifications.functions");
-        await dispatchWorkflowNotificationFn({
+        const result = await dispatchWorkflowNotificationFn({
           data: {
             departmentCode,
             type: "unified_workflow",
@@ -263,8 +265,12 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
             ...(recipients ? { recipients } : {}),
           },
         });
-      } catch {
-        // best-effort
+        if (!result.ok || result.notified === 0) {
+          toast.warning("Record saved, but no workflow recipient was notified.");
+        }
+      } catch (error) {
+        console.error("[EMIS workflow notification] delivery failed", error);
+        toast.warning("Record saved, but its notification could not be dispatched.");
       }
     },
     [],
