@@ -179,7 +179,7 @@ SET search_path=public,pg_temp AS $$
   SELECT public.emis_verified_role_any(ARRAY[
     'coo','lead_admin','operations_lead','operations_manager'
   ]);
-$;
+$$;
 REVOKE ALL ON FUNCTION public.ops_is_manager() FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.ops_is_manager() TO authenticated,service_role;
 
@@ -187,10 +187,10 @@ GRANT EXECUTE ON FUNCTION public.ops_is_manager() TO authenticated,service_role;
 -- blanket permissions to manage personnel documents, assets or contracts.
 CREATE OR REPLACE FUNCTION public.ops_can_manage_procurement()
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER
-SET search_path=public,pg_temp AS $
+SET search_path=public,pg_temp AS $$
   SELECT public.ops_is_manager()
     OR public.emis_verified_role_any(ARRAY['procurement_officer']);
-$;
+$$;
 REVOKE ALL ON FUNCTION public.ops_can_manage_procurement() FROM PUBLIC,anon;
 GRANT EXECUTE ON FUNCTION public.ops_can_manage_procurement() TO authenticated,service_role;
 
