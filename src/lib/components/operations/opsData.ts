@@ -38,6 +38,7 @@ export const OPS_BUCKET = "emis-attachments";
 
 export interface OpsWorkspace {
   me: { userId: string; staffId: string | null; name: string; isManager: boolean };
+  departments: { code: string; name: string }[];
   staff: OpsStaffLite[];
   finance: OpsFinanceLink[];
   assets: OpsAsset[];
@@ -61,10 +62,9 @@ export interface OpsWorkspace {
 }
 
 // ---------- Small helpers
-/** Mirrors ops_is_manager(): operations leadership positions. */
-export function isOpsManagerPosition(position: string | null | undefined): boolean {
-  return /(lead|manager|director|head|coordinator)/i.test(position ?? "");
-}
+/** Do not authorize Operations management from job-title text.
+ * The database RPC and RLS policies are the source of truth.
+ */
 
 export function errText(e: unknown): string {
   if (e && typeof e === "object" && "message" in e) {
@@ -176,9 +176,12 @@ export async function loadOpsWorkspace(): Promise<OpsWorkspace> {
 
   const recent = (table: string, col = "created_at") =>
     db.from(table).select("*").order(col, { ascending: false }).limit(1000);
+  const managerRes = await db.rpc("ops_is_manager");
+  if (managerRes.error) throw managerRes.error;
 
   const [
     staffRes,
+    deptRes,
     finRes,
     assetRes,
     evRes,
@@ -203,6 +206,11 @@ export async function loadOpsWorkspace(): Promise<OpsWorkspace> {
       .select("staff_id, full_name, position, department_code")
       .eq("status", "active")
       .order("full_name"),
+    db
+      .from("emis_departments")
+      .select("code, name")
+      .eq("status", "active")
+      .order("name"),
     db
       .from("emis_cross_dept_requests")
       .select("reference, title, amount, currency, status")
@@ -229,6 +237,7 @@ export async function loadOpsWorkspace(): Promise<OpsWorkspace> {
 
   const required = [
     staffRes,
+    deptRes,
     assetRes,
     evRes,
     itemRes,
@@ -268,8 +277,9 @@ export async function loadOpsWorkspace(): Promise<OpsWorkspace> {
       userId,
       staffId,
       name: mine?.full_name ?? "",
-      isManager: mine ? isOpsManagerPosition(mine.position) : false,
+      isManager: managerRes.data === true,
     },
+    departments: (deptRes.data ?? []) as { code: string; name: string }[],
     staff,
     finance,
     assets: (assetRes.data ?? []) as OpsAsset[],
