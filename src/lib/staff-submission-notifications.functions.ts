@@ -51,11 +51,19 @@ export const notifyStaffSubmissionFn = createServerFn({ method: "POST" })
     if (data.recordId) opts.recordId = data.recordId;
     if (data.recordType) opts.recordType = data.recordType;
     try {
-      await notifyStaffSubmission(opts);
+      const outcome = await notifyStaffSubmission(opts);
+      return {
+        ok: outcome.ok,
+        recipientCount: outcome.recipientCount,
+        inAppSaved: outcome.inAppSaved,
+        emailAccepted: outcome.emailAccepted,
+        emailFailed: outcome.emailFailed,
+        issues: outcome.issues,
+      };
     } catch (err) {
-      console.warn("[notifyStaffSubmissionFn] notification failed:", err);
+      console.error("[notifyStaffSubmissionFn] notification failed:", err);
+      return { ok: false, error: "Report saved, but notification dispatch failed." };
     }
-    return { ok: true };
   });
 
 const financeNotifySchema = z.object({
