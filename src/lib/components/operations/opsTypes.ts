@@ -339,6 +339,7 @@ export interface OpsProcurement {
   stage: string;
   operations_comment: string | null;
   budget_reference: string | null;
+  budget_id?: string | null;
   budget_confirmed_amount: number | null;
   approval_reference: string | null;
   supplier_id: string | null;
@@ -351,6 +352,7 @@ export interface OpsProcurement {
   invoice_amount: number | null;
   invoice_date: string | null;
   payment_reference: string | null;
+  payment_id?: string | null;
   payment_date: string | null;
   rejection_reason: string | null;
   documents: OpsDoc[];
