@@ -323,15 +323,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
         return null;
       }
       const created = data as unknown as WorkflowRequest;
-      await logHistory(
-        created.id,
-        "Created",
-        null,
-        created.status,
-        "Request submitted.",
-        state.current.staffId,
-        state.current.fullName,
-      );
+      // The AFTER INSERT database trigger records the creation in the same transaction.
       await notify(
         input.receiving_department_code,
         `New unified request ${ref}: ${input.title.slice(0, 140)}`,
@@ -350,6 +342,13 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       const patch: Record<string, unknown> = { status };
       if (status === "Completed" || status === "Verified" || status === "Closed")
         patch["completed_at"] = new Date().toISOString();
+      if ((status === "Rejected" || status === "Returned for Correction") && !comment?.trim()) {
+        toast.error("Please provide a documented reason.");
+        return false;
+      }
+      if (status === "Rejected" || status === "Returned for Correction") {
+        patch["rejection_reason"] = comment!.trim();
+      }
       const { error } = await supabase
         .from(WORKFLOW_TABLE)
         .update(patch as never)
@@ -358,15 +357,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
         toast.error(error.message);
         return false;
       }
-      await logHistory(
-        id,
-        "Status advanced",
-        req.status,
-        status,
-        comment ?? "",
-        state.current.staffId,
-        state.current.fullName,
-      );
+      // Status and chronological audit are committed atomically by database triggers.
       await notify(
         req.originating_department_code,
         `Request ${req.reference} advanced to ${status}.`,
@@ -390,15 +381,7 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
         toast.error(error.message);
         return false;
       }
-      await logHistory(
-        id,
-        "Rejected",
-        req.status,
-        "Rejected",
-        reason.trim(),
-        state.current.staffId,
-        state.current.fullName,
-      );
+      // The database writes an immutable status-history entry with this update.
       await notify(
         req.originating_department_code,
         `Request ${req.reference} was rejected: ${reason.trim().slice(0, 120)}`,
@@ -416,21 +399,13 @@ export function useUnifiedWorkflow(): UnifiedWorkflowState & {
       if (!req || !notes.trim()) return false;
       const { error } = await supabase
         .from(WORKFLOW_TABLE)
-        .update({ status: "Returned for Correction" })
+        .update({ status: "Returned for Correction", rejection_reason: notes.trim() })
         .eq("id", id);
       if (error) {
         toast.error(error.message);
         return false;
       }
-      await logHistory(
-        id,
-        "Returned for correction",
-        req.status,
-        "Returned for Correction",
-        notes.trim(),
-        state.current.staffId,
-        state.current.fullName,
-      );
+      // The database writes an immutable status-history entry with this update.
       await notify(
         req.originating_department_code,
         `Request ${req.reference} returned for correction: ${notes.trim().slice(0, 120)}`,
