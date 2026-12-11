@@ -75,3 +75,19 @@ test("validated department notifications attempt both in-app and email delivery"
   assert.match(fn, /await notifyStaffMember\(/);
   assert.match(fn, /emis_notification_delivery_attempts/);
 });
+
+
+test("deadline reminders have a unique ledger and authenticated scheduler", () => {
+  const sql = read("supabase/migrations/20261211197000_scheduled_reminder_attempts.sql");
+  const route = read("src/routes/api/ims-reminders.ts");
+  const workflow = read(".github/workflows/ims-reminders.yml");
+  assert.match(sql, /UNIQUE\(source_type,source_id,recipient_staff_id,reminder_date,reminder_kind\)/);
+  assert.match(sql, /ENABLE ROW LEVEL SECURITY/);
+  assert.match(route, /IMS_REMINDER_SECRET/);
+  assert.match(route, /timingSafeEqual/);
+  assert.match(route, /claimError\.code === "23505"/);
+  assert.match(route, /emis_reporting_relationships/);
+  assert.match(route, /notifyStaffMember/);
+  assert.match(workflow, /0 4 \* \* \*/);
+  assert.match(workflow, /secrets\.IMS_REMINDER_SECRET/);
+});
