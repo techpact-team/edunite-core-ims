@@ -12,8 +12,11 @@ SET search_path=public,pg_temp AS $$
     JOIN public.emis_cross_dept_requests q ON q.id=p_request
     WHERE b.auth_user_id=auth.uid() AND b.is_active=true AND s.status='active'
       AND (q.created_by_staff_id=s.staff_id
+        OR q.assigned_reviewer=s.staff_id
         OR q.originating_department_code=s.department_code
-        OR q.receiving_department_code=s.department_code)
+        OR q.receiving_department_code=s.department_code
+        OR (q.forwarded_to_ed_at IS NOT NULL
+          AND public.emis_verified_role_any(ARRAY['executive_director','executive_lead'])))
   );
 $$;
 CREATE OR REPLACE FUNCTION public.emis_workflow_manager(p_request uuid)
@@ -48,7 +51,10 @@ USING (public.emis_workflow_visible(request_id));
 CREATE POLICY ims_workflow_history_insert ON public.emis_workflow_history FOR INSERT TO authenticated
 WITH CHECK (public.emis_workflow_visible(request_id)
   AND actor_staff_id=public.emis_current_staff_id()
-  AND action NOT IN ('Status advanced','Rejected','Returned for correction','Request created'));
+  AND action NOT IN (
+    'Status advanced','Rejected','Returned for correction','Request created',
+    'Finance status changed','Finance message added','Financial requisition submitted'
+  ));
 REVOKE UPDATE, DELETE ON public.emis_workflow_history FROM authenticated;
 
 DROP POLICY IF EXISTS "Staff read workflow tasks" ON public.emis_workflow_tasks;
