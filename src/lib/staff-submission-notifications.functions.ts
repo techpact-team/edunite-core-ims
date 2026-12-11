@@ -154,37 +154,30 @@ export const notifyFinanceUpdateFn = createServerFn({ method: "POST" })
       }
 
       const targetRoles: string[] = [];
-      const targetDashboards: string[] = [];
       let routeMsg = "";
 
       if (data.event === "submitted") {
-        targetRoles.push("staff_finance");
-        targetDashboards.push("finance_processing");
+        targetRoles.push("staff_finance", "finance_lead", "finance-lead", "finance_admin", "management_finance");
         const amt = amountLabel ? ` Amount: ${amountLabel}.` : "";
         routeMsg = `A new financial requisition has been submitted for your review: ${reference} — "${title}".${amt}`;
       } else if (data.event === "Staff Recommended") {
-        targetRoles.push("management_finance", "finance_admin");
-        targetDashboards.push("finance_overview_review");
+        targetRoles.push("management_finance", "finance_admin", "finance_lead", "finance-lead");
         routeMsg = `A reviewed financial requisition (${reference} — "${title}") has been recommended by Staff Finance and forwarded to you for a decision.`;
       } else if (data.event === "Admin Recommended" || data.event === "Management Recommended") {
-        targetRoles.push("executive_director");
-        targetDashboards.push("executive-dashboard");
+        targetRoles.push("executive_director", "executive_lead");
         routeMsg = `A reviewed financial requisition (${reference} — "${title}") has been forwarded to you for a decision.`;
       } else if (data.event === "ED Approved") {
-        targetRoles.push("finance_admin", "staff_finance");
-        targetDashboards.push("finance_processing", "finance_overview_review");
+        targetRoles.push("finance_admin", "staff_finance", "finance_lead", "finance-lead", "management_finance");
         routeMsg = `Financial requisition ${reference} ("${title}") has been approved by the Executive Director for payment execution.`;
       } else if (data.event === "Rejected") {
-        targetRoles.push("finance_admin", "staff_finance");
-        targetDashboards.push("finance_processing", "finance_overview_review");
+        targetRoles.push("finance_admin", "staff_finance", "finance_lead", "finance-lead", "management_finance");
         routeMsg = `Financial requisition ${reference} ("${title}") has been rejected.`;
       } else if (data.event === "Returned") {
-        targetRoles.push("finance_admin", "staff_finance");
-        targetDashboards.push("finance_processing", "finance_overview_review");
+        targetRoles.push("finance_admin", "staff_finance", "finance_lead", "finance-lead", "management_finance");
         routeMsg = `Financial requisition ${reference} ("${title}") has been returned for correction. Please review the feedback and resubmit it.`;
       }
 
-      if (targetRoles.length > 0 || targetDashboards.length > 0) {
+      if (targetRoles.length > 0) {
         const { getAdminDbClient } = await import("./server-guards");
         const adminDb = await getAdminDbClient();
         const [{ data: staffList }, { data: roleRows }] = await Promise.all([
@@ -220,21 +213,15 @@ export const notifyFinanceUpdateFn = createServerFn({ method: "POST" })
           }
           const assignedRoles = staffRolesMap.get(s.staff_id) ?? [];
           const matchesRole = assignedRoles.some((rn) => targetRoles.includes(rn));
-          const matchesDash = Boolean(
-            s.dashboard_key && targetDashboards.includes(s.dashboard_key),
-          );
-          const matchesFinDept =
-            data.event === "submitted" &&
-            s.department_code === "FINANCE" &&
-            assignedRoles.length === 0;
           if (matchesRole) {
             recipients.set(s.staff_id, routeMsg);
           }
         }
       }
 
+      let notified = 0;
       for (const [staffId, message] of recipients.entries()) {
-        await storeInAppNotification({
+        const saved = await storeInAppNotification({
           staffId,
           type: "financial_request",
           message,
@@ -243,8 +230,9 @@ export const notifyFinanceUpdateFn = createServerFn({ method: "POST" })
           actorStaffId,
           adminClient: supabaseAdmin,
         });
+        if (saved.success) notified++;
       }
-      return { ok: true, notified: recipients.size };
+      return { ok: notified > 0, notified };
     } catch (err) {
       console.warn("[notifyFinanceUpdateFn] notification failed:", err);
       return { ok: false };
